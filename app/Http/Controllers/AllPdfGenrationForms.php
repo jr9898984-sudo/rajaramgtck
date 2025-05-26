@@ -21,6 +21,7 @@ use DatePeriod;
 use DateInterval;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use App\Models\UnpaidAccumulation;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
@@ -1067,121 +1068,139 @@ class AllPdfGenrationForms extends Controller
         });
     }
     
-          public function fetchFormBData($branchSelect, $year)
-            {
-                $quarterMonths = [
-                    'Quarter_ending_march' => [1, 2, 3],
-                    'Quarter_ending_june' => [4, 5, 6],
-                    'Quarter_ending_september' => [7, 8, 9],
-                    'Quarter_ending_december' => [10, 11, 12],
-                ];
+            public function fetchFormBData($branchSelect, $year)
+        {
+            $quarterMonths = [
+                'Quarter_ending_march'     => [1, 2, 3],
+                'Quarter_ending_june'      => [4, 5, 6],
+                'Quarter_ending_september' => [7, 8, 9],
+                'Quarter_ending_december'  => [10, 11, 12],
+            ];
 
-                $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
-                    ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
-                    ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
-                    ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
-                    ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-                    ->where('pay_register.branch_entity_id', $branchSelect)
-                    ->whereYear('pay_register.monthly_start_date', $year)
-                    ->where('emp_company_table.is_active', 1)
-                    ->select(
-                        'pay_register.employee_id',
-                        'pay_register.monthly_start_date',
-                        'spr.BASIC',
-                        'spr.OT',
-                        'spr.DA_VDA',
-                        'spr.UNPAID_LWF',
-                        'spr.GRATUITY_AMOUNT',
-                        'spr.PT',
-                        'spr.PF',
-                        'spr.ESI',
-                        'spr.TDS',
-                        'spr.FINES',
-                        'spr.DAMAGES_LOSS',
-                        'spr.OTHER_DEDUCTION',
-                        'spr.ATTENDANCE_BONUS',
-                        'company.company_name',
-                        'company_branch.branch_address',
-                        'company_branch.location_code',
-                        'states.id as state_id',
-                        'states.state_name'
-                    )
-                    ->get();
+           $UnpaidAccumulationresults = CompanyModel::join('emp_company_table', 'emp_company_table.company_id', '=', 'company.company_id')
+                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+                ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+                ->where('company_branch.branch_entity_id', '=', $branchSelect)
+                ->leftJoin('unpaid_accumulations', function ($join) use ($branchSelect, $year) {
+                    $join->on('unpaid_accumulations.employee_id', '=', 'emp_company_table.emp_comapny_job_id');
 
-                $firstRecord = $payRegisterDetails->first();
-                $company_name = $firstRecord->company_name ?? 'NIL';
-                $branch_address = $firstRecord->branch_address ?? 'NIL';
-                $location_code = $firstRecord->location_code ?? 'NIL';
-                $state_name = $firstRecord->state_name ?? 'NIL';
-                $state_id = $firstRecord->state_id ?? 'NIL';
+                    if ($branchSelect) {
 
-                $totals = [];
-
-                foreach ($quarterMonths as $quarterKey => $months) {
-                    $filtered = $payRegisterDetails->filter(function ($item) use ($months) {
-                        $month = (int) date('n', strtotime($item->monthly_start_date));
-                        return in_array($month, $months);
-                    });
-
-                    foreach ($filtered as $item) {
-                        // Cast all numeric fields to float to avoid null issues
-                        $basic = (float) ($item->BASIC ?? 0);
-                        $ot = (float) ($item->OT ?? 0);
-                        $daVda = (float) ($item->DA_VDA ?? 0);
-                        $lwf = (float) ($item->UNPAID_LWF ?? 0);
-                        $gratuity = (float) ($item->GRATUITY_AMOUNT ?? 0);
-                        $pt = (float) ($item->PT ?? 0);
-                        $pf = (float) ($item->PF ?? 0);
-                        $esi = (float) ($item->ESI ?? 0);
-                        $tds = (float) ($item->TDS ?? 0);
-                        $fines = (float) ($item->FINES ?? 0);
-                        $damages = (float) ($item->DAMAGES_LOSS ?? 0);
-                        $otherDeduction = (float) ($item->OTHER_DEDUCTION ?? 0);
-                        $bonus = (float) ($item->ATTENDANCE_BONUS ?? 0);
-
-                        $totals["{$quarterKey}_total"] = ($totals["{$quarterKey}_total"] ?? 0) + $basic + $ot + $daVda + $lwf + $pt + $pf + $esi + $tds + $fines + $damages + $otherDeduction;
-                        $totals["{$quarterKey}_total_basic"] = ($totals["{$quarterKey}_total_basic"] ?? 0) + $basic;
-                        $totals["{$quarterKey}_total_OT"] = ($totals["{$quarterKey}_total_OT"] ?? 0) + $ot;
-                        $totals["{$quarterKey}_total_DA_VDA"] = ($totals["{$quarterKey}_total_DA_VDA"] ?? 0) + $daVda;
-                        $totals["{$quarterKey}_total_LWF"] = ($totals["{$quarterKey}_total_LWF"] ?? 0) + $lwf;
-                        $totals["{$quarterKey}_total_gratuity"] = ($totals["{$quarterKey}_total_gratuity"] ?? 0) + $gratuity;
-                        $totals["{$quarterKey}_total_standard_order"] = ($totals["{$quarterKey}_total_standard_order"] ?? 0) + $pt + $pf + $esi + $tds + $lwf;
-                        $totals["{$quarterKey}_total_deduction_wages"] = ($totals["{$quarterKey}_total_deduction_wages"] ?? 0) + $fines + $damages + $otherDeduction;
-                        $totals["{$quarterKey}_total_bonus"] = ($totals["{$quarterKey}_total_bonus"] ?? 0) + $bonus;
-                        $totals["{$quarterKey}_total_unpaid_accumulations"] = ($totals["{$quarterKey}_total_unpaid_accumulations"] ?? 0) + $otherDeduction;
+                        $join->where(function ($q) use ($branchSelect) {
+                            $q->where('unpaid_accumulations.branch_entity_id', $branchSelect)
+                            ->orWhereNull('unpaid_accumulations.branch_entity_id');
+                        });
                     }
-                }
 
-                $quartersMap = [
-                    'Quarter_ending_march' => 'q1',
-                    'Quarter_ending_june' => 'q2',
-                    'Quarter_ending_september' => 'q3',
-                    'Quarter_ending_december' => 'q4',
-                ];
-
-                $groupedQuarters = [];
-
-                foreach ($quartersMap as $quarterPrefix => $quarterKey) {
-                    foreach ($totals as $key => $value) {
-                        if (str_starts_with($key, $quarterPrefix)) {
-                            $groupedQuarters[$quarterKey][$key] = $value;
-                        }
+                    if ($year) {
+                        $join->where(function ($q) use ($year) {
+                            $q->whereYear('unpaid_accumulations.unpaid_monthly_start_date', $year)
+                            ->orWhereNull('unpaid_accumulations.unpaid_monthly_start_date');
+                        });
                     }
-                }
+                })
+                ->where('emp_company_table.is_active', 1)
+                ->select(
+                    'company_branch.branch_address',
+                    'company_branch.location_code',
+                    'company.company_name',
+                    'states.id as state_id',
+                    'states.state_name',
+                    'unpaid_accumulations.employee_id',
+                    'unpaid_accumulations.unpaid_monthly_start_date',
+                    'unpaid_accumulations.unpaid_emp_details'
+                )
+                ->get();
 
-                return [
-                    'company_name' => $company_name,
-                    'branch_address' => $branch_address,
-                    'location_code' => $location_code,
-                    'state_name' => $state_name,
-                    'state_id' => $state_id,
-                    'quarterly_totals' => $groupedQuarters,
-                ];
+
+            $hasData = $UnpaidAccumulationresults->isNotEmpty();
+
+            if ($hasData) {
+                $firstRecord     = $UnpaidAccumulationresults->first();
+                $company_name    = $firstRecord->company_name ?? null;
+                $branch_address  = $firstRecord->branch_address;
+                $location_code   = $firstRecord->location_code;
+                $state_name      = $firstRecord->state_name;
+                $state_id        = $firstRecord->state_id;
             }
 
+            $totals = [];
 
 
+            foreach ($quarterMonths as $quarterKey => $months) {
+                // Filter records for this quarter's months
+                $filtered = $UnpaidAccumulationresults->filter(function ($item) use ($months) {
+                    $month = (int) date('n', strtotime($item->unpaid_monthly_start_date));
+                    return in_array($month, $months);
+                });
 
+                foreach ($filtered as $item) {
+                    $details = json_decode($item->unpaid_emp_details, true);
+                    if (!$details) {
+                        continue; // skip if JSON decode fails
+                    }
+
+                    // Safely cast fields to float, defaulting to 0
+                    $basic = (float) ($details['UNPAID_ACCUMULATION_BASIC_WAGES'] ?? 0);
+                    $ot = (float) ($details['UNPAID_ACCUMULATION_OT'] ?? 0);
+                    $daVda = (float) ($details['UNPAID_ACCUMULATION_DA_VDA'] ?? 0);
+                    $lwf = (float) ($details['UNPAID_ACCUMULATION_LWF'] ?? 0);
+                    $gratuity = (float) ($details['UNPAID_ACCUMULATION_GRATUITY_AMOUNT'] ?? 0);
+                    $pt = (float) ($details['UNPAID_ACCUMULATION_PT'] ?? 0);
+                    $pf = (float) ($details['UNPAID_ACCUMULATION_PF'] ?? 0);
+                    $esi = (float) ($details['UNPAID_ACCUMULATION_ESI'] ?? 0);
+                    $tds = (float) ($details['UNPAID_ACCUMULATION_TDS'] ?? 0);
+                    $fines = (float) ($details['UNPAID_ACCUMULATION_FINES'] ?? 0);
+                    $damages = (float) ($details['UNPAID_ACCUMULATION_DAMAGES_LOSS'] ?? 0);
+                    $otherDeduction = (float) ($details['UNPAID_ACCUMULATION_OTHER_DEDUCTION'] ?? 0);
+                    $bonus = (float) ($details['UNPAID_ACCUMULATION_ATTENDANCE_BONUS'] ?? 0);
+
+                    $totals["{$quarterKey}_total"] = ($totals["{$quarterKey}_total"] ?? 0) + $basic + $ot + $daVda + $lwf + $pt + $pf + $esi + $tds + $fines + $damages + $otherDeduction;
+                    $totals["{$quarterKey}_total_basic"] = ($totals["{$quarterKey}_total_basic"] ?? 0) + $basic;
+                    $totals["{$quarterKey}_total_OT"] = ($totals["{$quarterKey}_total_OT"] ?? 0) + $ot;
+                    $totals["{$quarterKey}_total_DA_VDA"] = ($totals["{$quarterKey}_total_DA_VDA"] ?? 0) + $daVda;
+                    $totals["{$quarterKey}_total_LWF"] = ($totals["{$quarterKey}_total_LWF"] ?? 0) + $lwf;
+                    $totals["{$quarterKey}_total_gratuity"] = ($totals["{$quarterKey}_total_gratuity"] ?? 0) + $gratuity;
+                    $totals["{$quarterKey}_total_standard_order"] = ($totals["{$quarterKey}_total_standard_order"] ?? 0) + $pt + $pf + $esi + $tds + $lwf;
+                    $totals["{$quarterKey}_total_deduction_wages"] = ($totals["{$quarterKey}_total_deduction_wages"] ?? 0) + $fines + $damages + $otherDeduction;
+                    $totals["{$quarterKey}_total_bonus"] = ($totals["{$quarterKey}_total_bonus"] ?? 0) + $bonus;
+                    $totals["{$quarterKey}_total_unpaid_accumulations"] = ($totals["{$quarterKey}_total_unpaid_accumulations"] ?? 0) + $otherDeduction;
+                }
+            }
+
+            $quartersMap = [
+                'Quarter_ending_march'     => 'q1',
+                'Quarter_ending_june'      => 'q2',
+                'Quarter_ending_september' => 'q3',
+                'Quarter_ending_december'  => 'q4',
+            ];
+
+            $groupedQuarters = [];
+
+            foreach ($quartersMap as $quarterPrefix => $quarterKey) {
+                foreach ($totals as $key => $value) {
+                    if (str_starts_with($key, $quarterPrefix)) {
+                        $groupedQuarters[$quarterKey][$key] = $value;
+                    }
+                }
+            }
+
+            $returnData = [
+                'quarterly_totals' => $groupedQuarters,
+            ];
+
+            if ($hasData) {
+                $returnData = array_merge($returnData, [
+                    'company_name'    => $company_name ?? null,
+                    'branch_address'  => $branch_address,
+                    'location_code'   => $location_code,
+                    'state_name'      => $state_name,
+                    'state_id'        => $state_id,
+                ]);
+            }
+
+            return $returnData;
+        }
 
         
         // public function fetchFormBData($branchSelect, $year)
@@ -1340,10 +1359,8 @@ class AllPdfGenrationForms extends Controller
         // }
         public function generateFormB($branch_entity_id, $year, $prefix)
 {
-
     // Fetch the data for form B
     $detailsData = $this->fetchFormBData($branch_entity_id, $year);
-//dd($detailsData);
     // Fetch state-wise forms for the given state ID and prefix
     $stwa = StateWiseAllForms::where('state_id', $detailsData['state_id'])
             ->where('form_prefix', $prefix)
