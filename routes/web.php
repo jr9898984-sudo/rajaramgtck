@@ -429,6 +429,8 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/lwf-monthly-list', [AllPdfGenrationForms::class, 'lwfFormData']);
     Route::get('/lwf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [AllPdfGenrationForms::class, 'generatelwfpdf']);
+    Route::get('/lwf-form-generate-tn/{branchId}/{year}/{monthvarble}/{prefix}/{state_id}', [AllPdfGenrationForms::class, 'generatelwfpdftn']);
+
 
 
     Route::get('/formU-form-generate/{prefix}/{branchId}/{year}/{State}', [AllPdfGenrationForms::class, 'generateformUpdf']);
