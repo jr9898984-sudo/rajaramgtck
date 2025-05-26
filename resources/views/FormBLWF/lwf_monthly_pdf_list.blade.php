@@ -51,37 +51,71 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @php $serialNumber = 1; @endphp
-
+                                     @php $serialNumber = 1; @endphp
                                         @foreach($lwfwages as $state)
-                                            @foreach($state['branches'] as $branches)
-                                                @foreach($branches as $branch)
-                                                    <tr>
-                                                        <td>{{ $serialNumber++ }}</td>
-                                                        <td>{{ $state['state_name'] }}</td>
-                                                        <td>{{ $branch['branch_code'] ?? 'N/A' }}</td>
-                                                        <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
-                                                        <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
-                                                        <td>{{ isset($branch['monthly_start_date']) ? \Carbon\Carbon::parse($branch['monthly_start_date'])->format('M Y') : 'N/A' }}</td>
-                                                        <td>
-                                                            @if (!empty($branch['form_prefixes']))
-                                                                <div class="d-flex flex-row flex-nowrap overflow-auto">
-                                                                    @foreach ($branch['form_prefixes'] as $prefix)
-                                                                        <a class="btn btn-primary btn-sm me-2"
-                                                                        href="{{ url('lwf-form-generate/' . $branch['branch_entity_id'] . '/' . \Carbon\Carbon::parse($branch['monthly_start_date'])->year . '/' . \Carbon\Carbon::parse($branch['monthly_start_date'])->month . '/' . $prefix . '/' . $branch['state_id']) }}">
-                                                                            Download {{ $branch['form_names'][$prefix] ?? '' }}
-                                                                        </a>
-                                                                    @endforeach
-                                                                </div>
-                                                            @endif
-                                                        </td>
+                                            @foreach($state['grouped_data'] as $groupKey => $group)
+                                                @foreach($group['records'] as $branches)
+                                                    @foreach($branches as $record)
+                                                        <tr>
+                                                            <td>{{ $serialNumber++ }}</td>
+                                                            <td>{{ $state['state_name'] }}</td>
+                                                            <td>{{ $record['branch_code'] ?? 'N/A' }}</td>
+                                                            <td>{{ $record['branch_name'] ?? 'N/A' }}</td>
+                                                            <td>{{ $record['form_name'] ?? 'N/A' }}</td>
 
+                                                            {{-- Show Month/Year --}}
+                                                            <td>
+                                                                @php
+                                                                    $displayPeriod = \Str::contains($groupKey, '-')
+                                                                        ? \Carbon\Carbon::createFromFormat('Y-m', $groupKey)->format('F Y')
+                                                                        : $groupKey;
+                                                                @endphp
+                                                                {{ $displayPeriod }}
+                                                            </td>
 
+                                                            <td>
+                                                                {{-- Tamil Nadu: show prefix buttons only if prefixes exist --}}
+                                                                @if(strtolower($state['state_name']) == 'tamil nadu')
+                                                                    @php
+                                                                        $year = $group['group_key'];
+                                                                    @endphp
+                                                                    @if (!empty($record['form_prefixes']))
+                                                                        <div class="d-flex flex-row flex-nowrap overflow-auto">
+                                                                            @foreach ($record['form_prefixes'] as $prefix)
+                                                                                <a class="btn btn-warning btn-sm me-2"
+                                                                                href="{{ url('lwf-form-generate-tn/' . $record['branch_entity_id'] . '/' . $year . '/jan-june/' . $prefix . '/' . $record['state_id']) }}">
+                                                                                    Jan - June
+                                                                                </a>
+                                                                                <a class="btn btn-warning btn-sm me-2"
+                                                                                href="{{ url('lwf-form-generate-tn/' . $record['branch_entity_id'] . '/' . $year . '/july-dec/' . $prefix . '/' . $record['state_id']) }}">
+                                                                                    July - Dec
+                                                                                </a>
+                                                                            @endforeach
+                                                                        </div>
+                                                                    @endif
 
-                                                    </tr>
+                                                                {{-- Other states --}}
+                                                                @else
+                                                                    @if (!empty($record['form_prefixes']))
+                                                                        <div class="d-flex flex-row flex-nowrap overflow-auto">
+                                                                            @foreach ($record['form_prefixes'] as $prefix)
+                                                                                <a class="btn btn-primary btn-sm me-2"
+                                                                                href="{{ url('lwf-form-generate/' . $record['branch_entity_id'] . '/' . \Carbon\Carbon::parse($record['monthly_start_date'])->year . '/' . \Carbon\Carbon::parse($record['monthly_start_date'])->month . '/' . $prefix . '/' . $record['state_id']) }}">
+                                                                                    Download
+                                                                                </a>
+                                                                            @endforeach
+                                                                        </div>
+                                                                    @endif
+                                                                @endif
+                                                            </td>
+                                                        </tr>
+                                                    @endforeach
                                                 @endforeach
                                             @endforeach
                                         @endforeach
+
+
+
                                     </tbody>
                                 </table>
                             </div>

@@ -98,6 +98,8 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\PayRegReportController;
 use App\Http\Controllers\CompanyContentRegisterController;
 use App\Http\Controllers\BulkReportMailController;
+use App\Http\Controllers\UnpaidAccumulationController;
+
 
 use App\Http\Controllers\WebsiteController;
 use App\Http\Middleware\LoginAuth;
@@ -282,6 +284,9 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/download-payReg-sample', [PayRegisterController::class, 'downloadSamplePayreg'])->name('downloadSamplePayreg');
 
+        Route::get('/download-unpaid_acc-sample', [UnpaidAccumulationController::class, 'downloadSampleUnpaidAcc'])->name('downloadSampleUnpaidAcc');
+
+    
     // Route::get('/atten-reg-view-all/{attendanceRegId}', [MonthlyAttendanceController::class, 'attendanceregisterdetails']);
     Route::get('/atten-reg-view-all/{attendanceRegId}', [MonthlyAttendanceController::class, 'attendanceregisterdetails'])->name('atten-reg-view-all');
     Route::get('/download-sample-employee', [MonthlyAttendanceController::class, 'downloadSampleEmployee'])->name('downloadSampleEmployee');
@@ -429,6 +434,12 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/lwf-monthly-list', [AllPdfGenrationForms::class, 'lwfFormData']);
     Route::get('/lwf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [AllPdfGenrationForms::class, 'generatelwfpdf']);
+    Route::get('/lwf-form-generate-tn/{branchId}/{year}/{monthvarble}/{prefix}/{state_id}', [AllPdfGenrationForms::class, 'generatelwfpdftn']);
+
+    Route::get('unpaid-accumulations', [UnpaidAccumulationController::class, 'index'])->name('unpaidAccumulations.index');
+    Route::post('unpaid-accumulations-upload', [UnpaidAccumulationController::class, 'upload'])->name('unpaidAccumulations.upload');
+
+
 
 
     Route::get('/formU-form-generate/{prefix}/{branchId}/{year}/{State}', [AllPdfGenrationForms::class, 'generateformUpdf']);
