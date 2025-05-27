@@ -114,66 +114,78 @@
                                                 @endfor
                                             </tr>
 
-                                            @php
-                                                // Initialize cumulative totals
+                                          @php
+                                                // Initialize cumulative totals for all months
                                                 $totalWorkedDaysSum = 0;
                                                 $totalPLDaysSum = 0;
                                                 $totalLeaveEarnedSum = 0;
                                                 $leaveBalancedSum = 0;
 
-                                                // Initialize previous month's balanced leaves
+                                                // Previous month's balanced leaves carry-forward
                                                 $previousBalancedLeaves = 0;
 
-                                                // Initialize SL/CL carry-forward balance
+                                                // SL/CL (Sick Leave/Casual Leave) carry-forward balance
                                                 $remainingSLCL = 0;
 
                                                 $groupCount = count($detaill['attendance_records']) + 1;
                                             @endphp
 
                                             @foreach ($detaill['attendance_records'] as $index => $detail)
-
                                                 @php
-
+                                                    // Decode employee daily attendance JSON if exists
                                                     $empDetails = isset($detail['emp_details']) ? json_decode($detail['emp_details'], true) : [];
+
+                                                    // Reset monthly counters
                                                     $totalDaysWorked = 0;
-                                                    $totalPLDays = 0;
-                                                    $totalLeaveDays = 0;
+                                                    $totalPLDays = 0; // Privilege leave days taken
+                                                    $totalLeaveDays = 0; // SL/CL leave days taken
                                                     $plDays = [];
                                                     $leaveDays = [];
 
-                                                    // Ensure that 'monthly_start_date' and 'monthly_end_date' exist before using them
+                                                    // Parse important dates safely
                                                     $startDate = isset($detail['monthly_start_date']) ? new DateTime($detail['monthly_start_date']) : null;
                                                     $endDate = isset($detail['monthly_end_date']) ? new DateTime($detail['monthly_end_date']) : null;
                                                     $joiningDate = isset($detaill['group_date_of_joining']) ? new DateTime($detaill['group_date_of_joining']) : null;
 
+                                                    // Only proceed if both start and end dates are valid
                                                     if ($startDate && $endDate) {
 
+                                                        // Generate daily date range from start to end date (inclusive)
                                                         $interval = new DateInterval('P1D');
-                                                        $dateRange = new DatePeriod($startDate, $interval, $endDate->modify('+1 day'));
+                                                        $dateRange = new DatePeriod($startDate, $interval, (clone $endDate)->modify('+1 day'));
 
-                                                        $joiningYear = (int) $joiningDate->format('Y');
-                                                        $endYear = (int) $endDate->format('Y');
+                                                        // Calculate months worked for leave entitlement logic
+                                                        $joiningYear = $joiningDate ? (int) $joiningDate->format('Y') : null;
                                                         $startYear = (int) $startDate->format('Y');
+                                                        $endYear = (int) $endDate->format('Y');
 
-                                                        if ($joiningYear == $endYear) {
+                                                        if ($joiningYear && $joiningYear == $endYear) {
+                                                            // Months from joining date to end date in same year
                                                             $monthsWorked = max(0, $joiningDate->diff($endDate)->m + 1);
                                                         } else {
+                                                            // Months between start and end date if crossing years
                                                             $monthsWorked = ($endDate->format('m') == '01') ? 1 : max(0, $startDate->diff($endDate)->m);
                                                         }
 
+                                                        // Leave entitlement based on months worked
                                                         $leaveEntitlement = $monthsWorked;
 
+                                                        // Loop through each day to analyze attendance status
                                                         foreach ($dateRange as $date) {
                                                             $formattedDate = $date->format('d-m-Y');
                                                             if (isset($empDetails[$formattedDate])) {
                                                                 $status = trim($empDetails[$formattedDate]);
-                                                                $nonPayable = ['A', 'L', '0', 'E'];
+
+                                                                // Define non-payable and half-day status codes
+                                                                $nonPayable = ['A', 'L', '0', 'E']; // Absent, Leave, etc.
                                                                 $halfDayStatuses = ['P/A', 'A/P', 'H/P', 'P/H', 'P:A', 'A:P'];
 
+                                                                // Count worked days, half day = 0.5, full day = 1
                                                                 if (!in_array($status, $nonPayable)) {
                                                                     $totalDaysWorked += in_array($status, $halfDayStatuses) ? 0.5 : 1;
                                                                 }
 
+                                                                // Track Privilege Leave days and others (SL/CL)
                                                                 if ($status === 'PL') {
                                                                     $totalPLDays++;
                                                                     $plDays[] = $date->format('d');
@@ -185,41 +197,53 @@
                                                         }
                                                     }
 
+                                                    // Company-specific leave logic based on prefix
                                                     $companyPrefix = isset($detaill['prefix']) ? substr($detaill['prefix'], 0, 4) : '';
 
                                                     if ($companyPrefix === 'CIPL') {
                                                         $leaveEarned = 0;
+                                                        // January always gives 18 days, else carry previous balance
                                                         $leaveAtCredit = ($startDate && $startDate->format('m') == '01') ? 18 : $previousBalancedLeaves;
                                                     } else {
+                                                        // Normal leave earned: 1.5 if worked >= 20 days, else 1 or 0
                                                         $leaveEarned = ($totalDaysWorked >= 20) ? 1.5 : (($totalDaysWorked > 0) ? 1 : 0);
                                                         $leaveAtCredit = $previousBalancedLeaves;
                                                     }
 
+                                                    // Calculate balanced leaves: earned + carried forward - leaves taken
                                                     $balancedLeaves = $leaveEarned + $leaveAtCredit - $totalPLDays;
+
+                                                    // Calculate cumulative earned leaves so far
                                                     $cumulativeEarnedLeave = ($index > 0 ? $detaill['attendance_records'][$index - 1]['cumulative_leave'] : 0) + $leaveEarned;
 
-                                                    // Update cumulative totals
+                                                    // Update cumulative totals for all months
                                                     $totalWorkedDaysSum += $totalDaysWorked;
                                                     $totalPLDaysSum += $totalPLDays;
                                                     $totalLeaveEarnedSum += $leaveEarned;
                                                     $leaveBalancedSum += $balancedLeaves;
 
-                                                    // Store for next iteration
+                                                    // Save balanced leaves for next iteration carry-forward
                                                     $previousBalancedLeaves = $balancedLeaves;
+
+                                                    // Store cumulative leave for current month in original array (optional)
                                                     $detaill['attendance_records'][$index]['cumulative_leave'] = $cumulativeEarnedLeave;
 
-                                                    // SL/CL accumulation logic
-                                                    $remainingSLCL += 1; // Every month 1 leave credited
-                                                    $remainingSLCL -= $totalLeaveDays; // Reduce SL/CL used
-                                                    $remainingSLCL = max(0, $remainingSLCL); // Avoid negatives
+                                                    // SL/CL leave accumulation logic (simplified)
+                                                    $remainingSLCL += 1;           // 1 leave credited per month
+                                                    $remainingSLCL -= $totalLeaveDays; // Deduct SL/CL used this month
+                                                    $remainingSLCL = max(0, $remainingSLCL); // Avoid negative balance
 
-                                                    // Optional: reset SL/CL in January
+                                                    // Reset SL/CL balance at January start (optional business rule)
                                                     if ($startDate && $startDate->format('m') == '01') {
                                                         $remainingSLCL = 1 - $totalLeaveDays;
                                                     }
 
+                                                    // Calculate remaining leaves for display or other logic
                                                     $remainingLeaves = $leaveEntitlement - $totalLeaveDays;
                                                 @endphp
+
+                               
+
 
                                                 <tr style="text-align: center;">
                                                     <td>{{ $index + 1 }}</td>
