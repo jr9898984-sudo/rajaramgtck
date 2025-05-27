@@ -2,57 +2,38 @@
     use Carbon\Carbon;
 
     $currentYear = Carbon::now()->year;
-    $reportYear = $year ?? $currentYear; // use passed year or current year
+    $currentMonth = Carbon::now()->month;
+    $reportYear = $year ?? $currentYear;
 
     $q1 = $detailsData['quarterly_totals']['q1'] ?? [];
     $q2 = $detailsData['quarterly_totals']['q2'] ?? [];
     $q3 = $detailsData['quarterly_totals']['q3'] ?? [];
     $q4 = $detailsData['quarterly_totals']['q4'] ?? [];
 
-    $totalKeys = [
-        'total_basic', 'total_OT', 'total_DA_VDA', 'total_bonus', 'total_gratuity',
-        'total_unpaid_accumulations', 'total_standard_order', 'total_deduction_wages', 'total_LWF'
+    $quarterMonthLimits = ['march' => 3, 'june' => 6, 'september' => 9, 'december' => 12];
+
+    $unpaidTypes = [
+        'i'   => ['label' => 'Basic Wages', 'key' => 'total_basic'],
+        'ii'  => ['label' => 'Overtime', 'key' => 'total_OT'],
+        'iii' => ['label' => 'Dearness Allowance & Other Allowances', 'key' => 'total_DA_VDA'],
+        'iv'  => ['label' => 'Bonus', 'key' => 'total_bonus'],
+        'v'   => ['label' => 'Gratuity', 'key' => 'total_gratuity'],
+        'vi'  => ['label' => 'Unpaid Accumulations', 'key' => 'total_unpaid_accumulations'],
+        'vii' => ['label' => 'Standing Orders Benefits', 'key' => 'total_standard_order'],
+        'viii'=> ['label' => 'Deductions from wages', 'key' => 'total_deduction_wages'],
     ];
 
-    $totals = ['march' => 0, 'june' => 0, 'september' => 0, 'december' => 0];
-
-    foreach ($totalKeys as $key) {
-        $totals['march'] += $q1["Quarter_ending_march_{$key}"] ?? 0;
-        $totals['june'] += $q2["Quarter_ending_june_{$key}"] ?? 0;
-        $totals['september'] += $q3["Quarter_ending_september_{$key}"] ?? 0;
-        $totals['december'] += $q4["Quarter_ending_december_{$key}"] ?? 0;
-    }
-
-    // Function to get formatted value or "NIL"/"-" depending on year & data presence
-    function getVal($quarterData, $key, $currentYear, $reportYear) {
-        $val = $quarterData[$key] ?? 0;
-
-        // Check if any value in quarterData > 0 to indicate data presence
-        $dataPresent = false;
-        foreach ($quarterData as $v) {
-            if ($v > 0) {
-                $dataPresent = true;
-                break;
-            }
+    function formatQuarterValue($value, $isFutureQuarter) {
+        if (is_null($value) || $value === '') {
+            return $isFutureQuarter ? '-' : 'NIL';
         }
-
-        if ($val > 0) {
-            return number_format($val, 2);
+        if ($value > 0) {
+            return number_format($value, 2);
         }
-
-        if ($currentYear == $reportYear) {
-            return $dataPresent ? 'NIL' : '-';
+        if ($value === 0) {
+            return $isFutureQuarter ? '-' : 'NIL';
         }
-
-        return 'NIL';
-    }
-
-    // Function to format total row values
-    function formatTotal($val, $currentYear, $reportYear) {
-        if ($val > 0) {
-            return number_format($val, 2);
-        }
-        return ($currentYear == $reportYear) ? '-' : 'NIL';
+        return 'NIL'; // fallback
     }
 @endphp
 
@@ -63,34 +44,27 @@
                 <div class="col-sm-12">
                     <div class="card">
                         <div class="card-body">
+
                             <style>
-                                table, th, td {
-                                    border: 1px solid black;
-                                    border-collapse: collapse;
-                                }
-                                th, td {
-                                    padding: 5px;
-                                    text-align: center;
-                                }
-                                td.left-align, th.left-align {
-                                    text-align: left;
-                                }
+                                table, th, td { border: 1px solid black; border-collapse: collapse; }
+                                th, td { padding: 5px; text-align: center; }
+                                td.left-align, th.left-align { text-align: left; }
                             </style>
 
                             <div class="table-responsive">
                                 <table style="width: 100%; font-size: 12px;">
                                     <thead>
                                         <tr>
-                                            <th colspan="6" style="text-align: center; font-weight: bold; font-size: 18px; line-height: 1.5;">
-                                                FORM " C "<br>
+                                            <th colspan="6" style="text-align: center; font-weight: bold; font-size: 18px;">
+                                                FORM "C"<br>
                                                 (See rule 29)<br>
                                                 Register of fines and unpaid accumulations for the year {{ $reportYear }}<br>
                                                 <span style="font-size: 14px;">Tamilnadu Labour Welfare Fund Act, 1972 and Rules, 1973</span>
                                             </th>
                                         </tr>
                                         <tr>
-                                            <th colspan="3" class="left-align">Name and Address of the establishment</th>
-                                            <td colspan="3" class="left-align">
+                                            <th colspan="2" class="left-align">Name and Address of the establishment</th>
+                                            <td colspan="4" class="left-align">
                                                 {{ $detailsData['company_name'] ?? 'NIL' }},<br>
                                                 {{ $detailsData['branch_address'] ?? 'NIL' }}, {{ $detailsData['location_code'] ?? 'NIL' }}<br>
                                                 {{ $detailsData['state_name'] ?? 'NIL' }}
@@ -106,104 +80,72 @@
                                         </tr>
                                     </thead>
                                     <tbody>
+
+                                        {{-- Row 1: Total realisations under fines --}}
                                         <tr>
                                             <td>1</td>
-                                            <td class="left-align" style="font-weight: bold;">Total realisations under fines:</td>
-                                            <td>{{ getVal($q1, 'Quarter_ending_march_total_LWF', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q2, 'Quarter_ending_june_total_LWF', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q3, 'Quarter_ending_september_total_LWF', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q4, 'Quarter_ending_december_total_LWF', $currentYear, $reportYear) }}</td>
+                                            <td class="left-align"><strong>Total realisations under fines:</strong></td>
+                                            @foreach (['march', 'june', 'september', 'december'] as $month)
+                                                @php
+                                                    $quarterMonthLimit = $quarterMonthLimits[$month];
+                                                    $isFutureQuarter = $currentYear == $reportYear && $quarterMonthLimit > $currentMonth;
+                                                    $qIndex = array_search($month, array_keys($quarterMonthLimits)) + 1;
+                                                    $q = ${'q' . $qIndex};
+                                                    $value = $q["Quarter_ending_{$month}_total_LWF"] ?? null;
+                                                @endphp
+                                                <td>{{ formatQuarterValue($value, $isFutureQuarter) }}</td>
+                                            @endforeach
                                         </tr>
 
+                                        {{-- Row 2 Heading --}}
                                         <tr>
                                             <td>2</td>
-                                            <td class="left-align" colspan="5" style="font-weight: bold;">Total amount being unpaid accumulations of</td>
+                                            <td class="left-align" colspan="5"><strong>Total amount being unpaid accumulations of</strong></td>
                                         </tr>
 
-                                        <tr>
-                                            <td>i</td>
-                                            <td class="left-align">Basic Wages</td>
-                                            <td>{{ getVal($q1, 'Quarter_ending_march_total_basic', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q2, 'Quarter_ending_june_total_basic', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q3, 'Quarter_ending_september_total_basic', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q4, 'Quarter_ending_december_total_basic', $currentYear, $reportYear) }}</td>
-                                        </tr>
+                                        {{-- Row 2 Details --}}
+                                        @foreach ($unpaidTypes as $sl => $type)
+                                            <tr>
+                                                <td>{{ $sl }}</td>
+                                                <td class="left-align">{{ $type['label'] }}</td>
+                                                @foreach (['march', 'june', 'september', 'december'] as $month)
+                                                    @php
+                                                        $qIndex = array_search($month, array_keys($quarterMonthLimits)) + 1;
+                                                        $q = ${'q' . $qIndex};
+                                                        $quarterMonthLimit = $quarterMonthLimits[$month];
+                                                        $isFutureQuarter = $currentYear == $reportYear && $quarterMonthLimit > $currentMonth;
+                                                        $valueKey = "Quarter_ending_{$month}_{$type['key']}";
+                                                        $value = $q[$valueKey] ?? null;
+                                                    @endphp
+                                                    <td>{{ formatQuarterValue($value, $isFutureQuarter) }}</td>
+                                                @endforeach
+                                            </tr>
+                                        @endforeach
 
-                                        <tr>
-                                            <td>ii</td>
-                                            <td class="left-align">Overtime</td>
-                                            <td>{{ getVal($q1, 'Quarter_ending_march_total_OT', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q2, 'Quarter_ending_june_total_OT', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q3, 'Quarter_ending_september_total_OT', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q4, 'Quarter_ending_december_total_OT', $currentYear, $reportYear) }}</td>
-                                        </tr>
-
-                                        <tr>
-                                            <td>iii</td>
-                                            <td class="left-align">Dearness Allowance & Other Allowances</td>
-                                            <td>{{ getVal($q1, 'Quarter_ending_march_total_DA_VDA', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q2, 'Quarter_ending_june_total_DA_VDA', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q3, 'Quarter_ending_september_total_DA_VDA', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q4, 'Quarter_ending_december_total_DA_VDA', $currentYear, $reportYear) }}</td>
-                                        </tr>
-
-                                        <tr>
-                                            <td>iv</td>
-                                            <td class="left-align">Bonus</td>
-                                            <td>{{ getVal($q1, 'Quarter_ending_march_total_bonus', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q2, 'Quarter_ending_june_total_bonus', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q3, 'Quarter_ending_september_total_bonus', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q4, 'Quarter_ending_december_total_bonus', $currentYear, $reportYear) }}</td>
-                                        </tr>
-
-                                        <tr>
-                                            <td>v</td>
-                                            <td class="left-align">Gratuity</td>
-                                            <td>{{ getVal($q1, 'Quarter_ending_march_total_gratuity', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q2, 'Quarter_ending_june_total_gratuity', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q3, 'Quarter_ending_september_total_gratuity', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q4, 'Quarter_ending_december_total_gratuity', $currentYear, $reportYear) }}</td>
-                                        </tr>
-
-                                        <tr>
-                                            <td>vi</td>
-                                            <td class="left-align">Unpaid Accumulations</td>
-                                            <td>{{ getVal($q1, 'Quarter_ending_march_total_unpaid_accumulations', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q2, 'Quarter_ending_june_total_unpaid_accumulations', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q3, 'Quarter_ending_september_total_unpaid_accumulations', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q4, 'Quarter_ending_december_total_unpaid_accumulations', $currentYear, $reportYear) }}</td>
-                                        </tr>
-
-                                        <tr>
-                                            <td>vii</td>
-                                            <td class="left-align">Standing Orders Benefits</td>
-                                            <td>{{ getVal($q1, 'Quarter_ending_march_total_standard_order', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q2, 'Quarter_ending_june_total_standard_order', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q3, 'Quarter_ending_september_total_standard_order', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q4, 'Quarter_ending_december_total_standard_order', $currentYear, $reportYear) }}</td>
-                                        </tr>
-
-                                        <tr>
-                                            <td>viii</td>
-                                            <td class="left-align">Deductions from wages</td>
-                                            <td>{{ getVal($q1, 'Quarter_ending_march_total_deduction_wages', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q2, 'Quarter_ending_june_total_deduction_wages', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q3, 'Quarter_ending_september_total_deduction_wages', $currentYear, $reportYear) }}</td>
-                                            <td>{{ getVal($q4, 'Quarter_ending_december_total_deduction_wages', $currentYear, $reportYear) }}</td>
-                                        </tr>
-
+                                        {{-- Final Row: Total of (1) + (2) --}}
                                         <tr style="font-weight: bold;">
-                                            <td colspan="2" class="center-align">Total Amount</td>
-                                            <td>{{ formatTotal($totals['march'], $currentYear, $reportYear) }}</td>
-                                            <td>{{ formatTotal($totals['june'], $currentYear, $reportYear) }}</td>
-                                            <td>{{ formatTotal($totals['september'], $currentYear, $reportYear) }}</td>
-                                            <td>{{ formatTotal($totals['december'], $currentYear, $reportYear) }}</td>
+                                            <td colspan="2">Total Of (1) And (2)</td>
+                                            @foreach (['march', 'june', 'september', 'december'] as $month)
+                                                @php
+                                                    $qIndex = array_search($month, array_keys($quarterMonthLimits)) + 1;
+                                                    $q = ${'q' . $qIndex};
+                                                    $quarterMonthLimit = $quarterMonthLimits[$month];
+                                                    $isFutureQuarter = $currentYear == $reportYear && $quarterMonthLimit > $currentMonth;
+
+                                                    $total = 0;
+                                                    foreach ($unpaidTypes as $type) {
+                                                        $key = "Quarter_ending_{$month}_{$type['key']}";
+                                                        $total += $q[$key] ?? 0;
+                                                    }
+                                                    $total += $q["Quarter_ending_{$month}_total_LWF"] ?? 0;
+                                                @endphp
+                                                <td>{{ formatQuarterValue($total, $isFutureQuarter) }}</td>
+                                            @endforeach
                                         </tr>
+
                                     </tbody>
                                 </table>
                             </div>
-
-                        
 
                         </div> <!-- card-body -->
                     </div> <!-- card -->

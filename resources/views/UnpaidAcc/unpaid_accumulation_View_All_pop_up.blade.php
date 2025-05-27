@@ -9,16 +9,15 @@
             </div>
             <div class="modal-body">
                 <table class="table table-bordered">
-                    
                     <tbody id="employeeInfo">
-                        <!-- Employee ID and Branch Name will be populated here -->
+                        <!-- Branch and Employee ID -->
                     </tbody>
                 </table>
 
                 <table class="table table-bordered">
-                    
+              
                     <tbody id="detailsTable">
-                        <!-- Dynamically populated -->
+                        <!-- Dynamic Details -->
                     </tbody>
                 </table>
 
