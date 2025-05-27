@@ -258,6 +258,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/pay-register', [PayRegisterController::class, 'showPayRegForm'])->name('pay-register-list');
     Route::get('/monthly-pay-register', [PayRegisterController::class, 'showmonthlyPayRegForm'])->name('file-display_view');
 
+    Route::get('/unpaid-view-all-employee', [UnpaidAccumulationController::class, 'showunpaidForm'])->name('unpaid-accumulations-list');
 
     Route::post('/pay-register-store', [PayRegisterController::class, 'storeHolidays'])->name('storePayRegister');
 
@@ -265,7 +266,11 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-attendancereg-sample', [FileUploadController::class, 'downloadAttendanceregSample']);
 
     Route::get('/salary/edit', [PayRegisterController::class, 'edit'])->name('salary.edit');
+        Route::get('unpaid_accumulation_edit', [UnpaidAccumulationController::class, 'edit'])->name('unpaid_accumulation.edit');
+
     Route::put('/salary/update', [PayRegisterController::class, 'update'])->name('salary.update');
+    Route::put('unpaid_accmulation_update', [UnpaidAccumulationController::class, 'update'])->name('unpaid.update');
+
 
     Route::get('/salary', [PayRegisterController::class, 'showPayRegForm'])->name('salary.showPayRegForm');
 

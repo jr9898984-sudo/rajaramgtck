@@ -53,7 +53,7 @@
                                         Upload File
                                     </button>
                                 </div>
-                                <form action="{{ url('monthly-pay-register') }}" method="GET">
+                                <form action="{{ url('unpaid-accumulations') }}" method="GET">
                                    @include('states.state_wise_format')
                                 </form>
                                 </div>                          
@@ -69,7 +69,7 @@
                                             <th>Group Name</th>
                                             <th>Entity Name</th>
                                             <th>Branch Name</th>
-                                            <th>Payroll Month</th> <!-- Make this column clickable -->
+                                            <th> Month</th> <!-- Make this column clickable -->
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -81,7 +81,7 @@
                                                     <td>{{ $item->entity_name }}</td>
                                                     <td>{{ $item->branch_name }}</td>
                                                     <td>
-                                                    <a href="{{ route('pay-register-list', ['branch_entity_id' => $item->branch_entity_id, 'month' => \Carbon\Carbon::parse($item->pay_month)->format('Y-m')]) }}">
+                                                    <a href="{{ route('unpaid-accumulations-list', ['branch_entity_id' => $item->branch_entity_id, 'month' => \Carbon\Carbon::parse($item->pay_month)->format('Y-m')]) }}">
                                                         {{ \Carbon\Carbon::parse($item->pay_month)->format('M-Y') }}
                                                     </a>
 
@@ -90,7 +90,7 @@
                                             @endforeach
                                         @else
                                             <tr>
-                                                <td colspan="5">No Upaid Accumulations records found.</td>
+                                                <td colspan="5" style = "text-align:center">No Upaid Accumulations records found.</td>
                                             </tr>
                                         @endif
                                     </tbody>                               

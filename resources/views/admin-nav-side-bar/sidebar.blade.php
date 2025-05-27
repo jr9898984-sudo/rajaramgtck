@@ -143,6 +143,11 @@
                         <div class="sb-nav-link-icon"><i class="fas fa-money-bill-wave"></i></div>
                         Pay Register
                     </a>
+                      <a class="nav-link {{ Request::is('unpaid-accumulations') ? 'active' : '' }}"
+                        href="{{ url('/unpaid-accumulations') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-money-bill-wave"></i></div>
+                        Unpaid Accumulations
+                    </a>
                     <a class="nav-link {{ Request::is('child-labour') ? 'active' : '' }}"
                         href="{{ url('/child-labour') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-child"></i></div>
@@ -268,6 +273,8 @@
                      <div class="sb-nav-link-icon"><i class="fas fa-car-crash"></i></div>
                         Accident Register
                     </a>
+
+                   
                 </div>
             </div>
             <div class="sb-sidenav-footer">
