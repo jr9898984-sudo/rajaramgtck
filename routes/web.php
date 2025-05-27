@@ -286,6 +286,8 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
     Route::get('/getEmployeeDetails/{payRegId}', [PayRegisterController::class, 'getEmployeeDetails']);
+    Route::get('/getunpaidEmployeeDetails/{unpaid_accumulation_id}', [UnpaidAccumulationController::class, 'getunpaidEmployeeDetails']);
+
 
     Route::get('/download-payReg-sample', [PayRegisterController::class, 'downloadSamplePayreg'])->name('downloadSamplePayreg');
 

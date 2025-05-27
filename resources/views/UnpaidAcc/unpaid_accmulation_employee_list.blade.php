@@ -147,33 +147,48 @@
         }
     });
 </script>
-
-
 <script>
 $(document).ready(function () {
-    $(document).on('click', '#ViewAllButton', function () {
-        const payRegId = $(this).data('unpaid_accumulation_id');
+    function formatKey(key) {
+        return key
+            .replace(/^UNPAID_ACCUMULATION_/, 'UA ')
+            .replace(/_/g, ' ')
+            .replace(/&/g, 'and')
+            .toUpperCase();
+    }
 
-        $.get(`/getEmployeeDetails/${payRegId}`, function (response) {
+    function formatDate(dateString) {
+        if (!dateString) return '';
+        const options = { day: '2-digit', month: 'short', year: 'numeric' };
+        const date = new Date(dateString);
+        if (isNaN(date)) return dateString;  // fallback if invalid date
+        return date.toLocaleDateString('en-US', options);
+    }
+
+    $(document).on('click', '#ViewAllButton', function () {
+        const unpaid_accumulation_id = $(this).data('unpaid_accumulation_id');
+
+        $.get(`/getunpaidEmployeeDetails/${unpaid_accumulation_id}`, function (response) {
             $('#viewAllModalLabel').html(
                 `<strong>${response.branch_name}</strong> - Employee ID: <strong>${response.employee_id}</strong>`
             );
 
             $('#detailsTable').empty();
 
-            const skip = [
-                'id', 'unpaid_accumulation_id', 'branch_entity_id',
-                'employee_id', 'branch_name',
-                'is_active', 'created_at', 'updated_at'
-            ];
-            const data = Object.entries(response).filter(([key]) => !skip.includes(key));
+            const unpaidDetails = typeof response.unpaid_emp_details === 'string'
+                ? JSON.parse(response.unpaid_emp_details)
+                : response.unpaid_emp_details;
 
-            for (let i = 0; i < data.length; i += 3) {
+            const skipKeys = ['BRANCH_CODE', 'EMPLOYEE_ID', 'emp_company_job_id'];
+
+            const entries = Object.entries(unpaidDetails).filter(([key]) => !skipKeys.includes(key));
+
+            for (let i = 0; i < entries.length; i += 3) {
                 $('#detailsTable').append(`
                     <tr>
-                        <td>${data[i] ? `${data[i][0].replace(/_/g, ' ')}: <strong>${data[i][1]}</strong>` : ''}</td>
-                        <td>${data[i + 1] ? `${data[i + 1][0].replace(/_/g, ' ')}: <strong>${data[i + 1][1]}</strong>` : ''}</td>
-                        <td>${data[i + 2] ? `${data[i + 2][0].replace(/_/g, ' ')}: <strong>${data[i + 2][1]}</strong>` : ''}</td>
+                        <td><strong>${formatKey(entries[i][0])}</strong>: ${entries[i][0] === 'UNPAID_ACCUMULATION_DUE_DATE' ? formatDate(entries[i][1]) : entries[i][1]}</td>
+                        <td><strong>${entries[i + 1] ? formatKey(entries[i + 1][0]) : ''}</strong>: ${entries[i + 1] ? (entries[i + 1][0] === 'UNPAID_ACCUMULATION_DUE_DATE' ? formatDate(entries[i + 1][1]) : entries[i + 1][1]) : ''}</td>
+                        <td><strong>${entries[i + 2] ? formatKey(entries[i + 2][0]) : ''}</strong>: ${entries[i + 2] ? (entries[i + 2][0] === 'UNPAID_ACCUMULATION_DUE_DATE' ? formatDate(entries[i + 2][1]) : entries[i + 2][1]) : ''}</td>
                     </tr>
                 `);
             }
@@ -183,3 +198,4 @@ $(document).ready(function () {
     });
 });
 </script>
+

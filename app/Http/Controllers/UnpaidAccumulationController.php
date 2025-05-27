@@ -28,6 +28,7 @@ class UnpaidAccumulationController extends Controller
 {
     public function index(Request $request)
     {
+        
         // Modal view files (for popups)
         $data['modelPopFiles'] = [
             'UnpaidAcc.unpaid_accumulation_UploadFile_pop_up',
@@ -38,7 +39,7 @@ class UnpaidAccumulationController extends Controller
         $data['StatesData'] = app(CompanyHierarchyController::class)->getStateWiseCompanyHierarchy();
 
         // Main query to fetch unpaid accumulation data
-        $query = DB::table('unpaid_accumulations as ua')
+         $query = DB::table('unpaid_accumulations as ua')
             ->join('company_branch as eb', 'ua.branch_entity_id', '=', 'eb.branch_entity_id')
             ->join('company_entity as ce', 'eb.company_entity_id', '=', 'ce.company_entity_id')
             ->join('company as c', 'ce.company_id', '=', 'c.company_id')
@@ -46,25 +47,20 @@ class UnpaidAccumulationController extends Controller
                 DB::raw("DATE_FORMAT(ua.unpaid_monthly_start_date, '%Y-%m') as pay_month"),
                 'eb.branch_entity_id',
                 'eb.branch_name',
-                'ua.unpaid_monthly_start_date',
-                'ua.unpaid_monthly_end_date',
                 'c.company_name',
                 'ce.entity_name',
-                DB::raw("COUNT(DISTINCT ua.unpaid_accumulation_id) as total_unpaid_records")
+                DB::raw("COUNT(DISTINCT ua.employee_id) as total_unpaid_employees")
             )
             ->groupBy(
                 'pay_month',
                 'eb.branch_entity_id',
                 'eb.branch_name',
-                'ua.unpaid_monthly_start_date',
-                'ua.unpaid_monthly_end_date',
                 'c.company_name',
                 'ce.entity_name'
             )
             ->orderBy('pay_month', 'asc')
             ->orderBy('eb.branch_name', 'asc');
 
-        // Filters
         if ($request->filled('state')) {
             $query->where('eb.branch_state_id', $request->state);
         }
@@ -75,10 +71,10 @@ class UnpaidAccumulationController extends Controller
 
         $data['Unapaid_data'] = $query->get();
 
+
         // Load supporting data
         $data['companies'] = app(CompanyHierarchyController::class)->getCompanyHierarchy();
         $data['statesandcitiesandzones'] = app(GeographicEntityController::class)->geographicEntities();
-
         // dd($data);
         // Return to main admin view with unpaid_accumulation list page
         $data['page'] = "UnpaidAcc.unpaid_accumulation_list";
@@ -191,7 +187,7 @@ class UnpaidAccumulationController extends Controller
             unset($subArray); // break reference
 
             // Step 4: Now combine headers and rows; slice $sheet1 to match header count if necessary
-     $formattedData = array_map(function($row) use ($uploadedHeaders) {
+             $formattedData = array_map(function($row) use ($uploadedHeaders) {
                 // Trim to match headers
                 $row = array_slice($row, 0, count($uploadedHeaders));
                 $assoc = array_combine($uploadedHeaders, $row);
@@ -430,59 +426,81 @@ class UnpaidAccumulationController extends Controller
         }
 
 
-public function update(Request $request)
-{
-    // ✅ Step 1: Validate
-    $validated = $request->validate([
-        'unpaid_accumulation_id' => 'required|exists:unpaid_accumulations,unpaid_accumulation_id',
-        'emp_details' => 'required|array',
-    ]);
+        public function getunpaidEmployeeDetails($unpaid_accumulation_id)
+        {
+           $unpaid = DB::table('unpaid_accumulations as ua')
+                ->join('emp_company_table as ec', 'ua.employee_id', '=', 'ec.emp_comapny_job_id') // <-- fix typo if needed
+                ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
+                ->where('ua.unpaid_accumulation_id', 1)
+                ->where('ua.is_active', 1)
+                ->select(
+                    'ua.*',
+                    'ec.employee_id',
+                    'eb.branch_name'
+                )
+                ->first();
 
-    $empData = $validated['emp_details'];
-    $unpaid_accumulation_id = $validated['unpaid_accumulation_id'];
+            if ($unpaid) {
+                return response()->json($unpaid);
+            } else {
+                return response()->json(['error' => 'Employee details not found.'], 404);
+            }
+        }
 
-    // ✅ Step 2: Fetch existing record
-    $unpaid = UnpaidAccumulation::find($unpaid_accumulation_id);
 
-    if (!$unpaid) {
-        return back()->with('error', "Unpaid record not found for ID: $unpaid_accumulation_id");
+    public function update(Request $request)
+    {
+        // ✅ Step 1: Validate
+        $validated = $request->validate([
+            'unpaid_accumulation_id' => 'required|exists:unpaid_accumulations,unpaid_accumulation_id',
+            'emp_details' => 'required|array',
+        ]);
+
+        $empData = $validated['emp_details'];
+        $unpaid_accumulation_id = $validated['unpaid_accumulation_id'];
+
+        // ✅ Step 2: Fetch existing record
+        $unpaid = UnpaidAccumulation::find($unpaid_accumulation_id);
+
+        if (!$unpaid) {
+            return back()->with('error', "Unpaid record not found for ID: $unpaid_accumulation_id");
+        }
+
+        // ✅ Step 3: Fields that should NOT be updated directly
+        $readOnlyFields = ['employee_id', 'BRANCH_CODE', 'emp_comapny_job_id'];
+        foreach ($readOnlyFields as $field) {
+            unset($empData[$field]);
+        }
+
+        // ✅ Step 4: Separate normal DB fields and JSON fields
+        $fillableFields = (new UnpaidAccumulation())->getFillable();
+        $normalFields = Arr::only($empData, $fillableFields);
+        $normalFields['updated_at'] = now(); // ⏱️ Force update timestamp
+
+        $jsonFields = Arr::except($empData, array_keys($normalFields)); // rest go into JSON
+        // ✅ Step 5: Update normal columns
+        if (!empty($normalFields)) {
+            $unpaid->fill($normalFields);
+        }
+
+        // ✅ Step 6: Update JSON column
+        $existingJson = json_decode($unpaid->unpaid_emp_details ?? '{}', true);
+        $updatedJson = array_merge($existingJson, $jsonFields);
+        $unpaid->unpaid_emp_details = json_encode($updatedJson);
+
+        // ✅ Step 7: Save everything
+        $unpaid->save();
+
+        return redirect()->route('unpaid-accumulations-list')
+            ->with('success', 'Unpaid accumulation details updated successfully!');
     }
 
-    // ✅ Step 3: Fields that should NOT be updated directly
-    $readOnlyFields = ['employee_id', 'BRANCH_CODE', 'emp_comapny_job_id'];
-    foreach ($readOnlyFields as $field) {
-        unset($empData[$field]);
+            
+            
+    public function downloadSampleUnpaidAcc()
+    {
+        return Excel::download(new UnpaidAccumulationsExport, 'sample_unpaid_acc_format.xlsx');
     }
-
-    // ✅ Step 4: Separate normal DB fields and JSON fields
-    $fillableFields = (new UnpaidAccumulation())->getFillable();
-    $normalFields = Arr::only($empData, $fillableFields);
-    $normalFields['updated_at'] = now(); // ⏱️ Force update timestamp
-
-    $jsonFields = Arr::except($empData, array_keys($normalFields)); // rest go into JSON
-    // ✅ Step 5: Update normal columns
-    if (!empty($normalFields)) {
-        $unpaid->fill($normalFields);
-    }
-
-    // ✅ Step 6: Update JSON column
-    $existingJson = json_decode($unpaid->unpaid_emp_details ?? '{}', true);
-    $updatedJson = array_merge($existingJson, $jsonFields);
-    $unpaid->unpaid_emp_details = json_encode($updatedJson);
-
-    // ✅ Step 7: Save everything
-    $unpaid->save();
-
-    return redirect()->route('unpaid-accumulations-list')
-        ->with('success', 'Unpaid accumulation details updated successfully!');
-}
-
-        
-    
-   public function downloadSampleUnpaidAcc()
-{
-    return Excel::download(new UnpaidAccumulationsExport, 'sample_unpaid_acc_format.xlsx');
-}
 
 
 
