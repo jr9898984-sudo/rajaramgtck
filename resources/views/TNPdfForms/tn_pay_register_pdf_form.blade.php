@@ -80,23 +80,23 @@
 
                                                 <td style="border: 1px solid black; text-align: center;" colspan="4">
                                                     @if (isset($details) && isset($details[0]))
+                                                        {{ isset($malecount) ? $malecount : 'Nil' }}
+                                                    @else
+                                                        Nil
+                                                    @endif
+                                                </td>
+
+                                                <td style="border: 1px solid black; text-align: center;" colspan="4">
+                                                    @if (isset($details) && isset($details[0]))
+                                                        {{ isset($femalecount) ? $femalecount: 'Nil' }}
+                                                    @else
+                                                        Nil
+                                                    @endif
+                                                </td>
+
+                                                <td style="border: 1px solid black; text-align: center;" colspan="4">
+                                                    @if (isset($details) && isset($details[0]))
                                                         {{ isset($details[0]['male_over_14']) ? $details[0]['male_over_14'] : 'Nil' }}
-                                                    @else
-                                                        Nil
-                                                    @endif
-                                                </td>
-
-                                                <td style="border: 1px solid black; text-align: center;" colspan="4">
-                                                    @if (isset($details) && isset($details[0]))
-                                                        {{ isset($details[0]['female_over_14']) ? $details[0]['female_over_14'] : 'Nil' }}
-                                                    @else
-                                                        Nil
-                                                    @endif
-                                                </td>
-
-                                                <td style="border: 1px solid black; text-align: center;" colspan="4">
-                                                    @if (isset($details) && isset($details[0]))
-                                                        {{ isset($details[0]['young_male']) ? $details[0]['young_male'] : 'Nil' }}
                                                     @else
                                                         Nil
                                                     @endif
@@ -104,7 +104,7 @@
 
                                                 <td style="border: 1px solid black; text-align: center;" colspan="7">
                                                     @if (isset($details) && isset($details[0]))
-                                                        {{ isset($details[0]['young_female']) ? $details[0]['young_female'] : 'Nil' }}
+                                                        {{ isset($details[0]['female_over_14']) ? $details[0]['female_over_14'] : 'Nil' }}
                                                     @else
                                                         Nil
                                                     @endif

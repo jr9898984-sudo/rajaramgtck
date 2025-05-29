@@ -45,9 +45,33 @@ class EmployeeStatus extends Model
         return $this->belongsTo(BranchEntity::class, 'branch_entity_id')->select('branch_entity_id', 'branch_name','branch_prefix');
     }
 
-    // Active scope
-    public function scopeActive($query)
-    {
-        return $query->where('is_active', 1);  // Only fetch records where 'is_active' is 1 (active)
-    }
+
+        public function scopeActive($query)
+        {
+            return $query->where('is_active', 1);
+        }
+
+
+        public static function findActiveStatus(array $data)
+        {
+            $query = self::query();
+
+            if (!empty($data['branch_entity_id'])) {
+                $query->where('branch_entity_id', $data['branch_entity_id']);
+            }
+
+            if (!empty($data['employee_id'])) {
+                $query->where('employee_id', $data['employee_id']);
+            }
+
+            if (!empty($data['employee_status_date'])) {
+                $query->whereDate('employee_status_date', $data['employee_status_date']);
+            }
+
+            $query->where('is_active', 1);
+
+            return $query->first(); // or ->get() if needed
+        }
+
+
 }
