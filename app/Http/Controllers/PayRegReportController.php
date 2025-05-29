@@ -138,7 +138,6 @@ class PayRegReportController extends Controller
         // Step 6 & 7: Export employees with checkedstatus == 1 (already have payReg) and handle unmatched records
        //  $employeesWithAttendance = collect($payCheck['data'])->where('checkedstatus', 1);
         $filteredResults = array_filter($comparisonResults, fn($r) => in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound', 'MissingEmployee']));
-        // dd( $filteredResults);
         // $employeesWithAttendance->isNotEmpty() || 
         if (!empty($filteredResults)) {
             // Prepare export data
@@ -281,76 +280,82 @@ class PayRegReportController extends Controller
             return $employees;
         }
 
-
         private function compareEmployees(array $uploadedData, $employees)
         {
             $comparisonResults = [];
             $processedEmployeeIds = [];
-        
+
+            // Remove completely empty rows
             $uploadedData = array_filter($uploadedData, function ($row) {
-                // Remove rows where all values are null or empty
                 return array_filter($row, fn($value) => !is_null($value) && $value !== '') !== [];
             });
 
             foreach ($uploadedData as $row) {
                 // Convert keys to uppercase
                 $row = array_change_key_case($row, CASE_UPPER);
-        
+
                 // ✅ Skip completely empty rows
                 if (collect($row)->filter(fn($v) => trim((string)$v) !== '')->isEmpty()) {
                     continue;
                 }
-        
+
                 // Clean and normalize EMPLOYEE_ID
                 $employeeIdRaw = $row['EMPLOYEE_ID'] ?? '';
                 $employeeId = trim(preg_replace('/\s+/', ' ', $employeeIdRaw));
-        
+
                 // If EMPLOYEE_ID is missing after cleanup
                 if ($employeeId === '') {
                     $comparisonResults[] = array_merge($row, ['status' => 'MissingEmployeeID']);
                     continue;
                 }
-        
-                // Format DATE_OF_PAYMENT
-              $dateFields = [
-                'DATE_OF_PAYMENT',
-                'SAL_ADV_DATE',
-                    // Add more date fields here if needed
+
+                // ✅ Format date fields including Excel numeric dates
+                $dateFields = [
+                    'DATE_OF_PAYMENT',
+                    'SAL_ADV_DATE',
+                    // Add more if needed
                 ];
 
-            foreach ($dateFields as $field) {
-                if (!empty($row[$field])) {
-                    try {
-                        $dateString = trim($row[$field]);
+                foreach ($dateFields as $field) {
+                    if (!empty($row[$field])) {
+                        try {
+                            $rawValue = trim($row[$field]);
 
-                        // Try parsing with common date formats
-                        $formats = ['d-m-Y', 'd/m/Y', 'Y-m-d'];
-                        $date = null;
+                            // Check for numeric Excel serial date
+                            if (is_numeric($rawValue)) {
+                                $row[$field] = Carbon::createFromDate(1900, 1, 1)
+                                    ->addDays($rawValue - 2) // Excel offset correction
+                                    ->format('Y-m-d');
+                            } else {
+                                // Try parsing common string formats
+                                $formats = ['d-m-Y', 'd/m/Y', 'Y-m-d'];
+                                $parsed = null;
 
-                        foreach ($formats as $format) {
-                            try {
-                                $date = Carbon::createFromFormat($format, $dateString);
-                                break;
-                            } catch (\Exception $e) {
-                                continue;
+                                foreach ($formats as $format) {
+                                    try {
+                                        $parsed = Carbon::createFromFormat($format, $rawValue);
+                                        break;
+                                    } catch (\Exception $e) {
+                                        continue;
+                                    }
+                                }
+
+                                $row[$field] = $parsed ? $parsed->format('Y-m-d') : null;
                             }
+                        } catch (\Exception $e) {
+                            $row[$field] = null;
                         }
-
-                        $row[$field] = $date ? $date->format('Y-m-d') : null;
-                    } catch (\Exception $e) {
-                        $row[$field] = null;
                     }
                 }
-            }
-        
+
                 // Handle duplicates
                 if (in_array($employeeId, $processedEmployeeIds)) {
                     $comparisonResults[] = array_merge($row, ['status' => 'DuplicateEmployeeFound']);
                     continue;
                 }
-        
+
                 $processedEmployeeIds[] = $employeeId;
-        
+
                 // Check if employee exists
                 $employee = $employees->firstWhere('employee_id', $employeeId);
                 if ($employee) {
@@ -365,10 +370,9 @@ class PayRegReportController extends Controller
                     $comparisonResults[] = array_merge($row, ['status' => 'EmployeeNotFound']);
                 }
             }
-        
+
             return ['error' => false, 'data' => $comparisonResults];
         }
-        
     
     private function isPayregUploadAllowed(array $formattedData, $employees, $matchedResults)
     {

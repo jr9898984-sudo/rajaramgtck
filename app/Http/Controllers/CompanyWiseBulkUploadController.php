@@ -12,6 +12,8 @@ use App\Models\AttendanceRegister;
 use App\Models\PayRegister;
 use App\Helpers\S3UploadHelper;
 use App\Models\CompanyWiseBulkUpload;
+use App\Jobs\ProcessStateFormsJob;
+
 
 
 class CompanyWiseBulkUploadController extends Controller
@@ -1696,88 +1698,114 @@ class CompanyWiseBulkUploadController extends Controller
         }
     }
 
+        public function stores3anddatbase(Request $request)
+        {
+            $validated = $request->validate([
+                'company_id' => 'required|integer',
+                'company_entity_id' => 'required|integer',
+                'branch_entity_id' => 'required|integer',
+                'state_id' => 'required|integer',
+                'month' => 'required|digits:2',
+                'year' => 'required|digits:4',
+            ]);
 
-
-
-    public function stores3anddatbase(Request $request)
-    {
-        // Validate input
-        $validated = $request->validate([
-            'company_id' => 'required|integer',
-            'company_entity_id' => 'required|integer',
-            'branch_entity_id' => 'required|integer',
-            'state_id' => 'required|integer',
-            'month' => 'required|digits:2',
-            'year' => 'required|digits:4',
-        ]);
-
-        // Extract validated data
-        $companyId = $validated['company_id'];
-        $entityId = $validated['company_entity_id'];
-        $branchId = $validated['branch_entity_id'];
-        $stateId = $validated['state_id'];
-        $month = $validated['month'];
-        $year = $validated['year'];
-
-        // Fetch active forms for this state
-        $statewise = StateWiseAllForms::where('state_id', $stateId)
-            ->where('is_active', 1)
-            ->select('form_name', 'state_id', 'form_prefix', 'html_form_name', 'directory_name', 'is_active', 'bulkss3pdfsave_functions')
-            ->get();
-
-        // Separate those with and without function names
-        $withFunction = $statewise->filter(function ($item) {
-            return isset($item->bulkss3pdfsave_functions) && !empty($item->bulkss3pdfsave_functions);
-        });
-
-        $withoutFunction = $statewise->filter(function ($item) {
-            return empty($item->bulkss3pdfsave_functions);
-        });
-
-        // Execute each valid function dynamically if functions exist
-        $errorsInFunctions = [];
-        $missingFunctions = [];
-        if ($withFunction->isNotEmpty()) {
-            $bulksfunctions = $withFunction->pluck('bulkss3pdfsave_functions')->toArray();
-
-            foreach ($bulksfunctions as $bulk) {
-                if (method_exists($this, $bulk)) {
-                    // Call the function dynamically
-                    $result = $this->$bulk($companyId, $entityId, $branchId, $month, $year, $stateId);
-
-                    // Check if the result has an error
-                    if (isset($result['error']) && $result['error']) {
-                        $errorsInFunctions[] = $result['error'];
-                    }
-                } else {
-                    $missingFunctions[] = $bulk;
-                }
-            }
-        }
-
-        // If there are errors or missing functions
-        if (!empty($missingFunctions) || !empty($errorsInFunctions)) {
-            $allErrors = array_merge(
-                !empty($missingFunctions) ? ['Missing functions: ' . implode(', ', $missingFunctions)] : [],
-                $errorsInFunctions
+            ProcessStateFormsJob::dispatch(
+                $validated['company_id'],
+                $validated['company_entity_id'],
+                $validated['branch_entity_id'],
+                $validated['month'],
+                $validated['year'],
+                $validated['state_id']
             );
 
-            $formattedErrors = [];
-            foreach ($allErrors as $index => $error) {
-                $formattedErrors[] = ($index + 1) . '. ' . $error;
-            }
-
-            // Return JSON response with errors
             return response()->json([
-                'errors' => implode(' | ', $formattedErrors),
-                'message' => 'We processed the state-wise PDF successfully, except for some PDFs:'
-            ], 400); // 400 Bad Request
+                'success' => 'Form processing has started and is running in the background.'
+            ]);
         }
 
-        // If everything is successful
-        return response()->json([
-            'success' => 'All forms processed successfully.'
-        ], 200); // 200 OK
-    }
+
+
+
+
+    // public function stores3anddatbase(Request $request)
+    // {
+    //     // Validate input
+    //     $validated = $request->validate([
+    //         'company_id' => 'required|integer',
+    //         'company_entity_id' => 'required|integer',
+    //         'branch_entity_id' => 'required|integer',
+    //         'state_id' => 'required|integer',
+    //         'month' => 'required|digits:2',
+    //         'year' => 'required|digits:4',
+    //     ]);
+
+    //     // Extract validated data
+    //     $companyId = $validated['company_id'];
+    //     $entityId = $validated['company_entity_id'];
+    //     $branchId = $validated['branch_entity_id'];
+    //     $stateId = $validated['state_id'];
+    //     $month = $validated['month'];
+    //     $year = $validated['year'];
+
+    //     // Fetch active forms for this state
+    //     $statewise = StateWiseAllForms::where('state_id', $stateId)
+    //         ->where('is_active', 1)
+    //         ->select('form_name', 'state_id', 'form_prefix', 'html_form_name', 'directory_name', 'is_active', 'bulkss3pdfsave_functions')
+    //         ->get();
+
+    //     // Separate those with and without function names
+    //     $withFunction = $statewise->filter(function ($item) {
+    //         return isset($item->bulkss3pdfsave_functions) && !empty($item->bulkss3pdfsave_functions);
+    //     });
+
+    //     $withoutFunction = $statewise->filter(function ($item) {
+    //         return empty($item->bulkss3pdfsave_functions);
+    //     });
+
+    //     // Execute each valid function dynamically if functions exist
+    //     $errorsInFunctions = [];
+    //     $missingFunctions = [];
+    //     if ($withFunction->isNotEmpty()) {
+    //         $bulksfunctions = $withFunction->pluck('bulkss3pdfsave_functions')->toArray();
+
+    //         foreach ($bulksfunctions as $bulk) {
+    //             if (method_exists($this, $bulk)) {
+    //                 // Call the function dynamically
+    //                 $result = $this->$bulk($companyId, $entityId, $branchId, $month, $year, $stateId);
+
+    //                 // Check if the result has an error
+    //                 if (isset($result['error']) && $result['error']) {
+    //                     $errorsInFunctions[] = $result['error'];
+    //                 }
+    //             } else {
+    //                 $missingFunctions[] = $bulk;
+    //             }
+    //         }
+    //     }
+
+    //     // If there are errors or missing functions
+    //     if (!empty($missingFunctions) || !empty($errorsInFunctions)) {
+    //         $allErrors = array_merge(
+    //             !empty($missingFunctions) ? ['Missing functions: ' . implode(', ', $missingFunctions)] : [],
+    //             $errorsInFunctions
+    //         );
+
+    //         $formattedErrors = [];
+    //         foreach ($allErrors as $index => $error) {
+    //             $formattedErrors[] = ($index + 1) . '. ' . $error;
+    //         }
+
+    //         // Return JSON response with errors
+    //         return response()->json([
+    //             'errors' => implode(' | ', $formattedErrors),
+    //             'message' => 'We processed the state-wise PDF successfully, except for some PDFs:'
+    //         ], 400); // 400 Bad Request
+    //     }
+
+    //     // If everything is successful
+    //     return response()->json([
+    //         'success' => 'All forms processed successfully.'
+    //     ], 200); // 200 OK
+    // }
 
 }

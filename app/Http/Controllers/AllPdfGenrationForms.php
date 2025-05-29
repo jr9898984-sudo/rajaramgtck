@@ -334,6 +334,9 @@ class AllPdfGenrationForms extends Controller
                 break;
             case 'pay':
              $detailsData = collect($this->fetchPayData($name, $branchId, $startDateCycle, $endDateCycle, $branchCode));
+
+    
+
              $detailsData = $this->harayaPayReg($detailsData);
             //  dd(  $detailsData);
                 $totalPayableDays = 0;
@@ -390,10 +393,13 @@ class AllPdfGenrationForms extends Controller
             ->get()
             ->groupBy('employee_id');
 
-
+         $maleCount = $detailsData->where('gender', 'male')->count() ?? 0;
+         $femaleCount = $detailsData->where('gender', 'female')->count() ?? 0;
         // Prepare data for PDF view
         $data = [
             'details' => $detailsData,
+            'malecount' =>$maleCount ,
+             'femalecount' =>$femaleCount,
             'dates' => $dates,
             'dailyAttendance' => $dailyAttendance,
             'dailyPCounts' => isset($dailyPCounts) ? $dailyPCounts : 0,
@@ -405,7 +411,6 @@ class AllPdfGenrationForms extends Controller
             'page' => $pdfViewName,
             'is_pdf' => true,
         ];
-        // dd($data);
         // Generate and return the PDF
         $pdf = PDF::loadView($data['page'], $data)
         ->setPaper( 'a1' ,'landscape');
@@ -840,33 +845,19 @@ class AllPdfGenrationForms extends Controller
                 'employee_personal_details.gender',
                 DB::raw('YEAR(CURDATE()) - YEAR(employee_personal_details.date_of_birth) AS age'),
                 DB::raw('(SELECT COUNT(*) FROM employee_personal_details
-                          JOIN emp_company_table ect ON ect.employee_personal_id = employee_personal_details.emp_per_id
-                          WHERE employee_personal_details.gender = "male"
-                          AND ect.is_active = 1
-                          AND YEAR(CURDATE()) - YEAR(employee_personal_details.date_of_birth) >= 18
-                          AND ect.company_branch_id = company_branch.branch_entity_id
+                        JOIN emp_company_table ect ON ect.employee_personal_id = employee_personal_details.emp_per_id
+                        WHERE employee_personal_details.gender = "male"
+                        AND ect.is_active = 1
+                        AND TIMESTAMPDIFF(YEAR, employee_personal_details.date_of_birth, CURDATE()) BETWEEN 14 AND 18
+                        AND ect.company_branch_id = company_branch.branch_entity_id
                         ) AS male_over_14'),
                 DB::raw('(SELECT COUNT(*) FROM employee_personal_details
-                          JOIN emp_company_table ect ON ect.employee_personal_id = employee_personal_details.emp_per_id
-                          WHERE employee_personal_details.gender = "female"
-                          AND ect.is_active = 1
-                          AND YEAR(CURDATE()) - YEAR(employee_personal_details.date_of_birth) >= 18
-                          AND ect.company_branch_id = company_branch.branch_entity_id
+                        JOIN emp_company_table ect ON ect.employee_personal_id = employee_personal_details.emp_per_id
+                        WHERE employee_personal_details.gender = "female"
+                        AND ect.is_active = 1
+                        AND TIMESTAMPDIFF(YEAR, employee_personal_details.date_of_birth, CURDATE()) BETWEEN 14 AND 18
+                        AND ect.company_branch_id = company_branch.branch_entity_id
                         ) AS female_over_14'),
-                DB::raw('(SELECT COUNT(*) FROM employee_personal_details
-                          JOIN emp_company_table ect ON ect.employee_personal_id = employee_personal_details.emp_per_id
-                          WHERE employee_personal_details.gender = "male"
-                          AND ect.is_active = 1
-                          AND YEAR(CURDATE()) - YEAR(employee_personal_details.date_of_birth) < 18
-                          AND ect.company_branch_id = company_branch.branch_entity_id
-                        ) AS young_male'),
-                DB::raw('(SELECT COUNT(*) FROM employee_personal_details
-                          JOIN emp_company_table ect ON ect.employee_personal_id = employee_personal_details.emp_per_id
-                          WHERE employee_personal_details.gender = "female"
-                          AND ect.is_active = 1
-                          AND YEAR(CURDATE()) - YEAR(employee_personal_details.date_of_birth) < 18
-                          AND ect.company_branch_id = company_branch.branch_entity_id
-                        ) AS young_female'),
                         DB::raw('GROUP_CONCAT(DISTINCT
                         IF(chl1.holiday_id IS NOT NULL,
                             CONCAT(DATE_FORMAT(master_holidays.date, "%d-%m-%Y"), " - ", master_holidays.holiday_name, " - ", master_holidays.holiday_type),
@@ -876,8 +867,8 @@ class AllPdfGenrationForms extends Controller
                                 )
             ->groupBy('emp_company_table.employee_id')
             ->get();
-            $employeeIds = $payRegisterDetails->pluck('emp_comapny_job_id');
-
+            $employeeIds = $payRegisterDetails->pluck('employee_id');
+          
         $dailyAttendance = DB::table('daily_attendance_register')
             ->whereIn('employee_id', $employeeIds)
             ->whereMonth('attendance_date', $month)
@@ -1005,7 +996,7 @@ class AllPdfGenrationForms extends Controller
             $current_salary_advance = isset($item->SAL_ADV) && is_numeric($item->SAL_ADV) ? (float)$item->SAL_ADV : 0;
             $current_damages = isset($item->DAMAGES_LOSS) && is_numeric($item->DAMAGES_LOSS) ? (float)$item->DAMAGES_LOSS : 0;
             $current_fines = isset($item->FINES) && is_numeric($item->FINES) ? (float)$item->FINES : 0;
-
+       
             $current_damages = ($current_damages == 0 && $current_fines == 0) ? "Nill" : ($current_fines + $current_damages);
 
             $previousMonthStart = date('Y-m-d', strtotime($startDateCycle . ' -1 month'));
