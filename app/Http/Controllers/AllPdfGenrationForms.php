@@ -411,6 +411,10 @@ class AllPdfGenrationForms extends Controller
             'page' => $pdfViewName,
             'is_pdf' => true,
         ];
+        // $pdf = PDF::loadView($data['page'], $data)
+        //   ->setPaper('a1', 'landscape');
+
+        // return $pdf->download('pdf-generation.pdf');
         // Generate and return the PDF
         $pdf = PDF::loadView($data['page'], $data)
         ->setPaper( 'a1' ,'landscape');

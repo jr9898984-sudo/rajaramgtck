@@ -907,3 +907,9 @@ Route::post('/viewentityupdate', [Entity_controller::class, 'viewentitystore'])-
 
 Route::get('/olddataRead', [AttendanceController::class, 'olddataRead'])->name('attendance.olddataRead');
 Route::post('/send-bulk-report', [BulkReportMailController::class, 'send'])->name('send.bulk.report');
+Route::post('/store-s3-and-database-bulk-data', [CompanyWiseBulkUploadController::class, 'stores3anddatbase'])
+    ->name('store.s3-and-database-bulk-data');
+
+// Download the generated PDF (GET)
+Route::get('/download-report', [CompanyWiseBulkUploadController::class, 'downloadReport'])
+    ->name('download.report');

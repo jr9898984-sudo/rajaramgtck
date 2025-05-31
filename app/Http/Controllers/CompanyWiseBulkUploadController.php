@@ -1696,35 +1696,55 @@ class CompanyWiseBulkUploadController extends Controller
         } else {
             return ['error' => 'Failed to upload Leave formX PDF to S3.'];
         }
+  }
+     
+
+
+
+
+
+  public function stores3anddatbase(Request $request)
+{
+    // Validate input
+    $validated = $request->validate([
+        'company_id' => 'required|integer',
+        'company_entity_id' => 'required|integer',
+        'branch_entity_id' => 'required|integer',
+        'state_id' => 'required|integer',
+        'month' => 'required|digits:2',
+        'year' => 'required|digits:4',
+    ]);
+
+    // Extract validated data
+    $companyId = $validated['company_id'];
+    $entityId = $validated['company_entity_id'];
+    $branchId = $validated['branch_entity_id'];
+    $stateId = $validated['state_id'];
+    $month = $validated['month'];
+    $year = $validated['year'];
+    $user = $request->user()->id;
+
+    try {
+        // Dispatch the background job
+        ProcessStateFormsJob::dispatch(
+            $companyId, $entityId, $branchId, $month, $year, $stateId, $user
+        );
+
+        return back()->with([
+            'success' => '✅ We accepted your request. You will be notified upon completion.'
+        ]);
+
+    } catch (\Exception $e) {
+        \Log::error('Failed to dispatch ProcessStateFormsJob', [
+            'message' => $e->getMessage(),
+            'user_id' => $user,
+        ]);
+
+        return back()->withErrors([
+            'error' => '❌ Something went wrong. Please contact the administrator.'
+        ]);
     }
-
-        public function stores3anddatbase(Request $request)
-        {
-            $validated = $request->validate([
-                'company_id' => 'required|integer',
-                'company_entity_id' => 'required|integer',
-                'branch_entity_id' => 'required|integer',
-                'state_id' => 'required|integer',
-                'month' => 'required|digits:2',
-                'year' => 'required|digits:4',
-            ]);
-
-            ProcessStateFormsJob::dispatch(
-                $validated['company_id'],
-                $validated['company_entity_id'],
-                $validated['branch_entity_id'],
-                $validated['month'],
-                $validated['year'],
-                $validated['state_id']
-            );
-
-            return response()->json([
-                'success' => 'Form processing has started and is running in the background.'
-            ]);
-        }
-
-
-
+}
 
 
     // public function stores3anddatbase(Request $request)
