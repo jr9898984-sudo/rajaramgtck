@@ -113,6 +113,26 @@ use Illuminate\Support\Facades\Route;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\MismatchedEmployeeExport;
 use App\Mail\MyTestEmail;
+use App\Http\Controllers\MonthwiseBulkDownloadController;
+
+
+// use App\Jobs\ProcessStateFormsJob;
+
+// Route::get('/test-job', function () {
+//     $companyId = 1;
+//     $entityId = 1;
+//     $branchId = 1;
+//     $month = '06';
+//     $year = '2025';
+//     $stateId = 1;
+//     $userId = 1; // Make sure this user exists in your DB
+
+//     ProcessStateFormsJob::dispatch(
+//         $companyId, $entityId, $branchId, $month, $year, $stateId, $userId
+//     );
+
+//     return '✅ Job dispatched successfully.';
+// });
 
 Route::get('/testroute', function () {
 
@@ -687,7 +707,9 @@ Route::post('/maternity-paid-upload', [MaternitybenefitController::class, 'uploa
 // CompanyWiseBulkUploadController
 Route::get('/company-wise-bulk', [CompanyWiseBulkUploadController::class, 'index'])->name('company-wise-bulk-upload.index');
 Route::post('/store-attendance-json', [CompanyWiseBulkUploadController::class, 'storeAttendanceJson'])->name('store.attendance.json');
-Route::post('/store-s3-and-database-bulk-data', [CompanyWiseBulkUploadController::class, 'stores3anddatbase'])->name('store.s3-and-database-bulk-data');
+//  Route::post('/store-s3-and-database-bulk-data', [CompanyWiseBulkUploadController::class, 'stores3anddatbase'])->name('store.s3-and-database-bulk-data');
+
+Route::post('/store-s3-and-database-bulk-data', [MonthwiseBulkDownloadController::class, 'stores3anddatbase'])->name('store.s3-and-database-bulk-data');
 
 Route::resource('formU', FormUController::class);
 Route::resource('tnattendanceform', TNAttendancePdfFormController::class);
@@ -907,8 +929,8 @@ Route::post('/viewentityupdate', [Entity_controller::class, 'viewentitystore'])-
 
 Route::get('/olddataRead', [AttendanceController::class, 'olddataRead'])->name('attendance.olddataRead');
 Route::post('/send-bulk-report', [BulkReportMailController::class, 'send'])->name('send.bulk.report');
-Route::post('/store-s3-and-database-bulk-data', [CompanyWiseBulkUploadController::class, 'stores3anddatbase'])
-    ->name('store.s3-and-database-bulk-data');
+// Route::post('/store-s3-and-database-bulk-data', [CompanyWiseBulkUploadController::class, 'stores3anddatbase'])
+//     ->name('store.s3-and-database-bulk-data');
 
 // Download the generated PDF (GET)
 Route::get('/download-report', [CompanyWiseBulkUploadController::class, 'downloadReport'])

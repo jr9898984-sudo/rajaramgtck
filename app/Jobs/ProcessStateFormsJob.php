@@ -2,32 +2,28 @@
 
 namespace App\Jobs;
 
-use App\Models\StateWiseAllForms;
-use App\Models\StateFormPdf;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail; 
 use Illuminate\Support\Facades\Storage;
-use Exception;
+use Carbon\Carbon;
+use ZipArchive;
+use App\Mail\StateFormsZipMail;
+
 
 class ProcessStateFormsJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    protected int $companyId;
-    protected int $entityId;
-    protected int $branchId;
-    protected string $month;
-    protected string $year;
-    protected int $stateId;
-    protected int $user;
+    protected int $companyId, $entityId, $branchId, $stateId, $userId;
+    protected string $month, $year;
+    protected array $functionNames;
 
-    /**
-     * Create a new job instance.
-     */
     public function __construct(
         int $companyId,
         int $entityId,
@@ -35,7 +31,8 @@ class ProcessStateFormsJob implements ShouldQueue
         string $month,
         string $year,
         int $stateId,
-        int $user
+        int $userId,
+        array $functionNames
     ) {
         $this->companyId = $companyId;
         $this->entityId = $entityId;
@@ -43,83 +40,97 @@ class ProcessStateFormsJob implements ShouldQueue
         $this->month = $month;
         $this->year = $year;
         $this->stateId = $stateId;
-        $this->user = $user;
+        $this->userId = $userId;
+        $this->functionNames = $functionNames;
     }
 
-    /**
-     * Execute the job.
-     */
     public function handle(): void
     {
-        try {
-            $statewiseForms = StateWiseAllForms::where('state_id', $this->stateId)
-                ->where('is_active', 1)
-                ->select('form_name', 'form_prefix', 'html_form_name', 'directory_name', 'bulkss3pdfsave_functions')
-                ->get();
+        $controller = app(\App\Http\Controllers\MonthwiseBulkDownloadController::class);
 
-            $formsWithFunctions = $statewiseForms->filter(function ($item) {
-                return !empty($item->bulkss3pdfsave_functions);
-            });
-
-            $controller = app('App\Http\Controllers\CompanyWiseBulkUploadController');
-
-            foreach ($formsWithFunctions as $form) {
-                $function = $form->bulkss3pdfsave_functions;
-
-                if (!method_exists($controller, $function)) {
-                    throw new Exception("Method [$function] does not exist in CompanyWiseBulkUploadController.");
+        foreach ($this->functionNames as $functionName) {
+            try {
+                if (!method_exists($controller, $functionName)) {
+                    Log::warning("Method {$functionName} not found in controller.");
+                    continue;
                 }
 
-                // Call the PDF generation function
-                $pdfContent = $controller->$function(
+                $result = $controller->{$functionName}(
                     $this->companyId,
                     $this->entityId,
                     $this->branchId,
                     $this->month,
                     $this->year,
-                    $this->stateId
+                    $this->stateId,
+                    $this->userId
                 );
 
-                if (!$pdfContent) {
-                    throw new Exception("No PDF content returned from method [$function].");
+                if (isset($result['error'])) {
+                    Log::warning("{$functionName} error: " . $result['error']);
+                    continue;
                 }
 
-                // Save PDF to storage
-                $path = "pdfs/{$this->companyId}/{$this->entityId}/{$this->branchId}/{$this->year}/{$this->month}/{$form->form_name}.pdf";
-                $saved = Storage::disk('public')->put($path, $pdfContent);
+                DB::table('state_form_pdfs')->updateOrInsert(
+                    [
+                        'user_id'    => $this->userId,
+                        'company_id' => $this->companyId,
+                        'entity_id'  => $this->entityId,
+                        'branch_id'  => $this->branchId,
+                        'state_id'   => $this->stateId,
+                        'form_name'  => $result['form_name'],
+                        'month'      => $this->month,
+                        'year'       => $this->year,
+                    ],
+                    [
+                        'pdf_path'   => $result['path'],
+                        'updated_at' => Carbon::now(),
+                        'created_at' => Carbon::now(),
+                    ]
+                );
 
-                if (!$saved) {
-                    throw new Exception("Failed to save PDF at path: $path");
-                }
+                Log::info("PDF generated & saved: {$result['form_name']} by user {$this->userId}");
 
-                // Save record in the database
-                StateFormPdf::create([
-                    'user_id' => $this->user,
-                    'company_id' => $this->companyId,
-                    'entity_id' => $this->entityId,
-                    'branch_id' => $this->branchId,
-                    'state_id' => $this->stateId,
-                    'form_name' => $form->form_name,
-                    'pdf_path' => $path,
-                    'month' => $this->month,
-                    'year' => $this->year,
-                ]);
+            } catch (\Exception $e) {
+                Log::error("Exception in {$functionName}: " . $e->getMessage());
             }
+        }
 
-            Log::info("✅ ProcessStateFormsJob completed for Company: {$this->companyId}, State: {$this->stateId}, {$this->month}/{$this->year}");
+        // Collect all PDF paths
+        $pdfPaths = DB::table('state_form_pdfs')
+            ->where([
+                ['user_id', '=', $this->userId],
+                ['company_id', '=', $this->companyId],
+                ['entity_id', '=', $this->entityId],
+                ['branch_id', '=', $this->branchId],
+                ['state_id', '=', $this->stateId],
+                ['month', '=', $this->month],
+                ['year', '=', $this->year],
+            ])
+            ->pluck('pdf_path')
+            ->toArray();
 
-        } catch (Exception $e) {
-            Log::error("❌ ProcessStateFormsJob failed: " . $e->getMessage(), [
-                'company_id' => $this->companyId,
-                'entity_id' => $this->entityId,
-                'branch_id' => $this->branchId,
-                'state_id' => $this->stateId,
-                'month' => $this->month,
-                'year' => $this->year,
-            ]);
+        // Create ZIP
+        $zipFileName = "StateForms_{$this->userId}_{$this->month}_{$this->year}.zip";
+        $zipFilePath = storage_path("app/public/{$zipFileName}");
 
-            // Re-throw the exception so Laravel can mark the job as failed
-            throw $e;
+        $zip = new ZipArchive;
+        if ($zip->open($zipFilePath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === TRUE) {
+            foreach ($pdfPaths as $path) {
+                $fullPath = Storage::disk('public')->path($path);
+                if (file_exists($fullPath)) {
+                    $zip->addFile($fullPath, basename($path));
+                }
+            }
+            $zip->close();
+        }
+
+        // Send email
+        $userEmail = DB::table('users')->where('id', $this->userId)->value('email');
+        if ($userEmail && file_exists($zipFilePath)) {
+            Mail::to($userEmail)->send(new StateFormsZipMail($zipFileName));
+            Log::info("ZIP email sent to {$userEmail}");
+        } else {
+            Log::warning("Could not send email to user ID {$this->userId}. Email or ZIP file missing.");
         }
     }
 }
