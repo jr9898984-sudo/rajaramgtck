@@ -461,7 +461,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/lwf-monthly-list', [AllPdfGenrationForms::class, 'lwfFormData']);
     Route::get('/lwf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [AllPdfGenrationForms::class, 'generatelwfpdf']);
-    Route::get('/lwf-form-generate-tn/{branchId}/{year}/{monthvarble}/{prefix}/{state_id}', [AllPdfGenrationForms::class, 'generatelwfpdftn']);
+    Route::get('/lwf-form-generate-tn/{branchId}/{year}/{monthvarble}/{prefix}/{state_id}', [AllPdfGenrationForms::class, 'generateMultipulePdf']);
 
     Route::get('unpaid-accumulations', [UnpaidAccumulationController::class, 'index'])->name('unpaidAccumulations.index');
     Route::post('unpaid-accumulations-upload', [UnpaidAccumulationController::class, 'upload'])->name('unpaidAccumulations.upload');

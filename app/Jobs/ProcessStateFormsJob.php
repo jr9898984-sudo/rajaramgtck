@@ -70,25 +70,30 @@ class ProcessStateFormsJob implements ShouldQueue
                     continue;
                 }
 
-                DB::table('state_form_pdfs')->updateOrInsert(
-                    [
-                        'user_id'    => $this->userId,
-                        'company_id' => $this->companyId,
-                        'entity_id'  => $this->entityId,
-                        'branch_id'  => $this->branchId,
-                        'state_id'   => $this->stateId,
-                        'form_name'  => $result['form_name'],
-                        'month'      => $this->month,
-                        'year'       => $this->year,
-                    ],
-                    [
-                        'pdf_path'   => $result['path'],
-                        'updated_at' => Carbon::now(),
-                        'created_at' => Carbon::now(),
-                    ]
-                );
+                // Support both single path and multiple paths
+                $paths = is_array($result['path']) ? $result['path'] : [$result['path']];
 
-                Log::info("PDF generated & saved: {$result['form_name']} by user {$this->userId}");
+                foreach ($paths as $path) {
+                    DB::table('state_form_pdfs')->updateOrInsert(
+                        [
+                            'user_id'    => $this->userId,
+                            'company_id' => $this->companyId,
+                            'entity_id'  => $this->entityId,
+                            'branch_id'  => $this->branchId,
+                            'state_id'   => $this->stateId,
+                            'form_name'  => $result['form_name'],
+                            'month'      => $this->month,
+                            'year'       => $this->year,
+                            'pdf_path'   => $path,
+                        ],
+                        [
+                            'updated_at' => Carbon::now(),
+                            'created_at' => Carbon::now(),
+                        ]
+                    );
+
+                    Log::info("PDF saved: {$result['form_name']} at {$path}");
+                }
 
             } catch (\Exception $e) {
                 Log::error("Exception in {$functionName}: " . $e->getMessage());
@@ -109,11 +114,11 @@ class ProcessStateFormsJob implements ShouldQueue
             ->pluck('pdf_path')
             ->toArray();
 
-        // Create ZIP
+        // Create ZIP file
         $zipFileName = "StateForms_{$this->userId}_{$this->month}_{$this->year}.zip";
         $zipFilePath = storage_path("app/public/{$zipFileName}");
 
-        $zip = new ZipArchive;
+        $zip = new \ZipArchive;
         if ($zip->open($zipFilePath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === TRUE) {
             foreach ($pdfPaths as $path) {
                 $fullPath = Storage::disk('public')->path($path);
@@ -124,13 +129,14 @@ class ProcessStateFormsJob implements ShouldQueue
             $zip->close();
         }
 
-        // Send email
+        // Send ZIP via email
         $userEmail = DB::table('users')->where('id', $this->userId)->value('email');
         if ($userEmail && file_exists($zipFilePath)) {
             Mail::to($userEmail)->send(new StateFormsZipMail($zipFileName));
             Log::info("ZIP email sent to {$userEmail}");
         } else {
-            Log::warning("Could not send email to user ID {$this->userId}. Email or ZIP file missing.");
+            Log::warning("Email or ZIP missing for user ID {$this->userId}");
         }
     }
+
 }

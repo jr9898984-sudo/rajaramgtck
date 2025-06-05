@@ -68,7 +68,7 @@ class MonthwiseBulkDownloadController extends Controller
         if (!$userId) {
             return back()->withErrors(['error' => '❌ User not authenticated.']);
         }
-        // Step 2: Extract validated data
+    //     // Step 2: Extract validated data
     // $companyId = $validated['company_id'];
     // $entityId = $validated['company_entity_id'];
     // $branchId = $validated['branch_entity_id'];
@@ -90,8 +90,10 @@ class MonthwiseBulkDownloadController extends Controller
                'generatenfpdf',
                'generatematernitypdf',
                'generateWorkmen',
-               'generateSuspesion',
-               'generateforformTNFUDate',
+               'generateSuspesionPdf',
+               'generateforformTNFUDatepdf',
+                'generateTnlwf',
+                'generateQuertelyFormB',
             // Add more as needed
         ];
 
@@ -108,7 +110,7 @@ class MonthwiseBulkDownloadController extends Controller
             );
 
 
-            // $attendanceResult = $this->generatePayRegPdf($companyId, $entityId, $branchId, $month, $year, $stateId, $userId);
+            // $attendanceResult = $this->generateQuertelyFormB($companyId, $entityId, $branchId, $month, $year, $stateId, $userId);
 
             // dd($attendanceResult);
             return back()->with('success', '✅ Request accepted. You will be notified once it is completed.');
@@ -437,141 +439,276 @@ class MonthwiseBulkDownloadController extends Controller
         }
 
 
+         public function generateMultipleLwLjLqPdfs($companyId, $entityId, $branchId, $month, $year, $stateId, $userId)
+            {
+                $functionName = __FUNCTION__;
+                $savedPaths = [];
 
-           public function generatelwfpdf($companyId, $entityId, $branchId, $month, $year, $stateId, $userId)
-        {
-            $functionName = __FUNCTION__;
+                // Fetch active forms with prefixes LW, LJ, LQ
+                $forms = StateWiseAllForms::where('state_id', $stateId)
+                    ->where(function($query) {
+                        $query->where('form_prefix', 'LIKE', '%LW%')
+                            ->orWhere('form_prefix', 'LIKE', '%LJ%')
+                            ->orWhere('form_prefix', 'LIKE', '%QF%');
+                    })
+                    ->where('is_active', 1)
+                    ->get();
 
-            // Fetch LWF form data
-            $detailsData = $this->AllPdfGenrationForms->lwfFormData($branchId, $year, $month, $stateId);
+                if ($forms->isEmpty()) {
+                    return ['error' => "{$functionName}: No active forms found for LW, LJ, or LQ prefixes."];
+                }
 
-            if (empty($detailsData) || count($detailsData) == 0) {
-                return ['error' => "{$functionName}: No LWF form data found for the given inputs."];
-            }
+                foreach ($forms as $form) {
+                    $formName = $form->html_form_name;
+                    $directoryName = $form->directory_name;
+                    $pdfViewName = "{$directoryName}.{$formName}";
 
-            // Fetch the active LWF form details for the state
-            $stwa = StateWiseAllForms::where('state_id', $stateId)
-                ->where(function ($query) {
-                    $query->where('form_prefix', 'LIKE', '%LW%')
-                        ->orWhere('form_prefix', 'LIKE', '%LJ%');
-                })
-                ->where('is_active', 1)
-                ->first();
+                    // Check if view exists
+                    if (!view()->exists($pdfViewName)) {
+                        // Skip this form if view does not exist
+                        continue;
+                    }
 
-            if (!$stwa) {
-                return ['error' => "{$functionName}: No active LWF FormB found for this state."];
-            }
+                    // Get data for this form, you might need to adapt this method according to your data fetching logic
+                    // For example, you might have different methods for each form prefix.
+                    $detailsData = $this->AllPdfGenrationForms->generatelwfpdf($form->form_prefix, $branchId, $year, $month, $stateId);
 
-            // Construct PDF view name
-            $form_name = $stwa->html_form_name;
-            $directory_name = $stwa->directory_name;
-            $pdfViewName = "{$directory_name}.{$form_name}";
+                    if (empty($detailsData)) {
+                        // Skip if no data
+                        continue;
+                    }
 
-            // Validate if the view exists
-            if (!view()->exists($pdfViewName)) {
-                return ['error' => "{$functionName}: The view '{$pdfViewName}' does not exist."];
-            }
+                    $pdfData = [
+                        'details' => $detailsData,
+                        'page' => $pdfViewName,
+                        'is_pdf' => true,
+                    ];
 
-            // Prepare data for PDF
-            $pdfData = [
-                'details' => $detailsData,
-                'page' => $pdfViewName,
-                'is_pdf' => true,
-            ];
+                    // Generate PDF content
+                    $pdfContent = PDF::loadView($pdfViewName, $pdfData)
+                        ->setPaper('a4', 'landscape')
+                        ->output();
 
-            // Generate PDF content
-            $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-                ->setPaper('a4', 'landscape')
-                ->output();
+                    // Define storage path, e.g. you can customize name by form prefix or form name
+                    $fileName = "{$form->form_prefix}_Form_{$month}_{$year}.pdf";
+                    $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/{$fileName}";
 
-            // Define storage path
-            $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/FormALWF.pdf";
+                    // Save PDF to storage
+                    Storage::disk('public')->put($s3Path, $pdfContent);
 
-            // Save PDF to storage disk (change 'public' if needed)
-             Storage::disk('public')->put($s3Path, $pdfContent);
+                    // Add to saved paths array
+                    $savedPaths[] = [
+                        'path' => $s3Path,
+                        'form_name' => $formName,
+                    ];
+                }
 
+                // Extract all form names in an array
+                $formNames = array_map(fn($item) => $item['form_name'], $savedPaths);
                 return [
-                    'path' => $s3Path,
-                    'form_name' => $stwa->html_form_name,
-                ];     
-           
-        }
-
-
-        public function generatematernitypdf($companyId, $entityId, $branchId, $month, $year, $stateId, $userId)
-        {
-            $functionName = __FUNCTION__;
-
-            // 1. Get eligible female employees for the given branch and state
-            $employees = DB::table('attendance_register')
-                ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
-                ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
-                ->where('employee_personal_details.gender', 'Female')
-                ->where('attendance_register.branch_entity_id', $branchId)
-                ->where('company_branch.branch_state_id', $stateId)
-                ->select('emp_company_table.employee_id')
-                ->groupBy('emp_company_table.employee_id')
-                ->get();
-
-            if ($employees->isEmpty()) {
-                return ['error' => "{$functionName}: No eligible female employees found for the given inputs."];
+                    'paths' => $savedPaths,
+                    'form_name' => $formNames,
+                ];
             }
 
-            // 2. Get active maternity form configuration
-            $stwa = StateWiseAllForms::where('state_id', $stateId)
-                ->where('form_prefix', 'LIKE', '%MF%')
-                ->where('is_active', 1)
-                ->first();
 
-            if (!$stwa) {
-                return ['error' => "{$functionName}: No active maternity form template found for this state."];
-            }
 
-            $formName = $stwa->html_form_name;
-            $directoryName = $stwa->directory_name;
-            $pdfViewName = "{$directoryName}.{$formName}";
 
-            if (!view()->exists($pdfViewName)) {
-                return ['error' => "{$functionName}: The view '{$pdfViewName}' does not exist."];
-            }
+                                
+                public function generateTnlwf($companyId, $entityId, $branchId, $month, $year, $stateId, $userId)
+            {
+                $functionName = __FUNCTION__;
 
-            // 3. Loop through each employee to generate PDFs
-            foreach ($employees as $employee) {
-                $employeeId = $employee->employee_id;
+                // 1. Fetch the first active form with prefix LW
+                $form = StateWiseAllForms::where('state_id', $stateId)
+                    ->where('form_prefix', 'LIKE', '%LW%')
+                    ->where('is_active', 1)
+                    ->first();
 
-                // Fetch individual maternity form data
-                $detailsData = $this->AllPdfGenrationForms->maternityFormData($branchId, $employeeId, $year, $stateId);
+                if (!$form) {
+                    return ['error' => "{$functionName}: No active form found with prefix LW."];
+                }
 
-                if (empty($detailsData)) {
-                    // Skip if no data for this employee
-                    continue;
+                $formName = $form->html_form_name;
+                $prefix = $form->form_prefix;
+                $directoryName = $form->directory_name;
+                $pdfViewName = "{$directoryName}.{$formName}";
+
+                if (!view()->exists($pdfViewName)) {
+                    return ['error' => "{$functionName}: The view '{$pdfViewName}' does not exist."];
+                }
+
+                // 2. Get data using dynamic method
+                $reportData = $this->AllPdfGenrationForms->generatelwfpdftn($branchId, $year, $month, $prefix, $stateId);
+
+                if (empty($reportData)) {
+                    return ['error' => "{$functionName}: No report data available for form {$prefix}."];
                 }
 
                 $pdfData = [
-                    'details' => $detailsData,
+                    'details' => $reportData,
                     'page' => $pdfViewName,
                     'is_pdf' => true,
                 ];
 
-                // Generate PDF
+                // 3. Generate PDF
                 $pdfContent = PDF::loadView($pdfViewName, $pdfData)
                     ->setPaper('a4', 'landscape')
                     ->output();
 
-                // Define path for this employee's maternity PDF
-                $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/{$employeeId}_maternityForm.pdf";
+                // 4. Define S3 path
+                $fileName = "{$prefix}_Form_{$month}_{$year}.pdf";
+                $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/{$fileName}";
 
-                // Store PDF
+                // 5. Store PDF
                 Storage::disk('public')->put($s3Path, $pdfContent);
+                return [
+                    'path' => $s3Path,
+                    'form_name' => $formName,
+                ];
             }
 
 
-                        return [
-                            'path' => $s3Path,
-                            'form_name' => $stwa->html_form_name,
-                        ];     
-        }
+
+                public function generateQuertelyFormB($companyId, $entityId, $branchId, $month, $year, $stateId, $userId)
+            {
+                $functionName = __FUNCTION__;
+
+                // 1. Fetch the data for Form B
+                $detailsData = $this->AllPdfGenrationForms->fetchFormBData($branchId, $year);
+
+                if (empty($detailsData)) {
+                    return ['error' => "{$functionName}: No Form B data found for the given branch and year."];
+                }
+
+                // 2. Fetch active Quarterly Form B configuration
+                $stwa = StateWiseAllForms::where('state_id', $stateId)
+                    ->where('form_prefix', 'LIKE', '%QF%')
+                    ->where('is_active', 1)
+                    ->first();
+
+                if (!$stwa) {
+                    return ['error' => "{$functionName}: No active Quarterly Form B template found for this state."];
+                }
+
+                $formName = $stwa->html_form_name;
+                $prefix = $stwa->form_prefix;
+                $directoryName = $stwa->directory_name;
+                $pdfViewName = "{$directoryName}.{$formName}";
+
+                if (!view()->exists($pdfViewName)) {
+                    return ['error' => "{$functionName}: The view '{$pdfViewName}' does not exist."];
+                }
+
+                // 3. Prepare data for PDF
+                $pdfData = [
+                    'detailsData' => $detailsData,
+                    'year' => $year,
+                    'page' => $pdfViewName,
+                    'is_pdf' => true,
+                ];
+
+                // 4. Generate PDF content
+                $pdfContent = PDF::loadView($pdfViewName, $pdfData)
+                    ->setPaper('a4', 'landscape')
+                    ->output();
+
+                // 5. Define file name and S3 path
+                $fileName = "{$prefix}_Form_{$month}_{$year}.pdf";
+                $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/{$fileName}";
+
+                // 6. Store the PDF
+                Storage::disk('public')->put($s3Path, $pdfContent);
+                // 7. Return path and form name
+                return [
+                    'path' => $s3Path,
+                    'form_name' => $formName,
+                ];
+            }
+
+
+
+
+            public function generatematernitypdf($companyId, $entityId, $branchId, $month, $year, $stateId, $userId)
+            {
+                $functionName = __FUNCTION__;
+
+                // 1. Get eligible female employees
+                $employees = DB::table('attendance_register')
+                    ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+                    ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+                    ->join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
+                    ->where('employee_personal_details.gender', 'Female')
+                    ->where('attendance_register.branch_entity_id', $branchId)
+                    ->where('company_branch.branch_state_id', $stateId)
+                    ->select('emp_company_table.employee_id')
+                    ->groupBy('emp_company_table.employee_id')
+                    ->get();
+
+                if ($employees->isEmpty()) {
+                    return ['error' => "{$functionName}: No eligible female employees found for the given inputs."];
+                }
+
+                // 2. Get active maternity form configuration
+                $stwa = StateWiseAllForms::where('state_id', $stateId)
+                    ->where('form_prefix', 'LIKE', '%MF%')
+                    ->where('is_active', 1)
+                    ->first();
+
+                if (!$stwa) {
+                    return ['error' => "{$functionName}: No active maternity form template found for this state."];
+                }
+
+                $formName = $stwa->html_form_name;
+                $directoryName = $stwa->directory_name;
+                $pdfViewName = "{$directoryName}.{$formName}";
+
+                if (!view()->exists($pdfViewName)) {
+                    return ['error' => "{$functionName}: The view '{$pdfViewName}' does not exist."];
+                }
+
+                $savedpath = [];
+
+                // 3. Loop through each employee to generate PDFs
+                foreach ($employees as $employee) {
+                    $employeeId = $employee->employee_id;
+
+                    // Fetch individual maternity form data
+                    $detailsData = $this->AllPdfGenrationForms->maternityFormData($branchId, $employeeId, $year, $stateId);
+
+                    if (empty($detailsData)) {
+                        continue;
+                    }
+
+                    $pdfData = [
+                        'details' => $detailsData,
+                        'page' => $pdfViewName,
+                        'is_pdf' => true,
+                    ];
+
+                    // Generate PDF
+                    $pdfContent = PDF::loadView($pdfViewName, $pdfData)
+                        ->setPaper('a4', 'landscape')
+                        ->output();
+
+                    // Define path
+                    $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/{$employeeId}_maternityForm.pdf";
+
+                    // Save PDF and store path
+                    Storage::disk('public')->put($s3Path, $pdfContent);
+                    $savedpath[] = $s3Path;
+                }
+
+                return [
+                    'path' => $savedpath,
+                    'form_name' => $stwa->html_form_name,
+                ];
+            }
+
+
+
+          
+
 
 
         public function generatePayRegPdf($companyId, $entityId, $branchId, $month, $year, $stateId, $userId)
@@ -771,4 +908,149 @@ class MonthwiseBulkDownloadController extends Controller
         'message' => 'Attendance PDF generated and stored successfully.'
     ];
 }
+
+
+
+
+
+
+
+
+
+
+
+        public function generateSuspesionPdf($companyId, $entityId, $branchId, $month, $year, $stateId, $userId)
+        {
+            $functionName = __FUNCTION__;
+            $date = Carbon::create($year, $month, 1);
+            $suspensionDate = $date->format('Y-m');
+            // 1. Fetch suspension data
+            $detailsData = $this->AllPdfGenrationForms->supensionData($branchId, $suspensionDate);
+            $data = $detailsData->first();
+
+            if ($data) {
+                $detailsData = collect($detailsData);
+                $data = ['details' => $detailsData];
+            } else {
+                $detailsNillData = $this->AllPdfGenrationForms->supensionNillData($branchId, $stateId);
+                $detailsNillData = collect($detailsNillData);
+                $data = ['details' => $detailsNillData];
+            }
+
+            // 2. Fetch active form config
+            $stwa = StateWiseAllForms::where('state_id', $stateId)
+                ->where('form_prefix', 'LIKE', '%SF%')
+                ->where('is_active', 1)
+                ->first();
+
+            if (!$stwa) {
+                return ['error' => "{$functionName}: No active suspension form template found for this state."];
+            }
+
+            $formName = $stwa->html_form_name;
+            $directoryName = $stwa->directory_name;
+            $pdfViewName = "{$directoryName}.{$formName}";
+
+            if (!view()->exists($pdfViewName)) {
+                return ['error' => "{$functionName}: The view '{$pdfViewName}' does not exist."];
+            }
+
+            // 3. Prepare data for PDF
+            $data = array_merge($data, [
+                'monthyear' => $suspensionDate,
+                'page' => $pdfViewName,
+                'is_pdf' => true,
+            ]);
+            // 4. Generate PDF
+            $pdfContent = PDF::loadView($pdfViewName, $data)
+                ->setPaper('a4', 'landscape')
+                ->output();
+
+            // 5. Define a generic PDF name (since $employeeId is removed)
+            $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/suspension_form.pdf";
+
+            Storage::disk('public')->put($s3Path, $pdfContent);
+
+            return [
+                'path' => $s3Path,
+                'form_name' => $stwa->html_form_name,
+            ];
+        }
+
+                public function generateforformTNFUDatepdf($companyId, $entityId, $branchId, $month, $year, $stateId, $userId)
+                {
+                    $functionName = __FUNCTION__; // Always define this for error messages
+
+                    // 1. Get form configuration
+                    $stwa = StateWiseAllForms::where('state_id', $stateId)
+                        ->where('form_prefix', 'LIKE', '%FU%')
+                        ->where('is_active', 1)
+                        ->first();
+
+                    if (!$stwa) {
+                        return ['error' => "{$functionName}: No active FU form template found for this state."];
+                    }
+
+                    $formName = $stwa->html_form_name;
+                    $directoryName = $stwa->directory_name;
+                    $prefix = $stwa->form_prefix;
+
+                    $pdfViewName = "{$directoryName}.{$formName}";
+
+                    if (!view()->exists($pdfViewName)) {
+                        return ['error' => "{$functionName}: The view '{$pdfViewName}' does not exist."];
+                    }
+
+                    // 2. Get data for TNFU
+                    $FHEDCData = collect();
+
+                    if ($prefix === "TNFU") {
+                        $FHEDCData = $this->AllPdfGenrationForms->getDetailsTNFU($prefix, $branchId, $year, $stateId);
+                    }
+
+                    // 3. If no data, fetch default info
+                    if ($FHEDCData->isEmpty()) {
+                        $FHEDCData = DB::table('company_branch as cb')
+                            ->join('company_entity as ce', 'cb.company_entity_id', '=', 'ce.company_entity_id')
+                            ->join('company as c', 'ce.company_id', '=', 'c.company_id')
+                            ->join('states as s', 'c.state_id', '=', 's.id')
+                            ->where('cb.branch_entity_id', $branchId)
+                            ->where('s.id', $stateId)
+                            ->select(
+                                'c.company_name',
+                                'cb.branch_address',
+                                'cb.location_code',
+                                's.state_name',
+                                'cb.reg_no'
+                            )
+                            ->get();
+                    }
+
+                    // 4. Prepare data for PDF
+                    $data = [
+                        'page' => $pdfViewName,
+                        'FHEDCData' => $FHEDCData->toArray(),
+                        'is_pdf' => true,
+                    ];
+
+                    // 5. Generate PDF
+                    $pdfContent = PDF::loadView($pdfViewName, $data)
+                        ->setPaper('a2', 'landscape')
+                        ->output();
+
+                    // 6. Store to S3 with a descriptive filename
+                    $fileName = "{$prefix}_form.pdf";
+                    $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/{$fileName}";
+
+                    Storage::disk('public')->put($s3Path, $pdfContent);
+                    return [
+                        'path' => $s3Path,
+                        'form_name' => $stwa->html_form_name,
+                    ];
+                }
+
+
+
+
+
 }
