@@ -53,75 +53,59 @@ class MonthwiseBulkDownloadController extends Controller
     /**
      * Entry point: Validate request and dispatch job to generate PDFs
      */
-    public function stores3anddatbase(Request $request)
-    {
-        $validated = $request->validate([
-            'company_id' => 'required|integer',
-            'company_entity_id' => 'required|integer',
-            'branch_entity_id' => 'required|integer',
-            'state_id' => 'required|integer',
-            'month' => 'required|digits:2',
-            'year' => 'required|digits:4',
-        ]);
+      public function stores3anddatbase(Request $request)
+{
+    // Step 1: Validate request inputs
+    $validated = $request->validate([
+        'company_id' => 'required|integer',
+        'company_entity_id' => 'required|integer',
+        'branch_entity_id' => 'required|integer',
+        'state_id' => 'required|integer',
+        'month' => 'required|digits:2',
+        'year' => 'required|digits:4',
+    ]);
 
-        $userId = optional($request->user())->id;
-        if (!$userId) {
-            return back()->withErrors(['error' => '❌ User not authenticated.']);
-        }
-    //     // Step 2: Extract validated data
-    // $companyId = $validated['company_id'];
-    // $entityId = $validated['company_entity_id'];
-    // $branchId = $validated['branch_entity_id'];
-    // $stateId = $validated['state_id'];
-    // $month = $validated['month'];
-    // $year = $validated['year'];
-    // $userId = $request->user()->id;
-
-
-        // List of PDF generation functions to call inside the job
-        $functionNames = [
-               'generateAttendancePdf',
-               'generatePayRegPdf',
-               'generateCompliancePdf',
-               'generateLeaveRegisterFormX',
-               'generateOtPdf',
-               'generateChildLabourForm',
-               'generatelwfpdf',
-               'generatenfpdf',
-               'generatematernitypdf',
-               'generateWorkmen',
-               'generateSuspesionPdf',
-               'generateforformTNFUDatepdf',
-                'generateTnlwf',
-                'generateQuertelyFormB',
-            // Add more as needed
-        ];
-
-        try {
-            ProcessStateFormsJob::dispatch(
-                $validated['company_id'],
-                $validated['company_entity_id'],
-                $validated['branch_entity_id'],
-                $validated['month'],
-                $validated['year'],
-                $validated['state_id'],
-                $userId,
-                $functionNames
-            );
-
-
-            // $attendanceResult = $this->generateQuertelyFormB($companyId, $entityId, $branchId, $month, $year, $stateId, $userId);
-
-            // dd($attendanceResult);
-            return back()->with('success', '✅ Request accepted. You will be notified once it is completed.');
-        } catch (\Exception $e) {
-            Log::error('Failed to dispatch ProcessStateFormsJob', [
-                'message' => $e->getMessage(),
-                'user_id' => $userId,
-            ]);
-            return back()->withErrors(['error' => '❌ Something went wrong. Please contact admin.']);
-        }
+    // Step 2: Get authenticated user ID
+    $userId = optional($request->user())->id;
+    if (!$userId) {
+        return back()->withErrors(['error' => '❌ User not authenticated.']);
     }
+
+    // Step 3: Get bulk function names from DB
+    $statewise = StateWiseAllForms::where('state_id', $validated['state_id'])
+        ->where('is_active', 1)
+        ->select('bulkss3pdfsave_functions')
+        ->get();
+
+    // Step 4: Parse and clean all function names
+    $functionNames = collect(
+        $statewise->pluck('bulkss3pdfsave_functions')->filter()->toArray()
+    )->flatMap(function ($item) {
+        return array_map('trim', explode(',', $item));
+    })->unique()->values()->toArray();
+
+    // Step 5: Dispatch job for PDF generation
+    try {
+        ProcessStateFormsJob::dispatch(
+            $validated['company_id'],
+            $validated['company_entity_id'],
+            $validated['branch_entity_id'],
+            $validated['month'],
+            $validated['year'],
+            $validated['state_id'],
+            $userId,
+            $functionNames
+        );
+
+        return back()->with('success', '✅ Request accepted. You will be notified once it is completed.');
+    } catch (\Exception $e) {
+        Log::error('Failed to dispatch ProcessStateFormsJob', [
+            'message' => $e->getMessage(),
+            'user_id' => $userId,
+        ]);
+        return back()->withErrors(['error' => '❌ Something went wrong. Please contact admin.']);
+    }
+}
 
     /**
      * Generate Compliance PDF
@@ -186,7 +170,7 @@ class MonthwiseBulkDownloadController extends Controller
         $stateFormId = $firstEmployee['state_id'] ?? $stateId;
 
         $stateForm = StateWiseAllForms::where('state_id', $stateFormId)
-            ->where('form_prefix', 'LIKE', '%TNLR%')
+            ->where('form_prefix', 'LIKE', '%LR%')
             ->where('is_active', 1)
             ->first();
 
@@ -218,8 +202,139 @@ class MonthwiseBulkDownloadController extends Controller
 
 
 
+        public function generateLeaveRegisterFormFPdf($companyId, $entityId, $branchId, $month, $year, $stateId, $userId)
+        {
+            // Fetch leave register data
+            $detailsData = $this->LeaveRegisterController->fetchLeaveRegister($branchId,0, $year, $month);
+            $detailsData = collect($detailsData); // Ensure it's a collection
+            // Get active form for the state
+            $stateForm = StateWiseAllForms::where('state_id', $stateId)
+                ->where('form_prefix', 'LIKE', '%LR%')
+                ->where('is_active', 1)
+                ->first();
 
-        
+            if (!$stateForm) {
+                return ['error' => "No active Leave Register form found"];
+            }
+
+            $pdfView = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
+
+            if (!view()->exists($pdfView)) {
+                return ['error' => "View {$pdfView} does not exist"];
+            }
+
+            // Generate PDF
+            $pdfContent = PDF::loadView($pdfView, [
+                'details' => $detailsData,
+                'page' => $pdfView,
+                'is_pdf' => true,
+            ])->setPaper('a3', 'landscape')->output();
+
+            // Build S3 path
+            $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/LeaveFormF.pdf";
+
+            // Upload PDF to storage
+            Storage::disk('public')->put($s3Path, $pdfContent);
+
+            return [
+                'path' => $s3Path,
+                'form_name' => $stateForm->html_form_name,
+            ];
+        }
+
+
+
+
+          public function generateLeaveRegisterFormHPdf($companyId, $entityId, $branchId, $month, $year, $stateId, $userId)
+        {
+            // Fetch leave register data
+            $detailsData = $this->LeaveRegisterController->fetchLeaveRegister($branchId,0, $year, $month);
+            $detailsData = collect($detailsData); // Ensure it's a collection
+            // Get active form for the state
+            $stateForm = StateWiseAllForms::where('state_id', $stateId)
+                ->where('form_prefix', 'LIKE', '%LR%')
+                ->where('is_active', 1)
+                ->first();
+
+            if (!$stateForm) {
+                return ['error' => "No active Leave Register form found"];
+            }
+
+            $pdfView = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
+
+            if (!view()->exists($pdfView)) {
+                return ['error' => "View {$pdfView} does not exist"];
+            }
+
+            // Generate PDF
+            $pdfContent = PDF::loadView($pdfView, [
+                'details' => $detailsData,
+                'page' => $pdfView,
+                'is_pdf' => true,
+            ])->setPaper('a3', 'landscape')->output();
+
+            // Build S3 path
+            $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/LeaveFormF.pdf";
+
+            // Upload PDF to storage
+            Storage::disk('public')->put($s3Path, $pdfContent);
+
+            return [
+                'path' => $s3Path,
+                'form_name' => $stateForm->html_form_name,
+            ];
+        }
+
+
+                
+        public function generateAccidentRegister($companyId, $entityId, $branchId, $month, $year, $stateId, $userId)
+        {
+            // 1. Fetch accident data
+            $detailsData = $this->AccidentController->accidentData($branchId, $month);
+            $detailsData = collect($detailsData);
+
+            if ($detailsData->isEmpty()) {
+                return ['error' => "No active Accident form data found"];
+            }
+
+            // 2. Fetch active accident form config
+            $stateForm = StateWiseAllForms::where('state_id', $stateId)
+                ->where('form_prefix', 'LIKE', '%AC%')
+                ->where('is_active', 1)
+                ->first();
+
+            if (!$stateForm) {
+                return ['error' => "No active Accident form configuration found"];
+            }
+
+            // 3. Get view path
+            $pdfView = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
+
+            if (!view()->exists($pdfView)) {
+                return ['error' => "View '{$pdfView}' does not exist"];
+            }
+
+            // 4. Generate PDF
+            $pdfContent = PDF::loadView($pdfView, [
+                'details' => $detailsData,
+                'page' => $pdfView,
+                'is_pdf' => true,
+            ])->setPaper('a3', 'landscape')->output();
+
+            // 5. Define S3 path
+            $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/Accident_Form.pdf";
+
+            // 6. Upload to storage
+            Storage::disk('public')->put($s3Path, $pdfContent);
+
+            return [
+                'path' => $s3Path,
+                'form_name' => $stateForm->html_form_name,
+            ];
+        }
+
+
+
 
         public function generatenfpdf($companyId, $entityId, $branchId, $month, $year, $stateId, $userId)
     {
@@ -1048,6 +1163,256 @@ class MonthwiseBulkDownloadController extends Controller
                         'form_name' => $stwa->html_form_name,
                     ];
                 }
+
+
+                public function generateadvanceAmountpdf($companyId, $entityId, $branchId, $month, $year, $stateId, $userId)
+                {
+                    $functionName = __FUNCTION__;
+                    
+                    // Format the advance date as YYYY-MM
+                    $advanceDate = Carbon::create($year, $month, 1)->format('Y-m');
+
+                    // 1. Fetch advance amount data
+                    $detailsData = $this->AllPdfGenrationForms->advanceAmountData($branchId, $advanceDate);
+                    $detailsData = collect($detailsData); // Ensure it's a collection
+                    if ($detailsData->isEmpty()) {
+                        return ['error' => "{$functionName}: No form data available for the given parameters."];
+                    }
+
+                    // 2. Get active form configuration for Advance Amount
+                    $stateForm = StateWiseAllForms::where('state_id', $stateId)
+                        ->where('form_prefix', 'LIKE', '%AD%')
+                        ->where('is_active', 1)
+                        ->first();
+
+                    if (!$stateForm) {
+                        return ['error' => "{$functionName}: No active Advance Amount form template found for this state."];
+                    }
+
+                    $pdfView = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
+
+                    if (!view()->exists($pdfView)) {
+                        return ['error' => "{$functionName}: The view '{$pdfView}' does not exist."];
+                    }
+
+                    // 3. Prepare data and generate the PDF
+                    $pdfContent = PDF::loadView($pdfView, [
+                        'details' => $detailsData,
+                        'page' => $pdfView,
+                        'is_pdf' => true,
+                    ])->setPaper('a2', 'landscape')->output();
+
+                    // 4. Define S3 path and save
+                    $fileName = "AdvanceAmountForm.pdf";
+                    $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/{$fileName}";
+
+                    Storage::disk('public')->put($s3Path, $pdfContent);
+                    // 5. Return response
+                    return [
+                        'path' => $s3Path,
+                        'form_name' => $stateForm->html_form_name,
+                    ];
+                }
+
+                  public function generateFormUpdf($companyId, $entityId, $branchId, $month, $year, $stateId, $userId)
+            {
+                $functionName = __FUNCTION__;
+
+                // 1. Fetch the data for Form B
+
+                $collectedData = $this->AllPdfGenrationForms->formUData($stateId, $branchId, $year);
+                if (empty($collectedData)) {
+                    return ['error' => "{$functionName}: No Form B data found for the given branch and year."];
+                }
+
+                // 2. Fetch active Quarterly Form B configuration
+                $stwa = StateWiseAllForms::where('state_id', $stateId)
+                    ->where('form_prefix', 'LIKE', '%FU%')
+                    ->where('is_active', 1)
+                    ->first();
+
+                if (!$stwa) {
+                    return ['error' => "{$functionName}: No active Quarterly Form B template found for this state."];
+                }
+
+                $formName = $stwa->html_form_name;
+                $prefix = $stwa->form_prefix;
+                $directoryName = $stwa->directory_name;
+                $pdfViewName = "{$directoryName}.{$formName}";
+
+                if (!view()->exists($pdfViewName)) {
+                    return ['error' => "{$functionName}: The view '{$pdfViewName}' does not exist."];
+                }
+
+                $holidayCount = DB::table('company_holidays_list')
+                    ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
+                    ->where('company_holidays_list.branch_id', $branchId)
+                    ->where('company_holidays_list.is_active', 1)
+                    ->whereYear('master_holidays.date', $year)
+                    ->count();
+
+                $totalHolidays = $holidayCount;
+                $isLeapYear = Carbon::createFromDate($year, 1, 1)->isLeapYear();
+                $totalDays = $isLeapYear ? 366 : 365;
+
+                $totalSundays = 0;
+                $totalSaturdays = 0;
+                $sundays = [];
+                $saturdays = [];
+
+                for ($month = 1; $month <= 12; $month++) {
+                    $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
+
+                    for ($day = 1; $day <= $daysInMonth; $day++) {
+                        $date = Carbon::createFromDate($year, $month, $day);
+                        $dayName = $date->format('l');
+
+                        if ($dayName == 'Sunday') {
+                            $totalSundays++;
+                            $sundays[] = $date->format('Y-m-d');
+                        } elseif ($dayName == 'Saturday') {
+                            $totalSaturdays++;
+                            $saturdays[] = $date->format('Y-m-d');
+                        }
+                    }
+                }
+
+                // Fetch all holiday dates
+                $holidayDates = DB::table('company_holidays_list')
+                    ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
+                    ->where('company_holidays_list.branch_id', $branchId)
+                    ->where('company_holidays_list.is_active', 1)
+                    ->whereYear('master_holidays.date', $year)
+                    ->pluck('master_holidays.date')
+                    ->map(fn($date) => Carbon::parse($date)->toDateString())
+                    ->toArray();
+
+                // Working days
+                $workingDays = [];
+                for ($dayNumber = 0; $dayNumber < $totalDays; $dayNumber++) {
+                    $date = Carbon::createFromDate($year, 1, 1)->addDays($dayNumber);
+
+                    if (!in_array($date->toDateString(), $holidayDates) && !$date->isWeekend()) {
+                        $workingDays[] = $date->format('Y-m-d');
+                    }
+                }
+
+                $totalWorkingDays = count($workingDays);
+                $totalNonWorkingDays = $totalDays - $totalWorkingDays;
+
+                // Absences/OT Counters
+                $totalMaleAbsencesYear = 0;
+                $totalFemaleAbsencesYear = 0;
+                $total_male_ot = 0;
+                $total_female_ot = 0;
+
+                // Merge Payroll and Attendance
+                $mergedData = [];
+                foreach ($collectedData['payrollData'] as $month => $monthData) {
+                    foreach ($monthData as $day => $payroll) {
+                        $attendance = $collectedData['attendanceData'][$month][$day] ?? null;
+
+                        if ($attendance) {
+                            $totalMaleAbsencesYear += $attendance['totalMaleAbsences'] ?? 0;
+                            $totalFemaleAbsencesYear += $attendance['totalFemaleAbsences'] ?? 0;
+                            $total_male_ot += $attendance['total_male_ot'] ?? 0;
+                            $total_female_ot += $attendance['total_female_ot'] ?? 0;
+                        }
+
+                        $maternityBenefitmGSSum = $collectedData['maternityBenefitmGSSum'][$month] ?? 0;
+
+                        $mergedData[$month][$day] = [
+                            'total_male_count' => $payroll['total_male_count'] ?? 0,
+                            'total_female_count' => $payroll['total_female_count'] ?? 0,
+                            'total_male_earned_wages' => $payroll['total_male_earned_wages'] ?? 0,
+                            'total_female_earned_wages' => $payroll['total_female_earned_wages'] ?? 0,
+                            'total_attendance_male' => $attendance['total_male_count'] ?? 0,
+                            'total_attendance_female' => $attendance['total_female_count'] ?? 0,
+                            'total_attendance_records' => $attendance['total_records'] ?? 0,
+                            'total_payroll_records' => $payroll['total_records'] ?? 0,
+                            'maternity_sum' => $maternityBenefitmGSSum,
+                            'details' => $payroll['details'] ?? collect(),
+                            'main_attendance_male' => $attendance['main_male_attendance'] ?? 0,
+                            'main_attendance_female' => $attendance['main_female_attendance'] ?? 0,
+                        ];
+                    }
+                }
+
+                foreach ($collectedData['attendanceData'] as $month => $monthData) {
+                    foreach ($monthData as $day => $attendance) {
+                        if (!isset($mergedData[$month][$day])) {
+                            $mergedData[$month][$day] = [
+                                'total_male_count' => 0,
+                                'total_female_count' => 0,
+                                'total_male_earned_wages' => 0,
+                                'total_female_earned_wages' => 0,
+                                'total_attendance_male' => $attendance['total_male_count'] ?? 0,
+                                'total_attendance_female' => $attendance['total_female_count'] ?? 0,
+                                'total_attendance_records' => $attendance['total_records'] ?? 0,
+                                'total_payroll_records' => 0,
+                                'maternity_sum' => 0,
+                                'details' => $attendance['details'] ?? collect(),
+                                'main_attendance_male' => $attendance['main_male_attendance'] ?? 0,
+                                'main_attendance_female' => $attendance['main_female_attendance'] ?? 0,
+                            ];
+
+                            $totalMaleAbsencesYear += $attendance['totalMaleAbsences'] ?? 0;
+                            $totalFemaleAbsencesYear += $attendance['totalFemaleAbsences'] ?? 0;
+                            $total_male_ot += $attendance['total_male_ot'] ?? 0;
+                            $total_female_ot += $attendance['total_female_ot'] ?? 0;
+                        }
+                    }
+                }
+
+                // Assign data
+                $finalDeductions = $collectedData['finalDeductions'];
+                $contractorLabourData = $collectedData['contractorLabourData'];
+                $finalSuspendedandCompensationData = $collectedData['finalSuspendedandCompensationData'];
+                $payrollDataonlyforearned = $collectedData['payrollDataonlyforearned'];
+                $womenworkers160daysAfter = $collectedData['womenworkers160daysAfter'];
+                $dischargedDismissedWomenWorkersCount = $collectedData['dischargedDismissedWomenWorkersCount'];
+                $AdditionalLeaveANDMaternitybenefitpaid = $collectedData['AdditionalLeaveANDMaternitybenefitpaid'];
+                $Establishmentdetails = $collectedData['Establishmentdetails'];
+
+                $data = [
+                    'Establishmentdetails' => $Establishmentdetails,
+                    'AdditionalLeaveANDMaternitybenefitpaid' => $AdditionalLeaveANDMaternitybenefitpaid,
+                    'womenworkers160daysAfter' => $womenworkers160daysAfter,
+                    'dischargedDismissedWomenWorkersCount' => $dischargedDismissedWomenWorkersCount,
+                    'payrollDataonlyforearned' => $payrollDataonlyforearned,
+                    'finalSuspendedandCompensationData' => $finalSuspendedandCompensationData,
+                    'finalDeductions' => $finalDeductions,
+                    'contractorLabourData' => $contractorLabourData,
+                    'mergedData' => $mergedData,
+                    'year' => $year,
+                    'totalMaleAbsencesYear' => $totalMaleAbsencesYear,
+                    'totalFemaleAbsencesYear' => $totalFemaleAbsencesYear,
+                    'total_male_ot' => $total_male_ot,
+                    'total_female_ot' => $total_female_ot,
+                    'totalDays' => $totalDays,
+                    'totalSundays' => $totalSundays,
+                    'totalSaturdays' => $totalSaturdays,
+                    'totalWorkingDays' => $totalWorkingDays,
+                    'totalHolidays' => $totalHolidays,
+                    'page' => 'pdfFormate.pdfformU',
+                    'is_pdf' => true,
+                ];
+
+                // FIXED LINE: Correct way to load view
+                $pdfContent = PDF::loadView($pdfViewName, $data)
+                    ->setPaper('a4', 'landscape')
+                    ->output();
+
+                // S3 Path
+                $fileName = "{$prefix}FormU.pdf";
+                $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/{$fileName}";
+
+                Storage::disk('public')->put($s3Path, $pdfContent);
+                return [
+                    'path' => $s3Path,
+                    'form_name' => $stwa->html_form_name,
+                ];
+            }
 
 
 

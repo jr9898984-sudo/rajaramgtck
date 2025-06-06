@@ -10,18 +10,30 @@ class StateFormsZipMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public string $zipFileName;
+    public string $zipFileName, $branchName, $stateName, $formattedMonthYear;
 
-    public function __construct(string $zipFileName)
-    {
+    public function __construct(
+        string $zipFileName,
+        string $branchName,
+        string $stateName,
+        string $month,
+        string $year
+    ) {
         $this->zipFileName = $zipFileName;
+        $this->branchName = $branchName;
+        $this->stateName = $stateName;
+        $this->formattedMonthYear = date('F Y', strtotime("$year-$month-01"));
     }
 
     public function build()
     {
-        $path = storage_path("app/public/{$this->zipFileName}");
-        return $this->subject('Your State Forms ZIP')
-                    ->view('emails.state_forms_zip') // Create this blade view
-                    ->attach($path);
+        return $this->subject("Bulk Report - {$this->branchName} - {$this->formattedMonthYear}")
+            ->view('emails.state_forms_zip')
+            ->attach(storage_path("app/public/{$this->zipFileName}"))
+            ->with([
+                'branchName' => $this->branchName,
+                'stateName' => $this->stateName,
+                'formattedMonthYear' => $this->formattedMonthYear,
+            ]);
     }
 }

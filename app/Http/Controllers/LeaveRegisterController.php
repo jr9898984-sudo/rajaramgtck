@@ -96,8 +96,8 @@ class LeaveRegisterController extends Controller
         $stateIds = $attendanceData->pluck('state_id')->toArray();
 
         $forms = StateWiseAllForms::where(function ($query) {
-            $query->where('form_prefix', 'LIKE', 'KALH%')
-                ->orWhere('form_prefix', 'LIKE', 'KALR%');
+            $query->where('form_prefix', 'LIKE', 'LH%')
+                ->orWhere('form_prefix', 'LIKE', 'LR%');
         })
             ->select('state_id', 'form_prefix', 'form_name', 'view_file_name')
             ->get()
@@ -415,7 +415,6 @@ class LeaveRegisterController extends Controller
 
         // Fetch Attendance/Leave Register Data
         $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date,$month);
-
         // Check if no records are found
         if (empty($detailsData)) {
             return back()->withErrors(['error' => 'No records found for the given date range.']);
@@ -472,9 +471,9 @@ class LeaveRegisterController extends Controller
 
         // Filter data for selected month
 
-
         // Optionally: filter data for year (if needed)
         $filteredDataYearly = $detailsData; // Adjust if you want to filter yearly
+
 
         $stateForm = StateWiseAllForms::where('state_id', $stateId)
             ->where('form_prefix', 'LIKE', '%KALR%') // Adjust as needed
@@ -624,7 +623,7 @@ class LeaveRegisterController extends Controller
 
         // Fetch template details from the statewise forms table
         $stateForm = StateWiseAllForms::where('state_id', $stateId)
-            ->where('form_prefix', 'LIKE', '%TNLR%') // Adjust prefix for FormX
+            ->where('form_prefix', 'LIKE', '%LR%') // Adjust prefix for FormX
             ->where('is_active', 1)
             ->first();
 
