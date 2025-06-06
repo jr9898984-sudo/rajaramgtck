@@ -137,7 +137,7 @@ class ProcessStateFormsJob implements ShouldQueue
 
         $state = State::where('id', $this->stateId)
             ->where('is_active', 1)
-            ->first();
+            ->first(); 
 
         $branchName = $branch?->branch_name ?? 'Branch';
         $stateName  = $state?->state_name ?? 'State';

@@ -67,6 +67,7 @@ class MonthwiseBulkDownloadController extends Controller
 
     // Step 2: Get authenticated user ID
     $userId = optional($request->user())->id;
+    $email = optional($request->user())->email;
     if (!$userId) {
         return back()->withErrors(['error' => '❌ User not authenticated.']);
     }
@@ -91,13 +92,13 @@ class MonthwiseBulkDownloadController extends Controller
             $validated['company_entity_id'],
             $validated['branch_entity_id'],
             $validated['month'],
-            $validated['year'],
+            $validated['year'],  
             $validated['state_id'],
             $userId,
             $functionNames
         );
 
-        return back()->with('success', '✅ Request accepted. You will be notified once it is completed.');
+        return back()->with('success', '✅ Request accepted.<br>📝 You will be notified via email: <strong>' . $email . '</strong> once it is completed.');
     } catch (\Exception $e) {
         Log::error('Failed to dispatch ProcessStateFormsJob', [
             'message' => $e->getMessage(),
