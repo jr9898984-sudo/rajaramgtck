@@ -22,17 +22,13 @@
                 </div>
             @endif
 
-            <!-- Success and Error Messages -->
-            @if (session('success')) 
-                <div class="alert alert-success">{{ session('success') }} 
-                    @if(session('danger')) 
-                        <b class="alert alert-danger">{{ session('danger') }}</b> 
-                    @endif 
-                    @if(session()->has('exportData')) 
-                        <a href="{{ route('download.mismatchedEmployees') }}" class="btn btn-success">Download Excel</a> 
-                    @endif 
-                </div> 
+            @if(session('success'))
+                <div class="alert alert-success">
+                    {!! session('success') !!}
+                </div>
             @endif
+
+         
             @if ($errors->any())
                 <div class="alert alert-danger">
                     <ul>
@@ -149,141 +145,3 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <link href="assets/css/loader.css" rel="stylesheet">
-
-
-<script>
-$(document).ready(function () {
-    $('.bulkForm').on('submit', function (e) {
-        e.preventDefault(); // Stop default form submission
-
-        const form = $(this);
-        const formData = new FormData(this);
-
-        $('#loader').fadeIn(); // Show loader during upload
-
-        $.ajax({
-            url: form.attr('action'),
-            type: form.attr('method'),
-            data: formData,
-            processData: false,
-            contentType: false,
-            success: function (response) {
-                $('#loader').fadeOut();
-                // Full success: offer to send email
-                offerEmailSend(form);
-            },
-            error: function (xhr) {
-                $('#loader').fadeOut(); // Hide loader
-
-                let showCustomError = false;
-                console.error(xhr);
-               
-                if (xhr.status === 400  && xhr.responseJSON) {
-                    const response = xhr.responseJSON;
-
-                    if (response.message && response.errors) {
-                        errorTitle = response.message;
-                        errorMessage = response.errors;
-                        showCustomError = true;
-                    }
-                }
-
-                if (showCustomError) {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: errorTitle,
-                        html: `<div style="text-align:left;">${errorMessage}</div><br><b>Do you still want to send this report to email?</b>`,
-                        showCancelButton: true,
-                        confirmButtonText: 'Yes, Send Email',
-                        cancelButtonText: 'No'
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            $('#loader').fadeIn(); // Show loader for email
-                            sendReportToEmail(form);
-                        } else {
-                            location.reload(); // Refresh page if user says "No"
-                        }
-                    });
-                } else {
-                    const response = xhr.responseJSON;
-
-                    errorMessage = response.message;
-
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Request Failed',
-                        html: `<div style="text-align:center;">${errorMessage}</div><br><b><span style="color:red;">Please Contact Admin</span></b>`,
-                        confirmButtonText: 'OK'
-                    });
-                }
-
-                console.error(xhr.responseText);
-            }
-
-        });
-
-        function offerEmailSend(form) {
-            Swal.fire({
-                title: 'Send to Email?',
-                text: 'Do you want to send this document to the registered email?',
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, Send',
-                cancelButtonText: 'No'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    $('#loader').fadeIn();
-                    sendReportToEmail(form);
-                } else {
-                    location.reload(); // Refresh page if user says "No"
-                }
-            });
-        }
-
-        function sendReportToEmail(form) {
-            const reportData = {
-                company_id: form.find('[name="company_id"]').val(),
-                entity_id: form.find('[name="company_entity_id"]').val(),
-                branch_id: form.find('[name="branch_entity_id"]').val(),
-                state_id: form.find('[name="state_id"]').val(),
-                month: form.find('[name="month"]').val(),
-                year: form.find('[name="year"]').val(),
-                email: form.find('[name="email"]').val(),
-                _token: '{{ csrf_token() }}'
-            };
-
-            $.ajax({
-                url: '{{ route("send.bulk.report") }}',
-                method: 'POST',
-                data: reportData,
-                success: function () {
-                    $('#loader').fadeOut();
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Email Sent',
-                        text: 'Document sent successfully!',
-                        confirmButtonText: 'OK'
-                    });
-                },
-                error: function (xhr) {
-                    $('#loader').fadeOut();
-
-                    let errorMessage = 'Failed to send email.';
-                    if (xhr.responseJSON && xhr.responseJSON.errors) {
-                        errorMessage = xhr.responseJSON.errors;
-                    }
-
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Email Error',
-                        text: errorMessage,
-                        confirmButtonText: 'OK'
-                    });
-
-                    console.error(xhr.responseText);
-                }
-            });
-        }
-    });
-});
-</script>

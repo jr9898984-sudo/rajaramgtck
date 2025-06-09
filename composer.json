@@ -8,6 +8,7 @@
         "php": "^8.2",
         "aws/aws-sdk-php": "^3.342",
         "barryvdh/laravel-dompdf": "^3.1",
+        "clegginabox/pdf-merger": "dev-master",
         "guzzlehttp/guzzle": "^7.9",
         "laravel/framework": "^11.9",
         "laravel/tinker": "^2.9",
@@ -16,7 +17,10 @@
         "maatwebsite/excel": "^3.1",
         "nyholm/psr7": "^1.8",
         "php-http/guzzle7-adapter": "^1.1",
+        "pusher/pusher-php-server": "^7.2",
         "railsware/mailtrap-php": "^2.1",
+        "setasign/fpdf": "^1.8",
+        "setasign/fpdi": "^2.6",
         "symfony/http-client": "^7.2"
     },
 
@@ -71,6 +75,6 @@
             "php-http/discovery": true
         }
     },
-    "minimum-stability": "stable",
+    "minimum-stability": "dev",
     "prefer-stable": true
 }
