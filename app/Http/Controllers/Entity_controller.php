@@ -137,30 +137,33 @@ class Entity_controller extends Controller
         $city = City::where('city_name', $request->CitySelect)
             ->orWhere('alternate_city_name', $request->CitySelect)
             ->first();
-    
-        // Validation
-        $validatedData = $request->merge([
-            'company_id'       => $request->input('company'),
-            'entity_state_id'  => $state ? $state->id : null,
-            'entity_city_id'   => $city ? $city->id : null,
-        ])->validate([
-            'company_id'              => 'required',
-            'entity_name'             => 'required',
-            'entity_reg_office_address' => 'required',
-            'entity_state_id'         => 'required|exists:states,id',
-            'entity_city_id'          => 'required|exists:cityes,id',
-            'gst_number'              => 'required_if:gst_registered,Yes|nullable',
-            'pf_code_number'          => 'required_if:pf_registered,Yes|nullable',
-            'pan'                     => 'required_if:pan_registered,Yes|nullable',
-            'lin_number'              => 'required_if:lin_registered,Yes|nullable|regex:/^[A-Z]{1}[0-9]{7}$/',
-            'tan'                     => 'required_if:tan_registered,Yes|nullable|regex:/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/',
-            'incorporation_date'      => 'required_if:incorp_registered,Yes|date',
-            'commencement_date'       => 'required|date',
-            'entity_type_id'          => 'required|integer',
-            'esic_number'             => 'required_if:esic_registered,Yes|nullable',
-            'nature_of_work'          => 'required|string',
-            'pincode'                 => 'required|integer',
-        ]);
+
+                    // Validation
+            $request->merge([
+                'company_id'       => $request->input('company'),
+                'entity_state_id'  => $state ? $state->id : null,
+                'entity_city_id'   => $city ? $city->id : null,
+            ]);
+
+            $validatedData = $request->validate([
+                'company_id'                => 'required',
+                'entity_name'               => 'required',
+                'entity_reg_office_address' => 'required',
+                'gst_number'                => 'required_if:gst_registered,Yes|nullable',
+                'pf_code_number'            => 'required_if:pf_registered,Yes|nullable',
+                'pan'                       => 'required_if:pan_registered,Yes|nullable',
+                'lin_number'                => 'required_if:lin_registered,Yes|nullable|regex:/^[A-Z]{1}[0-9]{7}$/',
+                'tan'                       => 'required_if:tan_registered,Yes|nullable|regex:/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/',
+                'incorporation_date'        => 'required_if:incorp_registered,Yes|date',
+                'commencement_date'         => 'required|date',
+                'entity_type_id'            => 'required|integer',
+                'esic_number'               => 'required_if:esic_registered,Yes|nullable',
+                'nature_of_work'            => 'required|string',
+                'pincode'                   => 'required|integer',
+                'entity_state_id'           => 'nullable|integer',  // <-- added state id
+                'entity_city_id'            => 'nullable|integer',  // <-- added city id
+            ]);
+
     
         // If entity does not exist, create a new one
         if (!$entity) {
