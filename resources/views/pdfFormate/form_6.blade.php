@@ -91,7 +91,7 @@
                                     <tr>
                                         <td colspan="2">Name of Establishment</td>
                                         <td colspan="13" style="font-weight: bold;"> @if (isset($details) && count($details) > 0)
-                                            {{ isset($details[0]['company_name']) ? $details[0]['company_name'] : 'Nill' }}, <br>
+                                            {{ isset($details[0]['branch_name']) ? $details[0]['branch_name'] : 'Nill' }}, <br>
                                             {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : 'Nill' }} -
                                             {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : 'Nill' }},
                                             {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : 'Nill' }}

@@ -50,7 +50,7 @@
                                                 <th style="border: 1px solid black; text-align: left;" colspan="3">Name and Address of the Establishment:</th>
                                                 <td style="border: 1px solid black; text-align: left;" colspan="{{ (($colspan * 2)/2)-3 }}">
                                                     @if (isset($details) && isset($details[0]))
-                                                        {{ isset($details[0]->company_name) ? $details[0]->company_name : 'No company name available' }},<br>
+                                                        {{ isset($details[0]->branch_name) ? $details[0]->branch_name : 'No company name available' }},<br>
                                                         {{ isset($details[0]->branch_address) ? $details[0]->branch_address : 'No branch name available' }} - 
                                                         {{ isset($details[0]->location_code) ? $details[0]->location_code : 'No location code available' }}, 
                                                         {{ isset($details[0]->state_name) ? $details[0]->state_name : 'No State available' }}

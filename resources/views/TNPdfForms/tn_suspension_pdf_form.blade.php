@@ -36,7 +36,7 @@
                                                         $data = isset($details[0]) ? $details[0] : (isset($detailsnillData[0]) ? $detailsnillData[0] : []);
                                                     @endphp
 
-                                                    {{ isset($data['company_name']) ? $data['company_name'] : 'No company name available' }},<br>
+                                                    {{ isset($data['branch_name']) ? $data['branch_name'] : 'No company name available' }},<br>
                                                     {{ isset($data['branch_address']) ? $data['branch_address'] : 'No branch name available' }} - 
                                                     {{ isset($data['location_code']) ? $data['location_code'] : 'No location code available' }}, 
                                                     {{ isset($data['state_name']) ? $data['state_name'] : 'No State available' }}

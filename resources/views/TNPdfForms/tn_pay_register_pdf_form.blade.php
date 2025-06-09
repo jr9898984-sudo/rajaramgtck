@@ -38,7 +38,7 @@
                                                 <th style="border: 1px solid black; text-align: left;" colspan="3">Name and Address of the Establishment:</th>
                                                 <td style="border: 1px solid black; text-align: left;" colspan="8">
                                                     @if (isset($details) && isset($details[0]))
-                                                        {{ isset($details[0]['company_name']) ? $details[0]['company_name'] : '' }},<br>
+                                                        {{ isset($details[0]['branch_name']) ? $details[0]['branch_name'] : '' }},<br>
                                                         {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : '' }} - 
                                                         {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : '' }},
                                                         {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : '' }}

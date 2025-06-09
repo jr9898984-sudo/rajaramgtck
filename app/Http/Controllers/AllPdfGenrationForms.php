@@ -413,7 +413,6 @@ class AllPdfGenrationForms extends Controller
         ];
         // $pdf = PDF::loadView($data['page'], $data)
         //   ->setPaper('a1', 'landscape');
-
         // return $pdf->download('pdf-generation.pdf');
         // Generate and return the PDF
         $pdf = PDF::loadView($data['page'], $data)
@@ -482,7 +481,8 @@ class AllPdfGenrationForms extends Controller
         DB::raw("JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.OT_FROM_TIME')) as Ot_from_time"),
         DB::raw("JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.OT_TO_TIME')) as Ot_to_time"),
         DB::raw("JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.TOTAL_OT_HOURS_WORKED')) as total_ot_hours_worked"),
-        'company.company_name',
+        'company.company_name',  
+           'company_branch.branch_name',
         'company_branch.branch_address',
         'company_branch.emp_name',
         'company_branch.location_code',
@@ -839,7 +839,8 @@ class AllPdfGenrationForms extends Controller
                 'company_branch.location_code',
                 'states.state_name',
                 'states.id',
-                'company_branch.branch_address',
+                   'company_branch.branch_name',
+        'company_branch.branch_address',
                 'company_branch.emp_name',
                 'pay_register.monthly_start_date',
                 'company_branch.branch_prefix',
@@ -1096,6 +1097,7 @@ class AllPdfGenrationForms extends Controller
                 })
                 ->where('emp_company_table.is_active', 1)
                 ->select(
+                       'company_branch.branch_name',
                     'company_branch.branch_address',
                     'company_branch.location_code',
                     'company.company_name',
@@ -1113,6 +1115,7 @@ class AllPdfGenrationForms extends Controller
             if ($hasData) {
                 $firstRecord     = $UnpaidAccumulationresults->first();
                 $company_name    = $firstRecord->company_name ?? null;
+                $branch_name     = $firstRecord->branch_name;
                 $branch_address  = $firstRecord->branch_address;
                 $location_code   = $firstRecord->location_code;
                 $state_name      = $firstRecord->state_name;
@@ -1187,6 +1190,7 @@ class AllPdfGenrationForms extends Controller
             if ($hasData) {
                 $returnData = array_merge($returnData, [
                     'company_name'    => $company_name ?? null,
+                     'branch_name'   => $branch_name,
                     'branch_address'  => $branch_address,
                     'location_code'   => $location_code,
                     'state_name'      => $state_name,
@@ -1217,7 +1221,8 @@ class AllPdfGenrationForms extends Controller
         //             'states.state_name',
         //             'spr.*',
         //             'states.id',
-        //             'company_branch.branch_address',
+        //                'company_branch.branch_name',
+       // 'company_branch.branch_address',
         //             'company_branch.branch_entity_id',
         //             'pay_register.monthly_start_date',
         //             'pay_register.monthly_end_date'
@@ -1376,7 +1381,7 @@ class AllPdfGenrationForms extends Controller
         'page' => $pdfViewName,
         'is_pdf' => true,
     ];
-     //dd($data);
+    // dd($data);
     // Generate the PDF using DomPDF
     $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
 
@@ -1391,7 +1396,8 @@ class AllPdfGenrationForms extends Controller
         ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
         ->select(
             'company.company_name', // This is inferred from CompanyModel
-            'company_branch.branch_address',
+               'company_branch.branch_name',
+        'company_branch.branch_address',
             'company_branch.emp_name',
             'company_branch.location_code',
             'states.state_name',
@@ -1399,7 +1405,8 @@ class AllPdfGenrationForms extends Controller
         )
         ->groupBy(
             'company.company_name',
-            'company_branch.branch_address',
+               'company_branch.branch_name',
+        'company_branch.branch_address',
             'company_branch.emp_name',
             'company_branch.location_code',
             'states.state_name',
@@ -1472,7 +1479,8 @@ class AllPdfGenrationForms extends Controller
                     ->where('attendance_register.branch_entity_id', $branch_entity_id)
                     ->select(
                         'company.company_name',
-                        'company_branch.branch_address',
+                           'company_branch.branch_name',
+        'company_branch.branch_address',
                         'company_branch.location_code',
                         'states.state_name',
                         'cityes.city_name',
@@ -1686,6 +1694,7 @@ class AllPdfGenrationForms extends Controller
                 'company.company_name',
                 'spr.BASIC',
                 'emp_company_table.employee_id',
+                'company_branch.branch_name',
                 'company_branch.branch_address',
                 'company_branch.location_code',
                 'states.state_name',
@@ -1710,7 +1719,8 @@ class AllPdfGenrationForms extends Controller
             ->join('states', 'company_branch.branch_state_id', '=', 'states.id') // Fixed alias issue
             ->select(
                 'company.company_name',
-                'company_branch.branch_address',
+                   'company_branch.branch_name',
+                    'company_branch.branch_address',
                 'company_branch.location_code',
                 'company_branch.emp_name',
                 'states.state_name'
@@ -1721,6 +1731,7 @@ class AllPdfGenrationForms extends Controller
             ->map(function ($item) { // Fixed misplaced '->'
                 return [
                     'company_name'   => $item->company_name ?? 'No company name available',
+                    'branch_name'   => $item->branch_name ?? 'No company name available',
                     'branch_address' => $item->branch_address ?? 'No branch name available',
                     'location_code'  => $item->location_code ?? 'No location code available',
                     'state_name'     => $item->state_name ?? 'No State available',
@@ -1844,7 +1855,8 @@ class AllPdfGenrationForms extends Controller
                     ->where('pay_register.branch_entity_id', $branchSelect)
                     ->select(
                         'company.company_name',
-                        'company_branch.branch_address',
+                           'company_branch.branch_name',
+        'company_branch.branch_address',
                         'company_branch.location_code',
                         'states.state_name',
                         'cityes.city_name',
@@ -2054,6 +2066,7 @@ class AllPdfGenrationForms extends Controller
                     'ej.group_date_of_joining',
                     'c.company_name',
                     'ect.employee_id',
+                     'cb.branch_name',
                     'cb.branch_address',
                     'cb.location_code',
                     's.id as state_id',
@@ -2100,6 +2113,7 @@ class AllPdfGenrationForms extends Controller
                     'ce.nature_of_work',
                     'ej.group_date_of_joining',
                     'c.company_name',
+                     'cb.branch_name',
                     'cb.branch_address',
                     'cb.location_code',
                     's.state_name',
@@ -2145,6 +2159,7 @@ class AllPdfGenrationForms extends Controller
                      'spouse_name' => $first->spouse_name,
                     'designation' => $first->designation_name,
                     'company' => $first->company_name,
+                    'branch_name' => $first->branch_name,
                     'branch_address' => $first->branch_address,
                     'location_code' => $first->location_code,
                     'state' => $first->state_name,
@@ -2192,7 +2207,6 @@ class AllPdfGenrationForms extends Controller
         {
             $detailsData = $this->maternityFormData($branch_entity_id, $employeeId, $year,$state_id);
             // Fetch the active form details
-           // dd($detailsData);
             $stwa = StateWiseAllForms::where('state_id', $state_id)
                 ->where('form_prefix', $prefix)
                 ->where('is_active', 1)
@@ -2429,7 +2443,8 @@ public function fetchLeaveRegister($branchSelect, $employeeId, $date)
             'attendance_register.monthly_end_date',
             'attendance_register.emp_details',
             'company.company_name',
-            'company_branch.branch_address',
+               'company_branch.branch_name',
+        'company_branch.branch_address',
             'company_branch.emp_name',
             'company_branch.location_code',
             'states.state_name',
@@ -2893,6 +2908,7 @@ private function calculatePL($detailsData, $month, $employeeId)
                 'company_branch.location_code',
                 'states.id',
                 'states.state_name',
+                'company_branch.branch_name',
                 'company_branch.branch_address',
                 'company_branch.emp_name',
                 'pay_register.monthly_start_date',
@@ -2994,6 +3010,7 @@ private function calculatePL($detailsData, $month, $employeeId)
                 'other_deduction' => $item['OTHER_DEDUCTION'] ?? 0,
                 'net_payable' => $item['NET_PAYABLE'] ?? 0,
                 'company_name' => $item->company_name,
+                'branch_name' => $item->branch_name,
                 'branch_address' => $item->branch_address,
                 'emp_name' => $item->emp_name,
                 'monthly_start_date' => $item->monthly_start_date,
@@ -3232,7 +3249,8 @@ private function calculatePL($detailsData, $month, $employeeId)
             ->where('s.id', $State)          // Replace with actual variable
             ->select(
                 'c.company_name',
-                'cb.branch_address',
+                 'cb.branch_name',
+                    'cb.branch_address',
                 'cb.location_code',
                 's.state_name',
                 'cb.reg_no'
@@ -3339,6 +3357,7 @@ private function calculatePL($detailsData, $month, $employeeId)
                     'company.company_name',
                     'company_branch.location_code',
                     'states.state_name',
+                    'company_branch.branch_name',
                     'company_branch.branch_address',
                     'company_branch.emp_name',
                     'pay_register.monthly_start_date',
@@ -3386,6 +3405,7 @@ private function calculatePL($detailsData, $month, $employeeId)
             $commonInfo = [
                 'company_name'     => $firstRecord->company_name ?? '',
                 'location_code'    => $firstRecord->location_code ?? '',
+                'branch_name'      => $firstRecord->branch_name ?? '',
                 'branch_address'   => $firstRecord->branch_address ?? '',
                 'state_name'       => $firstRecord->state_name ?? '',
                 'branch_manager'   => $firstRecord->emp_name ?? '',
@@ -3487,7 +3507,6 @@ private function calculatePL($detailsData, $month, $employeeId)
                 {
 
                 $collectedData = $this->formUData($State, $branchId, $year);
-
 
                     $holidayCount = DB::table('company_holidays_list')
                         ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
@@ -3654,6 +3673,7 @@ private function calculatePL($detailsData, $month, $employeeId)
                         'is_pdf' => true,
                     ];
 
+                   // dd($data);
                     // Generate the PDF
                     $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
 
@@ -3694,7 +3714,8 @@ private function calculatePL($detailsData, $month, $employeeId)
                         ->where('s.id', $State)          // Replace with actual variable
                         ->select(
                             'c.company_name',
-                            'cb.branch_address',
+                             'cb.branch_name',
+                    'cb.branch_address',
                             'cb.location_code',
                             's.state_name',
                             'cb.reg_no'
@@ -3808,14 +3829,13 @@ private function calculatePL($detailsData, $month, $employeeId)
             ->where('company_branch.is_active', 1)
             ->select([
                 'company_branch.location_code',
+                'company_branch.branch_name',
                 'company_branch.branch_address',
                 'company_branch.reg_no',
-
                 'company.company_name',
                 'states.state_name',
             ])
             ->get();
-
 
 
             // Fetch Attendance Data
@@ -4296,9 +4316,8 @@ private function calculatePL($detailsData, $month, $employeeId)
                     });
                 });
 
-
                 return [
-                    'Establishmentdetails' => $collectedData['Establishmentdetails'] ?? null,
+                    'Establishmentdetails' => $Establishmentdetails ?? null,
                     'AdditionalLeaveANDMaternitybenefitpaid' => $collectedData['AdditionalLeaveANDMaternitybenefitpaid'] ?? null,
                     'womenworkers160daysAfter' => $collectedData['womenworkers160daysAfter'] ?? null,
                     'dischargedDismissedWomenWorkersCount' => $collectedData['dischargedDismissedWomenWorkersCount'] ?? null,
@@ -4354,6 +4373,7 @@ public function otFormData($branchSelect, $year, $month)
             'spr.*',
             'company_branch.branch_name',
             'states.state_name',
+            'company_branch.branch_name',
             'company_branch.branch_address',
             'employee_personal_details.gender',
             'employee_personal_details.father_name',
@@ -4378,6 +4398,7 @@ public function otFormData($branchSelect, $year, $month)
             ->whereYear('pay_register.monthly_start_date', $year)
             ->whereMonth('pay_register.monthly_start_date', $month)
             ->select(
+                'company_branch.branch_name',
                 'company_branch.branch_address',
                 'company.company_name',
                 'company_branch.location_code',
@@ -4389,6 +4410,7 @@ public function otFormData($branchSelect, $year, $month)
 
         return collect([[
             'employee_name' => 'NIL',
+            'branch_name' => $fallback->branch_name ?? 'NIL',
             'branch_address' => $fallback->branch_address ?? 'NIL',
             'designation' => 'NIL',
             'employee_id' => 'NIL',
@@ -4452,6 +4474,7 @@ public function otFormData($branchSelect, $year, $month)
 
         return [
             'employee_name' => $item->fullname,
+            'branch_name' => $item->branch_name,
             'branch_address' => $item->branch_address,
             'designation' => $item->designation_name,
             'employee_id' => $item->employee_id,
@@ -4566,7 +4589,7 @@ public function otFormData($branchSelect, $year, $month)
         public function generateotpdf($branchId, $year, $month, $prefix, $state_id) {
             // Fetch OT form data
             $detailsData = $this->otFormData($branchId, $year, $month, $state_id);
-            //dd($detailsData);
+           // dd($detailsData);
             // If no data, return error
             if ($detailsData->isEmpty()) {
                 return back()->withErrors(['error' => 'No form data available for the given parameters.']);
@@ -4685,6 +4708,21 @@ public function otFormData($branchSelect, $year, $month)
 public function nfFormData($branchSelect, $year, $month ,$state_id)
 {
 
+
+$branchData = DB::table('company')
+    ->join('company_entity', 'company.company_id', '=', 'company_entity.company_id')
+    ->join('company_branch', 'company_entity.company_entity_id', '=', 'company_branch.branch_entity_id')
+    ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
+    ->where('company_branch.branch_entity_id', '=', $branchSelect)
+    ->where('company_branch.branch_state_id', '=', $state_id)
+    ->select(
+        'company_branch.branch_name',
+        'company_branch.branch_address',
+        'states.state_name',
+        'company_branch.location_code'
+    )
+    ->first();
+
     $attendanceData = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
     ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
     ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
@@ -4711,6 +4749,7 @@ public function nfFormData($branchSelect, $year, $month ,$state_id)
         'attendance_register.attendance_reg_id',
         'attendance_register.emp_details',
         'company.company_name',
+        'company_branch.branch_name',
         'company_branch.branch_address',
         'company_branch.branch_prefix',
         'company_branch.location_code',
@@ -4761,7 +4800,11 @@ public function nfFormData($branchSelect, $year, $month ,$state_id)
         $data->holiday_classification = $holidayClassification;
     }
 
-    return $attendanceData;
+   return [
+    'attendanceData' => $attendanceData,
+    'branchData' => $branchData,
+];
+
 }
 public function generatenfpdf( $branch_entity_id, $year, $month,$prefix, $state_id)
 {
@@ -4792,7 +4835,6 @@ public function generatenfpdf( $branch_entity_id, $year, $month,$prefix, $state_
         'page' => $pdfViewName,
         'is_pdf' => true,
     ];
-
     // Generate PDF using DomPDF
     $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
 
