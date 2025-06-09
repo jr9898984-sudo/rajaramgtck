@@ -39,7 +39,7 @@ $colspan=12+sizeof($dates);
                                             <td colspan="5">Name and Address of the Establishment</td>
                                             <td colspan="{{ ($colspan-10)/2 }}" style="font-weight: bold;">
                                             @if (isset($details) && count($details) > 0)
-                                            {{ isset($details[0]['company_name']) ? $details[0]['company_name'] : 'Nill' }}, <br>
+                                            {{ isset($details[0]['branch_name']) ? $details[0]['branch_name'] : 'Nill' }}, <br>
                                             {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : 'Nill' }} -
                                             {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : 'Nill' }},
                                             {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : 'Nill' }}

@@ -36,7 +36,7 @@
                                             <th colspan="3" style="text-align: left;">Name of Establishment and postal address</th>
                                             <td colspan="7" style="text-align: left;">
                                                 @if (isset($details) && isset($details[0]))
-                                                    {{ isset($details[0]->company_name) ? $details[0]->company_name : 'No company name available' }},
+                                                    {{ isset($details[0]->branch_name) ? $details[0]->branch_name : 'No company name available' }},
                                                     <br>
                                                     {{ isset($details[0]->branch_address) ? $details[0]->branch_address : 'No branch address available' }} -
                                                     {{ isset($details[0]->location_code) ? $details[0]->location_code : 'No location code available' }},

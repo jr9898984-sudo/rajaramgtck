@@ -35,7 +35,7 @@
                                             <tr>
                                                 <th colspan="4" style="text-align: left;">Name of Establishment and postal address</th>
                                                 <td colspan="8" style="text-align: left;">
-                                                    {{ isset($FHEDCData[0]->company_name) ? $FHEDCData[0]->company_name : '-' }},<br>
+                                                    {{ isset($FHEDCData[0]->branch_name) ? $FHEDCData[0]->branch_name : '-' }},<br>
                                                     {{ isset($FHEDCData[0]->branch_address) ? $FHEDCData[0]->branch_address : '-' }},
                                                     - {{ isset($FHEDCData[0]->location_code) ? $FHEDCData[0]->location_code : '-' }},
                                                     {{ isset($FHEDCData[0]->state_name) ? $FHEDCData[0]->state_name : '-' }}

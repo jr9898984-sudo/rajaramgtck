@@ -27,7 +27,7 @@
             <tr>
                 <th colspan="2" style="text-align: left;">Name and Address of the establishment</th>
                 <td colspan="5" style="text-align: left;">
-                    {{ $common_info['company_name'] ?? 'Nil' }},
+                    {{ $common_info['branch_name'] ?? 'Nil' }},
                     <br>{{ $common_info['branch_address'] ?? 'Nil' }} - {{ $common_info['location_code'] ?? 'Nil' }},
                     {{ $common_info['state_name'] ?? 'Nil' }}
                 </td>

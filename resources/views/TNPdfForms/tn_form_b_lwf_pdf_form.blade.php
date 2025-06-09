@@ -92,7 +92,7 @@
                                             <th colspan="2" style="text-align: left;">Name of Establishment</th>
                                             <td colspan="13" style="font-weight: bold; text-align: left;">
                                                 @if (isset($details) && isset($details[0]))
-                                                    {{ isset($details[0]['company_name']) ? $details[0]['company_name'] : 'Nil' }},
+                                                    {{ isset($details[0]['branch_name']) ? $details[0]['branch_name'] : 'Nil' }},
                                                     <br>
                                                     {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : 'Nil' }} - 
                                                     {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : 'Nil' }},

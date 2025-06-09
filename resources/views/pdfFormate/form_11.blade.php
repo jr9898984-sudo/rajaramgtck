@@ -32,7 +32,7 @@
                                                 <td colspan="4" class="text-left">Name and address of the Establishment</td>
                                                 <th colspan="12" style="text-align: left;">
                                                     @if (isset($details) && count($details) > 0)
-                                                        {{ isset($details[$key]['company_name']) ? $details[$key]['company_name'] : 'Nill' }},
+                                                        {{ isset($details[$key]['branch_name']) ? $details[$key]['branch_name'] : 'Nill' }},
                                                         <br>
                                                         {{ isset($details[$key]['branch_address']) ? $details[$key]['branch_address'] : 'Nill' }}
                                                         -
