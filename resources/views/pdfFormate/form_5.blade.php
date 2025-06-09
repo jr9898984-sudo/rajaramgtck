@@ -21,7 +21,7 @@
                                             <td colspan="3" style="font-weight: bold;">Name and Address of Establishment</td>
                                             <td colspan="8">
                                             @if (isset($details[0]))
-                                                {{ isset($details[0]->company_name) ? $details[0]->company_name : 'NIL' }},<br>
+                                                {{ isset($details[0]->branch_name) ? $details[0]->branch_name : 'NIL' }},<br>
                                                 {{ isset($details[0]->branch_address) ? $details[0]->branch_address : 'NIL' }} -
                                                 {{ isset($details[0]->location_code) ? $details[0]->location_code : 'NIL' }},
                                                 {{ isset($details[0]->state_name) ? $details[0]->state_name : 'NIL' }}

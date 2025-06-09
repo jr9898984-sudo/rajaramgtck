@@ -33,7 +33,7 @@
                                         <td colspan="5">Name and Address of the Establishment</td>
                                         <td colspan="10" style="font-weight: bold;">
                                             @if (isset($details) && isset($details[0]))
-                                                {{ isset($details[0]['company_name']) ? $details[0]['company_name'] : '' }}, <br>
+                                                {{ isset($details[0]['branch_name']) ? $details[0]['branch_name'] : '' }}, <br>
                                                 {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : '' }} - 
                                                 {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : '' }}, 
                                                 {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : '' }}

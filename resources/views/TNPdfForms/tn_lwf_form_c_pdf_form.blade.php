@@ -65,7 +65,7 @@
                                         <tr>
                                             <th colspan="2" class="left-align">Name and Address of the establishment</th>
                                             <td colspan="4" class="left-align">
-                                                {{ $detailsData['company_name'] ?? 'NIL' }},<br>
+                                                {{ $detailsData['branch_name'] ?? 'NIL' }},<br>
                                                 {{ $detailsData['branch_address'] ?? 'NIL' }}, {{ $detailsData['location_code'] ?? 'NIL' }}<br>
                                                 {{ $detailsData['state_name'] ?? 'NIL' }}
                                             </td>

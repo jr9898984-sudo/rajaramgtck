@@ -32,7 +32,7 @@
                                         <tr>
                                             <th colspan="6" style="text-align: left;">Name of Establishment</th>
                                             <td colspan="10" style="text-align: left;">
-                                                {{ isset($details[0]) ? ($details[0]['company_name'] ?? 'No company name available') : 'No company name available' }},
+                                                {{ isset($details[0]) ? ($details[0]['branch_name'] ?? 'No company name available') : 'No company name available' }},
                                                 <br>
                                                 {{ isset($details[0]) ? ($details[0]['branch_address'] ?? 'No branch name available') : 'No branch name available' }} - 
                                                 {{ isset($details[0]) ? ($details[0]['location_code'] ?? 'No location code available') : 'No location code available' }},

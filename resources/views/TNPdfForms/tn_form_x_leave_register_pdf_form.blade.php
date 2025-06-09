@@ -38,7 +38,7 @@
                                                 $firstEmployee = reset($firstMonthDetails); // Use reset() instead of ->first()
                                             @endphp
                                             @if (isset($firstEmployee))
-                                                {{ isset($firstEmployee['company_name']) ? $firstEmployee['company_name'] : 'No company name available' }},<br>
+                                                {{ isset($firstEmployee['branch_name']) ? $firstEmployee['branch_name'] : 'No company name available' }},<br>
                                                 {{ isset($firstEmployee['branch_address']) ? $firstEmployee['branch_address'] : 'No branch address available' }} - 
                                                 {{ isset($firstEmployee['location_code']) ? $firstEmployee['location_code'] : 'No location code available' }},
                                                 {{ isset($firstEmployee['state_name']) ? $firstEmployee['state_name'] : 'No state available' }}

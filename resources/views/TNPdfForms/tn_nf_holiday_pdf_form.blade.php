@@ -34,11 +34,13 @@
                                             <td colspan="3" style="text-align: left;">
                                                 Name and Address of the Establishment
                                             </td>
+                                    
                                             <td colspan="16" style="font-weight: bold; text-align: left;">
                                                 @if (isset($details) && count($details) > 0)
-                                                    {{ $details[0]['company_name'] ?? 'No company name available' }},<br>
-                                                    {{ $details[0]['branch_address'] ?? 'No branch name available' }} - {{ $details[0]['location_code'] ?? 'No location code available' }},
-                                                    {{ $details[0]['state_name'] ?? 'No State available'}}
+                                                    {{ $details['branchData']->branch_name ?? 'No branch name available' }}<br>
+                                                    
+                                                    {{ $details['branchData']->branch_address ?? 'No branch name available' }} - {{ $details['branchData']->location_code ?? 'No location code available' }},
+                                                    {{ $details['branchData']->state_name ?? 'No State available'}}
                                                 @else
                                                     No details available
                                                 @endif

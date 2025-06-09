@@ -48,7 +48,7 @@
                                             @php
                                                 $branch = $Establishmentdetails->first();
                                             @endphp
-                                            {{ isset($branch->company_name) ? $branch->company_name : '' }}, 
+                                            {{ isset($branch->branch_name) ? $branch->branch_name : '' }}, 
                                             {{ isset($branch->branch_address) ? $branch->branch_address : '' }} - 
                                             {{ isset($branch->location_code) ? $branch->location_code : '' }}, 
                                             {{ isset($branch->state_name) ? $branch->state_name : '' }}
