@@ -54,7 +54,8 @@
                                                 FORM 'A' <br>&nbsp; (See Rule 3) <br>
                                                 <span style="font-weight: normal; font-size: 14px; font-weight: bold;">
                                                     Muster Roll <br>
-                                                    The Maternity Benefit Act, 1961 and (Karnataka) Rules, 1966
+                                               {{ $title_name ?? 'NIL' }}
+
                                                 </span>
                                             </th>
                                         </tr>

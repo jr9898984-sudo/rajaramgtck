@@ -2211,11 +2211,9 @@ class AllPdfGenrationForms extends Controller
                 ->where('form_prefix', $prefix)
                 ->where('is_active', 1)
                 ->first();
-
             if (!$stwa) {
                 return back()->withErrors(['error' => 'No active forms found for this state.']);
             }
-
             $form_name = $stwa->html_form_name;
             $directory_name = $stwa->directory_name;
             $pdfViewName = "{$directory_name}.{$form_name}";
@@ -2228,6 +2226,7 @@ class AllPdfGenrationForms extends Controller
             // Prepare data for PDF
             $data = [
                 'details' => $detailsData,
+                'title_name' => $stwa->form_name ?? '',
                 'page' => $pdfViewName,
                 'is_pdf' => true,
             ];

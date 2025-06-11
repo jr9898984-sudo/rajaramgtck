@@ -798,6 +798,7 @@ class MonthwiseBulkDownloadController extends Controller
 
                     $pdfData = [
                         'details' => $detailsData,
+                        'title_name' => $stwa->form_name ?? '',
                         'page' => $pdfViewName,
                         'is_pdf' => true,
                     ];
