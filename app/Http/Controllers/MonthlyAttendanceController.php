@@ -574,7 +574,6 @@ foreach ($headers as $key => $header) {
                     return $matchedResults; // Return the modified array
                 }, $matchedResults);
 
-
                 foreach ($mergedresult as $key => $result) {
                     // Ensure $key is being correctly used for reference in $comparisonResults
                     AttendanceRegister::create([

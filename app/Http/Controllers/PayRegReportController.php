@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Models\SubPayReg;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
+
 
 class PayRegReportController extends Controller
 {
@@ -57,12 +59,16 @@ class PayRegReportController extends Controller
         if (!empty($payCheck['error'])) {
             return back()->with('error', $payCheck['error']);
         }
-       
-            
 
-        $validEmployees = collect($payCheck['data'])->filter(function ($emp) {
-            return in_array($emp['checkedstatus'], [1, 2]);
-        });
+
+        // This will throw error if any formula is found
+            $this->abortIfFormulaFound($payCheck['data']);
+
+            // Safe to continue only if no formula
+            $validEmployees = collect($payCheck['data'])->filter(function ($emp) {
+                return in_array($emp['checkedstatus'], [1, 2]);
+            });
+
         
         if ($validEmployees->isNotEmpty()) {
             $branchEntityId = $employees->first()->company_branch_id ?? null;
@@ -419,5 +425,30 @@ class PayRegReportController extends Controller
             ];
         }
     }
+
+
+            private function abortIfFormulaFound(array $data)
+        {
+            $columnsWithFormula = [];
+
+            foreach ($data as $emp) {
+                foreach ($emp as $column => $value) {
+                    if (is_string($value) && Str::startsWith($value, '=')) {
+                        $columnsWithFormula[] = $column;
+                    }
+                }
+            }
+
+            if (!empty($columnsWithFormula)) {
+                $uniqueColumns = array_unique($columnsWithFormula);
+                $columnList = implode(', ', $uniqueColumns);
+                // Throw error immediately
+                abort(
+                    redirect()->back()->with('error', "❌ Formula detected in the following column(s): $columnList")
+                );
+            }
+        }
+
+
 }
     

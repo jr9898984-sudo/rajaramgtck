@@ -254,9 +254,26 @@
                                 </tr>
 
 
-                                    <tr>
-                                        <td colspan="6" style="font-weight: bold;">Note * TF - Transfer From , TT - Transfer To , DOL - Date of Leaving</td>
+                                   <tr>
+                                        <td colspan="6" style="font-weight: bold;">
+                                            Note * TF - Transfer From, TT - Transfer To, DOL - Date of Leaving
+                                            <br><br>
+                                            <br><br>
+                                            <br><br>
+
+
+                                          <div style="text-align: right; font-weight: bold; font-size: 16px;">
+                                            Signature of Employer / Manager / Contractor / Authorised Person
+                                        </div>
+
+                                        </td>
                                     </tr>
+
+
+
+                                    
+                                   
+
 
                                     </tbody>
                                 </table>

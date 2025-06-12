@@ -56,7 +56,7 @@
                                     <tr>
                                         <th colspan="7" style="text-align: center; font-weight: bold; font-size: 18px;">
                                             FORM 'A' <br>(See Sub-rule (1) of rule 3)<br>
-                                            <span style="font-size: 14px;">Muster Roll<br>The Maternity Benefit Act, 1961 And (Tamil Nadu) Rules, 1967</span>
+                                            <span style="font-size: 14px;">Muster Roll<br> {{ $title_name ?? 'NIL' }}</span>
                                         </th>
                                     </tr>
 
@@ -226,11 +226,22 @@
                                         </td>
                                     </tr>
 
-                                    <tr>
-                                        <td colspan="7" style="font-weight: bold;text-align: left;">
-                                            Note * TF - Transfer From , TT - Transfer To , DOL - Date of Leaving
+                                      <tr>
+                                        <td colspan="7" style="font-weight: bold;" style="font-weight: bold;text-align: left;">
+                                            Note * TF - Transfer From, TT - Transfer To, DOL - Date of Leaving
+                                            <br><br>
+                                            <br><br>
+                                            <br><br>
+
+
+                                          <div style="text-align: right; font-weight: bold; font-size: 16px;">
+                                            Signature of Employer / Manager / Contractor / Authorised Person
+                                        </div>
+
                                         </td>
                                     </tr>
+
+                                   
 
                                 </table>
                             </div>

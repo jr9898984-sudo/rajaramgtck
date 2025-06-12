@@ -352,6 +352,63 @@
                                         </div>
                                     @endif
 
+                                <!-- Working From Time -->
+                                <div class="form-floating col-md-4 mb-3">
+                                    <input type="time" 
+                                        class="form-control @error('working_from_time') is-invalid @enderror" 
+                                        id="working_from_time" 
+                                        name="working_from_time" 
+                                        value="{{ old('working_from_time', $branchData->working_from_time ?? '') }}">
+                                    <label for="working_from_time" class="ps-4">Working From Time <span class="requiredClass">*</span></label>
+                                    @error('Interval_from_time')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <!-- Working To Time -->
+                                <div class="form-floating col-md-4 mb-3">
+                                    <input type="time" 
+                                        class="form-control @error('working_to_time') is-invalid @enderror" 
+                                        id="working_to_time" 
+                                        name="working_to_time" 
+                                        value="{{ old('working_to_time', $branchData->working_to_time ?? '') }}">
+                                    <label for="working_to_time" class="ps-4">Working To Time <span class="requiredClass">*</span></label>
+                                    @error('working_to_time')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+
+                                <!-- Interval From Time -->
+                                <div class="form-floating col-md-4 mb-3">
+                                    <input type="time" 
+                                        class="form-control @error('interval_from_time') is-invalid @enderror" 
+                                        id="interval_from_time" 
+                                        name="interval_from_time" 
+                                        value="{{ old('interval_from_time', $branchData->interval_from_time ?? '') }}">
+                                    <label for="interval_from_time" class="ps-4">Interval From Time <span class="requiredClass">*</span></label>
+                                    @error('interval_from_time')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <!-- Interval To Time -->
+                                <div class="form-floating col-md-4 mb-3">
+                                    <input type="time" 
+                                        class="form-control @error('interval_to_time') is-invalid @enderror" 
+                                        id="interval_to_time" 
+                                        name="interval_to_time" 
+                                        value="{{ old('interval_to_time', $branchData->interval_to_time ?? '') }}">
+                                    <label for="interval_to_time" class="ps-4">Interval To Time <span class="requiredClass">*</span></label>
+                                    @error('interval_to_time')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+
+
+
+
                                 </div>
 
                                 <div class="form-group col-md-12 text-center">
