@@ -888,7 +888,8 @@ class CitySeeder extends Seeder
         City::firstOrCreate(['state_id' => $dadraDamanDiu->id, 'city_name' => 'Diu']);
 
         $delhi = State::where('state_name', 'Delhi')->first();
-        City::firstOrCreate(['state_id' => $delhi->id, 'city_name' => 'Central']);
+
+        City::firstOrCreate(['state_id' => $delhi->id, 'city_name' => 'Central','alternate_city_name' => 'Central Delhi']);
         City::firstOrCreate(['state_id' => $delhi->id, 'city_name' => 'East']);
         City::firstOrCreate(['state_id' => $delhi->id, 'city_name' => 'New Delhi']);
         City::firstOrCreate(['state_id' => $delhi->id, 'city_name' => 'North']);

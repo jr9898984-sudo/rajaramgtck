@@ -47,6 +47,7 @@ class CompanyController extends Controller
 
     public function store(Request $request)
     {
+
         // Find the state and city based on the provided names
         $state = State::where('state_name', $request->StateSelect)->first();
         $city = City::where('city_name', $request->CitySelect)
@@ -58,6 +59,7 @@ class CompanyController extends Controller
             'state_id' => $state ? $state->id : null,
             'city_id' => $city ? $city->id : null,
         ]);
+    
     
         // Validate the incoming request data
         $validate = $request->validate([

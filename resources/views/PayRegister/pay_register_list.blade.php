@@ -87,26 +87,28 @@
                                 <table id="datatablesSimple" class="table table-striped table-bordered">
                                     <thead>
                                         <tr>
-                                            <th>Sno</th>
-                                            <th>Employee Id</th>
-                                            <th>Employee Name</th>
-                                            <th>Gross Salary</th>
-                                            <th>Deduction</th>
-                                            <th>Net Salary</th>
-                                            <th>Date of Payment</th>
-                                            <th>View</th>
+                                            <th class="text-center" >Sno</th>
+                                            <th class="text-center" >Employee Id</th>
+                                            <th  >Employee Name</th>
+                                            <th class="text-center" >Gross Salary</th>
+                                            <th class="text-center" >Deduction</th>
+                                            <th class="text-center" >Net Salary</th>
+                                            <th class="text-center" >Date of Payment</th>
+                                            <th class="text-center" >View</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         @forelse ($employees as $index => $item)
                                             <tr>
-                                                <td>{{ $loop->iteration }}</td>
-                                                <td>{{ $item->employee_id }}</td>
-                                                <td>{{ $item->full_name }}</td>
-                                                <td>₹{{ number_format($item->EARNED_WAGES_TOTAL ?? 0) }}</td>
-                                                <td>₹{{ number_format($item->DEDUCTIONS_TOTAL ?? 0) }}</td>
-                                                <td>₹{{ number_format($item->NET_PAYABLE ?? 0) }}</td>
-                                                <td>{{ \Carbon\Carbon::parse($item->DATE_OF_PAYMENT ?? now())->format('d M, Y') }}</td>
+                                                <td class="text-center">{{ $loop->iteration }}</td>
+                                                <td class="text-center" >{{ $item->employee_id }}</td>
+                                                <td >{{ $item->full_name }}</td>
+                                                <td class="text-center" >₹{{ number_format($item->EARNED_WAGES_TOTAL ?? 0) }}</td>
+                                                <td class="text-center" >₹{{ number_format($item->DEDUCTIONS_TOTAL ?? 0) }}</td>
+                                                <td class="text-center" >₹{{ number_format($item->NET_PAYABLE ?? 0) }}</td>
+                                                    <td class="text-center">
+                                                        {{ $item->DATE_OF_PAYMENT ? \Carbon\Carbon::parse($item->DATE_OF_PAYMENT)->format('d M, Y') : '-' }}
+                                                    </td>
                                                 <td style="display: flex; gap: 10px;">
                                                     <form action="{{ route('salary.edit') }}" method="GET">
                                                         <input type="hidden" name="pay_reg_id" value="{{ $item->pay_reg_id }}">
