@@ -24,7 +24,8 @@
                                     FORM 2 <br>&nbsp;[See Rule 4 (1)] <br>
                                     Registers for Child Workers <br>
                                             <span style="font-weight: normal; font-size: 14px; font-weight: bold;">
-                                            The Tamil Nadu Child Labour (Prohibition and Regulation) Rules,1994
+                                             {{ $title_name ?? 'NIL' }}
+
                                             </th>
                                     </tr>
                                  
@@ -151,6 +152,11 @@
                                         </tr>
                                     @endforeach
                                 @endif
+                                  <tr>
+                                        <td colspan="11" style="text-align: right; font-weight: bold; font-size: 16px; padding-top: 60px;">
+                                            Signature of Employer / Manager / Contractor / Authorised Person
+                                        </td>
+                                    </tr>
                         
                                 </thead>                           
                             </table>

@@ -411,6 +411,7 @@ class AllPdfGenrationForms extends Controller
             'page' => $pdfViewName,
             'is_pdf' => true,
         ];
+        //dd($data);
         // $pdf = PDF::loadView($data['page'], $data)
         //   ->setPaper('a1', 'landscape');
         // return $pdf->download('pdf-generation.pdf');
@@ -481,11 +482,18 @@ class AllPdfGenrationForms extends Controller
         DB::raw("JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.OT_FROM_TIME')) as Ot_from_time"),
         DB::raw("JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.OT_TO_TIME')) as Ot_to_time"),
         DB::raw("JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.TOTAL_OT_HOURS_WORKED')) as total_ot_hours_worked"),
+        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.REMARKS')) as remarks"),
+
         'company.company_name',  
            'company_branch.branch_name',
         'company_branch.branch_address',
         'company_branch.emp_name',
         'company_branch.location_code',
+        'company_branch.reg_no',
+        'company_branch.working_from_time',
+        'company_branch.working_to_time',
+        'company_branch.interval_from_time',
+        'company_branch.interval_to_time',
         'states.state_name',
         'states.id',
         'employee_personal_details.father_name',
@@ -1521,6 +1529,7 @@ class AllPdfGenrationForms extends Controller
 
         $data = [
             'details' => $detailsData,
+            'title_name' => $stwa->form_name ?? '',
             'page' => $pdfViewName,
             'is_pdf' => true,
         ];
@@ -2211,11 +2220,9 @@ class AllPdfGenrationForms extends Controller
                 ->where('form_prefix', $prefix)
                 ->where('is_active', 1)
                 ->first();
-
             if (!$stwa) {
                 return back()->withErrors(['error' => 'No active forms found for this state.']);
             }
-
             $form_name = $stwa->html_form_name;
             $directory_name = $stwa->directory_name;
             $pdfViewName = "{$directory_name}.{$form_name}";
@@ -2228,6 +2235,7 @@ class AllPdfGenrationForms extends Controller
             // Prepare data for PDF
             $data = [
                 'details' => $detailsData,
+                'title_name' => $stwa->form_name ?? '',
                 'page' => $pdfViewName,
                 'is_pdf' => true,
             ];

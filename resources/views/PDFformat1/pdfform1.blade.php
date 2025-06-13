@@ -14,9 +14,9 @@
                                 </a>
                             @endif
                         </div>
-<?php
-$colspan=12+sizeof($dates);
-?>
+                            <?php
+                            $colspan=12+sizeof($dates);
+                            ?>
 
 
                             <br>
