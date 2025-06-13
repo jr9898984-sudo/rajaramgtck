@@ -335,7 +335,6 @@ class AllPdfGenrationForms extends Controller
             case 'pay':
              $detailsData = collect($this->fetchPayData($name, $branchId, $startDateCycle, $endDateCycle, $branchCode));
 
-    
 
              $detailsData = $this->harayaPayReg($detailsData);
             //  dd(  $detailsData);
@@ -807,6 +806,7 @@ class AllPdfGenrationForms extends Controller
         $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
             ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+            ->join('emp_jobs_dept_detail', 'emp_jobs_dept_detail.employee_personal_id', '=', 'employee_personal_details.emp_per_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
             ->join('attendance_register', 'attendance_register.employee_id', '=', 'pay_register.employee_id')
@@ -838,6 +838,8 @@ class AllPdfGenrationForms extends Controller
 
                 'employee_personal_details.father_name',
                 'employee_personal_details.spouse_name',
+                'emp_jobs_dept_detail.designation',
+
                 'emp_company_table.employee_id as employee_ids',
                 'emp_company_table.emp_comapny_job_id',
                 'pay_register.pay_reg_id',
@@ -847,8 +849,8 @@ class AllPdfGenrationForms extends Controller
                 'company_branch.location_code',
                 'states.state_name',
                 'states.id',
-                   'company_branch.branch_name',
-        'company_branch.branch_address',
+                'company_branch.branch_name',
+                'company_branch.branch_address',
                 'company_branch.emp_name',
                 'pay_register.monthly_start_date',
                 'company_branch.branch_prefix',
@@ -856,6 +858,7 @@ class AllPdfGenrationForms extends Controller
                 'company_branch.registration_date',
                 'company_branch.branch_manager',
                 'employee_personal_details.gender',
+                'spr.DATE_OF_PAYMENT',
                 DB::raw('YEAR(CURDATE()) - YEAR(employee_personal_details.date_of_birth) AS age'),
                 DB::raw('(SELECT COUNT(*) FROM employee_personal_details
                         JOIN emp_company_table ect ON ect.employee_personal_id = employee_personal_details.emp_per_id
