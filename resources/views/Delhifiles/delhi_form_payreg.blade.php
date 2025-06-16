@@ -66,10 +66,10 @@
 
                                         <!-- Table Headers -->
                                         <tr>
-                                            <th colspan="3"></th>
-                                            <th colspan="4">Remuneration Due</th>
-                                            <th colspan="3">Deductions</th>
-                                            <th colspan="6"></th>
+                                            <th colspan="4"></th>
+                                            <th colspan="5">Remuneration Due</th>
+                                            <th colspan="5">Less Deductions</th>
+                                            <th colspan="2"></th>
 
                                   
 
@@ -112,14 +112,13 @@
                                                     <td>{{ round($item['BASIC'] ?? 0) }}</td>
                                                     <td>{{ round($item['DA_VDA'] ?? 0) }}</td>
                                                     <td>{{ round($item['OTHERS'] ?? 0) }}</td>
-                                                    <td>{{ round($item['OT'] ?? 0) }}</td>
 
                                                     <td>{{ round(($item['BASIC'] ?? 0) + ($item['DA_VDA'] ?? 0) + ($item['OTHERS'] ?? 0) + ($item['OT'] ?? 0)) }}</td>
+                                                    <td>{{ round($item['OT'] ?? 0) }}</td>
 
                                                     <td>{{ round($item['SAL_ADV'] ?? 0) }}</td>
                                                     <td>{{ round(($item['FINES'] ?? 0) + ($item['DAMAGES_LOSS'] ?? 0)) }}</td>
-                                                    <td>0</td>
-
+                                                    <td>{{ round($item['OTHER_DEDUCTION'] ?? 0) }}</td>
                                                     <td>{{ round($item['DEDUCTIONS_TOTAL'] ?? 0) }}</td>
                                                     <td>{{ round($item['NET_PAYABLE'] ?? 0) }}</td>
 
@@ -132,28 +131,34 @@
                                             @endforeach
                                         @endif
 
-                                        <!-- Total Row -->
-                                        <tr style="height: 60px; font-weight: bold;">
+                                    <tr style="height: 60px; font-weight: bold;">
                                             <td colspan="4">Total</td>
-                                            <td>{{ $details->sum(fn($d) => $d['BASIC'] ?? 0) }}</td>
-                                            <td>{{ $details->sum(fn($d) => $d['DA_VDA'] ?? 0) }}</td>
-                                            <td>{{ $details->sum(fn($d) => $d['OTHERS'] ?? 0) }}</td>
-                                            <td>{{ $details->sum(fn($d) => $d['OT'] ?? 0) }}</td>
+                                            <td>{{ round($details->sum(fn($d) => $d['BASIC'] ?? 0)) }}</td>
+                                            <td>{{ round($details->sum(fn($d) => $d['DA_VDA'] ?? 0)) }}</td>
+                                            <td>{{ round($details->sum(fn($d) => $d['OTHERS'] ?? 0)) }}</td>
+
+                                            @php
+                                                $consolidatedTotal = $details->sum(function ($d) {
+                                                    return ($d['BASIC'] ?? 0) + ($d['DA_VDA'] ?? 0) + ($d['OTHERS'] ?? 0) + ($d['OT'] ?? 0);
+                                                });
+                                            @endphp
+                                            <td>{{ round($consolidatedTotal) }}</td>
+
+                                            <td>{{ round($details->sum(fn($d) => $d['OT'] ?? 0)) }}</td>
+
+                                            <td>{{ round($details->sum(fn($d) => $d['SAL_ADV'] ?? 0)) }}</td>
+                                            <td>{{ round($details->sum(fn($d) => ($d['FINES'] ?? 0) + ($d['DAMAGES_LOSS'] ?? 0))) }}</td>
+                                            <td>{{ round($details->sum(fn($d) => $d['OTHER_DEDUCTION'] ?? 0)) }}</td>
+
+                                            <td>{{ round($details->sum(fn($d) => $d['DEDUCTIONS_TOTAL'] ?? 0)) }}</td>
+                                            <td>{{ round($details->sum(fn($d) => $d['NET_PAYABLE'] ?? 0)) }}</td>
+                                            
                                             <td>-</td>
-
-                                            <td>{{ $details->sum(fn($d) => $d['SAL_ADV'] ?? 0) }}</td>
-                                            <td>{{ $details->sum(fn($d) => ($d['FINES'] ?? 0) + ($d['DAMAGES_LOSS'] ?? 0)) }}</td>
-                                            <td>0</td>
-                                            <td>{{ $details->sum(fn($d) => $d['DEDUCTIONS_TOTAL'] ?? 0) }}</td>
-                                            <td>{{ $details->sum(fn($d) => $d['NET_PAYABLE'] ?? 0) }}</td>
-
                                             <td>-</td>
-                                            <td></td>
-
                                         </tr>
 
                                         <!-- Footer Notes -->
-                                        <tr>
+                                        <!-- <tr>
                                             <td colspan="16" style="text-align: left; padding: 20px;">
                                                 Other Allowances: ____________________________ <br><br>
                                                 Other Deductions: ____________________________
@@ -161,7 +166,7 @@
                                                     Signature of Employer / Manager / Authorised Person
                                                 </div>
                                             </td>
-                                        </tr>
+                                        </tr> -->
                                     </tbody>
                                 </table>
                             </div> <!-- .table-responsive -->

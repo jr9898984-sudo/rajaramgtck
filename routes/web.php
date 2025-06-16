@@ -531,6 +531,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/leave-register-formf-generate/{name}/{branchId}/{stateId}/{employeeId}/{date}/{month}', [LeaveRegisterController::class, 'generateLeaveRegisterFormF']);
     Route::get('/leave-register-formh-generate/{name}/{branchId}/{stateId}/{employeeId}/{date}/{month}', [LeaveRegisterController::class, 'generateLeaveRegisterFormH']);
     Route::get('/leave-register-formf-generate/{name}/{branchId}/{stateId}/{date}/{month}', [LeaveRegisterController::class, 'generateLeaveRegisterFormX']);
+    Route::get('/leave-register-formI-generate/{name}/{branchId}/{stateId}/{date}/{month}', [LeaveRegisterController::class, 'generateLeaveRegisterFormI']);
 
     Route::get('/suspension-register-list', [AllPdfGenrationForms::class, 'suspensionRegisterData']);
     Route::get('/advance-register-list', [AllPdfGenrationForms::class, 'advanceRegisterData']);

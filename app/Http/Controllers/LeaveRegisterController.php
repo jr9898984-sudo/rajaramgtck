@@ -237,55 +237,115 @@ class LeaveRegisterController extends Controller
         return view('admin-main-view', $data);
     }
 
+    // public function combinedLeaveRegister(Request $request)
+    // {
+    //     $karnatakaData = $this->leaveRegisterData($request, true);
+    //     dd($karnatakaData   );
+
+    //     $yearData = DB::table('daily_attendance_register as a')
+    //         ->join('emp_company_table as ec', 'a.employee_id', '=', 'ec.employee_personal_id')
+    //         ->select('company_entity_id', 'company_id', 'company_branch_id', DB::raw('date_format(a.attendance_date,"%m-%Y") as attendance_year_month,YEAR(a.attendance_date) as attendance_year'))
+    //         ->distinct()
+    //         ->get();
+
+    //     $grouped = $yearData->groupBy('company_branch_id')->map(function ($items) {
+    //         return [
+    //             'branch_id' => $items->first()->company_branch_id,
+    //             'entity_id' => $items->first()->company_entity_id,
+    //             'company_id' => $items->first()->company_id,
+
+    //             'attendance_month_year' => $items->pluck('attendance_year_month')->unique()->sort()->values()->all(),
+    //         ];
+    //     })->values();
+    //     $attendanceMap = collect($grouped)->keyBy('branch_id');
+
+    //     // Step 2: Loop through companies and set attendance_years in matching branches
+    //     foreach ($karnatakaData['companies'] as &$company) {
+    //         foreach ($company['entities'] as &$entity) {
+    //             foreach ($entity['branches'] as &$branch) {
+    //                 $branchId = $branch['company_branch_id'];
+    //                 $branch['attendance_years'] = $attendanceMap[$branchId]['attendance_month_year'] ?? [];
+    //                 $branch['attendance_month'] = $attendanceMap[$branchId]['attendance_month_year'] ?? [];
+    //             }
+    //         }
+    //     }
+    //     dd($karnatakaData['companies']);
+
+    //     return view('admin-main-view', [
+    //         'page' => 'leaveRegister.form_h_f_view',
+    //         'companies' => $karnatakaData['companies'],
+    //         'forms' => $karnatakaData['forms'],
+    //         'StatesData' => $this->CompanyHierarchyController->getStateWiseCompanyHierarchy(),
+    //     ]);
+
+    // }
+
+
     public function combinedLeaveRegister(Request $request)
-    {
-        $karnatakaData = $this->leaveRegisterData($request, true);
+{
+    // Step 1: Get base data (includes companies and forms)
+    $karnatakaData = $this->leaveRegisterData($request, true);
 
-        $yearData = DB::table('daily_attendance_register as a')
-            ->join('emp_company_table as ec', 'a.employee_id', '=', 'ec.employee_personal_id')
-            ->select('company_entity_id', 'company_id', 'company_branch_id', DB::raw('date_format(a.attendance_date,"%m-%Y") as attendance_year_month,YEAR(a.attendance_date) as attendance_year'))
-            ->distinct()
-            ->get();
+    // Step 2: Get attendance year/month per branch
+    $yearData = DB::table('daily_attendance_register as a')
+        ->join('emp_company_table as ec', 'a.employee_id', '=', 'ec.employee_personal_id')
+        ->select(
+            'company_entity_id',
+            'company_id',
+            'company_branch_id',
+            DB::raw('DATE_FORMAT(a.attendance_date,"%m-%Y") as attendance_year_month'),
+            DB::raw('YEAR(a.attendance_date) as attendance_year')
+        )
+        ->distinct()
+        ->get();
 
-        $grouped = $yearData->groupBy('company_branch_id')->map(function ($items) {
-            return [
-                'branch_id' => $items->first()->company_branch_id,
-                'entity_id' => $items->first()->company_entity_id,
-                'company_id' => $items->first()->company_id,
+    // Step 3: Group attendance by branch_id
+    $grouped = $yearData->groupBy('company_branch_id')->map(function ($items) {
+        return [
+            'branch_id' => $items->first()->company_branch_id,
+            'entity_id' => $items->first()->company_entity_id,
+            'company_id' => $items->first()->company_id,
+            'attendance_month_year' => $items->pluck('attendance_year_month')->unique()->sort()->values()->all(),
+        ];
+    })->values();
 
-                'attendance_month_year' => $items->pluck('attendance_year_month')->unique()->sort()->values()->all(),
-            ];
-        })->values();
-        $attendanceMap = collect($grouped)->keyBy('branch_id');
+    $attendanceMap = collect($grouped)->keyBy('branch_id');
+    $formsByState = $karnatakaData['forms']; // array: [state_id => [forms]]
 
-        // Step 2: Loop through companies and set attendance_years in matching branches
-        foreach ($karnatakaData['companies'] as &$company) {
-            foreach ($company['entities'] as &$entity) {
-                foreach ($entity['branches'] as &$branch) {
-                    $branchId = $branch['company_branch_id'];
-                    $branch['attendance_years'] = $attendanceMap[$branchId]['attendance_month_year'] ?? [];
-                    $branch['attendance_month'] = $attendanceMap[$branchId]['attendance_month_year'] ?? [];
-                }
+    // Step 4: Loop through companies → entities → branches
+    foreach ($karnatakaData['companies'] as &$company) {
+        foreach ($company['entities'] as &$entity) {
+            foreach ($entity['branches'] as &$branch) {
+                $branchId = $branch['company_branch_id'];
+                $stateId = $branch['branch_state_id'];
+
+                // Attach attendance data
+                $branch['attendance_years'] = $attendanceMap[$branchId]['attendance_month_year'] ?? [];
+                $branch['attendance_month'] = $attendanceMap[$branchId]['attendance_month_year'] ?? [];
+
+                // Attach forms by state
+                $branch['forms'] = $formsByState[$stateId] ?? [];
             }
         }
-
-        //dd($karnatakaData);
-        return view('admin-main-view', [
-            'page' => 'leaveRegister.form_h_f_view',
-            'companies' => $karnatakaData['companies'],
-            'forms' => $karnatakaData['forms'],
-            'StatesData' => $this->CompanyHierarchyController->getStateWiseCompanyHierarchy(),
-        ]);
     }
+    //dd($karnatakaData['companies']);
+
+    // Step 5: Return view with only 'companies' (forms are now inside each branch)
+    return view('admin-main-view', [
+        'page' => 'leaveRegister.form_h_f_view',
+        'companies' => $karnatakaData['companies'],
+        'StatesData' => $this->CompanyHierarchyController->getStateWiseCompanyHierarchy(),
+    ]);
+}
+
+
 
     public function leaveRegisterData(Request $request = null, $returnDataOnly = false)
     {
         $forms = StateWiseAllForms::where(function ($query) {
-            $query->where('form_prefix', 'LIKE', 'KALH%')
-                ->orWhere('form_prefix', 'LIKE', 'KALR%')
-                ->orWhere('form_prefix', 'LIKE', '%LH%')
+            $query->orWhere('form_prefix', 'LIKE', '%LH%')
                 ->orWhere('form_prefix', 'LIKE', '%LR%');
-            ;
+            
         })
             ->select('state_id', 'form_prefix', 'form_name', 'view_file_name')
             ->get()
@@ -500,6 +560,54 @@ class LeaveRegisterController extends Controller
 
         return $pdf->stream('leave-register-form.pdf');
     }
+
+
+     public function generateLeaveRegisterFormI($name, $branchId, $stateId, $date, $month)
+    {
+        // // Fetch Attendance/Leave Register Data
+        // $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date,$month);
+
+        // // Check if no records are found
+        // if (empty($detailsData)) {
+        //     return back()->withErrors(['error' => 'No records found for the given date range.']);
+        // }
+
+        // // Convert to collection if not already
+        // $detailsData = collect($detailsData);
+
+        // // Filter data for selected month
+
+        // // Optionally: filter data for year (if needed)
+        // $filteredDataYearly = $detailsData; // Adjust if you want to filter yearly
+
+
+        $stateForm = StateWiseAllForms::where('state_id', $stateId)
+            ->where('form_prefix', 'LIKE', '%LR%') // Adjust as needed
+            ->where('is_active', 1)
+            ->first();
+
+        if (!$stateForm) {
+            return back()->withErrors(['error' => 'No active leave form found for this state.']);
+        }
+
+        // Form view name from database
+        $templateName = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
+
+        // Prepare data for the PDF
+        $data = [
+            // 'details' => $filteredDataYearly,
+            'page' => $templateName,
+            'is_pdf' => true,
+        ];
+
+        // Generate PDF
+        $pdf = PDF::loadView($templateName, $data)->setPaper('a3', 'landscape');
+
+        return $pdf->stream('leave-register-form.pdf');
+    }
+
+
+
     private function calculatePL($detailsData, $month, $employeeId, $previousMonthPLBalances, $previousMonthSLBalances, $previousMonthCLBalances)
     {
         $leaveResults = [];

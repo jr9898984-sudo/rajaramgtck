@@ -12,67 +12,37 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach($companies as $index => $company)
+                @php $sno = 1; @endphp
+                @foreach($companies as $company)
                     @foreach($company['entities'] as $entity)
                         @foreach($entity['branches'] as $branch)
-                            @if($branch['company_branch_id'] != "")
-                                <tr>
-                                    <td>{{ $index + 1 }}</td>
-                                    <td>{{ $company['company_name'] }}</td>
-                                    <td>{{ $entity['entity_name'] }}</td>
-                                    <td>{{ $branch['branch_name'] ?? '-' }}</td>
-                                    <td>
-                                        @foreach ($forms[$branch['branch_state_id']] as $form)
+                            <tr>
+                                <td>{{ $sno++ }}</td>
+                                <td>{{ $company['company_name'] }}</td>
+                                <td>{{ $entity['entity_name'] }}</td>
+                                <td>{{ $branch['branch_name'] }}</td>
+                                <td>
+                                    @foreach($branch['forms'] as $form)
+                                        @php
+                                            $viewFile = $form['view_file_name'];
+                                            $formPrefix = $form['form_prefix'];
+                                            $formParts = explode(',', $form['form_name']);
+                                            $formShortName = $formParts[2] ?? $formPrefix;
 
-                                            @php
-                                                $viewFile = $form['view_file_name'] ?? null;
-                                                $formPrefix = $form['form_prefix'] ?? null;
+                                            $url = in_array($formPrefix, ['KALR', 'KALH']) 
+                                                ? url("$viewFile/{$branch['company_branch_id']}/{$branch['branch_state_id']}/0")
+                                                : url("$viewFile/{$branch['company_branch_id']}/{$branch['branch_state_id']}");
+                                        @endphp
 
-                                                if (!$viewFile)
-                                                    continue;
-                                                if (in_array($formPrefix, ['KALR', 'KALH'])) {
-                                                    $url = url("$viewFile/{$branch['company_branch_id']}/{$branch['branch_state_id']}/0");
-                                                } else {
-                                                    $url = url("$viewFile/{$branch['company_branch_id']}/{$branch['branch_state_id']}");
-                                                }
-
-                                            @endphp
-
-                                            @if ($formPrefix === 'KALH')
-                                                <select onchange="openForm(this.value,'{{ $url }}')">
-                                                    <option value="">Select Year Download (Form H)</option>
-                                                    @for ($i = 0; $i < sizeof($branch['attendance_years']); $i++)
-                                                        <option value="{{  $branch['attendance_month'][$i] }}">
-                                                            {{ $branch['attendance_month'][$i]}}</option>
-                                                    @endfor
-                                                </select>
-                                            @elseif ($formPrefix === 'KALR')
-                                                <select onchange="openForm(this.value,'{{ $url }}')">
-                                                    <option value="">Select Year Download (Form F)</option>
-                                                    @for ($i = 0; $i < sizeof($branch['attendance_years']); $i++)
-                                                        <option value="{{  $branch['attendance_month'][$i] }}">
-                                                            {{ $branch['attendance_month'][$i] }}</option>
-                                                    @endfor
-                                                </select>
-                                            @elseif ($formPrefix === 'TNLR')
-                                                <select onchange="openForm(this.value,'{{ $url }}')">
-                                                    <option value="">Select Year Download (Form X)</option>
-                                                    @for ($i = 0; $i < sizeof($branch['attendance_month']); $i++)
-                                                        <option value="{{  $branch['attendance_month'][$i] }}">
-                                                            {{ $branch['attendance_month'][$i] }}</option>
-                                                    @endfor
-                                                </select>
-                                            @else
-
-
-                                            @endif
-
-                                        @endforeach
-
-                                    </td>
-                                </tr>
-                            @endif
-
+                                        <select onchange="openForm(this.value, '{{ $url }}')">
+                                            <option value="">Select Year Download ({{ $formShortName }})</option>
+                                            @foreach($branch['attendance_month'] as $month)
+                                                <option value="{{ $month }}">{{ $month }}</option>
+                                            @endforeach
+                                        </select>
+                                    @endforeach
+                                </td>
+                            </tr>
                         @endforeach
                     @endforeach
                 @endforeach
@@ -80,10 +50,10 @@
         </table>
     </div>
 </div>
+
 <script>
-    function openForm(value,url) {
+    function openForm(value, url) {
         var monthYear = value.split('-');
-        console.log( url+'/'+monthYear[1]+'/'+monthYear[0]);
-        window.location.href = url+'/'+monthYear[1]+'/'+monthYear[0];
+        window.location.href = url + '/' + monthYear[1] + '/' + monthYear[0];
     }
 </script>
