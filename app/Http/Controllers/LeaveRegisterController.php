@@ -368,6 +368,171 @@ class LeaveRegisterController extends Controller
     }
 
 
+    public function fetchLeaveRegisterformI($branchSelect, $year, $month)
+    {
+        $formattedMonth = str_pad($month, 2, '0', STR_PAD_LEFT);
+
+        $attandence = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+            ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+            ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
+            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+            ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+            ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+            ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+            ->where('attendance_register.branch_entity_id', $branchSelect)
+            ->whereYear('attendance_register.monthly_start_date', $year)
+            ->whereMonth('attendance_register.monthly_start_date', $month)
+            ->where('attendance_register.is_active', 1)
+            ->select(
+                DB::raw("CONCAT(
+                    IFNULL(employee_personal_details.first_name, ''), ' ',
+                    IFNULL(employee_personal_details.middle_name, ''), ' ',
+                    IFNULL(employee_personal_details.last_name, '')
+                ) as fullname"),
+                'emp_company_table.employee_id',
+                'attendance_register.attendance_reg_id',
+                'attendance_register.monthly_start_date',
+                'attendance_register.monthly_end_date',
+                'attendance_register.emp_details',
+                'company.company_name',
+                'company.prefix',
+                'company_branch.branch_name',
+                'company_branch.emp_name',
+                'company_branch.location_code',
+                'company_branch.branch_address',
+                'states.state_name',
+                'states.id as state_id',
+                'employee_personal_details.father_name',
+                'employee_personal_details.gender',
+                'ej.group_date_of_joining',
+                'designation.designation_name'
+            )
+            ->groupBy(
+                'emp_company_table.employee_id',
+                'attendance_register.attendance_reg_id',
+                'attendance_register.monthly_start_date',
+                'attendance_register.monthly_end_date',
+                'attendance_register.emp_details',
+                'company.company_name',
+                'company.prefix',
+                'company_branch.branch_name',
+                'company_branch.emp_name',
+                'company_branch.location_code',
+                'company_branch.branch_address',
+                'states.state_name',
+                'states.id',
+                'employee_personal_details.first_name',
+                'employee_personal_details.middle_name',
+                'employee_personal_details.last_name',
+                'employee_personal_details.father_name',
+                'employee_personal_details.gender',
+                'ej.group_date_of_joining',
+                'designation.designation_name'
+            )
+            ->orderBy('attendance_register.monthly_start_date')
+            ->get();
+
+      $finalData = $attandence->map(function ($record) {
+            $empDetails = json_decode($record->emp_details, true);
+            $payableDays = $empDetails['NO_OF_PAYABLE_DAYS'] ?? null;
+            $applicationStatus = $empDetails['DATE_OF_APPLICATION_STATUS'] ?? null;
+            $rawApplication = $empDetails['DATE_OF_APPLICATION'] ?? '';
+
+           $clSlLines = [];
+            $plLines = [];
+
+            if (is_array($empDetails) && isset($empDetails['DATE_OF_APPLICATION'])) {
+                $lines = preg_split('/\r\n|\r|\n/', $empDetails['DATE_OF_APPLICATION']);
+
+                foreach ($lines as $line) {
+                    $line = trim($line);
+
+                    if ($line === '') continue; // skip empty lines
+
+                    if (str_contains($line, 'PL')) {
+                        $plLines[] = $line;
+                    } elseif (str_contains($line, 'CL') || str_contains($line, 'SL')) {
+                        $clSlLines[] = $line;
+                    }
+                }
+            }
+
+            // Clean and join lines with newline or comma
+            $clSlDateOfApplication = count($clSlLines) > 0
+                ? implode("\n", array_filter(array_map('trim', $clSlLines)))
+                : null;
+
+            $plDateOfApplication = count($plLines) > 0
+                ? implode("\n", array_filter(array_map('trim', $plLines)))
+                : null;
+
+
+
+            // Leave processing logic
+            $carryForwardLeave = null;
+            $carryForwardRaw = $empDetails['CARRY_FORWARD_LEAVE'] ?? null;
+            if (is_string($carryForwardRaw) && str_contains($carryForwardRaw, 'PL:')) {
+                $parts = explode(':', $carryForwardRaw);
+                $carryForwardLeave = isset($parts[1]) ? (int)$parts[1] : 0;
+            }
+
+            $clDates = [];
+            $slDates = [];
+            $plDates = [];
+
+            if (is_array($empDetails)) {
+                foreach ($empDetails as $dateKey => $status) {
+                    if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $dateKey)) {
+                        $statusClean = strtoupper(trim(explode(':', $status)[0]));
+                        $types = preg_split('/[\s\-\/,]+/', $statusClean);
+                        foreach ($types as $type) {
+                            $type = trim($type);
+                            $formattedDate = \Carbon\Carbon::createFromFormat('d-m-Y', $dateKey)->format('Y-m-d');
+
+                            if ($type === 'CL') {
+                                $clDates[] = $formattedDate;
+                            } elseif ($type === 'SL') {
+                                $slDates[] = $formattedDate;
+                            } elseif ($type === 'PL') {
+                                $plDates[] = $formattedDate;
+                            }
+                        }
+                    }
+                }
+            }
+
+            return [
+                'employee_id'               => $record->employee_id,
+                'employee_name'             => $record->fullname,
+                'date_of_joining'           => $record->group_date_of_joining,
+                'monthly_start_date'        => \Carbon\Carbon::parse($record->monthly_start_date)->format('d-m-Y'),
+                'monthly_end_date'          => \Carbon\Carbon::parse($record->monthly_end_date)->format('d-m-Y'),
+                'company_name'              => $record->company_name,
+                'branch_name'               => $record->branch_name,
+                'location_code'             => $record->location_code,
+                'branch_address'            => $record->branch_address,
+                'state_name'                => $record->state_name,
+                'designation'               => $record->designation_name,
+                'father_name'               => $record->father_name,
+                'gender'                    => $record->gender,
+                'no_of_payable_days'        => $payableDays,
+                'carry_forward_leave'       => $carryForwardLeave,
+                'casual_sick_leaves'        => ['CL' => $clDates, 'SL' => $slDates],
+                'privilege_leaves'          => ['PL' => $plDates],
+                'last_cl_date'              => !empty($clDates) ? end($clDates) : null,
+                'last_sl_date'              => !empty($slDates) ? end($slDates) : null,
+                'last_pl_date'              => !empty($plDates) ? end($plDates) : null,
+                'cl_sl_date_of_application' => $clSlDateOfApplication,
+                'pl_date_of_application'    => $plDateOfApplication,
+                'date_of_application_status'=> $applicationStatus,
+            ];
+        });
+
+
+        return $finalData;
+    }
+
+
     public function fetchLeaveRegister($branchSelect, $employeeId, $date,$month)
     {
         if ($date == date('Y')) {
@@ -521,7 +686,6 @@ class LeaveRegisterController extends Controller
 
         // Fetch Attendance/Leave Register Data
         $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date,$month);
-
         // Check if no records are found
         if (empty($detailsData)) {
             return back()->withErrors(['error' => 'No records found for the given date range.']);
@@ -555,6 +719,7 @@ class LeaveRegisterController extends Controller
             'is_pdf' => true,
         ];
 
+
         // Generate PDF
         $pdf = PDF::loadView($templateName, $data)->setPaper('a3', 'landscape');
 
@@ -562,29 +727,20 @@ class LeaveRegisterController extends Controller
     }
 
 
-    
-    public function generateLeaveRegisterFormI($name, $branchId, $stateId, $date, $month)
+        public function generateLeaveRegisterFormI($name, $branchId, $stateId, $year, $month)
     {
-
-        // Fetch Attendance/Leave Register Data
-        $detailsData = $this->fetchLeaveRegister($branchId, 0, $date,$month);
-
-        // Check if no records are found
-        if (empty($detailsData)) {
+        // Step 1: Fetch Data
+        $detailsData = $this->fetchLeaveRegisterformI($branchId, $year, $month);
+        // Step 2: Ensure it's a collection
+        $detailsData = collect($detailsData);
+        // Step 3: Handle empty data
+        if ($detailsData->isEmpty()) {
             return back()->withErrors(['error' => 'No records found for the given date range.']);
         }
 
-        // Convert to collection if not already
-        $detailsData = collect($detailsData);
-
-        // Filter data for selected month
-
-        // Optionally: filter data for year (if needed)
-        $filteredDataYearly = $detailsData; // Adjust if you want to filter yearly
-
-
+        // Step 4: Get the state form details
         $stateForm = StateWiseAllForms::where('state_id', $stateId)
-            ->where('form_prefix', 'LIKE', '%LR%') // Adjust as needed
+            ->where('form_prefix', 'LIKE', '%LR%') // Adjust form prefix if needed
             ->where('is_active', 1)
             ->first();
 
@@ -592,18 +748,23 @@ class LeaveRegisterController extends Controller
             return back()->withErrors(['error' => 'No active leave form found for this state.']);
         }
 
-        // Form view name from database
+        // Step 5: Prepare Blade view path
         $templateName = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
 
-        // Prepare data for the PDF
+        // Step 6: Prepare data for the view
         $data = [
-            'details' => $filteredDataYearly,
+            'details' => $detailsData,
             'page' => $templateName,
             'is_pdf' => true,
+            'month' => $month,
+            'year' => $year,
+            'branch_id' => $branchId
         ];
+      // dd($data);
 
-        // Generate PDF
-        $pdf = PDF::loadView($templateName, $data)->setPaper('a3', 'landscape');
+        // Step 7: Generate and return the PDF
+        $pdf = \PDF::loadView($templateName, $data)
+            ->setPaper('a2', 'landscape');
 
         return $pdf->stream('leave-register-form.pdf');
     }

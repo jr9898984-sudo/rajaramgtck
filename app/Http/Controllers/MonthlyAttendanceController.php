@@ -285,7 +285,7 @@ class MonthlyAttendanceController extends Controller
         $rows = Excel::toArray([], $fullPath);
         $sheet = $rows[0] ?? []; // Assuming single sheet
 
-
+// dd($row);
         $systemHeader = [];
 
         $ContentRegister = ContentRegister::where('page_name', 'attendance-register')
