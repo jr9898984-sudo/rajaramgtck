@@ -4716,6 +4716,196 @@ public function otFormData($branchSelect, $year, $month)
         }
 
 
+            public function LeaveAndHoliday(Request $request)
+        {
+            $data['page'] = "LeaveAndHoliday.leave_and_holiday_list";
+            $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+            $state = $request->input('state');
+            $branchSelect = $request->input('branch');
+            $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+            // Start building the query
+            $query = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+                ->join('state_wise_forms', 'state_wise_forms.state_id', '=', 'company_branch.branch_state_id')
+                ->join('states', 'states.id', '=', 'state_wise_forms.state_id')
+                ->where('attendance_register.is_active', 1)
+                ->where('state_wise_forms.form_prefix', 'like', '%LB%');
+
+            // Apply filters if provided
+            if (!empty($branchSelect)) {
+                $query->where('company_branch.branch_entity_id', $branchSelect);
+            }
+
+            if (!empty($state)) {
+                $query->where('company_branch.branch_state_id', $state);
+            }
+
+            // Select and group
+            $attendanceData = $query->select(
+                    DB::raw('YEAR(attendance_register.monthly_start_date) as year'),
+                    'company_branch.branch_name',
+                    'company_branch.branch_prefix',
+                    'company_branch.branch_entity_id',
+                    'states.state_name',
+                    'states.id',
+                    'state_wise_forms.form_prefix',
+                    'state_wise_forms.form_name'
+                )
+                ->groupBy(
+                    DB::raw('YEAR(attendance_register.monthly_start_date)'),
+                    'company_branch.branch_name',
+                    'company_branch.branch_entity_id',
+                    'company_branch.branch_prefix',
+                    'states.state_name',
+                    'states.id',
+                    'state_wise_forms.form_prefix',
+                    'state_wise_forms.form_name'
+                )
+                ->orderBy('year')
+                ->get();
+
+            // Assign state-wise prefixes and names
+            $data['LeaveAndHoliday'] = $attendanceData;
+
+            return view('admin-main-view', $data);
+        }
+
+
+                
+        public function generateLeaveHoliday( $branch_entity_id, $year,$prefix, $state_id)
+        {
+
+            // Fetch the required data
+            // $detailsData = $this->LeaveHolidayFormData($branch_entity_id, $year, $state_id);
+            // Fetch the active form details
+            $stwa = StateWiseAllForms::where('state_id', $state_id)
+                ->where('form_prefix', $prefix)
+                ->where('is_active', 1)
+                ->first();
+
+            if (!$stwa) {
+                return back()->withErrors(['error' => 'No active forms found for this state.']);
+            }
+
+            $form_name = $stwa->html_form_name;
+            $directory_name = $stwa->directory_name;
+            $pdfViewName = "{$directory_name}.{$form_name}";
+
+            // Debugging: Ensure the view file exists
+            if (!view()->exists($pdfViewName)) {
+                return back()->withErrors(['error' => "The view '{$pdfViewName}' does not exist."]);
+            }
+
+            // Prepare data for PDF
+            $data = [
+                // 'details' => $detailsData,
+                'page' => $pdfViewName,
+                'is_pdf' => true,
+            ];
+            // Generate PDF using DomPDF
+            $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
+
+            // Return PDF as a stream
+            return $pdf->stream('nf-form-report.pdf');
+        }
+
+
+
+
+        
+public function LeaveHolidayFormData($branchSelect, $year ,$state_id)
+{
+
+dd($branchSelect);
+    $attendanceData = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+    ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+    ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
+    ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+    ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+    ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+    ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+    ->leftJoin('master_holidays', function($join) use ($month, $year) {
+        $join->on('master_holidays.state_id', '=', 'states.id')
+            ->on(DB::raw('MONTH(master_holidays.date)'), '=', DB::raw($month))
+            ->on(DB::raw('YEAR(master_holidays.date)'), '=', DB::raw($year));
+    })
+    ->where('attendance_register.branch_entity_id', $branchSelect)
+    ->where('attendance_register.is_active', 1)
+    ->whereMonth('attendance_register.monthly_start_date', $month)
+    ->whereYear('attendance_register.monthly_start_date', $year)
+    ->select(
+        DB::raw("CONCAT(
+                    IFNULL(employee_personal_details.first_name, ''), ' ',
+                    IFNULL(employee_personal_details.middle_name, ''), ' ',
+                    IFNULL(employee_personal_details.last_name, '')
+                ) as fullname"),
+        'emp_company_table.employee_id',
+        'attendance_register.attendance_reg_id',
+        'attendance_register.emp_details',
+        'company.company_name',
+        'company_branch.branch_name',
+        'company_branch.branch_address',
+        'company_branch.branch_prefix',
+        'company_branch.location_code',
+        'states.state_name',
+        'employee_personal_details.father_name',
+        'states.id',
+        'designation.designation_name',
+        DB::raw('GROUP_CONCAT(DISTINCT CONCAT(DATE_FORMAT(master_holidays.date, "%d-%m-%Y"), " - ", master_holidays.holiday_name, " - ", master_holidays.holiday_type) ORDER BY master_holidays.date ASC SEPARATOR ", ") as holiday_details')
+    )
+    ->groupBy('emp_company_table.employee_id')
+    ->get();
+
+        // dd($attendanceData);
+        $checkBranch = DB::table('attendance_register')
+        ->where('branch_entity_id', $branchSelect)
+        ->get();
+
+    // Process holidays and wages classification
+    foreach ($attendanceData as $data) {
+        $empDetails = json_decode($data->emp_details, true);
+        $holidayClassification = [];
+
+        if (!empty($data->holiday_details)) {
+            $holidays = explode(', ', $data->holiday_details);
+
+            foreach ($holidays as $holidayDetail) {
+                $holidayParts = explode(' - ', $holidayDetail);
+                if (count($holidayParts) !== 3) continue;
+
+                list($holidayDate, $holidayName, $holidayType) = $holidayParts;
+                $holidayDateObj = \DateTime::createFromFormat('d-m-Y', $holidayDate);
+
+                if (!$holidayDateObj) continue;
+                $formattedHoliday = $holidayDateObj->format('d-m-Y');
+
+                // Check if this holiday exists in employee's attendance details
+                if (isset($empDetails[$formattedHoliday])) {
+                    $attendanceStatus = $empDetails[$formattedHoliday]; // Get the value on that date
+
+                    // Only store the holiday classification if the employee has taken leave or worked
+                    if (in_array($attendanceStatus, ['H', 'W/D', 'W/H', 'N/E'])) {
+                        $holidayClassification[$formattedHoliday] = $attendanceStatus;
+                    }
+                }
+            }
+        }
+
+        $data->holiday_classification = $holidayClassification;
+    }
+
+   return [
+    'attendanceData' => $attendanceData,
+    'branchData' => $branchData,
+];
+
+}
+
+
+
+
+
 public function nfFormData($branchSelect, $year, $month ,$state_id)
 {
 
@@ -4817,6 +5007,7 @@ $branchData = DB::table('company')
 ];
 
 }
+
 public function generatenfpdf( $branch_entity_id, $year, $month,$prefix, $state_id)
 {
     // Fetch the required data

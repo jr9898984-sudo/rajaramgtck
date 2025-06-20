@@ -456,6 +456,10 @@ Route::middleware([LoginAuth::class])->group(function () {
 //    Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatenfpdf']);
 
     Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
+    Route::get('/leave-and-holiday-list', [AllPdfGenrationForms::class, 'LeaveAndHoliday']);
+    Route::get('/leave-and-holiday-list/{branchId}/{year}/{prefix}/{stateId}', [AllPdfGenrationForms::class, 'generateLeaveHoliday']);
+
+
     Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [AllPdfGenrationForms::class, 'generatenfpdf']);
 
 

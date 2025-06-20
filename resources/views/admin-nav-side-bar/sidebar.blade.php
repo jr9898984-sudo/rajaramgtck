@@ -274,6 +274,12 @@
                         Accident Register
                     </a>
 
+                   <a class="nav-link {{ Request::is('leave-and-holiday-list') ? 'active' : '' }}"
+                     href="{{ url('/leave-and-holiday-list') }}">
+                     <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                         Leave & Holiday Register List
+                    </a>
+
                    
                 </div>
             </div>
