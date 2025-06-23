@@ -4777,7 +4777,7 @@ public function otFormData($branchSelect, $year, $month)
         {
 
             // Fetch the required data
-            // $detailsData = $this->LeaveHolidayFormData($branch_entity_id, $year, $state_id);
+            $detailsData = $this->LeaveHolidayFormData($branch_entity_id, $year, $state_id);
             // Fetch the active form details
             $stwa = StateWiseAllForms::where('state_id', $state_id)
                 ->where('form_prefix', $prefix)
@@ -4799,10 +4799,11 @@ public function otFormData($branchSelect, $year, $month)
 
             // Prepare data for PDF
             $data = [
-                // 'details' => $detailsData,
+                'details' => $detailsData,
                 'page' => $pdfViewName,
                 'is_pdf' => true,
             ];
+            //dd($data);
             // Generate PDF using DomPDF
             $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
 
@@ -4812,96 +4813,116 @@ public function otFormData($branchSelect, $year, $month)
 
 
 
+        public function LeaveHolidayFormData($branchSelect, $year, $state_id)
+            {
+                $attendanceData = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+                    ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+                    ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
+                    ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+                    ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+                    ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+                    ->where('attendance_register.branch_entity_id', $branchSelect)
+                    ->where('attendance_register.is_active', 1)
+                    ->whereYear('attendance_register.monthly_start_date', $year)
+                    ->select([
+                        DB::raw("CONCAT(
+                            IFNULL(employee_personal_details.first_name, ''), ' ',
+                            IFNULL(employee_personal_details.middle_name, ''), ' ',
+                            IFNULL(employee_personal_details.last_name, '')
+                        ) as fullname"),
+                        'emp_company_table.employee_id',
+                        'attendance_register.emp_details',
+                        'attendance_register.monthly_start_date',
+                        'attendance_register.monthly_end_date',
+                        'ej.esi_no',
+                        'ej.group_date_of_joining',
+                        'company.company_name',
+                        'company_branch.branch_name',
+                        'company_branch.branch_address',
+                        'company_branch.branch_prefix',
+                        'company_branch.location_code',
+                        'states.state_name',
+                        'states.id as state_id',
+                    ])
+                    ->get();
 
-        
-public function LeaveHolidayFormData($branchSelect, $year ,$state_id)
-{
+                // ✅ Common info
+                $common = $attendanceData->first() ? collect([
+                    'company_name'   => $attendanceData->first()->company_name,
+                    'branch_name'    => $attendanceData->first()->branch_name,
+                    'branch_address' => $attendanceData->first()->branch_address,
+                    'branch_prefix'  => $attendanceData->first()->branch_prefix,
+                    'location_code'  => $attendanceData->first()->location_code,
+                    'state_name'     => $attendanceData->first()->state_name,
+                    'state_id'       => $attendanceData->first()->state_id,
+                ]) : collect();
 
-dd($branchSelect);
-    $attendanceData = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
-    ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-    ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
-    ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
-    ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
-    ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
-    ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-    ->leftJoin('master_holidays', function($join) use ($month, $year) {
-        $join->on('master_holidays.state_id', '=', 'states.id')
-            ->on(DB::raw('MONTH(master_holidays.date)'), '=', DB::raw($month))
-            ->on(DB::raw('YEAR(master_holidays.date)'), '=', DB::raw($year));
-    })
-    ->where('attendance_register.branch_entity_id', $branchSelect)
-    ->where('attendance_register.is_active', 1)
-    ->whereMonth('attendance_register.monthly_start_date', $month)
-    ->whereYear('attendance_register.monthly_start_date', $year)
-    ->select(
-        DB::raw("CONCAT(
-                    IFNULL(employee_personal_details.first_name, ''), ' ',
-                    IFNULL(employee_personal_details.middle_name, ''), ' ',
-                    IFNULL(employee_personal_details.last_name, '')
-                ) as fullname"),
-        'emp_company_table.employee_id',
-        'attendance_register.attendance_reg_id',
-        'attendance_register.emp_details',
-        'company.company_name',
-        'company_branch.branch_name',
-        'company_branch.branch_address',
-        'company_branch.branch_prefix',
-        'company_branch.location_code',
-        'states.state_name',
-        'employee_personal_details.father_name',
-        'states.id',
-        'designation.designation_name',
-        DB::raw('GROUP_CONCAT(DISTINCT CONCAT(DATE_FORMAT(master_holidays.date, "%d-%m-%Y"), " - ", master_holidays.holiday_name, " - ", master_holidays.holiday_type) ORDER BY master_holidays.date ASC SEPARATOR ", ") as holiday_details')
-    )
-    ->groupBy('emp_company_table.employee_id')
-    ->get();
+                // ✅ Group by employee ID
+                $grouped = $attendanceData
+                    ->groupBy('employee_id')
+                    ->map(function ($empRows, $empId) {
+                        $first = $empRows->first();
+                        $year = Carbon::parse($first->monthly_start_date)->format('Y');
 
-        // dd($attendanceData);
-        $checkBranch = DB::table('attendance_register')
-        ->where('branch_entity_id', $branchSelect)
-        ->get();
+                        // ✅ Sort by month and map
+                        $months = $empRows->sortBy(function ($row) {
+                            return Carbon::parse($row->monthly_start_date)->month;
+                        })->mapWithKeys(function ($row) {
+                            $monthName = Carbon::parse($row->monthly_start_date)->format('F');
+                            $details = json_decode($row->emp_details, true);
 
-    // Process holidays and wages classification
-    foreach ($attendanceData as $data) {
-        $empDetails = json_decode($data->emp_details, true);
-        $holidayClassification = [];
+                            $dateOfApplicationSl = '';
+                            $dateOfApplicationCl = '';
+                            $dateOfApplicationNfh = '';
 
-        if (!empty($data->holiday_details)) {
-            $holidays = explode(', ', $data->holiday_details);
+                            // Parse DATE_OF_APPLICATION
+                            $rawDates = $details['DATE_OF_APPLICATION'] ?? '';
+                            $splitDates = explode(',', $rawDates);
 
-            foreach ($holidays as $holidayDetail) {
-                $holidayParts = explode(' - ', $holidayDetail);
-                if (count($holidayParts) !== 3) continue;
+                            foreach ($splitDates as $line) {
+                                $parts = explode('=', $line);
+                                if (count($parts) === 2) {
+                                    $key = strtolower(trim($parts[0]));
+                                    $value = trim($parts[1]);
 
-                list($holidayDate, $holidayName, $holidayType) = $holidayParts;
-                $holidayDateObj = \DateTime::createFromFormat('d-m-Y', $holidayDate);
+                                    if ($key === 'sl_date') {
+                                        $dateOfApplicationSl = $value;
+                                    } elseif ($key === 'cl_date') {
+                                        $dateOfApplicationCl = $value;
+                                    } elseif ($key === 'nfh_date') {
+                                        $dateOfApplicationNfh = $value;
+                                    }
+                                }
+                            }
 
-                if (!$holidayDateObj) continue;
-                $formattedHoliday = $holidayDateObj->format('d-m-Y');
+                            return [$monthName => [
+                                'attendance'                      => $row,
+                                'DATE_OF_APPLICATION_SL'          => $dateOfApplicationSl,
+                                'DATE_OF_APPLICATION_CL'          => $dateOfApplicationCl,
+                                'DATE_OF_APPLICATION_NFH'         => $dateOfApplicationNfh,
+                                'DATE_OF_APPLICATION_STATUS'      => $details['DATE_OF_APPLICATION_STATUS'] ?? '',
+                                'LEAVE_DUE_AT_BEGINNING_OF_YEAR'  => $details['LEAVE_DUE_AT_BEGINNING_OF_YEAR'] ?? '',
+                                'REMARKS'                         => $details['REMARKS'] ?? '',
+                            ]];
+                        });
 
-                // Check if this holiday exists in employee's attendance details
-                if (isset($empDetails[$formattedHoliday])) {
-                    $attendanceStatus = $empDetails[$formattedHoliday]; // Get the value on that date
+                        return [
+                            'fullname'         => $first->fullname,
+                            'date_of_joining'  => $first->group_date_of_joining ?? '',
+                            'esi_covered'      => $first->esi_no ? 'Yes' : 'No',
+                            'year'             => $year,
+                            'months'           => $months,
+                        ];
+                    });
 
-                    // Only store the holiday classification if the employee has taken leave or worked
-                    if (in_array($attendanceStatus, ['H', 'W/D', 'W/H', 'N/E'])) {
-                        $holidayClassification[$formattedHoliday] = $attendanceStatus;
-                    }
-                }
+                // ✅ Final result
+                $finalData = [
+                    'branchData' => $common,
+                    'data'       => $grouped,
+                ];
+
+                return $finalData;
             }
-        }
-
-        $data->holiday_classification = $holidayClassification;
-    }
-
-   return [
-    'attendanceData' => $attendanceData,
-    'branchData' => $branchData,
-];
-
-}
-
 
 
 

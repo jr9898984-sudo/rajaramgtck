@@ -101,18 +101,19 @@ class FormUController extends Controller
     
             $stateForms = $stateWiseForms[$stateId] ?? collect();
             $firstForm = $stateForms->first(); // Get the first matching form
-    
             return [
                 'state_id' => $stateId,
                 'state_name' => $branches->first()->state_name,
                 'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm, $stateId, $branches) {
                     return $branchData->map(function ($formu) use ($firstForm, $stateId, $branches) {
                         // Replace "Granary" in the form name with the actual company name
-                        $form_name = str_replace('Granary', $formu->company_name, $firstForm->form_name);
+                        $form_name = isset($firstForm->form_name)
+                            ? str_replace('Granary', $formu->company_name ?? '', $firstForm->form_name)
+                            : '';
     
                         return [
                             'form_prefix' => $firstForm->form_prefix ?? null,
-                            'form_name' => $form_name,  // Updated form_name with company name
+                            'form_name' => !empty($form_name) ? $form_name : '',
                             'function_url_name' => $firstForm->function_url_name ?? null,
                             'branch_entity_id' => $formu->branch_entity_id,
                             'branch_name' => $formu->branch_name,
