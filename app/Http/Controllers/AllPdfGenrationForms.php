@@ -4773,6 +4773,65 @@ public function otFormData($branchSelect, $year, $month)
 
 
                 
+        
+         public function EmpPayReg(Request $request)
+        {
+            $data['page'] = "EmpReg.emp_pay_reg_list";
+            $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+            $state = $request->input('state');
+            $branchSelect = $request->input('branch');
+            $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+            // Start building the query
+            $query = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+                ->join('state_wise_forms', 'state_wise_forms.state_id', '=', 'company_branch.branch_state_id')
+                ->join('states', 'states.id', '=', 'state_wise_forms.state_id')
+                ->where('attendance_register.is_active', 1)
+                ->where('state_wise_forms.form_prefix', 'like', '%__EP%');
+
+            // Apply filters if provided
+            if (!empty($branchSelect)) {
+                $query->where('company_branch.branch_entity_id', $branchSelect);
+            }
+
+            if (!empty($state)) {
+                $query->where('company_branch.branch_state_id', $state);
+            }
+
+            // Select and group
+            $attendanceData = $query->select(
+                    DB::raw('YEAR(attendance_register.monthly_start_date) as year'),
+                    'company_branch.branch_name',
+                    'company_branch.branch_prefix',
+                    'company_branch.branch_entity_id',
+                    'states.state_name',
+                    'states.id',
+                    'state_wise_forms.form_prefix',
+                    'state_wise_forms.form_name'
+                )
+                ->groupBy(
+                    DB::raw('YEAR(attendance_register.monthly_start_date)'),
+                    'company_branch.branch_name',
+                    'company_branch.branch_entity_id',
+                    'company_branch.branch_prefix',
+                    'states.state_name',
+                    'states.id',
+                    'state_wise_forms.form_prefix',
+                    'state_wise_forms.form_name'
+                )
+                ->orderBy('year')
+                ->get();
+
+            // Assign state-wise prefixes and names
+            $data['LeaveAndHoliday'] = $attendanceData;
+            return view('admin-main-view', $data);
+        }
+
+
+
+
+
         public function generateLeaveHoliday( $branch_entity_id, $year,$prefix, $state_id)
         {
 
@@ -4806,6 +4865,48 @@ public function otFormData($branchSelect, $year, $month)
             //dd($data);
             // Generate PDF using DomPDF
             $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
+
+            // Return PDF as a stream
+            return $pdf->stream('nf-form-report.pdf');
+        }
+
+
+
+        
+
+        public function generateEmpReg( $branch_entity_id, $year,$prefix, $state_id)
+        {
+
+            // Fetch the required data
+            $detailsData = $this->LeaveHolidayFormData($branch_entity_id, $year, $state_id);
+            // Fetch the active form details
+            $stwa = StateWiseAllForms::where('state_id', $state_id)
+                ->where('form_prefix', $prefix)
+                ->where('is_active', 1)
+                ->first();
+
+            if (!$stwa) {
+                return back()->withErrors(['error' => 'No active forms found for this state.']);
+            }
+
+            $form_name = $stwa->html_form_name;
+            $directory_name = $stwa->directory_name;
+            $pdfViewName = "{$directory_name}.{$form_name}";
+
+            // Debugging: Ensure the view file exists
+            if (!view()->exists($pdfViewName)) {
+                return back()->withErrors(['error' => "The view '{$pdfViewName}' does not exist."]);
+            }
+
+            // Prepare data for PDF
+            $data = [
+                'details' => $detailsData,
+                'page' => $pdfViewName,
+                'is_pdf' => true,
+            ];
+            //dd($data);
+            // Generate PDF using DomPDF
+            $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
 
             // Return PDF as a stream
             return $pdf->stream('nf-form-report.pdf');

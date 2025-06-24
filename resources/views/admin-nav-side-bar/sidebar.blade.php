@@ -280,6 +280,12 @@
                          Leave & Holiday Register List
                     </a>
 
+                     <a class="nav-link {{ Request::is('emp-pay-reg-list') ? 'active' : '' }}"
+                     href="{{ url('/emp-pay-reg-list') }}">
+                     <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                        Employee Payment Register List
+                    </a>
+
                    
                 </div>
             </div>
