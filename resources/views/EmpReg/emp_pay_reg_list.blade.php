@@ -34,7 +34,7 @@
                         </div>
                         <div class="card-body">
                             <!-- Filter Form -->
-                            <form action="{{ url('/leave-and-holiday-list') }}" method="GET">
+                            <form action="{{ url('/emp-pay-reg-list') }}" method="GET">
                                 @include('states.state_wise_format')
                             </form>
 
@@ -47,8 +47,8 @@
                                             <th>State Name</th>
                                             <th>Branch Code</th>
                                             <th>Branch Name</th>
+                                             <th>Form Name</th>
                                             <th>Periodic Cycle</th>
-                                            <th>Form Name</th>
                                             <th>Action</th>
                                         </tr>
                                     </thead>
@@ -62,10 +62,11 @@
                                                     <td>{{ $LAH->state_name }}</td>
                                                     <td>{{ $LAH->branch_prefix ?? 'N/A' }}</td>
                                                     <td>{{ $LAH->branch_name ?? 'N/A' }}</td>
-                                                    <td>{{ $LAH->year ?? 'N/A' }}</td>
                                                     <td>{{ $LAH->form_name ?? 'N/A' }}</td>
+                                                    <td>{{ $LAH->month_name ?? 'N/A' }} {{ $LAH->year ?? 'N/A' }}</td>
+
                                                     <td>
-                                                        <a href="{{ url('emp-pay-reg-list/' . $LAH->branch_entity_id . '/' . $LAH->year . '/' . $LAH->form_prefix . '/' . $LAH->id) }}" class="btn btn-primary">
+                                                        <a href="{{ url('emp-pay-reg-list/' . $LAH->branch_entity_id . '/' . $LAH->year . '/' . $LAH->month . '/' . $LAH->form_prefix . '/' . $LAH->id) }}" class="btn btn-primary">
                                                             Download
                                                         </a>
                                                     </td>

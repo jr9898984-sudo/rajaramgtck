@@ -73,7 +73,7 @@
                                             <th rowspan="2">SL. No</th>
                                             <th rowspan="2">Month</th>
                                             <th rowspan="2">Name of Festival Holidays / Casual / Sick Leave Due at the Beginning of the Year</th>
-                                            <th colspan="3">Period for Which Leave is Applied</th>
+                                            <th colspan="3">Period for Which Leave is Availed</th>
                                             <th rowspan="2">Granted / Refused</th>
                                             <th rowspan="2">Remarks</th>
                                         </tr>

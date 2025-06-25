@@ -461,7 +461,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/emp-pay-reg-list', [AllPdfGenrationForms::class, 'EmpPayReg']);
 
-    Route::get('/emp-pay-reg-list/{branchId}/{year}/{prefix}/{stateId}', [AllPdfGenrationForms::class, 'generateEmpReg']);
+    Route::get('/emp-pay-reg-list/{branchId}/{year}/{month}/{prefix}/{stateId}', [AllPdfGenrationForms::class, 'generateEmpReg']);
 
 
     Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [AllPdfGenrationForms::class, 'generatenfpdf']);
