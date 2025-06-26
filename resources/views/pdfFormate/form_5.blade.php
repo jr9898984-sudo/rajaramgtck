@@ -13,7 +13,7 @@
                                             <th colspan="11" style="text-align: center; font-weight: bold; font-size: 18px; line-height: 1.5;">
                                                 FORM A <br>&nbsp; [See Rule 3(1)] <br>
                                                 <span style="font-weight: normal; font-size: 14px;">
-                                                    The Karnataka Child Labour (Prohibition and Regulation) Rules, 1998
+                                                {{ $title_name ?? 'NIL' }}
                                                 </span>
                                             </th>
                                         </tr>
@@ -51,6 +51,7 @@
                                             </td>
                                         </tr>
                                         <tr>
+                                            
                                         <th colspan="2">Month & Year</th>
                                         <td colspan="1">
                                             {{ isset($details[0]->monthly_start_date) 
@@ -71,6 +72,7 @@
                                             </td>
                                         </tr>
 
+   
                                         <tr>
                                             <th class="center-align">SL No</th>
                                             <th class="center-align">Name of the child</th>
@@ -87,6 +89,8 @@
                                     </thead>
                                     <tbody>
                                     <tr>
+
+                                        
                                     <tr style="text-align: center;">
                                             @for ($i = 1; $i <= 11; $i++)
                                                 <td>{{ $i }}</td>
@@ -133,9 +137,19 @@
                                                     <td class="center-align">{{ isset($detailsValue->intervals_of_rest) ? $detailsValue->intervals_of_rest : 'NIL' }}</td>
                                                     <td class="center-align">{{ isset($detailsValue->wages_paid) ? $detailsValue->wages_paid : 'NIL' }}</td>
                                                     <td class="center-align">{{ isset($detailsValue->remarks) ? $detailsValue->remarks : 'NIL' }}</td>
+                                                    
                                                 </tr>
+
+                                                
                                             @endforeach
+                                          
+
                                         @endif
+                                     <tr>
+                                        <td colspan="11" style="text-align: right; font-weight: bold; font-size: 16px; padding-top: 60px;">
+                                            Signature of Employer / Manager / Contractor / Authorised Person
+                                        </td>
+                                    </tr>
 
 
                                     </tbody>

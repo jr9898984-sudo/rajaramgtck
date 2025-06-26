@@ -456,6 +456,14 @@ Route::middleware([LoginAuth::class])->group(function () {
 //    Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatenfpdf']);
 
     Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
+    Route::get('/leave-and-holiday-list', [AllPdfGenrationForms::class, 'LeaveAndHoliday']);
+    Route::get('/leave-and-holiday-list/{branchId}/{year}/{prefix}/{stateId}', [AllPdfGenrationForms::class, 'generateLeaveHoliday']);
+
+    Route::get('/emp-pay-reg-list', [AllPdfGenrationForms::class, 'EmpPayReg']);
+
+    Route::get('/emp-pay-reg-list/{branchId}/{year}/{month}/{prefix}/{stateId}', [AllPdfGenrationForms::class, 'generateEmpReg']);
+
+
     Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [AllPdfGenrationForms::class, 'generatenfpdf']);
 
 
@@ -531,6 +539,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/leave-register-formf-generate/{name}/{branchId}/{stateId}/{employeeId}/{date}/{month}', [LeaveRegisterController::class, 'generateLeaveRegisterFormF']);
     Route::get('/leave-register-formh-generate/{name}/{branchId}/{stateId}/{employeeId}/{date}/{month}', [LeaveRegisterController::class, 'generateLeaveRegisterFormH']);
     Route::get('/leave-register-formf-generate/{name}/{branchId}/{stateId}/{date}/{month}', [LeaveRegisterController::class, 'generateLeaveRegisterFormX']);
+    Route::get('/leave-register-formI-generate/{name}/{branchId}/{stateId}/{date}/{month}', [LeaveRegisterController::class, 'generateLeaveRegisterFormI']);
 
     Route::get('/suspension-register-list', [AllPdfGenrationForms::class, 'suspensionRegisterData']);
     Route::get('/advance-register-list', [AllPdfGenrationForms::class, 'advanceRegisterData']);

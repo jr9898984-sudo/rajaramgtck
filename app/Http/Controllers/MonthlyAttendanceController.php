@@ -285,7 +285,7 @@ class MonthlyAttendanceController extends Controller
         $rows = Excel::toArray([], $fullPath);
         $sheet = $rows[0] ?? []; // Assuming single sheet
 
-
+// dd($row);
         $systemHeader = [];
 
         $ContentRegister = ContentRegister::where('page_name', 'attendance-register')
@@ -573,7 +573,6 @@ foreach ($headers as $key => $header) {
 
                     return $matchedResults; // Return the modified array
                 }, $matchedResults);
-
 
                 foreach ($mergedresult as $key => $result) {
                     // Ensure $key is being correctly used for reference in $comparisonResults
