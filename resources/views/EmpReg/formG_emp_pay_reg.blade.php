@@ -122,9 +122,9 @@
                                                 <td>{{ $info['ot'] ?? '0' }}</td>   
                                                <td>{{ $info['LEAVE_CL_USED'] }} / {{ $info['LEAVE_SL_USED'] }}</td> <!-- 10: Leave Due -->
           <!-- 8: OT Wages -->
-                                                <td> {{ $info['PL_ENTITLED'] }}</td> <!-- 9: Leave Availed -->
-                                                <td>{{ $info['LEAVE_SL_USED'] }}</td> <!-- 10: Leave Due -->
-                                                <td>NIL</td> <!-- 11: Leave Availed -->
+                                                <td> {{ $info['PL_TOTAL_ENTITLED'] }}</td> <!-- 9: Leave Availed -->
+                                                <td>{{ $info['LEAVE_PL_USED'] }}</td> <!-- 10: Leave Due -->
+                                                <td>{{$info ['PL_BALANCE'] }}</td> <!-- 11: Leave Availed -->
                                                
                                                 <td>{{ $info['WAGE_DUE']  }}</td> <!-- 11: Leave Availed -->
                                                 <td>{{ $info['OT_ARREARS']}}</td> <!-- 13: Basic Wages -->
