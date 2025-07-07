@@ -191,13 +191,28 @@
                                 <div class="sb-nav-link-icon"><i class="fas fa-car-crash"></i></div>
                                 Accident Report
                             </a>
-
-                            <div class="sb-sidenav-menu-heading">Bulk PDF Download</div>
-                            <a class="nav-link {{ Request::is('company-wise-bulk') ? 'active' : '' }}" href="{{ url('/company-wise-bulk') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                                Company Wise Bulk PDF
-                            </a>
                         </div>
+
+
+                      @php
+                                    $bulkPdfRoutes = ['company-wise-bulk'];
+                                    $isBulkPdfActive = in_array(Request::segment(1), $bulkPdfRoutes);
+                                @endphp
+
+                                <a class="nav-link toggle-section d-flex justify-content-between align-items-center {{ $isBulkPdfActive ? 'active' : '' }}" href="javascript:void(0);" data-target="#bulk-pdf-section">
+                                    <span><i class="fas fa-file-pdf me-2"></i>Bulk PDF Download</span>
+                                    <i class="fas fa-chevron-down toggle-icon {{ $isBulkPdfActive ? 'fa-chevron-up' : '' }}"></i>
+                                </a>
+
+                                <div id="bulk-pdf-section" class="submenu collapse-section {{ $isBulkPdfActive ? 'show' : 'd-none' }}">
+                                    <a class="nav-link {{ Request::is('company-wise-bulk') ? 'active parent-open' : '' }}" href="{{ url('/company-wise-bulk') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                                        Company Wise Bulk PDF
+                                    </a>
+                                </div>
+
+
+                       
 
                         
                     <!-- PDF Generation -->
