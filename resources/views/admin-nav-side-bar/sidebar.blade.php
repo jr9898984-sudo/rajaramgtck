@@ -1,94 +1,106 @@
+<!-- Sidebar with Accordion Functionality -->
 <div id="layoutSidenav">
     <div id="layoutSidenav_nav">
-        <!-- Company Section -->
         <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
             <div class="sb-sidenav-menu">
                 <div class="nav">
-                <a class="nav-link" href="index.html" style="font-weight: bold; color: white;">
-                    <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
-                    Dashboard
-                </a>
+                    <!-- Dashboard -->
+                    <a class="nav-link" href="index.html" style="font-weight: bold; color: white;">
+                        <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
+                        Dashboard
+                    </a>
 
-               <!-- Company Section -->
-                    <div class="sb-sidenav-menu-heading">Group of Companies</div>
-                        <a class="nav-link {{ Request::is('companies') ? 'active' : '' }}" href="{{ url('/companies') }}">
+                    <!-- Group of Companies -->
+                    <a class="nav-link toggle-section d-flex justify-content-between align-items-center" href="javascript:void(0);" data-target="#group-companies-section">
+                        <span><i class="fas fa-building me-2"></i>Group of Companies</span>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </a>
+                    <div id="group-companies-section" class="submenu collapse-section d-none">
+                        <a class="nav-link {{ Request::is('companies') ? 'active parent-open' : '' }}" href="{{ url('/companies') }}">
                             <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div>
                             Group of Companies
                         </a>
+                    </div>
 
-                    <!-- Company Entity Section -->
-                    <div class="sb-sidenav-menu-heading">Company Entity</div>
-                        <a class="nav-link {{ Request::is('company-entity') ? 'active' : '' }}" href="{{ url('/company-entity') }}">
-                            <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div> <!-- Changed icon -->
+                    <!-- Company Entity -->
+                    <a class="nav-link toggle-section d-flex justify-content-between align-items-center" href="javascript:void(0);" data-target="#company-entity-section">
+                        <span><i class="fas fa-users me-2"></i>Company Entity</span>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </a>
+                    <div id="company-entity-section" class="submenu collapse-section d-none">
+                        <a class="nav-link {{ Request::is('company-entity') ? 'active parent-open' : '' }}" href="{{ url('/company-entity') }}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div>
                             Entity List
                         </a>
-                        <div class="sb-sidenav-menu-heading">Branch Entity</div>    
-                    <a class="nav-link {{ Request::is('branch') ? 'active' : '' }}" href="{{ url('/branch') }}">
-                        <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div> <!-- Changed icon -->
-                        Branch List
-                    </a>
-                    <div class="sb-sidenav-menu-heading">Calendar</div>    
-                        <a class="nav-link {{ Request::is('calendar-list') ? 'active' : '' }}" href="{{ url('/calendar-list') }}">
-                            <div class="sb-nav-link-icon"><i class="fas fa-calendar-alt"></i></div> <!-- Updated icon -->
-                            Calendar  List
+                        <a class="nav-link {{ Request::is('branch') ? 'active parent-open' : '' }}" href="{{ url('/branch') }}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div>
+                            Branch List
                         </a>
+                    </div>
 
-                        <a class="nav-link {{ Request::is('mail-list') ? 'active' : '' }}" href="{{ url('/mail-list') }}">
-                            <div class="sb-nav-link-icon"><i class="fas fa-envelope"></i></div> <!-- Updated icon -->
+                    <!-- Calendar -->
+                    <a class="nav-link toggle-section d-flex justify-content-between align-items-center" href="javascript:void(0);" data-target="#calendar-section">
+                        <span><i class="fas fa-calendar-alt me-2"></i>Calendar</span>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </a>
+                    <div id="calendar-section" class="submenu collapse-section d-none">
+                        <a class="nav-link {{ Request::is('calendar-list') ? 'active parent-open' : '' }}" href="{{ url('/calendar-list') }}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-calendar-alt"></i></div>
+                            Calendar List
+                        </a>
+                        <a class="nav-link {{ Request::is('mail-list') ? 'active parent-open' : '' }}" href="{{ url('/mail-list') }}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-envelope"></i></div>
                             Mail Details
                         </a>
+                    </div>
 
+                    <!-- Employee -->
+                    <a class="nav-link toggle-section d-flex justify-content-between align-items-center" href="javascript:void(0);" data-target="#employee-section">
+                        <span><i class="fas fa-user me-2"></i>Employee</span>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </a>
+                    <div id="employee-section" class="submenu collapse-section d-none">
+                        <a class="nav-link {{ Request::is('company-wise-employee') ? 'active parent-open' : '' }}" href="{{ url('/company-wise-employee') }}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div>
+                            View Employee
+                        </a>
+                        <a class="nav-link {{ Request::is('personal-detail') ? 'active parent-open' : '' }}" href="{{ url('/personal-detail') }}">
+                            <div class="sb-nav-link-icon"><i class="las la-flag"></i></div>
+                            Add Employee
+                        </a>
+                        <a class="nav-link {{ Request::is('employee-status') ? 'active parent-open' : '' }}" href="{{ url('/employee-status') }}">
+                            <div class="sb-nav-link-icon"><i class="las la-flag"></i></div>
+                            Employee Status
+                        </a>
+                    </div>
 
-                    <div class="sb-sidenav-menu-heading">Employee</div>
-                    <a class="nav-link {{ Request::is('company-wise-employee') ? 'active' : '' }}" href="{{ url('/company-wise-employee') }}">
-                        <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div> <!-- Changed icon -->
-                    View Employee
+                    <!-- Masters -->
+                    <a class="nav-link toggle-section d-flex justify-content-between align-items-center" href="javascript:void(0);" data-target="#masters-section">
+                        <span><i class="fas fa-cogs me-2"></i>Masters</span>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
                     </a>
-                    <a class="nav-link {{ Request::is('personal-detail') ? 'active' : '' }}" href="{{ url('/personal-detail') }}">
-                        <div class="sb-nav-link-icon"><i class="las la-flag"></i></div>
-                        Add Employee
-                    </a>
-                    <a class="nav-link {{ Request::is('employee-status') ? 'active' : '' }}" href="{{ url('/employee-status') }}">
-                        <div class="sb-nav-link-icon"><i class="las la-flag"></i></div>
-                        Employee Status
-                    </a>
-                    
-
-                    <div class="sb-sidenav-menu-heading">content Register</div>
-                    <a class="nav-link {{ Request::is('content-register') ? 'active' : '' }}" href="{{ url('/content-register') }}">
-                        <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div> <!-- Changed icon -->
-                      Content  Register                   </a>
-                      <a class="nav-link {{ Request::is('company-wise-content') ? 'active' : '' }}" href="{{ url('/company-wise-content') }}">
-                        <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div> <!-- Changed icon -->
-                    Company  Content  Register                   </a>
-                 
-
-
-                    <div class="sb-sidenav-menu-heading">Masters</div>
-                    <a class="nav-link {{ Request::is('zones') ? 'active' : '' }}" href="{{ url('/zones') }}">
-                        <div class="sb-nav-link-icon"><i class="las la-map"></i></div>
-                        Zones
-                    </a>
-                    <a class="nav-link {{ Request::is('states') ? 'active' : '' }}" href="{{ url('/states') }}">
-                        <div class="sb-nav-link-icon"><i class="las la-flag"></i></div>
-                        States
-                    </a>
-                    <a class="nav-link {{ Request::is('cities') ? 'active' : '' }}" href="{{ url('/cities') }}">
-                        <div class="sb-nav-link-icon"><i class="las la-city"></i></div>
-                        Cities
-                    </a>
-                    <a class="nav-link {{ Request::is('company-types') ? 'active' : '' }}"
-                        href="{{ url('/company-types') }}">
+                    <div id="masters-section" class="submenu collapse-section d-none">
+                        <a class="nav-link {{ Request::is('zones') ? 'active parent-open' : '' }}" href="{{ url('/zones') }}">
+                            <div class="sb-nav-link-icon"><i class="las la-map"></i></div>
+                            Zones
+                        </a>
+                        <a class="nav-link {{ Request::is('states') ? 'active parent-open' : '' }}" href="{{ url('/states') }}">
+                            <div class="sb-nav-link-icon"><i class="las la-flag"></i></div>
+                            States
+                        </a>
+                        <a class="nav-link {{ Request::is('cities') ? 'active parent-open' : '' }}" href="{{ url('/cities') }}">
+                            <div class="sb-nav-link-icon"><i class="las la-city"></i></div>
+                            Cities
+                        </a>
+                         <a class="nav-link {{ Request::is('company-types') ? 'active' : '' }}" href="{{ url('/company-types') }}">
                         <div class="sb-nav-link-icon"><i class="lab la-blogger-b"></i></div>
                         Company Types
                     </a>
-                    <a class="nav-link {{ Request::is('service-types') ? 'active' : '' }}"
-                        href="{{ url('/service-types') }}">
+                    <a class="nav-link {{ Request::is('service-types') ? 'active' : '' }}" href="{{ url('/service-types') }}">
                         <div class="sb-nav-link-icon"><i class="las la-cogs"></i></div>
                         Service Type
                     </a>
-                    <a class="nav-link {{ Request::is('business-category') ? 'active' : '' }}"
-                        href="{{ url('/business-category') }}">
+                    <a class="nav-link {{ Request::is('business-category') ? 'active' : '' }}" href="{{ url('/business-category') }}">
                         <div class="sb-nav-link-icon"><i class="las la-briefcase"></i></div>
                         Business Category
                     </a>
@@ -104,13 +116,11 @@
                         <div class="sb-nav-link-icon"><i class="las la-user-tag"></i></div>
                         User Role
                     </a>
-                    <a class="nav-link {{ Request::is('designations') ? 'active' : '' }}"
-                        href="{{ url('/designations') }}">
+                    <a class="nav-link {{ Request::is('designations') ? 'active' : '' }}" href="{{ url('/designations') }}">
                         <div class="sb-nav-link-icon"><i class="las la-user"></i></div>
                         Designations
                     </a>
-                    <a class="nav-link {{ Request::is('departments') ? 'active' : '' }}"
-                        href="{{ url('/departments') }}">
+                    <a class="nav-link {{ Request::is('departments') ? 'active' : '' }}" href="{{ url('/departments') }}">
                         <div class="sb-nav-link-icon"><i class="las la-sitemap"></i></div>
                         Department
                     </a>
@@ -127,7 +137,7 @@
                         Company Holidays
                     </a>
 
-                    <div class="sb-sidenav-menu-heading">Developer Side</div>
+                    <div class="sb-sidenav-menu-heading">State Wise All forms</div>
                     <a class="nav-link {{ Request::is('statewise-form') ? 'active' : '' }}" href="{{ url('/statewise-form') }}">
                         <div class="sb-nav-link-icon"><i class="las la-map"></i></div>
                       State wise Form
@@ -201,7 +211,7 @@
                         <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
                         State Wise  All PDF Generation
                     </a>
- 
+
                     <a class="nav-link {{ Request::is('All-pdf-generation-forms-list') ? 'active' : '' }}"
                         href="{{ url('/All-pdf-generation-forms-list') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
@@ -286,33 +296,54 @@
                         Employee Payment Register List
                     </a>
 
-                   
+
                 </div>
             </div>
             <div class="sb-sidenav-footer">
-                <div class="small"></div>
-                
+                <div class="small">&nbsp;</div>
             </div>
         </nav>
     </div>
 </div>
 
+<!-- CSS & JS Links -->
 <link href="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css" rel="stylesheet" />
-
-<script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
-
-
 <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
-
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+<script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
 
-<!-- <script src="{{ asset('assets/js/company-entity.js') }}"></script> -->
+<!-- Accordion Script with Icon Toggle & Auto-Expand Active -->
+<script>
+    $(document).ready(function () {
+        $('.collapse-section').addClass('d-none');
 
-<!-- <script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>
-<script src="{{ asset('assets/js/leave-policies.min.js') }}"></script>
-<script src="{{ asset('assets/js/leave_manage.js') }}"></script>
-<script src="{{ asset('assets/js/tax_benefits.js') }}"></script>
-<script src="{{ asset('assets/js/leave_type.min.js') }}"></script> -->
+        $('.toggle-section').click(function () {
+            const target = $(this).data('target');
+            const icon = $(this).find('.toggle-icon');
+
+            $('.collapse-section').not(target).addClass('d-none');
+            $('.toggle-icon').not(icon).removeClass('fa-chevron-up').addClass('fa-chevron-down');
+
+            $(target).toggleClass('d-none');
+            icon.toggleClass('fa-chevron-down fa-chevron-up');
+        });
+
+        // Auto-expand parent if child is active
+        $('.collapse-section').each(function () {
+            if ($(this).find('.active').length > 0) {
+                $(this).removeClass('d-none');
+                $(this).prev('.toggle-section').find('.toggle-icon').removeClass('fa-chevron-down').addClass('fa-chevron-up');
+            }
+        });
+    });
+</script>
+
+<style>
+    .parent-open {
+        background-color: #343a40 !important;
+        color: #ffffff !important;
+        font-weight: bold;
+    }
+</style>
