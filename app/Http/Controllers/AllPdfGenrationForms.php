@@ -131,6 +131,8 @@ class AllPdfGenrationForms extends Controller
         // Return the view with the data
         return view('admin-main-view')->with($data);
     }
+
+
     private function checkDataExists($state, $branchSelect)
     {
         // Fetch attendance registers for the selected state and branch
@@ -254,6 +256,98 @@ class AllPdfGenrationForms extends Controller
     
         return $result;
     }
+    
+
+    
+    public function SetPayreg(Request $request)
+    {
+        $StatesData = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+
+        // Extract inputs
+        $state = $request->input('state');
+        $branchSelect = $request->input('branch');
+
+        // Check if attendance and pay registers exist
+        $PayRegExists = $this->PayregData($state,$branchSelect) ;
+        $data = [
+            'PayRegExists' => $PayRegExists,
+            'StatesData' => $StatesData,
+            'page' => "ALLPdfGenForm.payroll_pdf_list",
+        ];
+        // Return the view with the data
+        return view('admin-main-view')->with($data);
+    }
+
+
+        private function PayregData($state, $branchSelect)
+        {
+            // Fetch Pay Register data with necessary joins
+            $payReg = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+                ->join('company', 'company.company_id', '=', 'company_branch.company_id')
+                ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
+                ->where('pay_register.is_active', 1);
+
+            if ($state) {
+                $payReg->where('company_branch.branch_state_id', $state);
+            }
+
+            if ($branchSelect) {
+                $payReg->where('company_branch.branch_entity_id', $branchSelect);
+            }
+
+            $payReg = $payReg->select([
+                'pay_register.monthly_start_date',
+                'pay_register.monthly_end_date',
+                'pay_register.branch_entity_id',
+                'company_branch.branch_name',
+                'company_branch.branch_prefix',
+                'company.company_name',
+                'states.state_name',
+                'states.id as state_id'
+            ])->get();
+
+            // Group Pay Register by state_id
+            $grouped = $payReg->groupBy('state_id');
+
+            // Fetch state-wise forms for Pay Register (PR only)
+            $formsByState = StateWiseAllForms::whereIn('state_id', $grouped->keys())
+                ->where('form_prefix', 'LIKE', '%PR%')
+                ->select('state_id', 'form_name', 'form_prefix')
+                ->get()
+                ->groupBy('state_id');
+
+            // Final structured output
+            return $grouped->map(function ($stateGroup, $stateId) use ($formsByState) {
+                return [
+                    'state_id' => $stateId,
+                    'state_name' => $stateGroup->first()->state_name,
+                    'branches' => $stateGroup->groupBy('branch_prefix')->map(function ($branchGroup) use ($stateId, $formsByState) {
+                        $first = $branchGroup->first();
+                        $forms = $formsByState->get($stateId, collect());
+
+                        return [
+                            'branch_name' => $first->branch_name,
+                            'branch_prefix' => $first->branch_prefix,
+                            'branch_entity_id' => $first->branch_entity_id,
+                            'company_name' => $first->company_name,
+                            'pay_registers' => $branchGroup->map(function ($item) use ($forms) {
+                                $mappedForms = $forms->map(function ($form) use ($item) {
+                                    $form->form_name = str_replace('Granary', $item->company_name, $form->form_name);
+                                    return $form;
+                                })->values();
+
+                                return [
+                                    'start_date' => $item->monthly_start_date,
+                                    'end_date' => $item->monthly_end_date,
+                                    'forms' => $mappedForms,
+                                ];
+                            })->unique(fn($item) => json_encode($item['forms']) . $item['start_date'])->values(),
+                        ];
+                    })->values(),
+                ];
+            })->values();
+        }
+
     
 
 
