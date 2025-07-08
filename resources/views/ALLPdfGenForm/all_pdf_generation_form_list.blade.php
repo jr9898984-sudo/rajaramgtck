@@ -29,7 +29,7 @@
                         <div class="card">
                             <div class="card-header d-flex justify-content-between">
                                 <div class="header-title">
-                                    <h4 class="card-title">Attendance & Payroll PDF Generation List</h4>
+                                    <h4 class="card-title">Attendance  PDF Generation List</h4>
                                 </div>
                             </div>
                             <div class="card-body">
@@ -79,25 +79,7 @@
                                                                     @endforeach
                                                                 @endforeach
 
-                                                                {{-- Pay Registers --}}
-                                                                @foreach($branch['pay_registers'] as $pay)
-                                                                    @foreach($pay['forms'] as $payForm)
-                                                                        <tr>
-                                                                            <td>{{ $i++ }}</td>
-                                                                            <td>{{ $attendance['state_name'] }}</td>
-                                                                            <td>{{ $branch['branch_prefix'] }}</td>
-                                                                            <td>{{ $branch['branch_name'] }}</td>
-                                                                            <td>{{ $payForm->form_name ?? 'N/A' }}</td>
-                                                                            <td>{{ \Carbon\Carbon::parse($pay['start_date'])->format('d M Y') }} to {{ \Carbon\Carbon::parse($pay['end_date'])->format('d M Y') }}</td>
-                                                                            <td>
-                                                                                <a class="btn btn-primary btn-sm" 
-                                                                                   href="{{ url('pdf-generate/pay/' . $branch['branch_entity_id'] . '/' . $pay['start_date'] . ' to ' . $pay['end_date'] . '/' . $branch['branch_prefix'] . '/' . ($payForm->form_prefix ?? 'N/A')) }}">
-                                                                                   View PDF
-                                                                                </a>
-                                                                            </td>
-                                                                        </tr>
-                                                                    @endforeach
-                                                                @endforeach
+                                                              
                                                             @endforeach
                                                         @endforeach
                                                     </tbody>
