@@ -15,101 +15,110 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Models\DailyAttendanceRegister;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
+
+use App\Models\MonthlyAttendanceRecord;
+
 
 
 class AttendanceController extends Controller
 {
-    //
-
-    public function processUpload(Request $request)
+   public function processUpload(Request $request)
 {
-    // Step 1: Validate the incoming file upload request
+    // Step 1: Validate file
     $this->validateUploadRequest($request);
 
-    // Step 2: Process the uploaded file and format the data
+    // Step 2: Process uploaded file
     $formattedData = $this->handleFileProcessing($request);
 
-// Check if the data is empty or invalid
-    if (!empty($formattedData['error'])) {  
+    if (!empty($formattedData['error'])) {
         return back()->with('error', $formattedData['error']);
     }
+
     if (empty($formattedData['data'])) {
         return back()->with('error', 'Uploaded file is empty or invalid.');
     }
 
-    // Step 3: Retrieve employees associated with the branch
-    $employees = $this->getEmployeesByBranch($request); // This returns a Collection of employees
+    // Step 3: Get employees from selected branch
+    $employees = $this->getEmployeesByBranch($request);
 
-
-    // Step 4: Compare the formatted data with existing employees
+    // Step 4: Match uploaded data to employees
     $comparisonResults = $this->compareEmployees($formattedData['data'], $employees);
-
-    // Separate matched employees based on status
     $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] === 'EmployeeFound');
 
-
-    // Step 5: Check if the attendance can be uploaded based on the comparison
+    // Step 5: Validate if attendance can be uploaded
     $attendanceCheck = $this->isAttendanceUploadAllowed($formattedData, $employees, $matchedResults);
 
-    // Extract employees who can proceed (checkedstatus == 2)
-    $validEmployees = collect($attendanceCheck['data'])->filter(function ($emp) {
-        return in_array($emp['checkedstatus'], [1, 2]);
+    // Only get employees where checkedstatus == 1 (means they have existing record)
+    $validEmployees = collect($attendanceCheck['data'])->filter(fn($emp) => $emp['checkedstatus'] == 1);
+
+    if ($validEmployees->isEmpty()) {
+        return back()->with('error', 'No existing records found to update.');
+    }
+
+    // Common values
+    $branchCode   = $request->branch_code ?? null;
+    $startingDate = $formattedData['start_date'] ?? null;
+    $endingDate   = $formattedData['end_date'] ?? null;
+
+    $extraTable = 'monthly_attendance_records';
+    $extraTableColumns = Cache::rememberForever('monthly_attendance_columns', function () use ($extraTable) {
+        return Schema::getColumnListing($extraTable);
     });
 
+    DB::beginTransaction();
 
-    if ($validEmployees->isNotEmpty()) {
-        $branchEntityId = $employees->first()->company_branch_id ?? null;
-        $startingDate = $formattedData['start_date'] ?? null;
-        $endingDate = $formattedData['end_date'] ?? null;
-    
-        $insertRecords = [];
-        $updateRecords = [];
-    
+    try {
         foreach ($validEmployees as $result) {
             $employeeId = $result['emp_company_job_id'] ?? null;
-            $checkedStatus = $result['checkedstatus'];
+
             unset($result['checkedstatus'], $result['status'], $result['emp_company_job_id']);
 
-    
-            $data = [
-                'employee_id'        => $employeeId,
-                'emp_details'        => json_encode($result, JSON_THROW_ON_ERROR),
-                'monthly_start_date' => $startingDate,
-                'monthly_end_date'   => $endingDate,
-                'branch_entity_id'   => $branchEntityId,
+            // Normalize keys to lowercase
+            $normalizedResult = [];
+            foreach ($result as $key => $val) {
+                $normalizedResult[strtolower($key)] = $val;
+            }
+
+            // Build record to update
+            $record = [
+                'employee_id'         => $employeeId,
+                'branch_code'         => $branchCode,
+                'monthly_start_date'  => $startingDate,
+                'monthly_end_date'    => $endingDate,
+                'updated_at'          => now(),
             ];
-    
-            if ($checkedStatus == 2) {
-                $insertRecords[] = $data;
-            } elseif ($checkedStatus == 1) {
-                // Update if exists
-                AttendanceRegister::updateOrInsert(
-                    ['employee_id' => $employeeId, 'monthly_start_date' => $startingDate],
-                    $data
-                );
+
+            foreach ($extraTableColumns as $column) {
+                if (isset($normalizedResult[$column])) {
+                    $record[$column] = $normalizedResult[$column];
+                }
+            }
+
+            // ✅ Only update if record exists
+            $existing = \App\Models\MonthlyAttendanceRecord::where('employee_id', $employeeId)
+                ->where('monthly_start_date', $startingDate)
+                ->first();
+
+            if ($existing) {
+                $existing->update($record);
             }
         }
-    
-        // Bulk insert new records
-        if (!empty($insertRecords)) {
-            AttendanceRegister::insert($insertRecords);
-        }
-    
-        // Insert or update daily attendance
-        $dailyAttendanceRecords = [];
-    
+
+        // Step 6: Daily attendance (still inserted/updated)
         foreach ($validEmployees as $employee) {
             $employeeId = $employee['emp_company_job_id'];
+
             foreach ($employee as $key => $value) {
                 try {
-                    $date = Carbon::parse($key);
+                    $date = \Carbon\Carbon::parse($key);
                 } catch (\Exception $e) {
                     continue;
                 }
-    
-                if ($date->between(Carbon::parse($startingDate), Carbon::parse($endingDate))) {
-                    // Either insert or update daily attendance
-                    DailyAttendanceRegister::updateOrInsert(
+
+                if ($date->between(\Carbon\Carbon::parse($startingDate), \Carbon\Carbon::parse($endingDate))) {
+                    \App\Models\DailyAttendanceRegister::updateOrInsert(
                         [
                             'employee_id'     => $employeeId,
                             'attendance_date' => $date->format('Y-m-d'),
@@ -123,45 +132,33 @@ class AttendanceController extends Controller
                 }
             }
         }
-    
-    }else{
-        return back()->with('error', 'Uploaded file is empty or invalid.');
 
+        DB::commit();
+    } catch (\Exception $e) {
+        DB::rollBack();
+        \Log::error('Attendance Update Error: ' . $e->getMessage());
+        return back()->with('error', 'Failed to update attendance records. Please try again.');
     }
-    
-    // Step 6 & 7: Export employees with checkedstatus == 1 (already have attendance) and handle unmatched records
-    // $employeesWithAttendance = collect($attendanceCheck['data'])->where('checkedstatus', 1);
+
+    // Step 7: Export unmatched/duplicate employees
     $filteredResults = array_filter($comparisonResults, fn($r) => in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound', 'MissingEmployee']));
-    // $employeesWithAttendance->isNotEmpty() || 
+
     if (!empty($filteredResults)) {
-        // Prepare export data
-        $exportData = [['S.No', 'EMPLOYEE_ID', 'Status']]; // Header row
-
-        // Add already uploaded employees
-        // foreach ($employeesWithAttendance as $index => $emp) {
-        //     $exportData[] = [$index + 1, $emp['EMPLOYEE_ID'] ?? 'N/A', 'Already has attendance'];
-        // }
-
-        // Add unmatched records
+        $exportData = [['S.No', 'EMPLOYEE_ID', 'Status']];
         foreach ($filteredResults as $index => $r) {
             $exportData[] = [count($exportData), $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']];
         }
 
-        // Store export data in session
         session()->put('exportData', $exportData);
 
-        // Return response with success and warnings
         return back()->with([
-            'success' => 'Data successfully inserted for matched employees only.',
-            'danger'  => 'Some employees already have attendance, and others are unmatched or duplicate. Please review the export data.'
+            'success' => 'Only existing records were updated successfully.',
+            'danger'  => 'Some employees were unmatched or duplicate. Please review the export file.',
         ]);
     }
 
-    // Step 8: If all records are successfully matched, confirm the upload
-    return back()->with('success', 'Attendance data successfully uploaded for all matched employees.');
+    return back()->with('success', 'Attendance records updated successfully.');
 }
-
-
 
 
     private function validateUploadRequest(Request $request)

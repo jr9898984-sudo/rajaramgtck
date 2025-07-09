@@ -184,6 +184,32 @@
                             </a>
                         </div>
 
+                                    @php
+                                        $contentRoutes = ['content-register', 'company-wise-content'];
+                                        $isContentActive = in_array(Request::path(), $contentRoutes);
+                                    @endphp
+
+                                    <!-- Sidebar Toggle Link -->
+                                    <a class="nav-link toggle-section d-flex justify-content-between align-items-center {{ $isContentActive ? 'active' : '' }}"
+                                    href="javascript:void(0);" data-target="#content-register-section">
+                                        <span><i class="fas fa-file-alt me-2"></i>Content Register</span>
+                                        <i class="fas fa-chevron-down toggle-icon {{ $isContentActive ? 'rotate fa-chevron-up' : '' }}"></i>
+                                    </a>
+
+                                    <!-- Submenu -->
+                                    <div id="content-register-section" class="submenu collapse-section {{ $isContentActive ? 'show' : 'd-none' }}">
+                                        <a class="nav-link submenu-item {{ Request::is('content-register') ? 'active parent-open' : '' }}"
+                                        href="{{ url('/content-register') }}">
+                                            <div class="sb-nav-link-icon"><i class="fas fa-file-alt"></i></div>
+                                            Content Register
+                                        </a>
+                                        <a class="nav-link submenu-item {{ Request::is('company-wise-content') ? 'active parent-open' : '' }}"
+                                        href="{{ url('/company-wise-content') }}">
+                                            <div class="sb-nav-link-icon"><i class="fas fa-file-contract"></i></div>
+                                            Company-wise Content Register
+                                        </a>
+                                    </div>
+
 
                         
                                 @php
@@ -207,10 +233,36 @@
                                     </a>
                                 </div>
 
+
+
+
+                                   @php
+                                    $stateFormRoutes = ['content-register'];
+                                    $isStateFormActive = in_array(Request::path(), $stateFormRoutes);
+                                @endphp
+
+                                <!-- Sidebar Toggle Link -->
+                                <a class="nav-link toggle-section d-flex justify-content-between align-items-center {{ $isStateFormActive ? 'active' : '' }}"
+                                href="javascript:void(0);" data-target="#statewise-form-section">
+                                    <span><i class="fas fa-cogs me-2"></i>  Content  Register</span>
+                                    <i class="fas fa-chevron-down toggle-icon {{ $isStateFormActive ? 'rotate fa-chevron-up' : '' }}"></i>
+                                </a>
+
+                                <!-- Submenu -->
+                                <div id="statewise-form-section" class="submenu collapse-section {{ $isStateFormActive ? 'show' : 'd-none' }}">
+                                    <a class="nav-link submenu-item {{ Request::is('statewise-form') ? 'active parent-open' : '' }}"
+                                    href="{{ url('/statewise-form') }}">
+                                        <div class="sb-nav-link-icon"><i class="las la-file-alt"></i></div>
+                                        State Wise Forms
+                                    </a>
+                                </div>
+
+
+
                                 @php
                                     // Routes for Register Section
                                     $pdfRoutes = [
-                                        'State-wise-form-generation', 'monthly-pay-register', 'unpaid-accumulations',
+                                        'attendance-month', 'monthly-pay-register', 'unpaid-accumulations',
                                         'child-labour', 'suspension', 'advance-amount', 'maternity-form',
                                         'compliance-lwf', 'new-skills-list', 'contract-labour',
                                         'accident-report', 'company-wise-bulk'
@@ -235,9 +287,10 @@
                                     <i class="fas fa-chevron-down toggle-icon {{ $isPdfActive ? 'fa-chevron-up' : '' }}"></i>
                                 </a>
                                 <div id="pdf-section" class="submenu collapse-section {{ $isPdfActive ? 'show' : 'd-none' }}">
-                                    <a class="nav-link submenu-item {{ Request::is('State-wise-form-generation') ? 'active parent-open' : '' }}" href="{{ url('/State-wise-form-generation') }}">
-                                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div> Attendance Register
-                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('attendance-month') ? 'active' : '' }}" href="{{ url('/attendance-month') }}">
+                                            <div class="sb-nav-link-icon"><i class="fas fa-calendar-check"></i></div>
+                                            Attendance Register
+                                        </a>
                                     <a class="nav-link submenu-item {{ Request::is('monthly-pay-register') ? 'active  parent-open ' : '' }}" href="{{ url('/monthly-pay-register') }}">
                                         <div class="sb-nav-link-icon"><i class="fas fa-money-bill-wave"></i></div> Pay Register
                                     </a>
@@ -269,6 +322,11 @@
                                         <div class="sb-nav-link-icon"><i class="fas fa-car-crash"></i></div> Accident Report
                                     </a>
                                 </div>
+
+
+                                   
+                 
+
 
                                 <!-- 📂 PDF Generation Section -->
                                 <a class="nav-link toggle-section d-flex justify-content-between align-items-center {{ $isPdfGenActive ? 'active' : '' }}"

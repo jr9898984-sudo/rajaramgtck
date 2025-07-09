@@ -216,6 +216,7 @@ class MonthlyAttendanceController extends Controller
 
     public function uploadAttendanceFile(Request $request)
     {
+        dd($request);
 
         // Validate the form inputs
         $request->validate([
@@ -498,7 +499,6 @@ foreach ($headers as $key => $header) {
         }
 
         $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] !== 'EmployeeNotFound');
-
 
 
 
