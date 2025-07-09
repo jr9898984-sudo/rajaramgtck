@@ -184,7 +184,29 @@
                             </a>
                         </div>
 
-                                                        
+
+                        
+                                @php
+                                    $stateFormRoutes = ['statewise-form'];
+                                    $isStateFormActive = in_array(Request::path(), $stateFormRoutes);
+                                @endphp
+
+                                <!-- Sidebar Toggle Link -->
+                                <a class="nav-link toggle-section d-flex justify-content-between align-items-center {{ $isStateFormActive ? 'active' : '' }}"
+                                href="javascript:void(0);" data-target="#statewise-form-section">
+                                    <span><i class="fas fa-cogs me-2"></i>State Wise Forms</span>
+                                    <i class="fas fa-chevron-down toggle-icon {{ $isStateFormActive ? 'rotate fa-chevron-up' : '' }}"></i>
+                                </a>
+
+                                <!-- Submenu -->
+                                <div id="statewise-form-section" class="submenu collapse-section {{ $isStateFormActive ? 'show' : 'd-none' }}">
+                                    <a class="nav-link submenu-item {{ Request::is('statewise-form') ? 'active parent-open' : '' }}"
+                                    href="{{ url('/statewise-form') }}">
+                                        <div class="sb-nav-link-icon"><i class="las la-file-alt"></i></div>
+                                        State Wise Forms
+                                    </a>
+                                </div>
+
                                 @php
                                     // Routes for Register Section
                                     $pdfRoutes = [
