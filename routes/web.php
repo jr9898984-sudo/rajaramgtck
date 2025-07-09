@@ -404,6 +404,9 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/All-pdf-generation-forms-list', [AllPdfGenrationForms::class, 'SetgeneratePdforms']);
 
+        Route::get('/payroll-pdf-list', [AllPdfGenrationForms::class, 'SetPayreg']);
+
+
     Route::get('/form-b-lwf-list', [AllPdfGenrationForms::class, 'formblwfdetail']);
     Route::get('/formb/{branchId}/{year}/{prefix}', [AllPdfGenrationForms::class, 'generateFormB']);
 
