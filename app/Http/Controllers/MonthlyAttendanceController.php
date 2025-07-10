@@ -29,22 +29,19 @@ class MonthlyAttendanceController extends Controller
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
 
+        public function attendanceregisterdetails($attendanceRegId)
+        {
+            $attendanceData = $this->getAttendanceDetails($attendanceRegId);
 
-    public function attendanceregisterdetails($attendanceRegId)
-    {
-        $attendanceData = $this->getAttendanceDetails($attendanceRegId);
+            $data = [
+                'attendanceDetails' => $attendanceData['attendanceDetails'],
+            ];
+            return view('admin-main-view', array_merge(
+                ['page' => 'AttendanceRegister.attendance_register_view_all'],
+                $data
+            ));
+        }
 
-        $data = [
-            'attendanceDetails' => $attendanceData['attendanceDetails'],
-            'empDetails' => $attendanceData['empDetails'],
-        ];
-
-        return view('admin-main-view', array_merge(
-            ['page' => 'AttendanceRegister.attendance_register_view_all'],
-            $data,
-            $this->Pdetails($attendanceData['empDetails'])
-        ));
-    }
     public function showUploadForm(Request $request)
     {
         // Setting the page for the view
@@ -57,7 +54,7 @@ class MonthlyAttendanceController extends Controller
         $branch = $request->input('branch'); 
     
         // Fetching filtered attendance data based on month and branch
-        $query = DB::table('attendance_register as ag')
+        $query = DB::table('monthly_attendance_records as ag')
             ->join('emp_company_table as ec', 'ag.employee_id', '=', 'ec.emp_comapny_job_id')
             ->join('employee_personal_details as ep', 'ep.emp_per_id', '=', 'ec.employee_personal_id')
             ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
@@ -72,10 +69,7 @@ class MonthlyAttendanceController extends Controller
                     IFNULL(ep.middle_name, ''), ' ',
                     IFNULL(ep.last_name, '')
                 ) as fullname"),
-                'ag.attendance_reg_id',
-                'ag.emp_details',
-                'ag.monthly_start_date',
-                'ag.monthly_end_date',
+               'ag.*',
                 'ec.employee_id',
                 'eb.branch_name',
                 'eb.branch_entity_id',
@@ -149,7 +143,7 @@ class MonthlyAttendanceController extends Controller
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
         // Fetching employee data from the database
-        $query = DB::table('attendance_register as ag')
+        $query = DB::table('monthly_attendance_records as ag')
         ->join('company_branch as eb', 'ag.branch_entity_id', '=', 'eb.branch_entity_id') 
         ->join('company_entity as ce', 'eb.company_entity_id', '=', 'ce.company_entity_id') // Get entity details
         ->join('company as c', 'ce.company_id', '=', 'c.company_id') // Get company details
@@ -185,26 +179,52 @@ class MonthlyAttendanceController extends Controller
     }
     
 
+        private function fetchAttendanceDetails($attendanceRegId)
+        {
+           // Step 1: Get Monthly Attendance Record
+            $monthly = DB::table('monthly_attendance_records as a')
+                ->join('emp_company_table as e', fn($j) => $j->on('a.employee_id', '=', 'e.emp_comapny_job_id'))
+                ->join('company_branch as c', fn($j) => $j->on('e.company_branch_id', '=', 'c.branch_entity_id'))
+                ->join('employee_personal_details as p', fn($j) => $j->on('e.employee_personal_id', '=', 'p.emp_per_id'))
+                ->leftJoin('emp_jobs_dept_detail as j', fn($j) => $j->on('j.emp_comapny_job_id', '=', 'e.emp_comapny_job_id'))
+                ->leftJoin('designation as d', fn($j) => $j->on('d.designation_id', '=', 'j.designation'))
+                ->where([
+                    ['a.id', '=', $attendanceRegId],
+                    ['a.is_active', '=', 1],
+                ])
+                ->select([
+                    'a.*',
+                    'e.employee_id as system_employee_id',
+                    'c.branch_name',
+                    'd.designation_name',
+                    DB::raw('TRIM(CONCAT(COALESCE(p.first_name, ""), " ", COALESCE(p.middle_name, ""), " ", COALESCE(p.last_name, ""))) AS full_name')
+                ])
+                ->first();
 
-    private function fetchAttendanceDetails($attendanceRegId)
-    {
-        return DB::table('attendance_register as a')
-            ->join('emp_company_table as e', fn($j) => $j->on('a.employee_id', '=', 'e.emp_comapny_job_id'))
-            ->join('company_branch as c', fn($j) => $j->on('e.company_branch_id', '=', 'c.branch_entity_id'))
-            ->join('employee_personal_details as p', fn($j) => $j->on('e.employee_personal_id', '=', 'p.emp_per_id'))
-            ->leftJoin('emp_jobs_dept_detail as j', fn($j) => $j->on('j.emp_comapny_job_id', '=', 'e.emp_comapny_job_id'))
-            ->leftJoin('designation as d', fn($j) => $j->on('d.designation_id', '=', 'j.designation'))
-            ->where([['a.attendance_reg_id', '=', $attendanceRegId], ['a.is_active', '=', 1]])
-            ->select([
-                'a.attendance_reg_id',
-                'a.emp_details',
-                'e.employee_id',
-                'c.branch_name',
-                'd.designation_name',
-                DB::raw('TRIM(CONCAT(COALESCE(p.first_name, ""), " ", COALESCE(p.middle_name, ""), " ", COALESCE(p.last_name, ""))) AS full_name')
-            ])
-            ->first() ?: abort(404, 'No record found.');
-    }
+            if (!$monthly) {
+                abort(404, 'No record found.');
+            }
+
+         // Step 2: Get Daily Attendance Data Separately
+                $daily = DB::table('daily_attendance_register')
+                    ->where('employee_id', $monthly->employee_id)
+                    ->whereBetween('attendance_date', [$monthly->monthly_start_date, $monthly->monthly_end_date])
+                    ->orderBy('attendance_date')
+                    ->select([
+                        'attendance_date',
+                        'attendance_status',
+                     
+                    ])
+                    ->get();
+
+            // Return both to view or merge as needed
+            return [
+                'monthly_attendance' => $monthly,
+                'daily_attendance' => $daily,
+            ];
+
+        }
+
 
 
 
@@ -216,7 +236,6 @@ class MonthlyAttendanceController extends Controller
 
     public function uploadAttendanceFile(Request $request)
     {
-        dd($request);
 
         // Validate the form inputs
         $request->validate([
@@ -599,7 +618,6 @@ foreach ($headers as $key => $header) {
         $details = $this->fetchAttendanceDetails($attendanceRegId);
         return [
             'attendanceDetails' => $details,
-            'empDetails' => json_decode($details->emp_details, true) ?: []
         ];
     }
 

@@ -34,6 +34,9 @@ class MonthlyAttendanceRecord extends Model
         'date_of_application',
         'date_of_application_status',
         'leave_due_at_beginning_of_year',
+        'is_active',
+        'branch_entity_id',
+
     ];
 
     protected $casts = [
