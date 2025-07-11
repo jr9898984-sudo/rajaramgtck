@@ -29,7 +29,7 @@ class MonthlyAttendanceController extends Controller
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
 
-        public function attendanceregisterdetails($attendanceRegId)
+     public function attendanceregisterdetails($attendanceRegId)
         {
             $attendanceData = $this->getAttendanceDetails($attendanceRegId);
 
@@ -42,94 +42,60 @@ class MonthlyAttendanceController extends Controller
             ));
         }
 
-    public function showUploadForm(Request $request)
-    {
-        // Setting the page for the view
-        $data['page'] = "AttendanceRegister.attendance_register_list";
-        $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
-        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-    
-        // Extracting filters from request
-        $month = $request->input('month');  // Format: YYYY-MM
-        $branch = $request->input('branch'); 
-    
-        // Fetching filtered attendance data based on month and branch
-        $query = DB::table('monthly_attendance_records as ag')
-            ->join('emp_company_table as ec', 'ag.employee_id', '=', 'ec.emp_comapny_job_id')
-            ->join('employee_personal_details as ep', 'ep.emp_per_id', '=', 'ec.employee_personal_id')
-            ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
-            ->join('company_entity as ce', 'ec.company_entity_id', '=', 'ce.company_entity_id') // Get entity details
-            ->join('company as c', 'ec.company_id', '=', 'c.company_id')
-            ->join('states', 'eb.branch_state_id', '=', 'states.id')
-            ->where('ag.branch_entity_id', $branch)
-            ->where('ag.is_active', 1)
-            ->select(
-                DB::raw("CONCAT(
-                    IFNULL(ep.first_name, ''), ' ',
-                    IFNULL(ep.middle_name, ''), ' ',
-                    IFNULL(ep.last_name, '')
-                ) as fullname"),
-               'ag.*',
-                'ec.employee_id',
-                'eb.branch_name',
-                'eb.branch_entity_id',
-                'c.company_name',  // Fetch company name
-                'ce.entity_name'   // Fetch entity name
-            );
-    
-        // Apply filters if provided
-        if ($month) {
-            $query->whereYear('ag.monthly_start_date', \Carbon\Carbon::parse($month)->year)
-                  ->whereMonth('ag.monthly_start_date', \Carbon\Carbon::parse($month)->month);
-        }
-    
-        // Get the filtered records
-        $employees = $query->get();
-    
-        // Define status categories
-        $nonPayable = ['A', 'L', '0'];
-        $halfDayStatuses = ['P/A', 'A/P', 'H/P', 'P/H', 'P:A', 'A:P'];
-    
-        // Iterate over the employees to decode 'emp_details' and calculate attendance metrics
-        foreach ($employees as $employee) {
-            $empDetails = !empty($employee->emp_details) ? json_decode($employee->emp_details, true) : [];
-    
-            // Filter to only date keys in DD-MM-YYYY format
-            $attendanceData = array_filter($empDetails, function ($key) {
-                return preg_match('/^\d{2}-\d{2}-\d{4}$/', $key);
-            }, ARRAY_FILTER_USE_KEY);
-    
-            $presentCount = 0;
-            $absentCount = 0;
-            $payableDays = 0;
-    
-            foreach ($attendanceData as $status) {
-                if ($status === 'P') {
-                    $presentCount++;
-                } elseif ($status === 'A') {
-                    $absentCount++;
-                }
-    
-                if (in_array($status, $nonPayable)) {
-                    continue;
-                } elseif (in_array($status, $halfDayStatuses)) {
-                    $payableDays += 0.5;
-                } else {
-                    $payableDays += 1;
-                }
-            }
-    
-            $employee->PRESENT_COUNT = $presentCount;
-            $employee->ABSENT_COUNT = $absentCount;
-            $employee->NO_OF_PAYABLE_DAYS = $payableDays;
-        }
-    
-        // Pass the filtered data to the view
-        $data['attendance'] = $employees;
-        return view('admin-main-view', $data);
-    }
-    
+        public function showUploadForm(Request $request)
+        {
+            $data['page'] = "AttendanceRegister.attendance_register_list";
+            $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+            $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
+            $month = $request->input('month');  // Format: YYYY-MM
+            $branch = $request->input('branch'); 
+
+            if (!$month || !$branch) {
+                return back()->with('error', 'Please select both branch and month.');
+            }
+
+            // Get first and last date of the month
+            $startDate = Carbon::parse($month)->startOfMonth()->format('Y-m-d');
+            $endDate   = Carbon::parse($month)->endOfMonth()->format('Y-m-d');
+
+            // Main query with daily_attendance_register joined
+            $employees = DB::table('monthly_attendance_records as ag')
+                ->join('emp_company_table as ec', 'ag.employee_id', '=', 'ec.emp_comapny_job_id')
+                ->join('employee_personal_details as ep', 'ep.emp_per_id', '=', 'ec.employee_personal_id')
+                ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
+                ->join('company_entity as ce', 'ec.company_entity_id', '=', 'ce.company_entity_id')
+                ->join('company as c', 'ec.company_id', '=', 'c.company_id')
+                ->join('states', 'eb.branch_state_id', '=', 'states.id')
+                ->leftJoin('daily_attendance_register as dr', function ($join) use ($startDate, $endDate) {
+                    $join->on('ag.employee_id', '=', 'dr.employee_id')
+                        ->whereBetween('dr.attendance_date', [$startDate, $endDate]);
+                })
+                ->where('ag.branch_entity_id', $branch)
+                ->where('ag.is_active', 1)
+                ->whereBetween('ag.monthly_start_date', [$startDate, $endDate])
+                ->groupBy('ag.id')
+                ->select(
+                    DB::raw("CONCAT(
+                        IFNULL(ep.first_name, ''), ' ',
+                        IFNULL(ep.middle_name, ''), ' ',
+                        IFNULL(ep.last_name, '')
+                    ) as fullname"),
+                    'ag.*',
+                    'ec.employee_id',
+                    'eb.branch_name',
+                    'eb.branch_entity_id',
+                    'c.company_name',
+                    'ce.entity_name',
+                    DB::raw("COUNT(dr.attendance_date) as total_working_days"),
+                    DB::raw("SUM(CASE WHEN UPPER(TRIM(dr.attendance_status)) = 'P' THEN 1 ELSE 0 END) as present_days"),
+                    DB::raw("SUM(CASE WHEN UPPER(TRIM(dr.attendance_status)) = 'A' THEN 1 ELSE 0 END) as absent_days")
+                )
+                ->get();
+
+            $data['attendance'] = $employees;
+            return view('admin-main-view', $data);
+        }
     
 
 
@@ -179,7 +145,7 @@ class MonthlyAttendanceController extends Controller
     }
     
 
-        private function fetchAttendanceDetails($attendanceRegId)
+    private function fetchAttendanceDetails($attendanceRegId)
         {
            // Step 1: Get Monthly Attendance Record
             $monthly = DB::table('monthly_attendance_records as a')
@@ -642,94 +608,57 @@ foreach ($headers as $key => $header) {
 
 
 
-    public function edit($id)
+   public function edit($id)
 {
-    $attendance = AttendanceRegister::findOrFail($id);
-
-    // Decode the JSON data
-    $empDetails = json_decode($attendance->emp_details, true);
-
-    $employee = DB::table('emp_company_table')
-        ->where('emp_comapny_job_id', $attendance->employee_id)
-        ->select('employee_id')
+    // Step 1: Fetch Monthly Attendance Record
+    $attendance = DB::table('monthly_attendance_records as m')
+        ->join('emp_company_table as e', 'm.employee_id', '=', 'e.emp_comapny_job_id')
+        ->where('m.id', $id)
+        ->select('m.*', 'e.employee_id as system_employee_id')
         ->first();
 
+    if (!$attendance) {
+        abort(404, 'Attendance record not found.');
+    }
+
+    // Step 2: Get Daily Attendance for that employee within the monthly date range
+    $dailyAttendance = DB::table('daily_attendance_register')
+        ->where('employee_id', $attendance->employee_id)
+        ->whereBetween('attendance_date', [$attendance->monthly_start_date, $attendance->monthly_end_date])
+        ->orderBy('attendance_date')
+        ->get();
 
     return view('admin-main-view', [
-        'attendance' => $attendance, // Make sure this is passed
-        'empDetails' => $empDetails,
-        'employee' =>$employee,
-        'page' => "AttendanceRegister.edit_attendance_register"
+        'attendance'      => $attendance,
+        'dailyAttendance' => $dailyAttendance,
+        'page'            => "AttendanceRegister.edit_attendance_register"
     ]);
 }
 
-
 public function update(Request $request, $id)
 {
-    $attendance = AttendanceRegister::findOrFail($id);
+    $attendance = DB::table('monthly_attendance_records')->where('id', $id)->first();
 
-    // Decode existing and new details
-    $oldDetails = json_decode($attendance->emp_details, true);
-    $newDetails = $request->input('emp_details');
-
-    // Variables for validation
-    $calculatedHD = 0;
-    $calculatedPayableDays = 0;
-
-    foreach ($newDetails as $key => $value) {
-        if (preg_match('/\d{2}-\d{2}-\d{4}/', $key)) { // key is a date
-            if ($value === 'H') {
-                $calculatedHD++;
-            }
-            if ($value === 'P:A' || $value === 'A:P') {
-                $calculatedPayableDays += 0.5;
-            } elseif (!in_array($value, ['A', 'E', '0', '-'])) {
-                $calculatedPayableDays++;
-            }
-        }
+    if (!$attendance) {
+        return back()->with('error', 'Monthly attendance not found.');
     }
 
-    
-
-    // Update daily attendance if date entries changed
-    $employeeId = $newDetails['EMPLOYEE_ID'];
-
-    $employee = DB::table('emp_company_table')
-        ->where('employee_id', $employeeId)
-        ->select('emp_comapny_job_id')
-        ->first();
-
-    $empJobId = $employee->emp_comapny_job_id ?? null;
-
-    if ($empJobId) {
-        foreach ($newDetails as $key => $newStatus) {
-            if (preg_match('/\d{2}-\d{2}-\d{4}/', $key)) {
-                $oldStatus = $oldDetails[$key] ?? null;
-                if ($oldStatus !== $newStatus) {
-                    // Convert date format to Y-m-d
-                    $date = \Carbon\Carbon::createFromFormat('d-m-Y', $key)->format('Y-m-d');
-
-                    \DB::table('daily_attendance_register')->updateOrInsert(
-                        [
-                            'employee_id' => $empJobId,
-                            'attendance_date' => $date,
-                        ],
-                        [
-                            'attendance_status' => $newStatus,
-                            'updated_at' => now()
-                        ]
-                    );
-                }
-            }
-        }
+    foreach ($request->input('daily', []) as $date => $status) {
+        DB::table('daily_attendance_register')->updateOrInsert(
+            [
+                'employee_id'     => $attendance->employee_id,
+                'attendance_date' => $date
+            ],
+            [
+                'attendance_status' => $status,
+                'updated_at'        => now(),
+                'created_at'        => now(),
+            ]
+        );
     }
 
-
-    // Save the updated attendance register
-    $attendance->emp_details = json_encode($newDetails);
-    $attendance->save();
-
-    return redirect()->route('file-display-view-month')->with('success', 'Attendance updated successfully.');
+    // ✅ Redirecting to the correct route without parameters
+return redirect()->to('attendance-month')->with('success', 'Attendance updated successfully.');
 }
 
     

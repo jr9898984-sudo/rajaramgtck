@@ -25,143 +25,177 @@ use App\Models\MonthlyAttendanceRecord;
 class AttendanceController extends Controller
 {
 
-     
+    public function processUpload(Request $request)
+    {
+        // Step 1: Validate uploaded file
+        $this->validateUploadRequest($request);
 
-        public function processUpload(Request $request)
-        {
-            // Step 1: Validate uploaded file
-            $this->validateUploadRequest($request);
+        // Step 2: Extract and format data
+        $formattedData = $this->handleFileProcessing($request);
 
-            // Step 2: Extract and format data
-            $formattedData = $this->handleFileProcessing($request);
-            if (!empty($formattedData['error'])) {
-                return back()->with('error', $formattedData['error']);
+        if (!empty($formattedData['error'])) {
+            return back()->with('error', $formattedData['error']);
+        }
+
+        if (empty($formattedData['data'])) {
+            return back()->with('error', 'Uploaded file is empty or invalid.');
+        }
+
+        // Step 3: Get employees for selected branch
+        $employees = $this->getEmployeesByBranch($request);
+
+        // Step 4: Match uploaded data to employees
+        $comparisonResults = $this->compareEmployees($formattedData['data'], $employees);
+        $matchedResults = array_filter($comparisonResults, fn($r) => $r['status'] === 'EmployeeFound');
+
+        logger([
+            'formatted_data_count' => count($formattedData['data']),
+            'matched_employees_count' => count($matchedResults),
+        ]);
+
+        // Step 5: Check for existing attendance
+        $attendanceCheck = $this->isAttendanceUploadAllowed($formattedData, $matchedResults);
+
+        // Include both new and existing records
+        $validEmployees = collect($attendanceCheck['data'])->filter(fn($emp) =>
+            isset($emp['checkedstatus']) && in_array($emp['checkedstatus'], [1, 2])
+        );
+
+        logger('Valid Employees Found: ' . $validEmployees->count());
+
+        if ($validEmployees->isEmpty()) {
+            return back()->with('error', 'No valid attendance records to insert or update.');
+        }
+
+        // Step 6: Normalize start/end dates
+        $startingDate = Carbon::parse($formattedData['start_date'])->format('Y-m-d');
+        $endingDate   = Carbon::parse($formattedData['end_date'])->format('Y-m-d');
+
+        // Monthly column list
+        $monthlyColumns = [
+            'eages_fixed_including_vda', 'absent', 'present', 'leaves', 'holiday',
+            'no_of_payable_days', 'total_ot_hours_worked', 'carry_forward_leave', 'remarks',
+            'ot_from_time', 'ot_to_time', 'date_of_application', 'date_of_application_status',
+            'leave_due_at_beginning_of_year', 'is_active'
+        ];
+
+        $insertCount = 0;
+        $updateCount = 0;
+
+        // Step 7: Insert or update Monthly Attendance
+        foreach ($validEmployees as $result) {
+            $employeeId     = $result['emp_company_job_id'] ?? null;
+            $branchEntityId = $request->branchSelect ?? null;
+
+            if (!$employeeId || !$startingDate || !$endingDate || !$branchEntityId) {
+                logger("Skipped: Missing required fields - EmpID: $employeeId");
+                continue;
             }
 
-            if (empty($formattedData['data'])) {
-                return back()->with('error', 'Uploaded file is empty or invalid.');
-            }
+            // Normalize keys
+            $normalized = collect($result)->mapWithKeys(fn($v, $k) => [strtolower($k) => $v])->toArray();
 
-            // Step 3: Get employees for selected branch
-            $employees = $this->getEmployeesByBranch($request);
-
-            // Step 4: Match uploaded data to employees
-            $comparisonResults = $this->compareEmployees($formattedData['data'], $employees);
-            $matchedResults = array_filter($comparisonResults, fn($r) => $r['status'] === 'EmployeeFound');
-
-            // Step 5: Filter employees eligible for upload
-            $attendanceCheck = $this->isAttendanceUploadAllowed($formattedData, $employees, $matchedResults);
-            $validEmployees = collect($attendanceCheck['data'])->filter(fn($emp) => $emp['checkedstatus'] == 1);
-            if ($validEmployees->isEmpty()) {
-                return back()->with('error', 'No valid attendance records to insert or update.');
-            }
-
-            // Normalize start/end dates once
-            $startingDate = Carbon::parse($formattedData['start_date'])->format('Y-m-d');
-            $endingDate   = Carbon::parse($formattedData['end_date'])->format('Y-m-d');
-
-            // Monthly column list
-            $monthlyColumns = [
-                'eages_fixed_including_vda', 'absent', 'present', 'leaves', 'holiday',
-                'no_of_payable_days', 'total_ot_hours_worked', 'carry_forward_leave', 'remarks',
-                'ot_from_time', 'ot_to_time', 'date_of_application', 'date_of_application_status',
-                'leave_due_at_beginning_of_year', 'is_active'
+            $record = [
+                'employee_id'        => $employeeId,
+                'branch_entity_id'   => $branchEntityId,
+                'monthly_start_date' => $startingDate,
+                'monthly_end_date'   => $endingDate,
+                'updated_at'         => now(),
             ];
 
-            // Step 6: Insert or update Monthly Attendance
-            foreach ($validEmployees as $result) {
-                $employeeId     = $result['emp_company_job_id'] ?? null;
-                $branchEntityId = $request->branchSelect ?? null;
-
-                if (!$employeeId || !$startingDate || !$endingDate || !$branchEntityId) {
-                    logger("Skipped: Missing required fields - EmpID: $employeeId, StartDate: $startingDate, EndDate: $endingDate, BranchEntity: $branchEntityId");
-                    continue;
+            foreach ($monthlyColumns as $column) {
+                if (isset($normalized[$column])) {
+                    $record[$column] = $normalized[$column];
                 }
-
-                // Normalize keys to lowercase
-                $normalized = collect($result)->mapWithKeys(fn($v, $k) => [strtolower($k) => $v])->toArray();
-
-                // Build initial record
-                $record = [
-                    'employee_id'         => $employeeId,
-                    'branch_entity_id'    => $branchEntityId,
-                    'monthly_start_date'  => $startingDate,
-                    'monthly_end_date'    => $endingDate,
-                    'created_at'          => now(),
-                    'updated_at'          => now(),
-                ];
-
-                // Fill optional columns from data
-                foreach ($monthlyColumns as $column) {
-                    if (isset($normalized[$column])) {
-                        $record[$column] = $normalized[$column];
-                    }
-                }
-
-                // Insert or update monthly record
-                DB::table('monthly_attendance_records')->updateOrInsert(
-                    [
-                        'employee_id'         => $employeeId,
-                        'branch_entity_id'    => $branchEntityId,
-                        'monthly_start_date'  => $startingDate,
-                        'monthly_end_date'    => $endingDate,
-                    ],
-                    $record
-                );
             }
 
-            // Step 7: Insert or update Daily Attendance
+            if ($result['checkedstatus'] == 1) {
+                // Update existing
+                DB::table('monthly_attendance_records')
+                    ->where('employee_id', $employeeId)
+                    ->where('branch_entity_id', $branchEntityId)
+                    ->where('monthly_start_date', $startingDate)
+                    ->where('monthly_end_date', $endingDate)
+                    ->update($record);
+                $updateCount++;
+            } elseif ($result['checkedstatus'] == 2) {
+                // Insert new
+                $record['created_at'] = now();
+                DB::table('monthly_attendance_records')->insert($record);
+                $insertCount++;
+            }
+        }
+
+
+
+            // Step 8: Insert or update Daily Attendance using emp_company_job_id
             foreach ($validEmployees as $employee) {
-                $employeeId = $employee['EMPLOYEE_ID'] ?? $employee['emp_company_job_id'] ?? null;
+                // Get emp_company_job_id as employee ID
+                $employeeId = isset($employee['emp_company_job_id']) ? (int) $employee['emp_company_job_id'] : null;
 
                 if (!$employeeId) {
-                    logger("Skipped daily attendance: Missing employee_id");
+                    logger("Skipped daily attendance: Missing employee job ID");
                     continue;
                 }
 
                 foreach ($employee as $key => $value) {
-                    // Only handle date-like keys (dd-mm-yyyy)
+                    // Check if key is a valid date (like 01-06-2025)
                     if (!preg_match('/^\d{2}-\d{2}-\d{4}$/', $key)) continue;
 
+                    // Convert to Y-m-d format
                     $date = Carbon::createFromFormat('d-m-Y', $key)->format('Y-m-d');
 
-                    if ($startingDate <= $date && $date <= $endingDate) {
-                        DailyAttendanceRegister::updateOrInsert(
-                            [
-                                'employee_id'     => $employeeId,
-                                'attendance_date' => $date,
-                            ],
-                            [
-                                'attendance_status' => $value,
-                                'updated_at'        => now(),
-                                'created_at'        => now(),
-                            ]
-                        );
+                    // Ensure the date is within the range
+                    if ($date < $startingDate || $date > $endingDate) continue;
+
+                    // Check if record exists
+                    $existing = DailyAttendanceRegister::where('employee_id', $employeeId)
+                                ->where('attendance_date', $date)
+                                ->first();
+
+                    if ($existing) {
+                        // Update
+                        $existing->update([
+                            'attendance_status' => $value,
+                            'updated_at'        => now(),
+                        ]);
+                    } else {
+                        // Insert
+                        DailyAttendanceRegister::create([
+                            'employee_id'        => $employeeId,
+                            'attendance_date'    => $date,
+                            'attendance_status'  => $value,
+                            'created_at'         => now(),
+                            'updated_at'         => now(),
+                        ]);
                     }
                 }
             }
 
-            // Step 8: Handle unmatched or duplicate employees
-            $filteredResults = array_filter($comparisonResults, fn($r) =>
-                in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound', 'MissingEmployee'])
-            );
 
-            if (!empty($filteredResults)) {
-                $exportData = [['S.No', 'EMPLOYEE_ID', 'Status']];
-                foreach ($filteredResults as $index => $r) {
-                    $exportData[] = [$index + 1, $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']];
-                }
+    // Step 9: Handle unmatched/duplicate employees for export
+    $filteredResults = array_filter($comparisonResults, fn($r) =>
+        in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound', 'MissingEmployee'])
+    );
 
-                session()->put('exportData', $exportData);
-
-                return back()->with([
-                    'success' => 'Only existing records were updated successfully.',
-                    'danger'  => 'Some employees were unmatched or duplicate. Please review the export file.',
-                ]);
-            }
-
-            return back()->with('success', 'Attendance records updated successfully.');
+    if (!empty($filteredResults)) {
+        $exportData = [['S.No', 'EMPLOYEE_ID', 'Status']];
+        foreach ($filteredResults as $index => $r) {
+            $exportData[] = [$index + 1, $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']];
         }
+
+        session()->put('exportData', $exportData);
+
+        return back()->with([
+            'success' => "$insertCount records inserted, $updateCount records updated.",
+            'danger'  => 'Some employees were unmatched or duplicate. Please review the export file.',
+        ]);
+    }
+
+    return back()->with('success', "$insertCount records inserted, $updateCount records updated successfully.");
+}
+
+
 
 
     private function validateUploadRequest(Request $request)
@@ -399,46 +433,45 @@ class AttendanceController extends Controller
 }
 
 
-     private function isAttendanceUploadAllowed(array $formattedData, $employees, $matchedResults)
-        {
-            if (empty($formattedData['start_date']) || empty($formattedData['end_date'])) {
-                return ['status' => false, 'message' => 'Missing required data.'];
+        private function isAttendanceUploadAllowed(array $formattedData,  $matchedResults)
+            {
+                if (empty($formattedData['start_date']) || empty($formattedData['end_date'])) {
+                    return ['status' => false, 'message' => 'Missing required data.'];
+                }
+
+                // Extract employee IDs from matched results
+                $employeeIds = collect($matchedResults)->pluck('emp_company_job_id');
+                // Find conflicting employees in AttendanceRegister
+                $conflictingEmployees = MonthlyAttendanceRecord::whereIn('employee_id', $employeeIds)
+                ->where(function ($query) use ($formattedData) {
+                    $query->whereBetween('monthly_start_date', [$formattedData['start_date'], $formattedData['end_date']])
+                        ->orWhereBetween('monthly_end_date', [$formattedData['start_date'], $formattedData['end_date']])
+                        ->orWhere(function ($query) use ($formattedData) {
+                            $query->where('monthly_start_date', '<=', $formattedData['start_date'])
+                                    ->where('monthly_end_date', '>=', $formattedData['end_date']);
+                        })
+                        ->orWhere(function ($query) use ($formattedData) {
+                            $query->where('monthly_start_date', '>=', $formattedData['start_date'])
+                                    ->where('monthly_end_date', '<=', $formattedData['end_date']);
+                        });
+                })
+                ->pluck('employee_id');
+
+
+
+                // Add status to each employee in matchedResults
+                // Already has attendance -> 1, Can proceed with upload -> 2
+                $updatedMatchedResults = collect($matchedResults)->map(function ($item) use ($conflictingEmployees) {
+                    return array_merge($item, [
+                        'checkedstatus' => in_array($item['emp_company_job_id'], $conflictingEmployees->toArray()) ? 1 : 2
+                    ]);
+                });
+
+                return [
+                    'message' => "Attendance check completed.",
+                    'data' => $updatedMatchedResults->toArray() // Return full matchedResults with status field
+                ];
             }
-
-            // Extract employee IDs from matched results
-            $employeeIds = collect($matchedResults)->pluck('emp_company_job_id');
-            // Find conflicting employees in AttendanceRegister
-            
-            $conflictingEmployees = MonthlyAttendanceRecord::whereIn('employee_id', $employeeIds)
-            ->where(function ($query) use ($formattedData) {
-                $query->whereBetween('monthly_start_date', [$formattedData['start_date'], $formattedData['end_date']])
-                    ->orWhereBetween('monthly_end_date', [$formattedData['start_date'], $formattedData['end_date']])
-                    ->orWhere(function ($query) use ($formattedData) {
-                        $query->where('monthly_start_date', '<=', $formattedData['start_date'])
-                                ->where('monthly_end_date', '>=', $formattedData['end_date']);
-                    })
-                    ->orWhere(function ($query) use ($formattedData) {
-                        $query->where('monthly_start_date', '>=', $formattedData['start_date'])
-                                ->where('monthly_end_date', '<=', $formattedData['end_date']);
-                    });
-            })
-            ->pluck('employee_id');
-
-
-
-            // Add status to each employee in matchedResults
-            // Already has attendance -> 1, Can proceed with upload -> 2
-            $updatedMatchedResults = collect($matchedResults)->map(function ($item) use ($conflictingEmployees) {
-                return array_merge($item, [
-                    'checkedstatus' => in_array($item['emp_company_job_id'], $conflictingEmployees->toArray()) ? 1 : 2
-                ]);
-            });
-
-            return [
-                'message' => "Attendance check completed.",
-                'data' => $updatedMatchedResults->toArray() // Return full matchedResults with status field
-            ];
-        }
 
 public function olddataRead()
 {

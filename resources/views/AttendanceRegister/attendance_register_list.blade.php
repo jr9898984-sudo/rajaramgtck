@@ -85,9 +85,9 @@
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $regAttendance->employee_id }}</td>
                                                 <td>{{ $regAttendance->fullname }}</td>
-                                                <td>{{ $regAttendance->no_of_payable_days }}</td>
-                                                <td>{{ $regAttendance->PRESENT_COUNT }}</td>
-                                                <td>{{ $regAttendance->ABSENT_COUNT }}</td>
+                                                <td>{{ $regAttendance->total_working_days }}</td>
+                                                <td>{{ $regAttendance->present_days }}</td>
+                                                <td>{{ $regAttendance->absent_days }}</td>
                                                 <td>
                                                 <div class="d-flex justify-content-around"> 
                                                 <a class="btn btn-warning btn-sm" href="{{ route('atten-reg-edit', ['id' => $regAttendance->id]) }}">

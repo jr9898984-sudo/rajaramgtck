@@ -16,7 +16,7 @@
                         <tbody>
                             <tr>
                                 <td>Branch Name:<br><strong>{{ $attendanceDetails['monthly_attendance']->branch_name }}</strong></td>
-                                <td>Employee ID:<br><strong>{{ $attendanceDetails['monthly_attendance']->employee_id }}</strong></td>
+                                <td>Employee ID:<br><strong>{{ $attendanceDetails['monthly_attendance']->system_employee_id }}</strong></td>
                                 <td>Employee Name:<br><strong>{{ $attendanceDetails['monthly_attendance']->full_name }}</strong></td>
                                 <td>Designation:<br><strong>{{ $attendanceDetails['monthly_attendance']->designation_name }}</strong></td>
                             </tr>
