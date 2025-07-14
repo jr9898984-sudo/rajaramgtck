@@ -69,7 +69,7 @@
                                                                         
                                                                         <td>
                                                                             <a class="btn btn-primary btn-sm" 
-                                                                            href="{{ url('pdf-generate/attendance/' . $branch['branch_entity_id'] . '/' . $register['start_date'] . ' to ' . $register['end_date'] . '/' . $branch['branch_prefix'] . '/' . ($form->form_prefix ?? 'N/A')) }}">
+                                                                            href="{{ url('pdf-generate/pay/' . $branch['branch_entity_id'] . '/' . $register['start_date'] . ' to ' . $register['end_date'] . '/' . $branch['branch_prefix'] . '/' . ($form->form_prefix ?? 'N/A')) }}">
                                                                             View PDF
                                                                             </a>
                                                                         </td>
