@@ -213,8 +213,7 @@
 
                         
                                 @php
-                                    $stateFormRoutes = ['statewise-form'];
-                                    $isStateFormActive = in_array(Request::path(), $stateFormRoutes);
+                                    $isStateFormActive = Request::is('statewise-form*'); // Matches 'statewise-form' and any subpath like 'statewise-form/edit'
                                 @endphp
 
                                 <!-- Sidebar Toggle Link -->
@@ -232,32 +231,6 @@
                                         State Wise Forms
                                     </a>
                                 </div>
-
-
-
-
-                                   @php
-                                    $stateFormRoutes = ['content-register'];
-                                    $isStateFormActive = in_array(Request::path(), $stateFormRoutes);
-                                @endphp
-
-                                <!-- Sidebar Toggle Link -->
-                                <a class="nav-link toggle-section d-flex justify-content-between align-items-center {{ $isStateFormActive ? 'active' : '' }}"
-                                href="javascript:void(0);" data-target="#statewise-form-section">
-                                    <span><i class="fas fa-cogs me-2"></i>  Content  Register</span>
-                                    <i class="fas fa-chevron-down toggle-icon {{ $isStateFormActive ? 'rotate fa-chevron-up' : '' }}"></i>
-                                </a>
-
-                                <!-- Submenu -->
-                                <div id="statewise-form-section" class="submenu collapse-section {{ $isStateFormActive ? 'show' : 'd-none' }}">
-                                    <a class="nav-link submenu-item {{ Request::is('statewise-form') ? 'active parent-open' : '' }}"
-                                    href="{{ url('/statewise-form') }}">
-                                        <div class="sb-nav-link-icon"><i class="las la-file-alt"></i></div>
-                                        State Wise Forms
-                                    </a>
-                                </div>
-
-
 
                                 @php
                                     // Routes for Register Section
@@ -322,10 +295,6 @@
                                         <div class="sb-nav-link-icon"><i class="fas fa-car-crash"></i></div> Accident Report
                                     </a>
                                 </div>
-
-
-                                   
-                 
 
 
                                 <!-- 📂 PDF Generation Section -->
