@@ -132,6 +132,10 @@ class AllPdfGenrationForms extends Controller
         return view('admin-main-view')->with($data);
     }
 
+
+
+    
+
     
     private function checkDataExists($state, $branchSelect)
         {
@@ -288,7 +292,182 @@ class AllPdfGenrationForms extends Controller
             })->values();
         }
 
-    
+
+
+        public function AttdencePdfgenerate($stateId, $branchId, $fromdate, $todate)
+        {
+            // Fetch required employee and attendance data
+            $dataFetched = $this->fetchAttendanceData('attendance', $branchId, $fromdate, $todate);
+            $detailsData = $dataFetched['attendanceData'];
+            $dailyPCounts = $dataFetched['dailyPCounts'];
+            $totalPayableDays = $dataFetched['totalPayableDays'];
+            $salaryData = $dataFetched['salaryData'];
+            $totalOtHours = $dataFetched['totalOtHours'];
+            $totalLeaveCount = $dataFetched['totalLeaveCount'];
+            $calculateTotalOvertime = $dataFetched['calculateTotalOvertime'];
+            $employeeIds = $detailsData->pluck('employee_id')->toArray();
+            $month = date('m', strtotime($fromdate));
+            $year = date('Y', strtotime($fromdate));
+
+            // Create list of dates between fromdate and todate
+            $period = CarbonPeriod::create(Carbon::parse($fromdate), Carbon::parse($todate));
+            $dates = [];
+            foreach ($period as $date) {
+                $dates[] = $date->format('Y-m-d');
+            }
+
+            // Get daily attendance grouped by employee
+            $dailyAttendance = DB::table('daily_attendance_register')
+                ->whereIn('employee_id', $employeeIds)
+                ->whereBetween('attendance_date', [$fromdate, $todate])
+                ->orderBy('employee_id')
+                ->orderBy('attendance_date')
+                ->get()
+                ->groupBy('employee_id');
+
+            // Gender-wise count
+            $maleCount = $detailsData->where('gender', 'male')->count();
+            $femaleCount = $detailsData->where('gender', 'female')->count();
+
+            // Prepare view data
+            $data = [
+                'details' => $detailsData,
+                'malecount' => $maleCount,
+                'femalecount' => $femaleCount,
+                'dates' => $dates,
+                'dailyAttendance' => $dailyAttendance,
+                'dailyPCounts' => $dailyPCounts,
+                'totalPayableDays' => $totalPayableDays,
+                'salaryData' => $salaryData,
+                'totalOtHours' => $totalOtHours,
+                'totalLeaveCount' => $totalLeaveCount,
+                'calculateTotalOvertime' => $calculateTotalOvertime,
+            ];
+
+            // Get active form
+            $form = $this->getFirstActiveAttendanceForm($stateId);
+
+            if (!$form) {
+                return back()->withErrors(['error' => 'No active forms found for this state.']);
+            }
+
+            $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+
+            // Generate and stream PDF
+            $pdf = PDF::loadView($pdfViewName, $data)
+                ->setPaper('a1', 'landscape');
+
+            return $pdf->stream('attendance-report.pdf');
+      }
+
+
+        public function getFirstActiveAttendanceForm($stateId)
+        {
+            $form = StateWiseAllForms::where([
+                    ['state_id', '=', $stateId],
+                    ['is_active', '=', 1],
+                ])
+                ->where('form_prefix', 'LIKE', '%_AR')
+                ->first();
+
+            return $form;
+        }
+
+
+
+ public function AttendanceDataCollect($stateId, $branchId, $fromdate, $todate)
+{
+    $month = \Carbon\Carbon::parse($fromdate)->month;
+    $year = \Carbon\Carbon::parse($fromdate)->year;
+
+    $attendanceData = DB::table('monthly_attendance_records as ar')
+        ->join('emp_company_table as ect', 'ect.emp_comapny_job_id', '=', 'ar.employee_id')
+        ->join('employee_personal_details as epd', 'epd.emp_per_id', '=', 'ect.employee_personal_id')
+        ->join('company as c', 'c.company_id', '=', 'ect.company_id')
+        ->join('company_entity as ce', 'ce.company_id', '=', 'c.company_id')
+        ->join('company_branch as cb', 'cb.branch_entity_id', '=', 'ect.company_branch_id')
+        ->join('emp_jobs_dept_detail as ej', 'ej.employee_personal_id', '=', 'ect.employee_personal_id')
+        ->leftJoin('designation as d', 'd.designation_id', '=', 'ej.designation')
+        ->leftJoin('states as s', 'cb.branch_state_id', '=', 's.id')
+        ->leftJoin('master_holidays as mh', function ($join) use ($month, $year) {
+            $join->on(function ($query) {
+                $query->on('mh.state_id', '=', DB::raw('s.id'))
+                    ->orWhere('mh.state_id', '=', 0);
+            })
+            ->whereMonth('mh.date', $month)
+            ->whereYear('mh.date', $year);
+        })
+        ->leftJoin('company_holidays_list as chl1', function ($join) use ($branchId) {
+            $join->on('chl1.holiday_id', '=', 'mh.holiday_id')
+                ->where('chl1.branch_id', '=', $branchId);
+        })
+        ->where('ar.branch_entity_id', $branchId)
+        ->where('ar.is_active', 1)
+        ->where('ar.monthly_start_date', $fromdate)
+        ->where('ar.monthly_end_date', $todate)
+        ->select([
+            DB::raw("CONCAT(IFNULL(epd.first_name, ''), ' ', IFNULL(epd.middle_name, ''), ' ', IFNULL(epd.last_name, '')) AS fullname"),
+            'ect.employee_id',
+            'ect.emp_comapny_job_id',
+            'ar.id as attendance_reg_id',
+            'ar.monthly_start_date',
+            'ar.monthly_end_date',
+            'c.company_name',
+            'cb.branch_name',
+            'cb.branch_address',
+            'cb.emp_name',
+            'cb.location_code',
+            'cb.reg_no',
+            'cb.working_from_time',
+            'cb.working_to_time',
+            'cb.interval_from_time',
+            'cb.interval_to_time',
+            's.state_name',
+            's.id as state_id',
+            'epd.father_name',
+            'epd.spouse_name',
+            'epd.gender',
+            'epd.date_of_birth',
+            'ej.group_date_of_joining',
+            'd.designation_name',
+            'ce.nature_of_work',
+            'cb.branch_prefix',
+            'cb.registration_date',
+            'cb.branch_manager',
+            'ej.shift_start_time',
+            'ej.shift_end_time',
+            'ej.total_break_hours',
+            'ej.esi_no',
+            'ej.pf_no',
+            DB::raw("GROUP_CONCAT(DISTINCT
+                IF(chl1.holiday_id IS NOT NULL,
+                    CONCAT(DATE_FORMAT(mh.date, '%d-%m-%Y'), ' - ', mh.holiday_name, ' - ', mh.holiday_type),
+                    NULL
+                )
+                ORDER BY mh.date ASC SEPARATOR ', '
+            ) as holiday_details")
+        ])
+        ->groupBy('ect.employee_id')
+        ->get();
+
+    // ✅ Get emp_comapny_job_id list
+    $employeeIds = $attendanceData->pluck('emp_comapny_job_id')->toArray();
+
+    // ✅ Fetch daily attendance for these employees
+    $dailyAttendanceData = DB::table('daily_attendance_register')
+        ->whereIn('employee_id', $employeeIds)
+        ->whereBetween('attendance_date', [$fromdate, $todate])
+        ->get();
+
+    // ✅ Return both
+    return [
+        'attendanceData' => $attendanceData,
+        'dailyAttendanceData' => $dailyAttendanceData
+    ];
+}
+
+
+
 
 
     private function fetchJoinData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle)
@@ -471,7 +650,7 @@ class AllPdfGenrationForms extends Controller
 
 
 
-    public function fetchAttendanceData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle, $branchCode)
+    public function fetchAttendanceData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle,)
     {
         $month = date('m', strtotime($startDateCycle));
         $year = date('Y', strtotime($startDateCycle));
@@ -503,7 +682,7 @@ class AllPdfGenrationForms extends Controller
                 ->where('ar.is_active', 1)
                 ->where('ar.monthly_start_date', $startDateCycle)
                 ->where('ar.monthly_end_date', $endDateCycle)
-                ->where('cb.branch_prefix', $branchCode)
+                // ->where('cb.branch_prefix', $branchCode)
                 ->select([
                     DB::raw("CONCAT(IFNULL(epd.first_name, ''), ' ', IFNULL(epd.middle_name, ''), ' ', IFNULL(epd.last_name, '')) AS fullname"),
                     'ect.employee_id',

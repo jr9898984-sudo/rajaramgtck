@@ -57,32 +57,33 @@
                                                         @foreach($attendanceRegExists as $attendance)
                                                             @foreach($attendance['branches'] as $branch)
                                                                 @foreach($branch['monthly_attendance_recordss'] as $register)
-                                                                    @foreach($register['forms'] as $form) <!-- Loop through all forms -->
+                                                                    @foreach($register['forms'] as $form)
                                                                         <tr>
                                                                             <td>{{ $i++ }}</td>
                                                                             <td>{{ $attendance['state_name'] }}</td>
                                                                             <td>{{ $branch['branch_prefix'] }}</td>
                                                                             <td>{{ $branch['branch_name'] }}</td>
-                                                                            
-                                                                            <!-- Display the form name -->
                                                                             <td>{{ $form->form_name ?? 'N/A' }}</td>
-
                                                                             <td>{{ \Carbon\Carbon::parse($register['start_date'])->format('d M Y') }} to {{ \Carbon\Carbon::parse($register['end_date'])->format('d M Y') }}</td>
-
+                                                                            
                                                                             <td>
                                                                                 <a class="btn btn-primary btn-sm" 
-                                                                                   href="{{ url('pdf-generate/attendance/' . $branch['branch_entity_id'] . '/' . $register['start_date'] . ' to ' . $register['end_date'] . '/' . $branch['branch_prefix'] . '/' . ($form->form_prefix ?? 'N/A')) }}">
-                                                                                   View PDF
+                                                                                href="{{ route('attendance.pdf.generate', [
+                                                                                    $attendance['state_id'],              // ✅ Use state_id from current attendance loop
+                                                                                    $branch['branch_entity_id'],          // branchId
+                                                                                    $register['start_date'],              // fromdate
+                                                                                    $register['end_date']                 // todate
+                                                                                ]) }}">
+                                                                                View PDF
                                                                                 </a>
                                                                             </td>
                                                                         </tr>
                                                                     @endforeach
                                                                 @endforeach
-
-                                                              
                                                             @endforeach
                                                         @endforeach
                                                     </tbody>
+
                                                 </table>
                                             </div>
                                         </div>
