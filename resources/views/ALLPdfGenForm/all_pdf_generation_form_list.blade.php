@@ -56,7 +56,7 @@
                                                         <?php $i = 1; ?>
                                                         @foreach($attendanceRegExists as $attendance)
                                                             @foreach($attendance['branches'] as $branch)
-                                                                @foreach($branch['attendance_registers'] as $register)
+                                                                @foreach($branch['monthly_attendance_recordss'] as $register)
                                                                     @foreach($register['forms'] as $form) <!-- Loop through all forms -->
                                                                         <tr>
                                                                             <td>{{ $i++ }}</td>

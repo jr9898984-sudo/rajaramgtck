@@ -416,7 +416,7 @@ class AllPdfGenrationForms extends Controller
         $year = $startDateCycle->format('Y');
         $employeeIds = $detailsData->pluck('emp_comapny_job_id');
 
-        $dailyAttendance = DB::table('daily_monthly_attendance_records')
+        $dailyAttendance = DB::table('daily_attendance_register')
             ->whereIn('employee_id', $employeeIds)
             ->whereMonth('attendance_date', $month)
             ->whereYear('attendance_date', $year)
@@ -478,7 +478,7 @@ class AllPdfGenrationForms extends Controller
 
 
            $attendanceData = DB::table('monthly_attendance_records as ar')
-                ->join('daily_monthly_attendance_records as dar', 'dar.employee_id', '=', 'ar.employee_id') // ✅ Correct alias for daily
+                ->join('daily_attendance_register as dar', 'dar.employee_id', '=', 'ar.employee_id') // ✅ Correct alias for daily
                 ->join('emp_company_table as ect', 'ect.emp_comapny_job_id', '=', 'ar.employee_id')
                 ->join('employee_personal_details as epd', 'epd.emp_per_id', '=', 'ect.employee_personal_id')
                 ->join('company as c', 'c.company_id', '=', 'ect.company_id')
@@ -556,7 +556,7 @@ class AllPdfGenrationForms extends Controller
             
                     
     $employeeIds = $attendanceData->pluck('emp_comapny_job_id');
-    $dailyAttendance = DB::table('daily_monthly_attendance_records')
+    $dailyAttendance = DB::table('daily_attendance_register')
         ->whereIn('employee_id', $employeeIds)
         ->whereMonth('attendance_date', $month)
         ->whereYear('attendance_date', $year)
@@ -917,7 +917,7 @@ class AllPdfGenrationForms extends Controller
             ->groupBy('emp_company_table.employee_id')
             ->get();
             $employeeIds = $payRegisterDetails->pluck('employee_id');
-        $dailyAttendance = DB::table('daily_monthly_attendance_records')
+        $dailyAttendance = DB::table('daily_attendance_register')
             ->whereIn('employee_id', $employeeIds)
             ->whereMonth('attendance_date', $month)
             ->whereYear('attendance_date', $year)
@@ -4405,7 +4405,7 @@ public function otFormData($branchSelect, $year, $month)
         ->leftJoin(DB::raw("(SELECT employee_id,
                                 GROUP_CONCAT(attendance_status ORDER BY attendance_date SEPARATOR ',') as attendance_statuses,
                                 GROUP_CONCAT(attendance_date ORDER BY attendance_date SEPARATOR ',') as attendance_dates
-                            FROM daily_monthly_attendance_records
+                            FROM daily_attendance_register
                             WHERE YEAR(attendance_date) = $year AND MONTH(attendance_date) = $month
                             GROUP BY employee_id) as dar"), 'dar.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
         ->where('pay_register.branch_entity_id', $branchSelect)
