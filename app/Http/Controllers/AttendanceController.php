@@ -17,6 +17,20 @@ use App\Models\DailyAttendanceRegister;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
+use App\Http\Controllers\S3FileUploadController;
+use App\Http\Controllers\AllPdfGenrationForms;
+
+use Carbon\CarbonPeriod;
+use App\Models\UnpaidAccumulation;
+
+use App\Models\StateWiseAllForms;
+
+
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\File;
+
+
+
 
 use App\Models\MonthlyAttendanceRecord;
 
@@ -25,155 +39,179 @@ use App\Models\MonthlyAttendanceRecord;
 class AttendanceController extends Controller
 {
 
-    public function processUpload(Request $request)
+        protected $S3FileUploadController;
+
+          public function __construct(S3FileUploadController $S3FileUploadController, AllPdfGenrationForms $AllPdfGenrationForms)
     {
-        // Step 1: Validate uploaded file
-        $this->validateUploadRequest($request);
+        // Initialize both controllers
+        $this->S3FileUploadController = $S3FileUploadController;
+        $this->AllPdfGenrationForms = $AllPdfGenrationForms;
 
-        // Step 2: Extract and format data
-        $formattedData = $this->handleFileProcessing($request);
+    }
 
-        if (!empty($formattedData['error'])) {
-            return back()->with('error', $formattedData['error']);
+
+      public function processUpload(Request $request)
+{
+    // Step 1: Validate and process uploaded file
+    $this->validateUploadRequest($request);
+    $formattedData = $this->handleFileProcessing($request);
+
+    if (!empty($formattedData['error'])) {
+        return back()->with('error', $formattedData['error']);
+    }
+
+    if (empty($formattedData['data'])) {
+        return back()->with('error', 'Uploaded file is empty or invalid.');
+    }
+
+    // Step 2: Match employees
+    $employees = $this->getEmployeesByBranch($request);
+    $comparisonResults = $this->compareEmployees($formattedData['data'], $employees);
+    $matchedResults = array_filter($comparisonResults, fn($r) => $r['status'] === 'EmployeeFound');
+
+    // Step 3: Attendance eligibility check
+    $attendanceCheck = $this->isAttendanceUploadAllowed($formattedData, $matchedResults);
+    $validEmployees = collect($attendanceCheck['data'])->filter(fn($emp) =>
+        isset($emp['checkedstatus']) && in_array($emp['checkedstatus'], [1, 2])
+    );
+
+    if ($validEmployees->isEmpty()) {
+        return back()->with('error', 'No valid attendance records to insert or update.');
+    }
+
+    // Step 4: Date normalization
+    $startingDate = Carbon::parse($formattedData['start_date'])->format('Y-m-d');
+    $endingDate   = Carbon::parse($formattedData['end_date'])->format('Y-m-d');
+
+    $monthlyColumns = [
+        'eages_fixed_including_vda', 'absent', 'present', 'leaves', 'holiday',
+        'no_of_payable_days', 'total_ot_hours_worked', 'carry_forward_leave', 'remarks',
+        'ot_from_time', 'ot_to_time', 'date_of_application', 'date_of_application_status',
+        'leave_due_at_beginning_of_year', 'is_active'
+    ];
+
+    $insertCount = 0;
+    $updateCount = 0;
+
+    // Step 5: Insert or update monthly attendance
+    foreach ($validEmployees as $result) {
+        $employeeId = $result['emp_company_job_id'] ?? null;
+        $branchEntityId = $request->branchSelect ?? null;
+
+        if (!$employeeId || !$startingDate || !$endingDate || !$branchEntityId) {
+            logger("Skipped: Missing required fields - EmpID: $employeeId");
+            continue;
         }
 
-        if (empty($formattedData['data'])) {
-            return back()->with('error', 'Uploaded file is empty or invalid.');
-        }
+        $normalized = collect($result)->mapWithKeys(fn($v, $k) => [strtolower($k) => $v])->toArray();
 
-        // Step 3: Get employees for selected branch
-        $employees = $this->getEmployeesByBranch($request);
-
-        // Step 4: Match uploaded data to employees
-        $comparisonResults = $this->compareEmployees($formattedData['data'], $employees);
-        $matchedResults = array_filter($comparisonResults, fn($r) => $r['status'] === 'EmployeeFound');
-
-        logger([
-            'formatted_data_count' => count($formattedData['data']),
-            'matched_employees_count' => count($matchedResults),
-        ]);
-
-        // Step 5: Check for existing attendance
-        $attendanceCheck = $this->isAttendanceUploadAllowed($formattedData, $matchedResults);
-
-        // Include both new and existing records
-        $validEmployees = collect($attendanceCheck['data'])->filter(fn($emp) =>
-            isset($emp['checkedstatus']) && in_array($emp['checkedstatus'], [1, 2])
-        );
-
-        logger('Valid Employees Found: ' . $validEmployees->count());
-
-        if ($validEmployees->isEmpty()) {
-            return back()->with('error', 'No valid attendance records to insert or update.');
-        }
-
-        // Step 6: Normalize start/end dates
-        $startingDate = Carbon::parse($formattedData['start_date'])->format('Y-m-d');
-        $endingDate   = Carbon::parse($formattedData['end_date'])->format('Y-m-d');
-
-        // Monthly column list
-        $monthlyColumns = [
-            'eages_fixed_including_vda', 'absent', 'present', 'leaves', 'holiday',
-            'no_of_payable_days', 'total_ot_hours_worked', 'carry_forward_leave', 'remarks',
-            'ot_from_time', 'ot_to_time', 'date_of_application', 'date_of_application_status',
-            'leave_due_at_beginning_of_year', 'is_active'
+        $record = [
+            'employee_id'        => $employeeId,
+            'branch_entity_id'   => $branchEntityId,
+            'monthly_start_date' => $startingDate,
+            'monthly_end_date'   => $endingDate,
+            'updated_at'         => now(),
         ];
 
-        $insertCount = 0;
-        $updateCount = 0;
-
-        // Step 7: Insert or update Monthly Attendance
-        foreach ($validEmployees as $result) {
-            $employeeId     = $result['emp_company_job_id'] ?? null;
-            $branchEntityId = $request->branchSelect ?? null;
-
-            if (!$employeeId || !$startingDate || !$endingDate || !$branchEntityId) {
-                logger("Skipped: Missing required fields - EmpID: $employeeId");
-                continue;
-            }
-
-            // Normalize keys
-            $normalized = collect($result)->mapWithKeys(fn($v, $k) => [strtolower($k) => $v])->toArray();
-
-            $record = [
-                'employee_id'        => $employeeId,
-                'branch_entity_id'   => $branchEntityId,
-                'monthly_start_date' => $startingDate,
-                'monthly_end_date'   => $endingDate,
-                'updated_at'         => now(),
-            ];
-
-            foreach ($monthlyColumns as $column) {
-                if (isset($normalized[$column])) {
-                    $record[$column] = $normalized[$column];
-                }
-            }
-
-            if ($result['checkedstatus'] == 1) {
-                // Update existing
-                DB::table('monthly_attendance_records')
-                    ->where('employee_id', $employeeId)
-                    ->where('branch_entity_id', $branchEntityId)
-                    ->where('monthly_start_date', $startingDate)
-                    ->where('monthly_end_date', $endingDate)
-                    ->update($record);
-                $updateCount++;
-            } elseif ($result['checkedstatus'] == 2) {
-                // Insert new
-                $record['created_at'] = now();
-                DB::table('monthly_attendance_records')->insert($record);
-                $insertCount++;
+        foreach ($monthlyColumns as $column) {
+            if (isset($normalized[$column])) {
+                $record[$column] = $normalized[$column];
             }
         }
 
+        if ($result['checkedstatus'] == 1) {
+            DB::table('monthly_attendance_records')
+                ->where('employee_id', $employeeId)
+                ->where('branch_entity_id', $branchEntityId)
+                ->where('monthly_start_date', $startingDate)
+                ->where('monthly_end_date', $endingDate)
+                ->update($record);
+            $updateCount++;
+        } elseif ($result['checkedstatus'] == 2) {
+            $record['created_at'] = now();
+            DB::table('monthly_attendance_records')->insert($record);
+            $insertCount++;
+        }
+    }
 
+    // Step 6: Insert or update daily attendance
+    foreach ($validEmployees as $employee) {
+        $employeeId = isset($employee['emp_company_job_id']) ? (int)$employee['emp_company_job_id'] : null;
+        if (!$employeeId) continue;
 
-            // Step 8: Insert or update Daily Attendance using emp_company_job_id
-            foreach ($validEmployees as $employee) {
-                // Get emp_company_job_id as employee ID
-                $employeeId = isset($employee['emp_company_job_id']) ? (int) $employee['emp_company_job_id'] : null;
+        foreach ($employee as $key => $value) {
+            if (!preg_match('/^\d{2}-\d{2}-\d{4}$/', $key)) continue;
 
-                if (!$employeeId) {
-                    logger("Skipped daily attendance: Missing employee job ID");
-                    continue;
-                }
+            $date = Carbon::createFromFormat('d-m-Y', $key)->format('Y-m-d');
+            if ($date < $startingDate || $date > $endingDate) continue;
 
-                foreach ($employee as $key => $value) {
-                    // Check if key is a valid date (like 01-06-2025)
-                    if (!preg_match('/^\d{2}-\d{2}-\d{4}$/', $key)) continue;
+            $existing = DailyAttendanceRegister::where('employee_id', $employeeId)
+                ->where('attendance_date', $date)
+                ->first();
 
-                    // Convert to Y-m-d format
-                    $date = Carbon::createFromFormat('d-m-Y', $key)->format('Y-m-d');
-
-                    // Ensure the date is within the range
-                    if ($date < $startingDate || $date > $endingDate) continue;
-
-                    // Check if record exists
-                    $existing = DailyAttendanceRegister::where('employee_id', $employeeId)
-                                ->where('attendance_date', $date)
-                                ->first();
-
-                    if ($existing) {
-                        // Update
-                        $existing->update([
-                            'attendance_status' => $value,
-                            'updated_at'        => now(),
-                        ]);
-                    } else {
-                        // Insert
-                        DailyAttendanceRegister::create([
-                            'employee_id'        => $employeeId,
-                            'attendance_date'    => $date,
-                            'attendance_status'  => $value,
-                            'created_at'         => now(),
-                            'updated_at'         => now(),
-                        ]);
-                    }
-                }
+            if ($existing) {
+                $existing->update([
+                    'attendance_status' => $value,
+                    'updated_at'        => now(),
+                ]);
+            } else {
+                DailyAttendanceRegister::create([
+                    'employee_id'        => $employeeId,
+                    'attendance_date'    => $date,
+                    'attendance_status'  => $value,
+                    'created_at'         => now(),
+                    'updated_at'         => now(),
+                ]);
             }
+        }
+    }
+
+    // Step 7: Generate PDF & Save to S3
+    $branchId = $request->branchSelect;
+
+    // Auto-fetch state ID from company_branch table
+    $stateId = DB::table('company_branch')
+        ->where('branch_entity_id', $branchId)
+        ->value('branch_state_id');
+
+    $fromdate = $startingDate;
+    $todate   = $endingDate;
+
+  $response = $this->collectPdfGenerate($stateId, $branchId, $fromdate, $todate);
+
+    // Extract the actual plain URL from the response
+    $pdfUrl = $response->getData()->url; // ✅ This gives: https://greentickhrlocalraju.s3....
+
+    $formType = 'monthly_attendance';
+
+    $existingPdf = DB::table('pdf_registrations')
+        ->where('branch_id', $branchId)
+        ->where('formtype', $formType)
+        ->whereDate('formdate', $fromdate)
+        ->whereDate('todate', $todate)
+        ->first();
+    $registrationData = [
+        'branch_id'       => $branchId,
+        'formtype'        => $formType,
+        'registered_url'  => $pdfUrl, // ✅ Only the URL string
+        'state_id'        => $stateId,
+        'formdate'        => $fromdate,
+        'todate'          => $todate,
+        'is_active'       => 1,
+        'updated_at'      => now(),
+    ];
+
+    if ($existingPdf) {
+        DB::table('pdf_registrations')
+            ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+            ->update($registrationData);
+    } else {
+        $registrationData['created_at'] = now();
+        DB::table('pdf_registrations')->insert($registrationData);
+    }
 
 
-    // Step 9: Handle unmatched/duplicate employees for export
+    // Step 8: Export unmatched or duplicate employees
     $filteredResults = array_filter($comparisonResults, fn($r) =>
         in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound', 'MissingEmployee'])
     );
@@ -194,6 +232,19 @@ class AttendanceController extends Controller
 
     return back()->with('success', "$insertCount records inserted, $updateCount records updated successfully.");
 }
+
+
+ public function getFirstActiveAttendanceForm($stateId)
+        {
+            $form = StateWiseAllForms::where([
+                    ['state_id', '=', $stateId],
+                    ['is_active', '=', 1],
+                ])
+                ->where('form_prefix', 'LIKE', '%_AR')
+                ->first();
+
+            return $form;
+        }
 
 
 
@@ -518,6 +569,106 @@ public function olddataRead()
 
     }
 }
+
+
+                public function collectPdfGenerate($stateId, $branchId, $fromDate, $toDate)
+                {
+                    // Step 1: Fetch attendance data
+                    $dataFetched = $this->AllPdfGenrationForms->fetchAttendanceData('attendance', $branchId, $fromDate, $toDate);
+
+                    $detailsData = $dataFetched['attendanceData'];
+                    $dailyPCounts = $dataFetched['dailyPCounts'];
+                    $totalPayableDays = $dataFetched['totalPayableDays'];
+                    $salaryData = $dataFetched['salaryData'];
+                    $totalOtHours = $dataFetched['totalOtHours'];
+                    $totalLeaveCount = $dataFetched['totalLeaveCount'];
+                    $calculateTotalOvertime = $dataFetched['calculateTotalOvertime'];
+
+                    $employeeIds = $detailsData->pluck('emp_company_job_id')->toArray();
+                    $month = date('m', strtotime($fromDate));
+                    $year = date('Y', strtotime($fromDate));
+
+                    // Step 2: Create list of dates between fromDate and toDate
+                    $period = CarbonPeriod::create(Carbon::parse($fromDate), Carbon::parse($toDate));
+                    $dates = [];
+                    foreach ($period as $date) {
+                        $dates[] = $date->format('Y-m-d');
+                    }
+
+                    // Step 3: Get daily attendance grouped by employee
+                    $dailyAttendance = DB::table('daily_attendance_register')
+                        ->whereIn('employee_id', $employeeIds)
+                        ->whereBetween('attendance_date', [$fromDate, $toDate])
+                        ->orderBy('employee_id')
+                        ->orderBy('attendance_date')
+                        ->get()
+                        ->groupBy('employee_id');
+
+                    // Step 4: Gender-wise count
+                    $maleCount = $detailsData->where('gender', 'male')->count();
+                    $femaleCount = $detailsData->where('gender', 'female')->count();
+
+                    // Step 5: Prepare data for view
+                    $data = [
+                        'details' => $detailsData,
+                        'malecount' => $maleCount,
+                        'femalecount' => $femaleCount,
+                        'dates' => $dates,
+                        'dailyAttendance' => $dailyAttendance,
+                        'dailyPCounts' => $dailyPCounts,
+                        'totalPayableDays' => $totalPayableDays,
+                        'salaryData' => $salaryData,
+                        'totalOtHours' => $totalOtHours,
+                        'totalLeaveCount' => $totalLeaveCount,
+                        'calculateTotalOvertime' => $calculateTotalOvertime,
+                    ];
+
+                    // Step 6: Get active attendance form
+                    $form = $this->getFirstActiveAttendanceForm($stateId);
+                    if (!$form) {
+                        return back()->withErrors(['error' => 'No active forms found for this state.']);
+                    }
+
+                    // Step 7: Generate PDF view
+                    $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+                    $pdfContent = PDF::loadView($pdfViewName, $data)
+                        ->setPaper('a1', 'landscape')
+                        ->output();
+
+                    // Step 8: Define S3 path and filename
+                    $filename = 'monthly_attendance_' . $branchId . '_' . $year . '_' . $month . '.pdf';
+                    $folderPath = "state_{$stateId}/entity_{$branchId}/attendance_register/";
+
+                    // Step 9: Upload to S3
+                    $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
+                        [
+                            'content' => $pdfContent,
+                            'foldername' => $folderPath,
+                            'fileName' => $filename,
+                            'document_type' => 'monthly_attendance',
+                        ]
+                    ], 'Attdenceform', $branchId);
+
+                    if (!empty($uploadedFiles) && isset($uploadedFiles[0]['url'])) {
+                        return response()->json([
+                            'status' => '✅ PDF generated and uploaded to S3 successfully.',
+                            'url' => $uploadedFiles[0]['url'],
+                        ]);
+                    } else {
+                        return response()->json([
+                            'status' => '❌ Upload failed.',
+                            'message' => 'Unable to upload PDF to S3.',
+                        ], 500);
+                    }
+                }
+
+
+
+              
+            // Fetch required employee and attendance data
+          
+
+
 
 
 }

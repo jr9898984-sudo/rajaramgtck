@@ -115,7 +115,20 @@ use App\Exports\MismatchedEmployeeExport;
 use App\Mail\MyTestEmail;
 use App\Http\Controllers\MonthwiseBulkDownloadController;
 
+use Illuminate\Support\Facades\Storage;
+Route::get('/test-s3-upload', function () {
+    $testContent = 'This is a test file.';
 
+    // ✅ Do not use 'public' as ACL — it causes AccessDenied if public ACLs are blocked
+    $uploaded = Storage::disk('s3')->put('test-folder/test.txt', $testContent);
+
+    if ($uploaded) {
+        $url = Storage::disk('s3')->url('test-folder/test.txt');
+        return '✅ Uploaded successfully: <a href="' . $url . '" target="_blank">' . $url . '</a>';
+    }
+
+    return '❌ Upload failed';
+});
 // use App\Jobs\ProcessStateFormsJob;
 
 // Route::get('/test-job', function () {

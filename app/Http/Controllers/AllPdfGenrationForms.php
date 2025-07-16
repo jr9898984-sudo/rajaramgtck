@@ -305,7 +305,7 @@ class AllPdfGenrationForms extends Controller
             $totalOtHours = $dataFetched['totalOtHours'];
             $totalLeaveCount = $dataFetched['totalLeaveCount'];
             $calculateTotalOvertime = $dataFetched['calculateTotalOvertime'];
-            $employeeIds = $detailsData->pluck('employee_id')->toArray();
+            $employeeIds = $detailsData->pluck('emp_comapny_job_id')->toArray();
             $month = date('m', strtotime($fromdate));
             $year = date('Y', strtotime($fromdate));
 
@@ -315,7 +315,6 @@ class AllPdfGenrationForms extends Controller
             foreach ($period as $date) {
                 $dates[] = $date->format('Y-m-d');
             }
-
             // Get daily attendance grouped by employee
             $dailyAttendance = DB::table('daily_attendance_register')
                 ->whereIn('employee_id', $employeeIds)
@@ -324,7 +323,6 @@ class AllPdfGenrationForms extends Controller
                 ->orderBy('attendance_date')
                 ->get()
                 ->groupBy('employee_id');
-
             // Gender-wise count
             $maleCount = $detailsData->where('gender', 'male')->count();
             $femaleCount = $detailsData->where('gender', 'female')->count();
@@ -352,7 +350,6 @@ class AllPdfGenrationForms extends Controller
             }
 
             $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
-
             // Generate and stream PDF
             $pdf = PDF::loadView($pdfViewName, $data)
                 ->setPaper('a1', 'landscape');
@@ -690,7 +687,6 @@ class AllPdfGenrationForms extends Controller
                     'ar.id as attendance_reg_id',
                     'ar.monthly_start_date',
                     'ar.monthly_end_date',
-                    'dar.*',
                     'c.company_name',
                     'cb.branch_name',
                     'cb.branch_address',
