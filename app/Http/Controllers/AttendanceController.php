@@ -178,9 +178,12 @@ class AttendanceController extends Controller
     $todate   = $endingDate;
 
   $response = $this->collectPdfGenerate($stateId, $branchId, $fromdate, $todate);
-
     // Extract the actual plain URL from the response
-    $pdfUrl = $response->getData()->url; // ✅ This gives: https://greentickhrlocalraju.s3....
+    $pdfUrl = $response->getData()->url;
+
+    // Safely get only the file path from the URL (removes domain, region, etc.)
+    $pdfPath = ltrim(parse_url($pdfUrl, PHP_URL_PATH), '/');
+
 
     $formType = 'monthly_attendance';
 
@@ -193,7 +196,7 @@ class AttendanceController extends Controller
     $registrationData = [
         'branch_id'       => $branchId,
         'formtype'        => $formType,
-        'registered_url'  => $pdfUrl, // ✅ Only the URL string
+        'registered_url'  => $pdfPath, // ✅ Only the URL string
         'state_id'        => $stateId,
         'formdate'        => $fromdate,
         'todate'          => $todate,
@@ -571,98 +574,99 @@ public function olddataRead()
 }
 
 
-                public function collectPdfGenerate($stateId, $branchId, $fromDate, $toDate)
-                {
-                    // Step 1: Fetch attendance data
-                    $dataFetched = $this->AllPdfGenrationForms->fetchAttendanceData('attendance', $branchId, $fromDate, $toDate);
 
-                    $detailsData = $dataFetched['attendanceData'];
-                    $dailyPCounts = $dataFetched['dailyPCounts'];
-                    $totalPayableDays = $dataFetched['totalPayableDays'];
-                    $salaryData = $dataFetched['salaryData'];
-                    $totalOtHours = $dataFetched['totalOtHours'];
-                    $totalLeaveCount = $dataFetched['totalLeaveCount'];
-                    $calculateTotalOvertime = $dataFetched['calculateTotalOvertime'];
 
-                    $employeeIds = $detailsData->pluck('emp_company_job_id')->toArray();
-                    $month = date('m', strtotime($fromDate));
-                    $year = date('Y', strtotime($fromDate));
+    public function collectPdfGenerate($stateId, $branchId, $fromDate, $toDate)
+            {
+                // Step 1: Fetch attendance data
+                $dataFetched = $this->AllPdfGenrationForms->fetchAttendanceData('attendance', $branchId, $fromDate, $toDate);
 
-                    // Step 2: Create list of dates between fromDate and toDate
-                    $period = CarbonPeriod::create(Carbon::parse($fromDate), Carbon::parse($toDate));
-                    $dates = [];
-                    foreach ($period as $date) {
-                        $dates[] = $date->format('Y-m-d');
-                    }
+                $detailsData = $dataFetched['attendanceData'];
+                $dailyPCounts = $dataFetched['dailyPCounts'];
+                $totalPayableDays = $dataFetched['totalPayableDays'];
+                $salaryData = $dataFetched['salaryData'];
+                $totalOtHours = $dataFetched['totalOtHours'];
+                $totalLeaveCount = $dataFetched['totalLeaveCount'];
+                $calculateTotalOvertime = $dataFetched['calculateTotalOvertime'];
 
-                    // Step 3: Get daily attendance grouped by employee
-                    $dailyAttendance = DB::table('daily_attendance_register')
-                        ->whereIn('employee_id', $employeeIds)
-                        ->whereBetween('attendance_date', [$fromDate, $toDate])
-                        ->orderBy('employee_id')
-                        ->orderBy('attendance_date')
-                        ->get()
-                        ->groupBy('employee_id');
+                $employeeIds = $detailsData->pluck('emp_comapny_job_id')->toArray();
+                $month = date('m', strtotime($fromDate));
+                $year = date('Y', strtotime($fromDate));
 
-                    // Step 4: Gender-wise count
-                    $maleCount = $detailsData->where('gender', 'male')->count();
-                    $femaleCount = $detailsData->where('gender', 'female')->count();
-
-                    // Step 5: Prepare data for view
-                    $data = [
-                        'details' => $detailsData,
-                        'malecount' => $maleCount,
-                        'femalecount' => $femaleCount,
-                        'dates' => $dates,
-                        'dailyAttendance' => $dailyAttendance,
-                        'dailyPCounts' => $dailyPCounts,
-                        'totalPayableDays' => $totalPayableDays,
-                        'salaryData' => $salaryData,
-                        'totalOtHours' => $totalOtHours,
-                        'totalLeaveCount' => $totalLeaveCount,
-                        'calculateTotalOvertime' => $calculateTotalOvertime,
-                    ];
-
-                    // Step 6: Get active attendance form
-                    $form = $this->getFirstActiveAttendanceForm($stateId);
-                    if (!$form) {
-                        return back()->withErrors(['error' => 'No active forms found for this state.']);
-                    }
-
-                    // Step 7: Generate PDF view
-                    $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
-                    $pdfContent = PDF::loadView($pdfViewName, $data)
-                        ->setPaper('a1', 'landscape')
-                        ->output();
-
-                    // Step 8: Define S3 path and filename
-                    $filename = 'monthly_attendance_' . $branchId . '_' . $year . '_' . $month . '.pdf';
-                    $folderPath = "state_{$stateId}/entity_{$branchId}/attendance_register/";
-
-                    // Step 9: Upload to S3
-                    $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
-                        [
-                            'content' => $pdfContent,
-                            'foldername' => $folderPath,
-                            'fileName' => $filename,
-                            'document_type' => 'monthly_attendance',
-                        ]
-                    ], 'Attdenceform', $branchId);
-
-                    if (!empty($uploadedFiles) && isset($uploadedFiles[0]['url'])) {
-                        return response()->json([
-                            'status' => '✅ PDF generated and uploaded to S3 successfully.',
-                            'url' => $uploadedFiles[0]['url'],
-                        ]);
-                    } else {
-                        return response()->json([
-                            'status' => '❌ Upload failed.',
-                            'message' => 'Unable to upload PDF to S3.',
-                        ], 500);
-                    }
+                // Step 2: Create list of dates between fromDate and toDate
+                $period = CarbonPeriod::create(Carbon::parse($fromDate), Carbon::parse($toDate));
+                $dates = [];
+                foreach ($period as $date) {
+                    $dates[] = $date->format('Y-m-d');
                 }
 
+                // Step 3: Get daily attendance grouped by employee
+                $dailyAttendance = DB::table('daily_attendance_register')
+                    ->whereIn('employee_id', $employeeIds)
+                    ->whereBetween('attendance_date', [$fromDate, $toDate])
+                    ->orderBy('employee_id')
+                    ->orderBy('attendance_date')
+                    ->get()
+                    ->groupBy('employee_id');
 
+                // Step 4: Gender-wise count
+                $maleCount = $detailsData->where('gender', 'male')->count();
+                $femaleCount = $detailsData->where('gender', 'female')->count();
+
+                // Step 5: Prepare view data
+                $data = [
+                    'details' => $detailsData,
+                    'malecount' => $maleCount,
+                    'femalecount' => $femaleCount,
+                    'dates' => $dates,
+                    'dailyAttendance' => $dailyAttendance,
+                    'dailyPCounts' => $dailyPCounts,
+                    'totalPayableDays' => $totalPayableDays,
+                    'salaryData' => $salaryData,
+                    'totalOtHours' => $totalOtHours,
+                    'totalLeaveCount' => $totalLeaveCount,
+                    'calculateTotalOvertime' => $calculateTotalOvertime,
+                ];
+
+                // Step 6: Get active attendance form
+                $form = $this->getFirstActiveAttendanceForm($stateId);
+                if (!$form) {
+                    return back()->withErrors(['error' => 'No active forms found for this state.']);
+                }
+
+                // Step 7: Generate PDF view
+                $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+                $pdfContent = PDF::loadView($pdfViewName, $data)
+                    ->setPaper('a1', 'landscape')
+                    ->output();
+
+                // Step 8: Define S3 path and filename
+                $filename = 'monthly_attendance_' . $branchId . '_' . $year . '_' . $month . '.pdf';
+                $folderPath = "state_{$stateId}/entity_{$branchId}/attendance_register/";
+
+                // Step 9: Upload to S3
+                $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
+                    [
+                        'content' => $pdfContent,
+                        'foldername' => $folderPath,
+                        'fileName' => $filename,
+                        'document_type' => 'monthly_attendance',
+                    ]
+                ], 'Attdenceform', $branchId);
+
+                // Step 10: Return response
+                if (!empty($uploadedFiles) && isset($uploadedFiles[0]['url'])) {
+                    return response()->json([
+                        'status' => '✅ PDF generated and uploaded to S3 successfully.',
+                        'url' => $uploadedFiles[0]['url'],
+                    ]);
+                } else {
+                    return response()->json([
+                        'status' => '❌ Upload failed.',
+                        'message' => 'Unable to upload PDF to S3.',
+                    ], 500);
+                }
+            }
 
               
             // Fetch required employee and attendance data

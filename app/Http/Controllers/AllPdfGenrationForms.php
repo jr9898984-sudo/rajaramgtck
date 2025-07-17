@@ -134,73 +134,80 @@ class AllPdfGenrationForms extends Controller
 
 
 
-    
-
-    
     private function checkDataExists($state, $branchSelect)
-        {
-            // Fetch attendance data from monthly_attendance_records
-            $attendanceReg = DB::table('monthly_attendance_records as mar')
-                ->join('company_branch as cb', 'cb.branch_entity_id', '=', 'mar.branch_entity_id')
-                ->join('company as c', 'c.company_id', '=', 'cb.company_id')
-                ->join('states as s', 'cb.branch_state_id', '=', 's.id')
-                ->where('mar.is_active', 1);
+    {
+        $attendanceReg = DB::table('monthly_attendance_records as mar')
+            ->join('company_branch as cb', 'cb.branch_entity_id', '=', 'mar.branch_entity_id')
+            ->join('company as c', 'c.company_id', '=', 'cb.company_id')
+            ->join('states as s', 'cb.branch_state_id', '=', 's.id')
+            ->leftJoin('pdf_registrations as pg', function ($join) {
+                $join->on('pg.branch_id', '=', 'cb.branch_entity_id')
+                    ->whereColumn('pg.formdate', '=', 'mar.monthly_start_date')
+                    ->whereColumn('pg.todate', '=', 'mar.monthly_end_date')
+                    ->where('pg.formtype', 'monthly_attendance')
+                    ->where('pg.is_active', 1);
+            })
+            ->where('mar.is_active', 1);
 
-            if (!empty($state)) {
-                $attendanceReg->where('cb.branch_state_id', $state);
-            }
-
-            if (!empty($branchSelect)) {
-                $attendanceReg->where('cb.branch_entity_id', $branchSelect);
-            }
-
-            $attendanceReg = $attendanceReg->select([
-                'mar.monthly_start_date',
-                'mar.monthly_end_date',
-                'mar.branch_entity_id',
-                'cb.branch_name',
-                'cb.branch_prefix',
-                'c.company_name',
-                's.state_name',
-                's.id as state_id'
-            ])->get();
-
-            // Group by state_id
-            $grouped = $attendanceReg->groupBy('state_id');
-
-            // Fetch state-wise AR forms
-            $stateForms = StateWiseAllForms::whereIn('state_id', $grouped->keys())
-                ->where('form_prefix', 'LIKE', '%AR%')
-                ->select('state_id', 'form_name', 'form_prefix')
-                ->get()
-                ->groupBy('state_id');
-
-            // Structure the final output
-            return $grouped->map(function ($stateGroup, $stateId) use ($stateForms) {
-                return [
-                    'state_id' => $stateId,
-                    'state_name' => $stateGroup->first()->state_name,
-                    'branches' => $stateGroup->groupBy('branch_prefix')->map(function ($branchGroup) use ($stateForms, $stateId) {
-                        $first = $branchGroup->first();
-                        $forms = $stateForms->get($stateId, collect());
-
-                        return [
-                            'branch_name' => $first->branch_name,
-                            'branch_prefix' => $first->branch_prefix,
-                            'branch_entity_id' => $first->branch_entity_id,
-                            'company_name' => $first->company_name,
-                            'monthly_attendance_recordss' => $branchGroup->map(function ($item) use ($forms) {
-                                return [
-                                    'start_date' => $item->monthly_start_date,
-                                    'end_date' => $item->monthly_end_date,
-                                    'forms' => $forms,
-                                ];
-                            })->unique(fn($item) => json_encode($item['forms']) . $item['start_date'])->values(),
-                        ];
-                    })->values(),
-                ];
-            })->values();
+        if (!empty($state)) {
+            $attendanceReg->where('cb.branch_state_id', $state);
         }
+
+        if (!empty($branchSelect)) {
+            $attendanceReg->where('cb.branch_entity_id', $branchSelect);
+        }
+
+        $attendanceReg = $attendanceReg->select([
+            'mar.monthly_start_date',
+            'mar.monthly_end_date',
+            'mar.branch_entity_id',
+            'cb.branch_name',
+            'cb.branch_prefix',
+            'c.company_name',
+            's.state_name',
+            's.id as state_id',
+            'pg.registered_url'
+        ])->get();
+
+        // Group by state_id
+        $grouped = $attendanceReg->groupBy('state_id');
+
+        // Fetch state-wise AR forms
+        $stateForms = StateWiseAllForms::whereIn('state_id', $grouped->keys())
+            ->where('form_prefix', 'LIKE', '%AR%')
+            ->select('state_id', 'form_name', 'form_prefix')
+            ->get()
+            ->groupBy('state_id');
+
+        // Structure the final output
+        return $grouped->map(function ($stateGroup, $stateId) use ($stateForms) {
+            return [
+                'state_id' => $stateId,
+                'state_name' => $stateGroup->first()->state_name,
+                'branches' => $stateGroup->groupBy('branch_prefix')->map(function ($branchGroup) use ($stateForms, $stateId) {
+                    $first = $branchGroup->first();
+                    $forms = $stateForms->get($stateId, collect());
+
+                    return [
+                        'branch_name' => $first->branch_name,
+                        'branch_prefix' => $first->branch_prefix,
+                        'branch_entity_id' => $first->branch_entity_id,
+                        'company_name' => $first->company_name,
+                        'monthly_attendance_recordss' => $branchGroup->map(function ($item) use ($forms) {
+                            return [
+                                'start_date' => $item->monthly_start_date,
+                                'end_date' => $item->monthly_end_date,
+                                'forms' => $forms,
+                                'registered_url' => isset($item->registered_url)
+                                    ? ltrim(parse_url($item->registered_url, PHP_URL_PATH), '/') // Just the path, no full S3 URL
+                                    : null,
+                            ];
+                        })->unique(fn($item) => json_encode($item['forms']) . $item['start_date'])->values(),
+                    ];
+                })->values(),
+            ];
+        })->values();
+    }
 
     
     public function SetPayreg(Request $request)
