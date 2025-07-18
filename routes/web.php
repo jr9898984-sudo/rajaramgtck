@@ -115,7 +115,20 @@ use App\Exports\MismatchedEmployeeExport;
 use App\Mail\MyTestEmail;
 use App\Http\Controllers\MonthwiseBulkDownloadController;
 
+use Illuminate\Support\Facades\Storage;
+Route::get('/test-s3-upload', function () {
+    $testContent = 'This is a test file.';
 
+    // ✅ Do not use 'public' as ACL — it causes AccessDenied if public ACLs are blocked
+    $uploaded = Storage::disk('s3')->put('test-folder/test.txt', $testContent);
+
+    if ($uploaded) {
+        $url = Storage::disk('s3')->url('test-folder/test.txt');
+        return '✅ Uploaded successfully: <a href="' . $url . '" target="_blank">' . $url . '</a>';
+    }
+
+    return '❌ Upload failed';
+});
 // use App\Jobs\ProcessStateFormsJob;
 
 // Route::get('/test-job', function () {
@@ -358,7 +371,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::post('/attendance-store', [MonthlyAttendanceController::class, 'uploadAttendanceFile'])->name('uploadAttendanceFile');
     Route::get('/attendance-edit/{id}', [MonthlyAttendanceController::class, 'edit'])->name('atten-reg-edit');
-    Route::put('/attendance/{id}', [MonthlyAttendanceController::class, 'update'])->name('atten-reg-update');
+    Route::put('/attendance-update/{id}', [MonthlyAttendanceController::class, 'update'])->name('atten-reg-update');
 
 
     // Handle the file upload
@@ -432,6 +445,11 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/download-cl-sample', [ChildLabourController::class, 'downloadSampleCl'])->name('downloadSampleCl');
     Route::post('/upload-cl-file', [ChildLabourController::class, 'uploadCLFile'])->name('uploadCLFile');
+
+
+
+    Route::get('/attendance-pdf-generate/{stateId}/{branchId}/{fromdate}/{todate}', [AllPdfGenrationForms::class, 'AttdencePdfgenerate'])->name('attendance.pdf.generate');
+
 
 
     Route::get('/pdf-generate/{name}/{branchId}/{date}/{branchCode}/{prefix}', [AllPdfGenrationForms::class, 'allPdfGenerate']);
