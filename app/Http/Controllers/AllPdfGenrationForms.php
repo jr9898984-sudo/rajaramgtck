@@ -358,6 +358,7 @@ class AllPdfGenrationForms extends Controller
 
             $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
             // Generate and stream PDF
+            //dd($data);
             $pdf = PDF::loadView($pdfViewName, $data)
                 ->setPaper('a1', 'landscape');
 

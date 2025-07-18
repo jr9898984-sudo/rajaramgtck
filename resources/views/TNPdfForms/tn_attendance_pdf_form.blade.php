@@ -250,19 +250,30 @@
                                 @endforeach
 
                                 <!-- Totals Row -->
-                                <tr>
-                                    <th style="border: 1px solid black;" colspan="6">Total</th>
-                                    @foreach ($dates as $date)
-                                        <th style="border: 1px solid black; text-align: center;">{{ $dailyPCounts[$date] ?? 0 }}</th>
-                                    @endforeach
+                               @php
+                                        use Carbon\Carbon;
+                                    @endphp
 
-                                    <td style="border: 1px solid black; text-align: center;">{{ $totalPayableDays ?? 0 }}</td>
-                                    <td style="border: 1px solid black; text-align: center;">{{ ceil($totalOtHours ?? 0) }}</td>
-                                    <td style="border: 1px solid black; text-align: center;">{{ $totalAbsent }}</td>
-                                    <td style="border: 1px solid black; text-align: center;">{{ number_format($totalNationalWages, 2) }}</td>
-                                    <td style="border: 1px solid black; text-align: center;">{{ number_format($totalRegionalWages, 2) }}</td>
-                                    <td style="border: 1px solid black; text-align: center;">NIL</td>
-                                </tr>
+                                    <tr>
+                                        <th style="border: 1px solid black;" colspan="6">Total</th>
+
+                                        @foreach ($dates as $date)
+                                            @php
+                                                $formattedDate = Carbon::parse($date)->format('d-m-Y');
+                                            @endphp
+                                            <th style="border: 1px solid black; text-align: center;">
+                                                {{ $dailyPCounts[$formattedDate] ?? 0 }}
+                                            </th>
+                                        @endforeach
+
+                                        <td style="border: 1px solid black; text-align: center;">{{ $totalPayableDays ?? 0 }}</td>
+                                        <td style="border: 1px solid black; text-align: center;">{{ ceil($totalOtHours ?? 0) }}</td>
+                                        <td style="border: 1px solid black; text-align: center;">{{ $totalAbsent ?? 0 }}</td>
+                                        <td style="border: 1px solid black; text-align: center;">{{ number_format($totalNationalWages ?? 0, 2) }}</td>
+                                        <td style="border: 1px solid black; text-align: center;">{{ number_format($totalRegionalWages ?? 0, 2) }}</td>
+                                        <td style="border: 1px solid black; text-align: center;">NIL</td>
+                                    </tr>
+
                             </tbody>
 
                         </table>

@@ -136,15 +136,25 @@
                                     @endforeach
 
                                     <!-- Totals -->
-                                    <tr style="height: 80px;">
-                                        <th colspan="9">Total</th>
-                                        <td>{{ $totalWages }}</td>
-                                        @foreach ($dates as $date)
-                                            <th>{{ $dailyPCounts[$date] ?? 0 }}</th>
-                                        @endforeach
-                                        <th>{{ $totalPayableDays ?? 0 }}</th>
-                                        <th>{{ ceil($totalOtHours ?? 0) }}</th>
-                                    </tr>
+                                      @php
+                                            use Carbon\Carbon;
+                                        @endphp
+
+                                        <tr style="height: 80px;">
+                                            <th colspan="9">Total</th>
+                                            <td>{{ $totalWages ?? 0 }}</td>
+
+                                            @foreach ($dates as $date)
+                                                @php
+                                                    $formattedDate = Carbon::parse($date)->format('d-m-Y');
+                                                @endphp
+                                                <th>{{ $dailyPCounts[$formattedDate] ?? 0 }}</th>
+                                            @endforeach
+
+                                            <th>{{ $totalPayableDays ?? 0 }}</th>
+                                            <th>{{ ceil($totalOtHours ?? 0) }}</th>
+                                        </tr>
+
                                 </tbody>
                             </table>
                         </div> <!-- Table Responsive -->

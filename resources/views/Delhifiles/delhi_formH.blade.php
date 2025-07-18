@@ -138,14 +138,18 @@
                                             </tr>
                                         @endforeach
 
-                                        <tr style="height: 80px;">
+                                      <tr style="height: 80px;">
                                             <th colspan="6">Total</th>
                                             @foreach($dates as $date)
-                                                <th>{{ $dailyPCounts[$date] ?? 0 }}</th>
+                                                @php
+                                                    $formattedDate = \Carbon\Carbon::parse($date)->format('d-m-Y');
+                                                @endphp
+                                                <th>{{ $dailyPCounts[$formattedDate] ?? 0 }}</th>
                                             @endforeach
                                             <th>{{ $totalPayableDays ?? 0 }}</th>
                                             <th>-</th>
                                         </tr>
+
                                     </tbody>
                                 </table>
                             </div> <!-- Table Responsive -->
