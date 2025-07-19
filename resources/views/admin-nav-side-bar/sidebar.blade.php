@@ -360,6 +360,10 @@
                                     <a class="nav-link submenu-item {{ Request::is('emp-pay-reg-list') ? 'active parent-open' : '' }}" href="{{ url('/emp-pay-reg-list') }}">
                                         <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div> Employee Payment Register List
                                     </a>
+
+                                    <a class="nav-link submenu-item {{ Request::is('formD-register-list') ? 'active parent-open' : '' }}" href="{{ url('/formD-register-list') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>Form D
+                                    </a>
                                 </div>
 
 
