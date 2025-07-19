@@ -389,8 +389,13 @@ class PayRegReportController extends Controller
         // Extract employee IDs from matched results
         $employeeIds = collect($matchedResults)->pluck('emp_company_job_id');
     
+
+
+
         // Check if attendance records exist for the given dates
-        $AttCheckingEmployeesPresent = AttendanceRegister::whereIn('monthly_start_date', [$formattedData['start_date'], $formattedData['end_date']])->exists();
+            $AttCheckingEmployeesPresent = DB::table('monthly_attendance_records')
+                ->whereIn('monthly_start_date', [$formattedData['start_date'], $formattedData['end_date']])
+                ->exists();
         if ($AttCheckingEmployeesPresent) {
             // Find conflicting employees in PayRegister
             $conflictingEmployees = PayRegister::whereIn('employee_id', $employeeIds)

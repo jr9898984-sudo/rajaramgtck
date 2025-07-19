@@ -28,45 +28,62 @@ class MaternitybenefitController extends Controller
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
    
-    public function index(Request $request)
-    {
-        $data['modelPopFiles'] = [
-            'Maternity.maternity_uploadFile_pop_up'
-        ];
-        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-        $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
-        $state = $request->input('state');
-        $branchSelect = $request->input('branch');
-        
-        $query = DB::table('maternity_benefit')
-            ->select(
-                'maternity_benefit.*',
-                'emp_company_table.employee_id',
-                'emp_company_table.company_branch_id',
-                'company_branch.branch_name',
-                'attendance_register.emp_details',
-                'company_branch.branch_prefix',
-                'states.state_name' // Include state name
-            )
-            ->leftJoin('emp_company_table', 'maternity_benefit.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
-            ->leftJoin('company_branch', 'maternity_benefit.branch_entity_id', '=', 'company_branch.branch_entity_id')
-            ->leftJoin('attendance_register', 'maternity_benefit.employee_id', '=', 'attendance_register.employee_id')
-            ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id') // Corrected alias reference
-    
-            ->where('maternity_benefit.is_active', 1)
-            ->groupBy('emp_company_table.employee_id'); // Ensure unique employee_id
+        public function index(Request $request)
+        {
+            $data['modelPopFiles'] = [
+                'Maternity.maternity_uploadFile_pop_up'
+            ];
+
+            $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+            $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+
+            $state = $request->input('state');
+            $branchSelect = $request->input('branch');
+
+            // Build base query
+            $query = DB::table('maternity_benefit as mb')
+                ->leftJoin('emp_company_table as emp', 'mb.employee_id', '=', 'emp.emp_comapny_job_id')
+                ->leftJoin('employee_personal_details as epd', 'emp.employee_personal_id', '=', 'epd.emp_per_id')
+                ->leftJoin('company_branch as cb', 'mb.branch_entity_id', '=', 'cb.branch_entity_id')
+                ->leftJoin('states as s', 'cb.branch_state_id', '=', 's.id')
+                ->leftJoin('monthly_attendance_records as mar', function ($join) {
+                    $join->on('mb.employee_id', '=', 'mar.employee_id')
+                        ->on('mb.branch_entity_id', '=', 'mar.branch_entity_id');
+                })
+                ->leftJoin('daily_attendance_register as dar', function ($join) {
+                    $join->on('dar.employee_id', '=', 'mb.employee_id');
+                })
+                ->where('mb.is_active', 1);
+
+            // Apply filters
             if (!empty($branchSelect)) {
-                $query->where('maternity_benefit.branch_entity_id', $branchSelect);
+                $query->where('mb.branch_entity_id', $branchSelect);
             }
-        
+
             if (!empty($state)) {
-                $query->where('company_branch.branch_state_id', $state);
+                $query->where('cb.branch_state_id', $state);
             }
-        $data['maternity'] = $query->get();
-        
-        $data['page'] = "Maternity.maternity_benefit_list";
-        return view('admin-main-view')->with($data);
-    }
+
+            // Select required columns
+            $query->select(
+                'mb.*',
+                'dar.*',
+                'emp.employee_id',
+                DB::raw("CONCAT(IFNULL(epd.first_name, ''), ' ', IFNULL(epd.middle_name, ''), ' ', IFNULL(epd.last_name, '')) as full_name"),
+                'cb.branch_name',
+                'cb.branch_prefix',
+                's.state_name',
+                'dar.attendance_date',
+                'dar.attendance_status'
+            );
+
+            // Fetch the results
+            $data['maternity'] = $query->get();
+            $data['page'] = "Maternity.maternity_benefit_list";
+
+            return view('admin-main-view')->with($data);
+        }
+
     public function create(Request $request)
     {
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
