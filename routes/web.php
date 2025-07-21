@@ -962,6 +962,8 @@ Route::prefix('attendance')->group(function () {
 });
 
 
+Route::get('/attendance-data-transferring', [AttendanceController::class, 'atttransferData'])->name('attendance.transfer.date');
+
 Route::prefix('payregreport')->group(function () {
     Route::post('/process-upload', [PayRegReportController::class, 'processUpload'])
         ->name('payregreport.processUpload');

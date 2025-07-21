@@ -238,19 +238,90 @@ class AttendanceController extends Controller
 
 
  public function getFirstActiveAttendanceForm($stateId)
+    {
+        $form = StateWiseAllForms::where([
+                ['state_id', '=', $stateId],
+                ['is_active', '=', 1],
+            ])
+            ->where('form_prefix', 'LIKE', '%_AR')
+            ->first();
+
+        return $form;
+    }
+
+
+
+
+    public function atttransferData()
         {
-            $form = StateWiseAllForms::where([
-                    ['state_id', '=', $stateId],
-                    ['is_active', '=', 1],
-                ])
-                ->where('form_prefix', 'LIKE', '%_AR')
-                ->first();
+            // 1. Fetch only active attendance records
+            $attendanceData = AttendanceRegister::where('is_active', 1)->get();
 
-            return $form;
-        }
+            foreach ($attendanceData as $item) {
+                $parsedDetails = json_decode($item->emp_details, true);
 
+                if (!$parsedDetails) {
+                    continue; // skip if JSON is invalid
+                }
 
+                // 2. Check if record already exists in monthly_attendance_records
+                $existingRecord = DB::table('monthly_attendance_records')
+                    ->where('employee_id', $item->employee_id)
+                    ->where('branch_entity_id', $item->branch_entity_id)
+                    ->where('monthly_start_date', $item->monthly_start_date)
+                    ->where('monthly_end_date', $item->monthly_end_date)
+                    ->first();
 
+                if (!$existingRecord) {
+                    // Insert monthly data
+                    DB::table('monthly_attendance_records')->insert([
+                        'employee_id'                     => $item->employee_id,
+                        'branch_entity_id'               => $item->branch_entity_id,
+                        'monthly_start_date'             => $item->monthly_start_date,
+                        'monthly_end_date'               => $item->monthly_end_date,
+                        'eages_fixed_including_vda'      => $parsedDetails['eages_fixed_including_vda'] ?? 0,
+                        'absent'                         => $parsedDetails['absent'] ?? 0,
+                        'present'                        => $parsedDetails['present'] ?? 0,
+                        'leaves'                         => $parsedDetails['leaves'] ?? 0,
+                        'holiday'                        => $parsedDetails['holiday'] ?? 0,
+                        'no_of_payable_days'             => $parsedDetails['no_of_payable_days'] ?? 0,
+                        'total_ot_hours_worked'          => $parsedDetails['total_ot_hours_worked'] ?? 0,
+                        'carry_forward_leave'            => $parsedDetails['carry_forward_leave'] ?? 0,
+                        'remarks'                        => $parsedDetails['remarks'] ?? null,
+                        'ot_from_time'                   => $parsedDetails['ot_from_time'] ?? null,
+                        'ot_to_time'                     => $parsedDetails['ot_to_time'] ?? null,
+                        'date_of_application'            => $parsedDetails['date_of_application'] ?? null,
+                        'date_of_application_status'     => $parsedDetails['date_of_application_status'] ?? null,
+                        'leave_due_at_beginning_of_year' => $parsedDetails['leave_due_at_beginning_of_year'] ?? null,
+                        'created_at'                     => now(),
+                        'updated_at'                     => now(),
+                        'is_active'                      => 1
+                    ]);
+                }
+
+                // 3. Handle daily_attendance_register data (optional key name assumption: 'daily_attendance')
+                if (!empty($parsedDetails['daily_attendance'])) {
+                    foreach ($parsedDetails['daily_attendance'] as $daily) {
+                        // Expecting: ['date' => 'YYYY-MM-DD', 'status' => 'Present/Absent/etc']
+                        DB::table('daily_attendance_register')->updateOrInsert(
+                            [
+                                'employee_id'     => $item->employee_id,
+                                'attendance_date' => $daily['date'],
+                            ],
+                            [
+                                'attendance_status' => $daily['status'],
+                                'updated_at'        => now(),
+                                'created_at'        => now(), // will only apply for inserts
+                            ]
+                        );
+                    }
+                }
+            }
+
+            return response()->json(['status' => 'success', 'message' => 'Monthly and daily attendance transferred successfully.']);
+    }
+
+    
 
     private function validateUploadRequest(Request $request)
     {
