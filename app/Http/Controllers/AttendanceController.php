@@ -21,6 +21,8 @@ use App\Http\Controllers\S3FileUploadController;
 use App\Http\Controllers\AllPdfGenrationForms;
 
 use Carbon\CarbonPeriod;
+use Illuminate\Http\JsonResponse;
+
 use App\Models\UnpaidAccumulation;
 
 use App\Models\StateWiseAllForms;
@@ -250,85 +252,96 @@ class AttendanceController extends Controller
     }
 
 
-
+    
+    /**
+     * Transfer active AttendanceRegister records
+     * into monthly_attendance_records and daily_attendance_register.
+     */
         public function atttransferData()
         {
-            // 1. Fetch only active attendance records
-            $attendanceData = AttendanceRegister::where('is_active', 1)->get();
+            // Remove max execution time limit to allow long-running process
+            set_time_limit(0);
 
-            foreach ($attendanceData as $item) {
-                $parsedDetails = json_decode($item->emp_details, true);
+            try {
+                // Process in chunks of 50 for performance
+                AttendanceRegister::where('is_active', 1)
+                    ->chunk(50, function ($attendanceChunk) {
+                        foreach ($attendanceChunk as $item) {
+                            $parsed = json_decode($item->emp_details, true);
 
-                if (!$parsedDetails || !is_array($parsedDetails)) {
-                    continue; // Skip if JSON invalid
-                }
+                            if (!is_array($parsed)) {
+                                continue; // skip if invalid
+                            }
 
-                // 2. Insert into monthly_attendance_records if not exists
-                $exists = DB::table('monthly_attendance_records')
-                    ->where('employee_id', $item->employee_id)
-                    ->where('branch_entity_id', $item->branch_entity_id)
-                    ->where('monthly_start_date', $item->monthly_start_date)
-                    ->where('monthly_end_date', $item->monthly_end_date)
-                    ->exists();
+                            // Monthly attendance matching criteria
+                            $monthlyMatch = [
+                                'employee_id'         => $item->employee_id,
+                                'branch_entity_id'    => $item->branch_entity_id,
+                                'monthly_start_date'  => $item->monthly_start_date,
+                                'monthly_end_date'    => $item->monthly_end_date,
+                            ];
 
-                if (!$exists) {
-                    DB::table('monthly_attendance_records')->insert([
-                        'employee_id'                     => $item->employee_id,
-                        'branch_entity_id'               => $item->branch_entity_id,
-                        'monthly_start_date'             => $item->monthly_start_date,
-                        'monthly_end_date'               => $item->monthly_end_date,
-                        'eages_fixed_including_vda'      => $parsedDetails['EAGES_fIXED_INCLUDING_VDA'] ?? 0,
-                        'absent'                         => $parsedDetails['absent'] ?? 0,
-                        'present'                        => $parsedDetails['present'] ?? 0,
-                        'leaves'                         => $parsedDetails['leaves'] ?? 0,
-                        'holiday'                        => $parsedDetails['holiday'] ?? 0,
-                        'no_of_payable_days'             => $parsedDetails['NO_OF_PAYABLE_DAYS'] ?? 0,
-                        'total_ot_hours_worked'          => $parsedDetails['TOTAL_OT_HOURS_WORKED'] ?? 0,
-                        'carry_forward_leave'            => $parsedDetails['CARRY_FORWARD_LEAVE'] ?? 0,
-                        'remarks'                        => $parsedDetails['REMARKS'] ?? null,
-                        'ot_from_time'                   => $parsedDetails['ot_from_time'] ?? null,
-                        'ot_to_time'                     => $parsedDetails['ot_to_time'] ?? null,
-                        'date_of_application'            => $parsedDetails['date_of_application'] ?? null,
-                        'date_of_application_status'     => $parsedDetails['date_of_application_status'] ?? null,
-                        'leave_due_at_beginning_of_year' => $parsedDetails['leave_due_at_beginning_of_year'] ?? null,
-                        'created_at'                     => now(),
-                        'updated_at'                     => now(),
-                        'is_active'                      => 1
-                    ]);
-                }
+                            // Monthly attendance data
+                            $monthlyData = [
+                                'eages_fixed_including_vda'      => $parsed['EAGES_fIXED_INCLUDING_VDA'] ?? 0,
+                                'absent'                         => $parsed['absent'] ?? 0,
+                                'present'                        => $parsed['present'] ?? 0,
+                                'leaves'                         => $parsed['leaves'] ?? 0,
+                                'holiday'                        => $parsed['holiday'] ?? 0,
+                                'no_of_payable_days'             => $parsed['NO_OF_PAYABLE_DAYS'] ?? 0,
+                                'total_ot_hours_worked'          => $parsed['TOTAL_OT_HOURS_WORKED'] ?? 0,
+                                'carry_forward_leave'            => $parsed['CARRY_FORWARD_LEAVE'] ?? 0,
+                                'remarks'                        => $parsed['REMARKS'] ?? null,
+                                'ot_from_time'                   => $parsed['ot_from_time'] ?? null,
+                                'ot_to_time'                     => $parsed['ot_to_time'] ?? null,
+                                'date_of_application'            => $parsed['date_of_application'] ?? null,
+                                'date_of_application_status'     => $parsed['date_of_application_status'] ?? null,
+                                'leave_due_at_beginning_of_year' => $parsed['leave_due_at_beginning_of_year'] ?? null,
+                                'is_active'                      => 1,
+                                'updated_at'                     => now(),
+                            ];
 
-                // 3. Extract and store daily attendance from keys like "01-01-2025"
-                foreach ($parsedDetails as $key => $value) {
-                    if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $key)) {
-                        try {
-                            $attendanceDate = Carbon::createFromFormat('d-m-Y', $key)->format('Y-m-d');
+                            $insertData = array_merge($monthlyMatch, $monthlyData, ['created_at' => now()]);
 
-                            DB::table('daily_attendance_register')->updateOrInsert(
-                                [
-                                    'employee_id'     => $item->employee_id,
-                                    'attendance_date' => $attendanceDate,
-                                ],
-                                [
-                                    'attendance_status' => $value,
-                                    'updated_at'        => now(),
-                                    'created_at'        => now(),
-                                ]
-                            );
-                        } catch (\Exception $e) {
-                            // Optional: log or skip invalid date
-                            continue;
+                            DB::table('monthly_attendance_records')->updateOrInsert($monthlyMatch, $insertData);
+
+                            // Handle each daily attendance date (format: dd-mm-yyyy)
+                            foreach ($parsed as $key => $value) {
+                                if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $key)) {
+                                    try {
+                                        $date = Carbon::createFromFormat('d-m-Y', $key)->format('Y-m-d');
+
+                                        DB::table('daily_attendance_register')->updateOrInsert(
+                                            [
+                                                'employee_id'     => $item->employee_id,
+                                                'attendance_date' => $date,
+                                            ],
+                                            [
+                                                'attendance_status' => $value,
+                                                'created_at'        => now(),
+                                                'updated_at'        => now(),
+                                            ]
+                                        );
+                                    } catch (\Exception $e) {
+                                        continue;
+                                    }
+                                }
+                            }
                         }
-                    }
-                }
-            }
+                    });
 
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Monthly and daily attendance transferred successfully.'
-            ]);
+                return response()->json([
+                    'status'  => 'success',
+                    'message' => 'Monthly and daily attendance transferred successfully.',
+                ]);
+            } catch (\Throwable $e) {
+                return response()->json([
+                    'status'  => 'error',
+                    'message' => 'Processing failed: ' . $e->getMessage(),
+                ], 500);
+            }
         }
 
-    
 
     private function validateUploadRequest(Request $request)
     {
