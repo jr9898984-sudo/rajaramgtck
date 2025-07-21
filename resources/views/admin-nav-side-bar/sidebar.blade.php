@@ -142,6 +142,72 @@
 
 
 
+
+
+                    
+                    @php
+                            $pdfRoutes = [
+                                'State-wise-form-generation', 'monthly-pay-register', 'unpaid-accumulations',
+                                'child-labour', 'suspension', 'advance-amount', 'maternity-form',
+                                'compliance-lwf', 'new-skills-list', 'contract-labour',
+                                'accident-report', 'company-wise-bulk'
+                            ];
+                            $isPdfActive = in_array(Request::segment(1), $pdfRoutes);
+                        @endphp
+
+                        <a class="nav-link toggle-section d-flex justify-content-between align-items-center {{ $isPdfActive ? 'active' : '' }}" href="javascript:void(0);" data-target="#pdf-section">
+                            <span><i class="fas fa-file-pdf me-2"></i>Register</span>
+                            <i class="fas fa-chevron-down toggle-icon {{ $isPdfActive ? 'rotate' : '' }}"></i>
+                        </a>
+
+                        <div id="pdf-section" class="submenu collapse-section {{ $isPdfActive ? 'show' : 'd-none' }}">
+                            <a class="nav-link submenu-item {{ Request::is('attendance-month') ? 'active' : '' }}" href="{{ url('/attendance-month') }}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-calendar-check"></i></div>
+                                Attendance Register
+                            </a>
+                            <a class="nav-link submenu-item {{ Request::is('monthly-pay-register') ? 'active' : '' }}" href="{{ url('/monthly-pay-register') }}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-money-bill-wave"></i></div>
+                                Pay Register
+                            </a>
+                            <a class="nav-link submenu-item {{ Request::is('unpaid-accumulations') ? 'active' : '' }}" href="{{ url('/unpaid-accumulations') }}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-money-bill-wave"></i></div>
+                                Unpaid Accumulations
+                            </a>
+                            <a class="nav-link submenu-item {{ Request::is('child-labour') ? 'active' : '' }}" href="{{ url('/child-labour') }}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-child"></i></div>
+                                Child Labour List
+                            </a>
+                            <a class="nav-link submenu-item {{ Request::is('suspension') ? 'active' : '' }}" href="{{ url('/suspension') }}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-exclamation-circle"></i></div>
+                                Suspension List
+                            </a>
+                            <a class="nav-link  submenu-item {{ Request::is('advance-amount') ? 'active' : '' }}" href="{{ url('/advance-amount') }}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-credit-card"></i></div>
+                                Advance Amount
+                            </a>
+                            <a class="nav-link submenu-item {{ Request::is('maternity-form') ? 'active' : '' }}" href="{{ url('/maternity-form') }}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-baby"></i></div>
+                                Maternity Benefit
+                            </a>
+                            <a class="nav-link submenu-item {{ Request::is('compliance-lwf') ? 'active' : '' }}" href="{{ url('/compliance-lwf') }}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-cogs"></i></div>
+                                Ease of Compliance Skills
+                            </a>
+                            <a class="nav-link submenu-item {{ Request::is('new-skills-list') ? 'active' : '' }}" href="{{ url('/new-skills-list') }}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
+                                Compliance Skills Wages
+                            </a>
+                            <a class="nav-link submenu-item {{ Request::is('contract-labour') ? 'active' : '' }}" href="{{ url('/contract-labour') }}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-handshake"></i></div>
+                                Contract Labours
+                            </a>
+                            <a class="nav-link submenu-item {{ Request::is('accident-report') ? 'active' : '' }}" href="{{ url('/accident-report') }}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-car-crash"></i></div>
+                                Accident Report
+                            </a>
+                        </div>
+
+
                             @php
                                     $bulkPdfRoutes = ['company-wise-bulk'];
                                     $isBulkPdfActive = in_array(Request::segment(1), $bulkPdfRoutes);

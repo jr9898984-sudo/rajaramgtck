@@ -505,9 +505,14 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
 
+
     Route::get('/formU-form-generate/{prefix}/{branchId}/{year}/{State}', [AllPdfGenrationForms::class, 'generateformUpdf']);
 
     Route::get('/formU-form-generate-TN/{prefix}/{branchId}/{year}/{State}', [AllPdfGenrationForms::class, 'generateforformTNFUDate']);
+
+
+     Route::get('/formD-register-list', [AllPdfGenrationForms::class, 'formdlist']);
+    Route::get('/formd-form-generate/{branchId}/{stateid}/{fromdate}/{todate}', [AllPdfGenrationForms::class, 'generateformd']);
 
 
     Route::get('/suspension-form', [AllPdfGenrationForms::class, 'supensionData']);
