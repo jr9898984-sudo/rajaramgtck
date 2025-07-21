@@ -5207,7 +5207,8 @@ public function otFormData($branchSelect, $year, $month)
             $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
             // Start building the query
-            $query = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
+            $query = DB::table('monthly_attendance_records')
+                ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
                 ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
                 ->join('state_wise_forms', 'state_wise_forms.state_id', '=', 'company_branch.branch_state_id')
                 ->join('states', 'states.id', '=', 'state_wise_forms.state_id')
