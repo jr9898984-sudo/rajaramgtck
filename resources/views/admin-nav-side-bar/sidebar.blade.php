@@ -161,8 +161,8 @@
                         </a>
 
                         <div id="pdf-section" class="submenu collapse-section {{ $isPdfActive ? 'show' : 'd-none' }}">
-                            <a class="nav-link submenu-item {{ Request::is('State-wise-form-generation') ? 'active parent-open' : '' }}" href="{{ url('/State-wise-form-generation') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                            <a class="nav-link submenu-item {{ Request::is('attendance-month') ? 'active' : '' }}" href="{{ url('/attendance-month') }}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-calendar-check"></i></div>
                                 Attendance Register
                             </a>
                             <a class="nav-link submenu-item {{ Request::is('monthly-pay-register') ? 'active' : '' }}" href="{{ url('/monthly-pay-register') }}">
@@ -346,6 +346,11 @@
                                 <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
                                 Employee Payment Register List
                             </a>
+
+                             <a class="nav-link submenu-item {{ Request::is('formD-register-list') ? 'active parent-open' : '' }}" href="{{ url('/formD-register-list') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>Form D
+                             </a>
+                            
                         </div>
 
 
