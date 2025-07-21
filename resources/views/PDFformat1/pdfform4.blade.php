@@ -270,18 +270,19 @@
                                             <td></td>
                                         </tr>
                                     @endforeach
-                                    <tr style="text-align: center;">
+                                  <tr style="text-align: center;">
                                         <td colspan="4">Total</td>
-                                        <td>{{ isset($totalLeaveEarnedSum) ? max(0, $totalLeaveEarnedSum) : 0 }}</td>
+                                        <td>{{ isset($totalLeaveEarnedSum) && is_numeric($totalLeaveEarnedSum) ? max(0, $totalLeaveEarnedSum) : 0 }}</td>
                                         <td>-</td>
                                         <td>-</td>
-                                        <td>{{ isset($totalPLDaysSum) ? max(0, $totalPLDaysSum) : 0 }}</td>
-                                        <td>{{ isset($totalLeaveEarnedSum) ? max(0, $totalLeaveEarnedSum) : 0 }}</td>
-                                        <td>{{ isset($balancedLeaves) ? max(0, $balancedLeaves) : 0 }}</td>
+                                        <td>{{ isset($totalPLDaysSum) && is_numeric($totalPLDaysSum) ? max(0, $totalPLDaysSum) : 0 }}</td>
+                                        <td>{{ isset($totalLeaveEarnedSum) && is_numeric($totalLeaveEarnedSum) ? max(0, $totalLeaveEarnedSum) : 0 }}</td>
+                                        <td>{{ isset($balancedLeaves) && is_numeric($balancedLeaves) ? max(0, $balancedLeaves) : 0 }}</td>
                                         <td>-</td>
-                                        <td>{{ isset($remainingSLCL) ? max(0, $remainingSLCL) : 0 }}</td>
+                                        <td>{{ isset($remainingSLCL) && is_numeric($remainingSLCL) ? max(0, $remainingSLCL) : 0 }}</td>
                                         <td>-</td>
                                     </tr>
+
 
                                     </tbody>
                                 </table>
