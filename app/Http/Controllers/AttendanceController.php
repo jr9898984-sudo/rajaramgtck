@@ -251,8 +251,7 @@ class AttendanceController extends Controller
 
 
 
-
-    public function atttransferData()
+        public function atttransferData()
         {
             // 1. Fetch only active attendance records
             $attendanceData = AttendanceRegister::where('is_active', 1)->get();
@@ -260,34 +259,33 @@ class AttendanceController extends Controller
             foreach ($attendanceData as $item) {
                 $parsedDetails = json_decode($item->emp_details, true);
 
-                if (!$parsedDetails) {
-                    continue; // skip if JSON is invalid
+                if (!$parsedDetails || !is_array($parsedDetails)) {
+                    continue; // Skip if JSON invalid
                 }
 
-                // 2. Check if record already exists in monthly_attendance_records
-                $existingRecord = DB::table('monthly_attendance_records')
+                // 2. Insert into monthly_attendance_records if not exists
+                $exists = DB::table('monthly_attendance_records')
                     ->where('employee_id', $item->employee_id)
                     ->where('branch_entity_id', $item->branch_entity_id)
                     ->where('monthly_start_date', $item->monthly_start_date)
                     ->where('monthly_end_date', $item->monthly_end_date)
-                    ->first();
+                    ->exists();
 
-                if (!$existingRecord) {
-                    // Insert monthly data
+                if (!$exists) {
                     DB::table('monthly_attendance_records')->insert([
                         'employee_id'                     => $item->employee_id,
                         'branch_entity_id'               => $item->branch_entity_id,
                         'monthly_start_date'             => $item->monthly_start_date,
                         'monthly_end_date'               => $item->monthly_end_date,
-                        'eages_fixed_including_vda'      => $parsedDetails['eages_fixed_including_vda'] ?? 0,
+                        'eages_fixed_including_vda'      => $parsedDetails['EAGES_fIXED_INCLUDING_VDA'] ?? 0,
                         'absent'                         => $parsedDetails['absent'] ?? 0,
                         'present'                        => $parsedDetails['present'] ?? 0,
                         'leaves'                         => $parsedDetails['leaves'] ?? 0,
                         'holiday'                        => $parsedDetails['holiday'] ?? 0,
-                        'no_of_payable_days'             => $parsedDetails['no_of_payable_days'] ?? 0,
-                        'total_ot_hours_worked'          => $parsedDetails['total_ot_hours_worked'] ?? 0,
-                        'carry_forward_leave'            => $parsedDetails['carry_forward_leave'] ?? 0,
-                        'remarks'                        => $parsedDetails['remarks'] ?? null,
+                        'no_of_payable_days'             => $parsedDetails['NO_OF_PAYABLE_DAYS'] ?? 0,
+                        'total_ot_hours_worked'          => $parsedDetails['TOTAL_OT_HOURS_WORKED'] ?? 0,
+                        'carry_forward_leave'            => $parsedDetails['CARRY_FORWARD_LEAVE'] ?? 0,
+                        'remarks'                        => $parsedDetails['REMARKS'] ?? null,
                         'ot_from_time'                   => $parsedDetails['ot_from_time'] ?? null,
                         'ot_to_time'                     => $parsedDetails['ot_to_time'] ?? null,
                         'date_of_application'            => $parsedDetails['date_of_application'] ?? null,
@@ -299,27 +297,36 @@ class AttendanceController extends Controller
                     ]);
                 }
 
-                // 3. Handle daily_attendance_register data (optional key name assumption: 'daily_attendance')
-                if (!empty($parsedDetails['daily_attendance'])) {
-                    foreach ($parsedDetails['daily_attendance'] as $daily) {
-                        // Expecting: ['date' => 'YYYY-MM-DD', 'status' => 'Present/Absent/etc']
-                        DB::table('daily_attendance_register')->updateOrInsert(
-                            [
-                                'employee_id'     => $item->employee_id,
-                                'attendance_date' => $daily['date'],
-                            ],
-                            [
-                                'attendance_status' => $daily['status'],
-                                'updated_at'        => now(),
-                                'created_at'        => now(), // will only apply for inserts
-                            ]
-                        );
+                // 3. Extract and store daily attendance from keys like "01-01-2025"
+                foreach ($parsedDetails as $key => $value) {
+                    if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $key)) {
+                        try {
+                            $attendanceDate = Carbon::createFromFormat('d-m-Y', $key)->format('Y-m-d');
+
+                            DB::table('daily_attendance_register')->updateOrInsert(
+                                [
+                                    'employee_id'     => $item->employee_id,
+                                    'attendance_date' => $attendanceDate,
+                                ],
+                                [
+                                    'attendance_status' => $value,
+                                    'updated_at'        => now(),
+                                    'created_at'        => now(),
+                                ]
+                            );
+                        } catch (\Exception $e) {
+                            // Optional: log or skip invalid date
+                            continue;
+                        }
                     }
                 }
             }
 
-            return response()->json(['status' => 'success', 'message' => 'Monthly and daily attendance transferred successfully.']);
-    }
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Monthly and daily attendance transferred successfully.'
+            ]);
+        }
 
     
 
