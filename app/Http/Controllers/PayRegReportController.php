@@ -24,8 +24,60 @@ use Illuminate\Support\Str;
 class PayRegReportController extends Controller
 {
         
-    public function processUpload(Request $request)
-    {
+
+        public function processUpload(Request $request)
+        {
+            $userId = optional($request->user())->id;
+            $email = optional($request->user())->email;
+
+            // Step 1: Validate the incoming file upload request
+            $this->validateUploadRequest($request);
+
+            // Step 2: Process the uploaded file and format the data
+            $formattedData = $this->handleFileProcessing($request);
+
+            if (!empty($formattedData['error'])) {
+                return back()->with('error', $formattedData['error']);
+            }
+
+            if (empty($formattedData['data'])) {
+                return back()->with('error', 'Uploaded file is empty or invalid.');
+            }
+
+            // Step 3: Retrieve employees associated with the branch
+            $employees = $this->getEmployeesByBranch($request); // This returns a Collection
+
+            // Step 4: Compare the formatted data with existing employees
+            $result = $this->compareEmployees($formattedData['data'], $employees);
+
+            if ($result['error']) {
+                return redirect()->back()->with('error', $result['message']);
+            }
+
+            $comparisonResults = $result['data'];
+
+            // Filter matched employees with 'EmployeeFound' status
+            $matchedResults = collect($comparisonResults)->filter(fn($res) => $res['status'] === 'EmployeeFound');
+
+            // Step 5: Dispatch the job to handle heavy processing
+            ProcessPayRegisterUploadJob::dispatch([
+                'formattedData'      => $formattedData,
+                'comparisonResults'  => $comparisonResults,
+                'matchedResults'     => $matchedResults->values()->all(),
+                'branchId'           => $request->branchSelect,
+                'email'              => $email,
+            ]);
+
+            return back()->with('success', 'Upload is being processed. You’ll be notified upon completion.');
+        }
+
+
+
+      
+
+    public function processUploadold(Request $request)
+       {
+          
         // Step 1: Validate the incoming file upload request
         $this->validateUploadRequest($request);
     
