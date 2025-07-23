@@ -32,18 +32,11 @@ use Illuminate\Http\JsonResponse;
 use App\Models\UnpaidAccumulation;
 
 use App\Models\StateWiseAllForms;
-
-
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\File;
-
 use App\Jobs\ProcessUploader;
 use App\Jobs\ProcessUploadFinalSteps;
-
-
-
-
-
+use Illuminate\Support\Str;
 use App\Models\MonthlyAttendanceRecord;
 
 
@@ -60,71 +53,59 @@ class AttendanceController extends Controller
         $this->AllPdfGenrationForms = $AllPdfGenrationForms;
 
     }
+    
+   public function processUpload(Request $request)
+    {
+        $userId = optional($request->user())->id;
+        $email = optional($request->user())->email;
 
+        // Step 1: Validate and handle file upload
+        $this->validateUploadRequest($request);
+        $formattedData = $this->handleFileProcessing($request);
 
-
-
-    public function processUpload(Request $request)
-        {
-            $userId = optional($request->user())->id;
-            $email = optional($request->user())->email;
-
-            // Step 1: Validate and handle file upload
-            $this->validateUploadRequest($request);
-
-            $formattedData = $this->handleFileProcessing($request);
-
-            if (!empty($formattedData['error'])) {
-                return back()->with('error', $formattedData['error']);
-            }
-
-            if (empty($formattedData['data'])) {
-                return back()->with('error', 'Uploaded file is empty or invalid.');
-            }
-
-            // Step 2: Match employees
-            $employees = $this->getEmployeesByBranch($request);
-            $comparisonResults = $this->compareEmployees($formattedData['data'], $employees);
-
-            $matchedResults = array_filter($comparisonResults, function ($r) {
-                return $r['status'] === 'EmployeeFound';
-            });
-
-            // Step 3: Attendance eligibility check
-            $attendanceCheck = $this->isAttendanceUploadAllowed($formattedData, $matchedResults);
-
-            $validEmployees = collect($attendanceCheck['data'])->filter(function ($emp) {
-                return isset($emp['checkedstatus']) && in_array($emp['checkedstatus'], [1, 2]);
-            });
-
-            if ($validEmployees->isEmpty()) {
-                return back()->with('error', 'No valid attendance records to insert or update.');
-            }
-
-            // Step 4: Dispatch the uploader job
-            ProcessUploader::dispatch([
-                'formattedData' => $formattedData,
-                'comparisonResults' => $comparisonResults,
-                'validEmployees' => $validEmployees->values()->all(),
-                'branchId' => $request->branchSelect,
-                'email' => $email,
-            ]);
-
-            // Step 5: Dispatch the final steps job (PDF, export, email)
-            ProcessUploadFinalSteps::dispatch(
-                $formattedData,
-                $comparisonResults,
-                $request->branchSelect,
-                $email
-            );
-
-            return back()->with('success', 'Upload started. It is being processed in the background.');
+        if (!empty($formattedData['error'])) {
+            return back()->with('error', $formattedData['error']);
         }
 
+        if (empty($formattedData['data'])) {
+            return back()->with('error', 'Uploaded file is empty or invalid.');
+        }
 
+        // Step 2: Match employees
+        $employees = $this->getEmployeesByBranch($request);
+        $comparisonResults = $this->compareEmployees($formattedData['data'], $employees);
+        $matchedResults = array_filter($comparisonResults, fn($r) => $r['status'] === 'EmployeeFound');
 
+        // Step 3: Attendance eligibility check
+        $attendanceCheck = $this->isAttendanceUploadAllowed($formattedData, $matchedResults);
 
+        $validEmployees = collect($attendanceCheck['data'])->filter(function ($emp) {
+            return isset($emp['checkedstatus']) && in_array($emp['checkedstatus'], [1, 2]);
+        });
 
+        if ($validEmployees->isEmpty()) {
+            return back()->with('error', 'No valid attendance records to insert or update.');
+        }
+
+        // Step 4: Save data to temp file
+        $tempFileName = 'attendance_upload_' . Str::uuid() . '.json';
+        $data = [
+            'formattedData' => $formattedData,
+            'comparisonResults' => $comparisonResults,
+            'validEmployees' => $validEmployees->values()->all(),
+            'branchId' => $request->branchSelect,
+            'email' => $email,
+        ];
+        Storage::disk('local')->put("attendance_temp/{$tempFileName}", json_encode($data));
+
+        // Step 5: Dispatch uploader job
+        ProcessUploader::dispatch($tempFileName, $request->branchSelect, $email);
+
+        // Step 6: Dispatch final steps job
+        ProcessUploadFinalSteps::dispatch($tempFileName);
+
+        return back()->with('success', 'Upload started. It is being processed in the background.');
+    }
 
 
 

@@ -7,124 +7,117 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use ZipArchive;
+use Carbon\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\UnmatchedEmployeesExport;
-use App\Http\Controllers\AttendanceController;
 
 class ProcessUploadFinalSteps implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    protected $formattedData, $comparisonResults, $branchId, $email;
+    protected $tempFileName;
 
-    /**
-     * Create a new job instance.
-     */
-    public function __construct($formattedData, $comparisonResults, $branchId, $email)
+    public function __construct($tempFileName)
     {
-        $this->formattedData = $formattedData;
-        $this->comparisonResults = $comparisonResults;
-        $this->branchId = $branchId;
-        $this->email = $email;
+        $this->tempFileName = $tempFileName;
     }
 
-    /**
-     * Execute the job.
-     */
     public function handle()
     {
-        try {
-            // Step 1: Parse Dates
-            $fromDate = Carbon::parse($this->formattedData['start_date'])->format('Y-m-d');
-            $toDate   = Carbon::parse($this->formattedData['end_date'])->format('Y-m-d');
+        $path = storage_path("app/attendance_temp/{$this->tempFileName}");
 
-            // Step 2: Get state ID for the branch
-            $stateId = DB::table('company_branch')
-                ->where('branch_entity_id', $this->branchId)
-                ->value('branch_state_id');
+        // Step 1: Validate file existence
+        if (!file_exists($path)) {
+            Log::error("Temp file not found: {$this->tempFileName}");
+            return;
+        }
 
-            // Step 3: Generate PDF
-            $pdfController = app(AttendanceController::class);
-            $response = $pdfController->collectPdfGenerate($stateId, $this->branchId, $fromDate, $toDate);
+        // Step 2: Decode data
+        $data = json_decode(file_get_contents($path), true);
+        $formattedData     = $data['formattedData'] ?? [];
+        $comparisonResults = $data['comparisonResults'] ?? [];
+        $validEmployees    = $data['validEmployees'] ?? [];
+        $branchId          = $data['branchId'] ?? null;
+        $email             = $data['email'] ?? null;
 
-            if ($response) {
-                // Step 4: Filter unmatched employees
-                $filteredResults = array_filter($this->comparisonResults, function ($result) {
-                    return in_array($result['status'], [
-                        'DuplicateEmployeeFound',
-                        'EmployeeNotFound',
-                        'MissingEmployee',
-                    ]);
-                });
+        if (!$branchId || empty($formattedData)) {
+            Log::error("Invalid or incomplete data in temp file: {$this->tempFileName}");
+            return;
+        }
 
-                if (!empty($filteredResults)) {
-                    // Step 5: Prepare Excel export data
-                    $exportData = [['S.No', 'EMPLOYEE_ID', 'Status']];
-                    foreach ($filteredResults as $index => $row) {
-                        $exportData[] = [
-                            $index + 1,
-                            $row['EMPLOYEE_ID'] ?? 'N/A',
-                            $row['status']
-                        ];
-                    }
+        // Step 3: Prepare directories
+        $reportPath = storage_path("app/attendance_reports/");
+        if (!is_dir($reportPath)) {
+            mkdir($reportPath, 0777, true);
+        }
 
-                    // Step 6: Store Excel file
-                    $fileName = 'unmatched_employees_' . now()->format('Ymd_His') . '.xlsx';
-                    Excel::store(new UnmatchedEmployeesExport($exportData), $fileName, 'local');
+        $timestamp = now()->timestamp;
+        $reportFile = $reportPath . "report_{$timestamp}.txt";
 
-                    // Step 7: Zip the Excel file
-                    $zipFileName = str_replace('.xlsx', '.zip', $fileName);
-                    $zipPath = storage_path("app/{$zipFileName}");
+        file_put_contents($reportFile, "Attendance processed for branch ID: {$branchId}\nRecords processed: " . count($validEmployees));
 
-                    $zip = new ZipArchive;
-                    if ($zip->open($zipPath, ZipArchive::CREATE) === true) {
-                        $zip->addFile(storage_path("app/{$fileName}"), $fileName);
-                        $zip->close();
-                    }
+        // Step 4: Generate Excel if unmatched employees exist
+        $excelFilePath = null;
+        if (!empty($comparisonResults)) {
+            try {
+                $fileName = 'unmatched_employees_' . now()->format('Ymd_His') . '.xlsx';
+                Excel::store(new UnmatchedEmployeesExport($comparisonResults), $fileName, 'local');
+                $excelFilePath = storage_path("app/{$fileName}");
+            } catch (\Throwable $e) {
+                Log::error("Excel export failed: " . $e->getMessage());
+            }
+        }
 
-                    // Step 8: Send email with ZIP attachment
-                    if (!empty($this->email)) {
-                        Mail::raw('Please find attached the unmatched employee report.', function ($message) use ($zipPath) {
-                            $message->to($this->email)
-                                    ->subject('Unmatched Employee Report')
-                                    ->attach($zipPath);
-                        });
-                    }
+        // Step 5: Create ZIP with report and optional Excel
+        $zipDir = storage_path("app/attendance_zips/");
+        if (!is_dir($zipDir)) {
+            mkdir($zipDir, 0777, true);
+        }
+
+        $zipPath = $zipDir . "attendance_result_{$timestamp}.zip";
+
+        $zip = new ZipArchive();
+        if ($zip->open($zipPath, ZipArchive::CREATE) === TRUE) {
+            $zip->addFile($reportFile, basename($reportFile));
+            if ($excelFilePath && file_exists($excelFilePath)) {
+                $zip->addFile($excelFilePath, basename($excelFilePath));
+            }
+            $zip->close();
+        } else {
+            Log::error("Failed to create ZIP archive at {$zipPath}");
+        }
+
+        // Step 6: Send email with or without attachment
+        if (!empty($email)) {
+            try {
+                if (!empty($comparisonResults)) {
+                    Mail::raw('Please find attached the unmatched employee report.', function ($message) use ($zipPath, $email) {
+                        $message->to($email)
+                                ->subject('Unmatched Employee Report')
+                                ->attach($zipPath);
+                    });
                 } else {
-                    // Step 9: Send success email (no mismatches)
-                    if (!empty($this->email)) {
-                        Mail::raw('Attendance upload completed successfully.', function ($message) {
-                            $message->to($this->email)
-                                    ->subject('Attendance Upload Success');
-                        });
-                    }
+                    Mail::raw('Attendance upload completed successfully.', function ($message) use ($email) {
+                        $message->to($email)
+                                ->subject('Attendance Upload Success');
+                    });
                 }
-            } else {
-                Log::error("PDF generation failed for branch_id: {$this->branchId}");
-                throw new \Exception("PDF generation failed.");
+            } catch (\Throwable $e) {
+                Log::error("Mail sending failed: " . $e->getMessage());
             }
+        }
+
+        // Step 7: Cleanup temporary and generated files
+        try {
+            if (file_exists($path)) unlink($path);
+            if (file_exists($reportFile)) unlink($reportFile);
+            if ($excelFilePath && file_exists($excelFilePath)) unlink($excelFilePath);
         } catch (\Throwable $e) {
-            Log::error("ProcessUploadFinalSteps Job Failed: " . $e->getMessage(), [
-                'branch_id' => $this->branchId,
-                'email' => $this->email,
-                'exception' => $e,
-            ]);
-
-            // Optional: Notify via email
-            if (!empty($this->email)) {
-                Mail::raw('Attendance upload failed: ' . $e->getMessage(), function ($message) {
-                    $message->to($this->email)
-                            ->subject('Attendance Upload Failed');
-                });
-            }
-
-            // Re-throw to allow retry if desired
-            throw $e;
+            Log::error("Cleanup failed: " . $e->getMessage());
         }
     }
 }

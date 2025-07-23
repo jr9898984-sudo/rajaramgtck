@@ -1,10 +1,8 @@
 <?php
+use Maatwebsite\Excel\Concerns\FromGenerator;
+use Maatwebsite\Excel\Concerns\WithHeadings;
 
-namespace App\Exports;
-
-use Maatwebsite\Excel\Concerns\FromArray;
-
-class UnmatchedEmployeesExport implements FromArray
+class UnmatchedEmployeesExport implements FromGenerator, WithHeadings
 {
     protected $data;
 
@@ -13,8 +11,20 @@ class UnmatchedEmployeesExport implements FromArray
         $this->data = $data;
     }
 
-    public function array(): array
+    public function headings(): array
     {
-        return $this->data;
+        return ['S.No', 'EMPLOYEE_ID', 'Status'];
+    }
+
+    public function generator(): \Generator
+    {
+        $i = 1;
+        foreach ($this->data as $row) {
+            yield [
+                $i++,
+                $row['EMPLOYEE_ID'] ?? 'N/A',
+                $row['status'] ?? 'Unknown',
+            ];
+        }
     }
 }

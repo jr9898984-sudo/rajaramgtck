@@ -21,7 +21,7 @@ class AttendanceMismatchReportMail extends Mailable
 
     public function build()
     {
-        return $this->subject('Employee Mismatch Report')
+        return $this->subject('Attendance Upload Report')
                     ->view('emails.attendance_mismatch') // Create this Blade view
                     ->attach($this->zipPath, [
                         'as' => 'employee_mismatch_bundle.zip',

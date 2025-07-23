@@ -21,17 +21,88 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 
+
+
+use Illuminate\Support\Facades\Mail;
+use ZipArchive;
+use App\Exports\UnmatchedEmployeesExport;
+
+use Carbon\CarbonPeriod;
+use Illuminate\Http\JsonResponse;
+
+use App\Models\UnpaidAccumulation;
+
+use App\Models\StateWiseAllForms;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\File;
+use App\Jobs\ProcessPayRegisterUploadJob;
+use App\Jobs\ProcessPayRegisterUploadFinalSteps;
+
+use App\Models\MonthlyAttendanceRecord;
+
+
+
 class PayRegReportController extends Controller
 {
-        
 
-        public function processUpload(Request $request)
+
+
+
+    public function payreguploadjob(Request $request)
         {
-            $userId = optional($request->user())->id;
-            $email = optional($request->user())->email;
 
-            // Step 1: Validate the incoming file upload request
-            $this->validateUploadRequest($request);
+            // 1. Validate the input
+            $request->validate([
+                'file' => 'required|file|mimes:xlsx,xls,csv',
+                'companySelect' => 'required|string',
+                'entitySelect' => 'required|string',
+                'branchSelect' => 'required|string',
+                'date_range' => 'required',
+            ]);
+
+            // 2. Store file
+            $filePath = $request->file('file')->store('payreg_uploads');
+
+            // 3. Extract form data
+            $formData = [
+                'companySelect' => $request->input('companySelect'),
+                'entitySelect'  => $request->input('entitySelect'),
+                'branchSelect'  => $request->input('branchSelect'),
+                'date_range' => $request->input('date_range'),
+            ];
+
+            // 4. Authenticated user ID
+            $userId = $request->user()->id;
+            // $this->processUploadFromJob($filePath, $formData, $userId);
+            // 5. Dispatch the job with these values
+            ProcessPayRegisterUploadJob::dispatch($filePath, $formData, $userId);
+
+            // 6. Return back with message
+            return back()->with('success', 'Upload is being processed. You’ll be notified upon completion.');
+    }
+
+
+        public function processUploadFromJob($filePath, $formData, $userId)
+        {
+            $fullPath = public_path('storage/' . $filePath);
+
+            if (!file_exists($fullPath)) {
+                throw new \Exception("File not found at path: $fullPath");
+            }
+
+            // Read all sheets data from Excel file
+            $allSheetsData = Excel::toArray([], $fullPath);
+
+            // Flatten all sheets rows into a single array of rows
+            $data = collect($allSheetsData)->flatten(1)->toArray();
+
+            $request = ([
+                'file' => $data,
+                'companySelect' => $formData['companySelect'],
+                'entitySelect' => $formData['entitySelect'],
+                'branchSelect' => $formData['branchSelect'],
+                'date_range' => $formData['date_range'],
+            ]);
 
             // Step 2: Process the uploaded file and format the data
             $formattedData = $this->handleFileProcessing($request);
@@ -39,13 +110,12 @@ class PayRegReportController extends Controller
             if (!empty($formattedData['error'])) {
                 return back()->with('error', $formattedData['error']);
             }
-
             if (empty($formattedData['data'])) {
                 return back()->with('error', 'Uploaded file is empty or invalid.');
             }
 
             // Step 3: Retrieve employees associated with the branch
-            $employees = $this->getEmployeesByBranch($request); // This returns a Collection
+            $employees = $this->getEmployeesByBranch($request); // This returns a Collection of employees
 
             // Step 4: Compare the formatted data with existing employees
             $result = $this->compareEmployees($formattedData['data'], $employees);
@@ -56,64 +126,16 @@ class PayRegReportController extends Controller
 
             $comparisonResults = $result['data'];
 
-            // Filter matched employees with 'EmployeeFound' status
-            $matchedResults = collect($comparisonResults)->filter(fn($res) => $res['status'] === 'EmployeeFound');
+            // Separate matched employees based on status
+            $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] === 'EmployeeFound');
 
-            // Step 5: Dispatch the job to handle heavy processing
-            ProcessPayRegisterUploadJob::dispatch([
-                'formattedData'      => $formattedData,
-                'comparisonResults'  => $comparisonResults,
-                'matchedResults'     => $matchedResults->values()->all(),
-                'branchId'           => $request->branchSelect,
-                'email'              => $email,
-            ]);
-
-            return back()->with('success', 'Upload is being processed. You’ll be notified upon completion.');
-        }
-
-
-
-      
-
-    public function processUploadold(Request $request)
-       {
-          
-        // Step 1: Validate the incoming file upload request
-        $this->validateUploadRequest($request);
-    
-        // Step 2: Process the uploaded file and format the data
-        $formattedData = $this->handleFileProcessing($request);
-            if (!empty($formattedData['error'])) {
-                return back()->with('error', $formattedData['error']);
-            }
-            if (empty($formattedData['data'])) {
-                return back()->with('error', 'Uploaded file is  empty or invalid.');
+            // Step 5: Check if the payReg can be uploaded based on the comparison
+            $payCheck = $this->isPayregUploadAllowed($formattedData, $employees, $matchedResults);
+            if (!empty($payCheck['error'])) {
+                return back()->with('error', $payCheck['error']);
             }
 
-
-        // Step 3: Retrieve employees associated with the branch
-        $employees = $this->getEmployeesByBranch($request); // This returns a Collection of employees
-        // Step 4: Compare the formatted data with existing employees
-        $result = $this->compareEmployees($formattedData['data'], $employees);
-
-        if ($result['error']) {
-            return redirect()->back()->with('error', $result['message']);
-        }
-        
-        $comparisonResults = $result['data'];
-    
-        // Separate matched employees based on status
-        $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] === 'EmployeeFound');
-    
-
-        // Step 5: Check if the payReg can be uploaded based on the comparison
-        $payCheck = $this->isPayregUploadAllowed($formattedData, $employees, $matchedResults);
-        if (!empty($payCheck['error'])) {
-            return back()->with('error', $payCheck['error']);
-        }
-
-
-        // This will throw error if any formula is found
+            // This will throw error if any formula is found
             $this->abortIfFormulaFound($payCheck['data']);
 
             // Safe to continue only if no formula
@@ -121,109 +143,227 @@ class PayRegReportController extends Controller
                 return in_array($emp['checkedstatus'], [1, 2]);
             });
 
-        
-        if ($validEmployees->isNotEmpty()) {
-            $branchEntityId = $employees->first()->company_branch_id ?? null;
-            $startingDate   = $formattedData['start_date'] ?? null;
-            $endingDate     = $formattedData['end_date'] ?? null;
-            $timestamp      = now();
-        
-            $insertSubPayRegRecords = [];
-        
-            foreach ($validEmployees as $emp) {
-                $employeeId = $emp['emp_company_job_id'] ?? null;
-                $checkedStatus = $emp['checkedstatus'];
-        
-                // Remove unnecessary fields
-                unset($emp['checkedstatus'], $emp['status'], $emp['emp_company_job_id']);
-        
-                // Filter fields that match SubPayReg fillable columns
-                $subPayRegColumns = (new SubPayReg())->getFillable();
-                $subPayRegData = Arr::only($emp, $subPayRegColumns);
-        
-                // Common fields for PayRegister
-                $payRegData = [
-                    'employee_id'        => $employeeId,
-                    'monthly_start_date' => $startingDate,
-                    'monthly_end_date'   => $endingDate,
-                    'branch_entity_id'   => $branchEntityId,
-                    'updated_at'         => $timestamp,
-                    'created_at'         => $timestamp,
-                ];
-        
-                if ($checkedStatus == 2) {
-                    // Insert new PayRegister
-                    $payRegister = PayRegister::create($payRegData);
-                } elseif ($checkedStatus == 1) {
-                    // Update or Insert PayRegister
-                    $payRegister = PayRegister::updateOrCreate(
-                        ['employee_id' => $employeeId, 'monthly_start_date' => $startingDate],
-                        $payRegData
-                    );
+            if ($validEmployees->isNotEmpty()) {
+                $branchEntityId = $employees->first()->company_branch_id ?? null;
+                $startingDate   = $formattedData['start_date'] ?? null;
+                $endingDate     = $formattedData['end_date'] ?? null;
+                $timestamp      = now();
+
+                $insertSubPayRegRecords = [];
+
+                foreach ($validEmployees as $emp) {
+                    $employeeId = $emp['emp_company_job_id'] ?? null;
+                    $checkedStatus = $emp['checkedstatus'];
+
+                    // Remove unnecessary fields
+                    unset($emp['checkedstatus'], $emp['status'], $emp['emp_company_job_id']);
+
+                    // Filter fields that match SubPayReg fillable columns
+                    $subPayRegColumns = (new SubPayReg())->getFillable();
+                    $subPayRegData = Arr::only($emp, $subPayRegColumns);
+
+                    // Common fields for PayRegister
+                    $payRegData = [
+                        'employee_id'        => $employeeId,
+                        'monthly_start_date' => $startingDate,
+                        'monthly_end_date'   => $endingDate,
+                        'branch_entity_id'   => $branchEntityId,
+                        'updated_at'         => $timestamp,
+                        'created_at'         => $timestamp,
+                    ];
+
+                    if ($checkedStatus == 2) {
+                        // Insert new PayRegister
+                        $payRegister = PayRegister::create($payRegData);
+                    } elseif ($checkedStatus == 1) {
+                        // Update or Insert PayRegister
+                        $payRegister = PayRegister::updateOrCreate(
+                            ['employee_id' => $employeeId, 'monthly_start_date' => $startingDate],
+                            $payRegData
+                        );
+                    }
+
+                    if (!$payRegister) {
+                        return back()->with('error', "PayRegister insert/update failed for employee ID: $employeeId");
+                    }
+
+                    // Prepare SubPayReg data
+                    $subPayRegData['employee_id']      = $employeeId;
+                    $subPayRegData['pay_reg_id']       = $payRegister->pay_reg_id;
+                    $subPayRegData['branch_entity_id'] = $branchEntityId;
+                    $subPayRegData['created_at']       = $timestamp;
+                    $subPayRegData['updated_at']       = $timestamp;
+
+                    if ($checkedStatus == 2) {
+                        // Collect for bulk insert
+                        $insertSubPayRegRecords[] = $subPayRegData;
+                    } elseif ($checkedStatus == 1) {
+                        // Update or Insert SubPayReg
+                        SubPayReg::updateOrInsert(
+                            ['employee_id' => $employeeId, 'pay_reg_id' => $payRegister->pay_reg_id],
+                            $subPayRegData
+                        );
+                    }
                 }
-        
-                if (!$payRegister) {
-                    return back()->with('error', "PayRegister insert/update failed for employee ID: $employeeId");
+
+                // Bulk insert all new SubPayReg entries
+                if (!empty($insertSubPayRegRecords)) {
+                    SubPayReg::insert($insertSubPayRegRecords);
                 }
-        
-                // Prepare SubPayReg data
-                $subPayRegData['employee_id']      = $employeeId;
-                $subPayRegData['pay_reg_id']       = $payRegister->pay_reg_id;
-                $subPayRegData['branch_entity_id'] = $branchEntityId;
-                $subPayRegData['created_at']       = $timestamp;
-                $subPayRegData['updated_at']       = $timestamp;
-        
-                if ($checkedStatus == 2) {
-                    // Collect for bulk insert
-                    $insertSubPayRegRecords[] = $subPayRegData;
-                } elseif ($checkedStatus == 1) {
-                    // Update or Insert SubPayReg
-                    SubPayReg::updateOrInsert(
-                        ['employee_id' => $employeeId, 'pay_reg_id' => $payRegister->pay_reg_id],
-                        $subPayRegData
-                    );
-                }
+            } else {
+                return back()->with('error', 'Uploaded file is empty or invalid.');
             }
-        
-            // Bulk insert all new SubPayReg entries
-            if (!empty($insertSubPayRegRecords)) {
-                SubPayReg::insert($insertSubPayRegRecords);
-            }
-        } else {
-            return back()->with('error', 'Uploaded file is empty or invalid.');
         }
+
+
+    // public function processUpload(Request $request)
+    //    {
+          
+    //     // Step 1: Validate the incoming file upload request
+    //     $this->validateUploadRequest($request);
+    
+    //     // Step 2: Process the uploaded file and format the data
+    //     $formattedData = $this->handleFileProcessing($request);
+    //         if (!empty($formattedData['error'])) {
+    //             return back()->with('error', $formattedData['error']);
+    //         }
+    //         if (empty($formattedData['data'])) {
+    //             return back()->with('error', 'Uploaded file is  empty or invalid.');
+    //         }
+
+
+    //     // Step 3: Retrieve employees associated with the branch
+    //     $employees = $this->getEmployeesByBranch($request); // This returns a Collection of employees
+    //     // Step 4: Compare the formatted data with existing employees
+    //     $result = $this->compareEmployees($formattedData['data'], $employees);
+
+    //     if ($result['error']) {
+    //         return redirect()->back()->with('error', $result['message']);
+    //     }
         
-        // Step 6 & 7: Export employees with checkedstatus == 1 (already have payReg) and handle unmatched records
-       //  $employeesWithAttendance = collect($payCheck['data'])->where('checkedstatus', 1);
-        $filteredResults = array_filter($comparisonResults, fn($r) => in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound', 'MissingEmployee']));
-        // $employeesWithAttendance->isNotEmpty() || 
-        if (!empty($filteredResults)) {
-            // Prepare export data
-            $exportData = [['S.No', 'EMPLOYEE_ID', 'Status']]; // Header row
+    //     $comparisonResults = $result['data'];
     
-            // Add already uploaded employees
-            // foreach ($employeesWithAttendance as $index => $emp) {
-            //     $exportData[] = [$index + 1, $emp['EMPLOYEE_ID'] ?? 'N/A', 'Already has PayReg'];
-            // }
+    //     // Separate matched employees based on status
+    //     $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] === 'EmployeeFound');
+
+    //     // Step 5: Check if the payReg can be uploaded based on the comparison
+    //     $payCheck = $this->isPayregUploadAllowed($formattedData, $employees, $matchedResults);
+    //     if (!empty($payCheck['error'])) {
+    //         return back()->with('error', $payCheck['error']);
+    //     }
+
+
+    //     // This will throw error if any formula is found
+    //         $this->abortIfFormulaFound($payCheck['data']);
+
+    //         // Safe to continue only if no formula
+    //         $validEmployees = collect($payCheck['data'])->filter(function ($emp) {
+    //             return in_array($emp['checkedstatus'], [1, 2]);
+    //         });
+
+        
+    //     if ($validEmployees->isNotEmpty()) {
+    //         $branchEntityId = $employees->first()->company_branch_id ?? null;
+    //         $startingDate   = $formattedData['start_date'] ?? null;
+    //         $endingDate     = $formattedData['end_date'] ?? null;
+    //         $timestamp      = now();
+        
+    //         $insertSubPayRegRecords = [];
+        
+    //         foreach ($validEmployees as $emp) {
+    //             $employeeId = $emp['emp_company_job_id'] ?? null;
+    //             $checkedStatus = $emp['checkedstatus'];
+        
+    //             // Remove unnecessary fields
+    //             unset($emp['checkedstatus'], $emp['status'], $emp['emp_company_job_id']);
+        
+    //             // Filter fields that match SubPayReg fillable columns
+    //             $subPayRegColumns = (new SubPayReg())->getFillable();
+    //             $subPayRegData = Arr::only($emp, $subPayRegColumns);
+        
+    //             // Common fields for PayRegister
+    //             $payRegData = [
+    //                 'employee_id'        => $employeeId,
+    //                 'monthly_start_date' => $startingDate,
+    //                 'monthly_end_date'   => $endingDate,
+    //                 'branch_entity_id'   => $branchEntityId,
+    //                 'updated_at'         => $timestamp,
+    //                 'created_at'         => $timestamp,
+    //             ];
+        
+    //             if ($checkedStatus == 2) {
+    //                 // Insert new PayRegister
+    //                 $payRegister = PayRegister::create($payRegData);
+    //             } elseif ($checkedStatus == 1) {
+    //                 // Update or Insert PayRegister
+    //                 $payRegister = PayRegister::updateOrCreate(
+    //                     ['employee_id' => $employeeId, 'monthly_start_date' => $startingDate],
+    //                     $payRegData
+    //                 );
+    //             }
+        
+    //             if (!$payRegister) {
+    //                 return back()->with('error', "PayRegister insert/update failed for employee ID: $employeeId");
+    //             }
+        
+    //             // Prepare SubPayReg data
+    //             $subPayRegData['employee_id']      = $employeeId;
+    //             $subPayRegData['pay_reg_id']       = $payRegister->pay_reg_id;
+    //             $subPayRegData['branch_entity_id'] = $branchEntityId;
+    //             $subPayRegData['created_at']       = $timestamp;
+    //             $subPayRegData['updated_at']       = $timestamp;
+        
+    //             if ($checkedStatus == 2) {
+    //                 // Collect for bulk insert
+    //                 $insertSubPayRegRecords[] = $subPayRegData;
+    //             } elseif ($checkedStatus == 1) {
+    //                 // Update or Insert SubPayReg
+    //                 SubPayReg::updateOrInsert(
+    //                     ['employee_id' => $employeeId, 'pay_reg_id' => $payRegister->pay_reg_id],
+    //                     $subPayRegData
+    //                 );
+    //             }
+    //         }
+        
+    //         // Bulk insert all new SubPayReg entries
+    //         if (!empty($insertSubPayRegRecords)) {
+    //             SubPayReg::insert($insertSubPayRegRecords);
+    //         }
+    //     } else {
+    //         return back()->with('error', 'Uploaded file is empty or invalid.');
+    //     }
+        
+    //     // Step 6 & 7: Export employees with checkedstatus == 1 (already have payReg) and handle unmatched records
+    //    //  $employeesWithAttendance = collect($payCheck['data'])->where('checkedstatus', 1);
+    //     $filteredResults = array_filter($comparisonResults, fn($r) => in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound', 'MissingEmployee']));
+    //     // $employeesWithAttendance->isNotEmpty() || 
+    //     if (!empty($filteredResults)) {
+    //         // Prepare export data
+    //         $exportData = [['S.No', 'EMPLOYEE_ID', 'Status']]; // Header row
     
-            // // Add unmatched records
-             foreach ($filteredResults as $index => $r) {
-                 $exportData[] = [count($exportData), $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']];
-             }
+    //         // Add already uploaded employees
+    //         // foreach ($employeesWithAttendance as $index => $emp) {
+    //         //     $exportData[] = [$index + 1, $emp['EMPLOYEE_ID'] ?? 'N/A', 'Already has PayReg'];
+    //         // }
     
-            // Store export data in session
-            session()->put('exportData', $exportData);
+    //         // // Add unmatched records
+    //          foreach ($filteredResults as $index => $r) {
+    //              $exportData[] = [count($exportData), $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']];
+    //          }
     
-            // Return response with success and warnings
-            return back()->with([
-                'success' => 'Data successfully inserted for matched employees only.',
-                'danger'  => 'Some employees already have PayReg, and others are unmatched or duplicate. Please review the export data.'
-            ]);
-        }
+    //         // Store export data in session
+    //         session()->put('exportData', $exportData);
     
-        // Step 8: If all records are successfully matched, confirm the upload
-        return back()->with('success', 'Pay Reg data successfully uploaded for all matched employees.');
-    }
+    //         // Return response with success and warnings
+    //         return back()->with([
+    //             'success' => 'Data successfully inserted for matched employees only.',
+    //             'danger'  => 'Some employees already have PayReg, and others are unmatched or duplicate. Please review the export data.'
+    //         ]);
+    //     }
+    
+    //     // Step 8: If all records are successfully matched, confirm the upload
+    //     return back()->with('success', 'Pay Reg data successfully uploaded for all matched employees.');
+    // }
     
     
     
@@ -250,64 +390,65 @@ class PayRegReportController extends Controller
          * Handles file processing, validation, and comparison.
          */
          
-         private function handleFileProcessing(Request $request)
-         {
-             $file = $request->file('file');
-         
-             // Read the uploaded Excel file
-             $uploadsheet = Excel::toArray([], $file)[0] ?? [];
-         
-             if (empty($uploadsheet)) {
-                 return back()->with('error', 'Uploaded file is empty');
-             }
-         
-             // Parse selected date range
-             [$selectedstartDate, $selectedendDate] = explode(' - ', str_replace(' to ', ' - ', $request->date_range));
-             $selectedstartDate = Carbon::parse($selectedstartDate)->format('Y-m-d');
-             $selectedendDate = Carbon::parse($selectedendDate)->format('Y-m-d');
-             
-         
-             // Fetch required headers from ContentRegister
-             $contentRegister = ContentRegister::where('page_name', 'pay-register')
-                 ->where('is_active', '1')
-                 ->value('header_details');
-         
-             if (!$contentRegister) {
-                 return ['error' => 'No active payReg register found'];
-             }
-         
-             // Decode headers and filter required ones
-             $requiredHeaders = array_keys(
-                 collect(json_decode($contentRegister, true))
-                     ->filter(fn($v) => $v === 'required')
-                     ->all()
-             );
-         
-             if (empty($requiredHeaders)) {
-                 return ['error' => 'No required headers found in the register'];
-             }
-         
-             // Extract headers from the uploaded file
-             $uploadedHeaders = array_map('trim', $uploadsheet[0] ?? []);
-             $missingHeaders = array_diff($requiredHeaders, $uploadedHeaders);
-             if ($missingHeaders) {
-                 return ['error' => 'Missing required headers: ' . implode(', ', $missingHeaders)];
-             }
-         
-             // Process the data (excluding header row)
-             $processedData = array_map(
-                 fn($row) => array_combine($uploadedHeaders, $row),
-                 array_slice($uploadsheet, 1)
-             );
-         
-             return [
-                 'start_date' => $selectedstartDate,
-                 'end_date'   => $selectedendDate,
-                 'data'       => $processedData
-             ];
-         }
-         
-        private function getEmployeesByBranch($request)
+      private function handleFileProcessing($request)
+            {
+                $uploadsheet = $request['file'] ?? [];
+
+                if (empty($uploadsheet)) {
+                    return ['error' => 'Uploaded file is empty'];
+                }
+
+                // Parse selected date range
+                [$selectedstartDate, $selectedendDate] = explode(' - ', str_replace(' to ', ' - ', $request['date_range']));
+                $selectedstartDate = Carbon::parse($selectedstartDate)->format('Y-m-d');
+                $selectedendDate = Carbon::parse($selectedendDate)->format('Y-m-d');
+
+                // Fetch required headers from ContentRegister
+                $contentRegister = ContentRegister::where('page_name', 'pay-register')
+                    ->where('is_active', '1')
+                    ->value('header_details');
+
+                if (!$contentRegister) {
+                    return ['error' => 'No active payReg register found'];
+                }
+
+                // Decode headers and filter required ones
+                $requiredHeaders = array_keys(
+                    collect(json_decode($contentRegister, true))
+                        ->filter(fn($v) => $v === 'required')
+                        ->all()
+                );
+
+                if (empty($requiredHeaders)) {
+                    return ['error' => 'No required headers found in the register'];
+                }
+
+                // Extract headers from the uploaded file
+                if (!empty($uploadsheet) && is_array($uploadsheet[0])) {
+                    $uploadedHeaders = array_map('trim', $uploadsheet[0]);
+                } else {
+                    return ['error' => 'Invalid or missing header row in uploaded file'];
+                }
+
+                $missingHeaders = array_diff($requiredHeaders, $uploadedHeaders);
+                if ($missingHeaders) {
+                    return ['error' => 'Missing required headers: ' . implode(', ', $missingHeaders)];
+                }
+
+                // Process data rows (skip header)
+                $processedData = array_map(
+                    fn($row) => array_combine($uploadedHeaders, $row),
+                    array_slice($uploadsheet, 1)
+                );
+
+                return [
+                    'start_date' => $selectedstartDate,
+                    'end_date' => $selectedendDate,
+                    'data' => $processedData
+                ];
+            }
+
+      private function getEmployeesByBranch($request)
         {
             $employees = DB::table('emp_company_table as ec')
                 ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
@@ -319,9 +460,9 @@ class PayRegReportController extends Controller
                 ->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')
                 ->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')
                 ->where([
-                    ['ec.company_id', $request->input('companySelect')],
-                    ['ec.company_entity_id', $request->input('entitySelect')],
-                    ['ec.company_branch_id', $request->input('branchSelect')],
+                    ['ec.company_id', '=', $request['companySelect']],
+                    ['ec.company_entity_id', '=', $request['entitySelect']],
+                    ['ec.company_branch_id', '=', $request['branchSelect']],
                 ])
                 ->select(
                     'ec.emp_comapny_job_id',
@@ -334,7 +475,7 @@ class PayRegReportController extends Controller
                 )
                 ->get()
                 ->keyBy('employee_id');
-        
+
             return $employees;
         }
 
@@ -432,57 +573,63 @@ class PayRegReportController extends Controller
             return ['error' => false, 'data' => $comparisonResults];
         }
     
-    private function isPayregUploadAllowed(array $formattedData, $employees, $matchedResults)
-    {
-        if (empty($formattedData['start_date']) || empty($formattedData['end_date'])) {
-            return ['status' => false, 'message' => 'Missing required data.'];
-        }
-    
-        // Extract employee IDs from matched results
-        $employeeIds = collect($matchedResults)->pluck('emp_company_job_id');
-    
+      private function isPayregUploadAllowed(array $formattedData, $employees, $matchedResults)
+            {
+                if (empty($formattedData['start_date']) || empty($formattedData['end_date'])) {
+                    return ['status' => false, 'message' => 'Missing required data.'];
+                }
 
+                $employeeIds = collect($matchedResults)->pluck('emp_company_job_id')->toArray();
 
+                // Fetch employee IDs with attendance
+                $attendedEmployeeIds = DB::table('monthly_attendance_records')
+                    ->whereBetween('monthly_start_date', [$formattedData['start_date'], $formattedData['end_date']])
+                    ->whereIn('employee_id', $employeeIds)
+                    ->pluck('employee_id')
+                    ->toArray();
 
-        // Check if attendance records exist for the given dates
-            $AttCheckingEmployeesPresent = DB::table('monthly_attendance_records')
-                ->whereIn('monthly_start_date', [$formattedData['start_date'], $formattedData['end_date']])
-                ->exists();
-        if ($AttCheckingEmployeesPresent) {
-            // Find conflicting employees in PayRegister
-            $conflictingEmployees = PayRegister::whereIn('employee_id', $employeeIds)
-                ->where(function ($query) use ($formattedData) {
-                    $query->whereBetween('monthly_start_date', [$formattedData['start_date'], $formattedData['end_date']])
-                          ->orWhereBetween('monthly_end_date', [$formattedData['start_date'], $formattedData['end_date']])
-                          ->orWhere(function ($query) use ($formattedData) {
-                              $query->where('monthly_start_date', '<=', $formattedData['start_date'])
+                if (empty($attendedEmployeeIds)) {
+                    return [
+                        'error' => "No attendance records found for any of the selected employees between {$formattedData['start_date']} and {$formattedData['end_date']}."
+                    ];
+                }
+                // Fetch conflicting employees in PayRegister
+                $conflictingEmployees = PayRegister::whereIn('employee_id', $attendedEmployeeIds)
+                    ->where(function ($query) use ($formattedData) {
+                        $query->whereBetween('monthly_start_date', [$formattedData['start_date'], $formattedData['end_date']])
+                            ->orWhereBetween('monthly_end_date', [$formattedData['start_date'], $formattedData['end_date']])
+                            ->orWhere(function ($query) use ($formattedData) {
+                                $query->where('monthly_start_date', '<=', $formattedData['start_date'])
                                     ->where('monthly_end_date', '>=', $formattedData['end_date']);
-                          })
-                          ->orWhere(function ($query) use ($formattedData) {
-                              $query->where('monthly_start_date', '>=', $formattedData['start_date'])
+                            })
+                            ->orWhere(function ($query) use ($formattedData) {
+                                $query->where('monthly_start_date', '>=', $formattedData['start_date'])
                                     ->where('monthly_end_date', '<=', $formattedData['end_date']);
-                          });
-                })
-                ->pluck('employee_id');
-    
-            // Update matched results with check status
-            $updatedMatchedResults = collect($matchedResults)->map(function ($item) use ($conflictingEmployees) {
-                return array_merge($item, [
-                    'checkedstatus' => in_array($item['emp_company_job_id'], $conflictingEmployees->toArray()) ? 1 : 2
-                ]);
-            });
-    
-            return [
-                'message' => "PayReg check completed.",
-                'data' => $updatedMatchedResults->toArray() // Return full matchedResults with status field
-            ];
-        } else {
-            return [
-                'error' => "Attendance data is not uploaded for the selected dates ({$formattedData['start_date']} to {$formattedData['end_date']})."
-            ];
-        }
-    }
+                            });
+                    })
+                    ->pluck('employee_id')
+                    ->toArray();
 
+                // Mark each matched result with proper status
+                $updatedMatchedResults = collect($matchedResults)->map(function ($item) use ($attendedEmployeeIds, $conflictingEmployees) {
+                    $empId = $item['emp_company_job_id'];
+
+                    if (!in_array($empId, $attendedEmployeeIds)) {
+                        $status = 3; // No attendance
+                    } elseif (in_array($empId, $conflictingEmployees)) {
+                        $status = 1; // Conflict
+                    } else {
+                        $status = 2; // No conflict
+                    }
+
+                    return array_merge($item, ['checkedstatus' => $status]);
+                });
+
+                return [
+                    'message' => "PayReg check completed.",
+                    'data' => $updatedMatchedResults->toArray()
+                ];
+            }
 
             private function abortIfFormulaFound(array $data)
         {
