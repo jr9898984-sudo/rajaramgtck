@@ -82,7 +82,7 @@ class PayRegReportController extends Controller
     }
 
 
-        public function processUploadFromJob($filePath, $formData, $userId)
+        public function processUpload($filePath, $formData, $userId)
         {
             $fullPath = public_path('storage/' . $filePath);
 
@@ -96,14 +96,13 @@ class PayRegReportController extends Controller
             // Flatten all sheets rows into a single array of rows
             $data = collect($allSheetsData)->flatten(1)->toArray();
 
-            $request = ([
-                'file' => $data,
-                'companySelect' => $formData['companySelect'],
-                'entitySelect' => $formData['entitySelect'],
-                'branchSelect' => $formData['branchSelect'],
-                'date_range' => $formData['date_range'],
+            $request = Request::create('', 'POST', [
+                        'file'          => $data,
+                        'companySelect' => $formData['companySelect'],
+                        'entitySelect'  => $formData['entitySelect'],
+                        'branchSelect'  => $formData['branchSelect'],
+                        'date_range'    => $formData['date_range'],
             ]);
-
             // Step 2: Process the uploaded file and format the data
             $formattedData = $this->handleFileProcessing($request);
 
@@ -390,7 +389,7 @@ class PayRegReportController extends Controller
          * Handles file processing, validation, and comparison.
          */
          
-      private function handleFileProcessing($request)
+      private function handleFileProcessing( Request $request)
             {
                 $uploadsheet = $request['file'] ?? [];
 

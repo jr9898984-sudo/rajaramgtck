@@ -10,11 +10,11 @@
             </div>
             <div class="modal-body">
                 <!-- File upload form -->
-                <form action="{{ route('attendance.processUpload') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+                <form action="{{ route('upload.file.job') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
                     @csrf
                     <div class="row">
-
-                        <!-- Group Names Dropdown -->
+                    <input type="hidden" name="controller" value="AttendanceController">
+                        <input type="hidden" name="method" value="processUpload">                        <!-- Group Names Dropdown -->
                         <div class="form-floating col-md-4 mb-3">
                         <!-- Company Dropdown -->
                         <x-company_hierarchy_dropdown

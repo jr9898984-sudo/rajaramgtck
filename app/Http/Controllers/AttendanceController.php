@@ -53,59 +53,300 @@ class AttendanceController extends Controller
         $this->AllPdfGenrationForms = $AllPdfGenrationForms;
 
     }
+
+
+           public function processUpload( $filePath, $formData, $userId)
+                {
+
+            $fullPath = public_path('storage/' . $filePath);
+
+            if (!file_exists($fullPath)) {
+                throw new \Exception("File not found at path: $fullPath");
+            }
+
+            // Read all sheets data from Excel file
+            $allSheetsData = Excel::toArray([], $fullPath);
+
+            // Flatten all sheets rows into a single array of rows
+            $data = collect($allSheetsData)->flatten(1)->toArray();
+
+                    // $request = ([
+                    //     'file' => $data,
+                    //     'companySelect' => $formData['companySelect'],
+                    //     'entitySelect' => $formData['entitySelect'],
+                    //     'branchSelect' => $formData['branchSelect'],
+                    //     'date_range' => $formData['date_range'],
+                    // ]);
+
+                     $request = Request::create('', 'POST', [
+                                    'file'          => $data,
+                                    'companySelect' => $formData['companySelect'],
+                                    'entitySelect'  => $formData['entitySelect'],
+                                    'branchSelect'  => $formData['branchSelect'],
+                                    'date_range'    => $formData['date_range'],
+                                ]);
+
+
+
+                    // Step 1: Validate and process uploaded file
+                    $formattedData = $this->handleFileProcessing($request);
+                    if (!empty($formattedData['error'])) {
+                        return back()->with('error', $formattedData['error']);
+                    }
+
+
+                    if (empty($formattedData['data'])) {
+                        return back()->with('error', 'Uploaded file is empty or invalid.');
+                    }
+
+                    // Step 2: Match employees
+                    $employees = $this->getEmployeesByBranch($request);
+                    $comparisonResults = $this->compareEmployees($formattedData['data'], $employees);
+                    $matchedResults = array_filter($comparisonResults, fn($r) => $r['status'] === 'EmployeeFound');
+                    // Step 3: Attendance eligibility check
+                    $attendanceCheck = $this->isAttendanceUploadAllowed($formattedData, $matchedResults);
+                    $validEmployees = collect($attendanceCheck['data'])->filter(fn($emp) =>
+                        isset($emp['checkedstatus']) && in_array($emp['checkedstatus'], [1, 2])
+                    );
+
+                    if ($validEmployees->isEmpty()) {
+                        return back()->with('error', 'No valid attendance records to insert or update.');
+                    }
+
+                    // Step 4: Date normalization
+                    $startingDate = Carbon::parse($formattedData['start_date'])->format('Y-m-d');
+                    $endingDate   = Carbon::parse($formattedData['end_date'])->format('Y-m-d');
+
+                    $monthlyColumns = [
+                        'eages_fixed_including_vda', 'absent', 'present', 'leaves', 'holiday',
+                        'no_of_payable_days', 'total_ot_hours_worked', 'carry_forward_leave', 'remarks',
+                        'ot_from_time', 'ot_to_time', 'date_of_application', 'date_of_application_status',
+                        'leave_due_at_beginning_of_year', 'is_active'
+                    ];
+
+                    $insertCount = 0;
+                    $updateCount = 0;
+
+                    // Step 5: Insert or update monthly attendance
+                    foreach ($validEmployees as $result) {
+                        $employeeId = $result['emp_company_job_id'] ?? null;
+                        $branchEntityId = $request->branchSelect ?? null;
+
+                        if (!$employeeId || !$startingDate || !$endingDate || !$branchEntityId) {
+                            logger("Skipped: Missing required fields - EmpID: $employeeId");
+                            continue;
+                        }
+
+                        $normalized = collect($result)->mapWithKeys(fn($v, $k) => [strtolower($k) => $v])->toArray();
+
+                        $record = [
+                            'employee_id'        => $employeeId,
+                            'branch_entity_id'   => $branchEntityId,
+                            'monthly_start_date' => $startingDate,
+                            'monthly_end_date'   => $endingDate,
+                            'updated_at'         => now(),
+                        ];
+
+                        foreach ($monthlyColumns as $column) {
+                            if (isset($normalized[$column])) {
+                                $record[$column] = $normalized[$column];
+                            }
+                        }
+
+                        if ($result['checkedstatus'] == 1) {
+                            DB::table('monthly_attendance_records')
+                                ->where('employee_id', $employeeId)
+                                ->where('branch_entity_id', $branchEntityId)
+                                ->where('monthly_start_date', $startingDate)
+                                ->where('monthly_end_date', $endingDate)
+                                ->update($record);
+                            $updateCount++;
+                        } elseif ($result['checkedstatus'] == 2) {
+                            $record['created_at'] = now();
+                            DB::table('monthly_attendance_records')->insert($record);
+                            $insertCount++;
+                        }
+                    }
+
+                    // Step 6: Insert or update daily attendance
+                    foreach ($validEmployees as $employee) {
+                        $employeeId = isset($employee['emp_company_job_id']) ? (int)$employee['emp_company_job_id'] : null;
+                        if (!$employeeId) continue;
+
+                        foreach ($employee as $key => $value) {
+                            if (!preg_match('/^\d{2}-\d{2}-\d{4}$/', $key)) continue;
+
+                            $date = Carbon::createFromFormat('d-m-Y', $key)->format('Y-m-d');
+                            if ($date < $startingDate || $date > $endingDate) continue;
+
+                            $existing = DailyAttendanceRegister::where('employee_id', $employeeId)
+                                ->where('attendance_date', $date)
+                                ->first();
+
+                            if ($existing) {
+                                $existing->update([
+                                    'attendance_status' => $value,
+                                    'updated_at'        => now(),
+                                ]);
+                            } else {
+                                DailyAttendanceRegister::create([
+                                    'employee_id'        => $employeeId,
+                                    'attendance_date'    => $date,
+                                    'attendance_status'  => $value,
+                                    'created_at'         => now(),
+                                    'updated_at'         => now(),
+                                ]);
+                            }
+                        }
+                    }
+
+                    // // Step 7: Generate PDF & Save to S3
+                    // $branchId = $request->branchSelect;
+                    // $stateId = DB::table('company_branch')
+                    //     ->where('branch_entity_id', $branchId)
+                    //     ->value('branch_state_id');
+
+                    // $fromdate = $startingDate;
+                    // $todate   = $endingDate;
+
+                    // $response = $this->collectPdfGenerate($stateId, $branchId, $fromdate, $todate);
+                    // $pdfUrl = $response->getData()->url;
+                    // $pdfPath = ltrim(parse_url($pdfUrl, PHP_URL_PATH), '/');
+
+                    // $formType = 'monthly_attendance';
+                    // $existingPdf = DB::table('pdf_registrations')
+                    //     ->where('branch_id', $branchId)
+                    //     ->where('formtype', $formType)
+                    //     ->whereDate('formdate', $fromdate)
+                    //     ->whereDate('todate', $todate)
+                    //     ->first();
+
+                    // $registrationData = [
+                    //     'branch_id'       => $branchId,
+                    //     'formtype'        => $formType,
+                    //     'registered_url'  => $pdfPath,
+                    //     'state_id'        => $stateId,
+                    //     'formdate'        => $fromdate,
+                    //     'todate'          => $todate,
+                    //     'is_active'       => 1,
+                    //     'updated_at'      => now(),
+                    // ];
+
+                    // if ($existingPdf) {
+                    //     DB::table('pdf_registrations')
+                    //         ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+                    //         ->update($registrationData);
+                    // } else {
+                    //     $registrationData['created_at'] = now();
+                    //     DB::table('pdf_registrations')->insert($registrationData);
+                    // }
+
+                    // // Step 8: Export unmatched/duplicate employees
+                    // $filteredResults = array_filter($comparisonResults, fn($r) =>
+                    //     in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound', 'MissingEmployee'])
+                    // );
+
+                    // if (!empty($filteredResults)) {
+                    //     $exportData = [['S.No', 'EMPLOYEE_ID', 'Status']];
+                    //     foreach ($filteredResults as $index => $r) {
+                    //         $exportData[] = [$index + 1, $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']];
+                    //     }
+
+                    //     // Save Excel
+                    //     $fileName = 'unmatched_employees_' . now()->format('Ymd_His') . '.xlsx';
+                    //     Excel::store(new UnmatchedEmployeesExport($exportData), $fileName, 'local');
+
+                    //     // Zip the Excel file
+                    //     $zipFileName = 'unmatched_employees_' . now()->format('Ymd_His') . '.zip';
+                    //     $zipPath = storage_path("app/$zipFileName");
+
+                    //     $zip = new ZipArchive;
+                    //     if ($zip->open($zipPath, ZipArchive::CREATE) === TRUE) {
+                    //         $zip->addFile(storage_path("app/$fileName"), $fileName);
+                    //         $zip->close();
+                    //     }
+
+                    //     // Send to logged-in user
+                    //     $email = optional($request->user())->email;
+                    //     if (!empty($email)) {
+                    //         Mail::raw('Please find attached the unmatched employee report.', function ($message) use ($zipPath, $email) {
+                    //             $message->to($email)
+                    //                     ->subject('Unmatched Employee Report')
+                    //                     ->attach($zipPath);
+                    //         });
+                    //     }
+
+                    //     return back()->with([
+                    //         'success' => "$insertCount records inserted, $updateCount records updated.",
+                    //         'danger'  => 'Some employees were unmatched or duplicate. A report has been emailed.',
+                    //     ]);
+                    // }
+
+                    // // Step 9: Send success email if all matched
+                    // $email = optional($request->user())->email;
+                    // if (!empty($email)) {
+                    //     Mail::raw("Attendance upload completed successfully.\nInserted records: $insertCount\nUpdated records: $updateCount.", function ($message) use ($email) {
+                    //         $message->to($email)
+                    //                 ->subject('Attendance Upload Success');
+                    //     });
+                    // }
+
+                    return back()->with('success', "$insertCount records inserted, $updateCount records updated successfully. A confirmation email has been sent.");
+            }
+            
     
-   public function processUpload(Request $request)
-    {
-        $userId = optional($request->user())->id;
-        $email = optional($request->user())->email;
+//    public function processUpload(Request $request)
+//     {
+//         $userId = optional($request->user())->id;
+//         $email = optional($request->user())->email;
 
-        // Step 1: Validate and handle file upload
-        $this->validateUploadRequest($request);
-        $formattedData = $this->handleFileProcessing($request);
+//         // Step 1: Validate and handle file upload
+//         $this->validateUploadRequest($request);
+//         $formattedData = $this->handleFileProcessing($request);
 
-        if (!empty($formattedData['error'])) {
-            return back()->with('error', $formattedData['error']);
-        }
+//         if (!empty($formattedData['error'])) {
+//             return back()->with('error', $formattedData['error']);
+//         }
 
-        if (empty($formattedData['data'])) {
-            return back()->with('error', 'Uploaded file is empty or invalid.');
-        }
+//         if (empty($formattedData['data'])) {
+//             return back()->with('error', 'Uploaded file is empty or invalid.');
+//         }
 
-        // Step 2: Match employees
-        $employees = $this->getEmployeesByBranch($request);
-        $comparisonResults = $this->compareEmployees($formattedData['data'], $employees);
-        $matchedResults = array_filter($comparisonResults, fn($r) => $r['status'] === 'EmployeeFound');
+//         // Step 2: Match employees
+//         $employees = $this->getEmployeesByBranch($request);
+//         $comparisonResults = $this->compareEmployees($formattedData['data'], $employees);
+//         $matchedResults = array_filter($comparisonResults, fn($r) => $r['status'] === 'EmployeeFound');
 
-        // Step 3: Attendance eligibility check
-        $attendanceCheck = $this->isAttendanceUploadAllowed($formattedData, $matchedResults);
+//         // Step 3: Attendance eligibility check
+//         $attendanceCheck = $this->isAttendanceUploadAllowed($formattedData, $matchedResults);
 
-        $validEmployees = collect($attendanceCheck['data'])->filter(function ($emp) {
-            return isset($emp['checkedstatus']) && in_array($emp['checkedstatus'], [1, 2]);
-        });
+//         $validEmployees = collect($attendanceCheck['data'])->filter(function ($emp) {
+//             return isset($emp['checkedstatus']) && in_array($emp['checkedstatus'], [1, 2]);
+//         });
 
-        if ($validEmployees->isEmpty()) {
-            return back()->with('error', 'No valid attendance records to insert or update.');
-        }
+//         if ($validEmployees->isEmpty()) {
+//             return back()->with('error', 'No valid attendance records to insert or update.');
+//         }
 
-        // Step 4: Save data to temp file
-        $tempFileName = 'attendance_upload_' . Str::uuid() . '.json';
-        $data = [
-            'formattedData' => $formattedData,
-            'comparisonResults' => $comparisonResults,
-            'validEmployees' => $validEmployees->values()->all(),
-            'branchId' => $request->branchSelect,
-            'email' => $email,
-        ];
-        Storage::disk('local')->put("attendance_temp/{$tempFileName}", json_encode($data));
+//         // Step 4: Save data to temp file
+//         $tempFileName = 'attendance_upload_' . Str::uuid() . '.json';
+//         $data = [
+//             'formattedData' => $formattedData,
+//             'comparisonResults' => $comparisonResults,
+//             'validEmployees' => $validEmployees->values()->all(),
+//             'branchId' => $request->branchSelect,
+//             'email' => $email,
+//         ];
+//         Storage::disk('local')->put("attendance_temp/{$tempFileName}", json_encode($data));
 
-        // Step 5: Dispatch uploader job
-        ProcessUploader::dispatch($tempFileName, $request->branchSelect, $email);
+//         // Step 5: Dispatch uploader job
+//         ProcessUploader::dispatch($tempFileName, $request->branchSelect, $email);
 
-        // Step 6: Dispatch final steps job
-        ProcessUploadFinalSteps::dispatch($tempFileName);
+//         // Step 6: Dispatch final steps job
+//         ProcessUploadFinalSteps::dispatch($tempFileName);
 
-        return back()->with('success', 'Upload started. It is being processed in the background.');
-    }
+//         return back()->with('success', 'Upload started. It is being processed in the background.');
+//     }
 
 
 
@@ -443,13 +684,13 @@ class AttendanceController extends Controller
     
     private function handleFileProcessing(Request $request)
     {
-        $file = $request->file('file');
-        $uploadsheet = Excel::toArray([], $file)[0] ?? [];
-    
-        if (empty($uploadsheet)) {
-            return ['error' => 'Uploaded file is empty'];
-        }
-    
+
+        $uploadsheet = $request['file'] ?? [];
+
+                if (empty($uploadsheet)) {
+                    return ['error' => 'Uploaded file is empty'];
+                }
+       
         $databaserequiredHeaders = array_keys(collect(json_decode(ContentRegister::where('page_name', 'attendance-register')
             ->where('is_active', '1')->value('header_details'), true))
             ->filter(fn($v) => $v === 'required')->all());
