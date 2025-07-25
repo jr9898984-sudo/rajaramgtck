@@ -56,7 +56,8 @@ class AttendanceController extends Controller
 
 
            public function processUpload( $filePath, $formData, $userId)
-                {
+           
+        {
 
             $fullPath = public_path('storage/' . $filePath);
 
@@ -78,15 +79,13 @@ class AttendanceController extends Controller
                     //     'date_range' => $formData['date_range'],
                     // ]);
 
-                     $request = Request::create('', 'POST', [
-                                    'file'          => $data,
-                                    'companySelect' => $formData['companySelect'],
-                                    'entitySelect'  => $formData['entitySelect'],
-                                    'branchSelect'  => $formData['branchSelect'],
-                                    'date_range'    => $formData['date_range'],
-                                ]);
-
-
+                $request = Request::create('', 'POST', [
+                            'file'          => $data,
+                            'companySelect' => $formData['companySelect'],
+                            'entitySelect'  => $formData['entitySelect'],
+                            'branchSelect'  => $formData['branchSelect'],
+                            'date_range'    => $formData['date_range'],
+                        ]);
 
                     // Step 1: Validate and process uploaded file
                     $formattedData = $this->handleFileProcessing($request);

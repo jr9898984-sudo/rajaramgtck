@@ -461,6 +461,158 @@ class AccidentController extends Controller
         return $pdf->stream('pdf-generation.pdf');
     }
 
+
+    
+
+
+            public function processUpload($filePath, $formData, $userId)
+        {
+            $fullPath = public_path('storage/' . $filePath);
+
+            if (!file_exists($fullPath)) {
+                throw new \Exception("File not found at path: $fullPath");
+            }
+
+            $allSheetsData = Excel::toArray([], $fullPath);
+            $data = collect($allSheetsData)->flatten(1)->toArray();
+
+            $request = Request::create('', 'POST', [
+                'file'          => $data,
+                'companySelect' => $formData['companySelect'],
+                'entitySelect'  => $formData['entitySelect'],
+                'branchSelect'  => $formData['branchSelect'],
+                'date_range'    => $formData['date_range'],
+            ]);
+
+            $companyId  = $request->input('companySelect');
+            $entityId   = $request->input('entitySelect');
+            $branchId   = $request->input('branchSelect');
+            $file       = $request->input('file');
+
+            $headers = array_filter(array_map('trim', $file[0]), fn($header) => $header !== '');
+
+            $contentRegister = ContentRegister::where('page_name', 'accident-register')->where('is_active', 1)->first();
+            if (!$contentRegister) {
+                return back()->withErrors(['error' => 'Content register not found or inactive.']);
+            }
+
+            $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
+            if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
+                return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
+            }
+
+            try {
+                $employees = DB::table('emp_company_table as ec')
+                    ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
+                    ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
+                    ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
+                    ->where([
+                        ['ec.company_id', $companyId],
+                        ['ec.company_entity_id', $entityId],
+                        ['ec.company_branch_id', $branchId],
+                    ])
+                    ->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
+                    ->get()
+                    ->keyBy('employee_id');
+
+                if ($employees->isEmpty()) {
+                    return back()->with('error', 'No employees found for this branch.');
+                }
+
+                $branchCodeDb = optional(DB::table('company_branch')->where('branch_entity_id', $branchId)->first())->branch_prefix;
+                $branchCodeColumnIndex = array_search('BRANCH_CODE', $headers);
+                $branchCodeExcel = trim($file[1][$branchCodeColumnIndex] ?? '');
+
+                if ($branchCodeDb && $branchCodeExcel !== $branchCodeDb) {
+                    return back()->withErrors(['error' => "Branch Code mismatch. Excel file contains '$branchCodeExcel', expected '$branchCodeDb'."]);
+                }
+
+                $formattedData = [];
+                foreach (array_slice($file, 1) as $row) {
+                    $row = array_map(fn($val) => trim((string)$val), array_slice($row, 0, count($headers)));
+                    $formattedData[] = array_combine($headers, $row);
+                }
+
+                $filteredArray = array_filter($formattedData, fn($row) => collect($row)->filter()->isNotEmpty());
+
+                // Pre-fetch branch employee count and ESIC number once
+                $employeeCount = DB::table('emp_company_table')->where('company_branch_id', $branchId)->count();
+                $esicNumber = DB::table('company_entity')->where('company_entity_id', $entityId)->value('esic_number');
+
+                if ($employeeCount > 10 && empty($esicNumber)) {
+                    return back()->withErrors(['error' => 'The company has more than 10 employees but does not have an ESIC number. ESI Accident Register cannot be submitted.']);
+                }
+
+                if ($employeeCount < 10) {
+                    return back()->withErrors(['error' => 'This company has less than 10 employees and is not applicable for the ESI Accident Form.']);
+                }
+
+                foreach ($filteredArray as $row) {
+                    $employeeId = $row['EMPLOYEE_ID'] ?? null;
+
+                    if (!$employeeId || !isset($employees[$employeeId])) {
+                        continue; // Skip if employee not found
+                    }
+
+                    $empJobId = $employees[$employeeId]->emp_comapny_job_id;
+
+                    $accidentDetails = [
+                        'employee_id' => $empJobId,
+                        'company_id' => $companyId,
+                        'company_entity_id' => $entityId,
+                        'branch_entity_id' => $branchId,
+                        'branch_code' => $row['BRANCH_CODE'],
+                        'date_of_notice' => is_numeric($row['DATE_OF_NOTICE']) 
+                            ? Carbon::createFromDate(1899, 12, 30)->addDays((int)$row['DATE_OF_NOTICE'])->format('Y-m-d')
+                            : $row['DATE_OF_NOTICE'],
+                        'time_of_notice' => is_numeric($row['TIME_OF_NOTICE']) 
+                            ? Carbon::createFromTime(0, 0)->addSeconds((floatval($row['TIME_OF_NOTICE']) * 86400))->format('H:i:s')
+                            : $row['TIME_OF_NOTICE'],
+                        'insurance_no' => $row['INSURANCE_NUMBER'],
+                        'cause_of_injury' => $row['CAUSE_OF_INJURY'],
+                        'date_of_injury' => is_numeric($row['DATE_OF_INJURY']) 
+                            ? Carbon::createFromDate(1899, 12, 30)->addDays((int)$row['DATE_OF_INJURY'])->format('Y-m-d')
+                            : $row['DATE_OF_INJURY'],
+                        'time_of_injury' => is_numeric($row['TIME_OF_INJURY']) 
+                            ? Carbon::createFromTime(0, 0)->addSeconds((floatval($row['TIME_OF_INJURY']) * 86400))->format('H:i:s')
+                            : $row['TIME_OF_INJURY'],
+                        'nature_of_injury' => $row['NATURE_OF_INJURY'],
+                        'place_of_injury' => $row['PLACE_OF_INJURY'],
+                        'activity_at_time_of_accident' => $row['ACTIVITY_AT_THE_TIME_OF_ACCIDENT'],
+                        'person_giving_notice' => $row['THE_NAME_ADDRESS_AND_OCCUPATION_OF_PERSON_GIVING_NOTICE'],
+                        'person_entry_in_accident_book' => $row['THE_NAME_AND_OCCUPATION_OF_PERSON_ENTRY_TO_ACCIDENT_BOOK'],
+                        'witness_one' => $row['THE_NAME_ADDRESS_AND_OCCUPATION_OF_FIRST_WITNESSES'],
+                        'witness_two' => $row['THE_NAME_ADDRESS_AND_OCCUPATION_OF_SECOND_WITNESSES'],
+                        'remarks' => $row['REMARKS'],
+                    ];
+
+                    // Check salary eligibility only if date_of_notice is present
+                    if (!empty($accidentDetails['date_of_notice'])) {
+                        $noticeDate = Carbon::parse($accidentDetails['date_of_notice']);
+
+                        $salary = DB::table('monthly_attendance_records')
+                            ->where('employee_id', $empJobId)
+                            ->whereYear('monthly_start_date', $noticeDate->year)
+                            ->whereMonth('monthly_start_date', $noticeDate->month)
+                            ->value('EAGES_FIXED_INCLUDING_VDA');
+
+                        // Skip this employee if salary is null or above threshold
+                        if (is_null($salary) || $salary >= 21000) {
+                            continue;
+                        }
+                    }
+                    // Insert valid, eligible record
+                    DB::table('accident_register')->insert($accidentDetails);
+                }
+
+                return redirect()->back()->with('success', 'File uploaded and processed successfully.');
+
+            } catch (\Exception $e) {
+                Log::error('Error during processing: ' . $e->getMessage());
+                return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+            }
+        }
+
     public function uploadAccidentFile(Request $request)
     {
         $request->validate([

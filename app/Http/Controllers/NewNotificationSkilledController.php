@@ -211,4 +211,100 @@ class NewNotificationSkilledController extends Controller
 }
 
 
+
+
+ public function processUpload( $filePath,  $formData,  $userId)
+{
+    $fullPath = public_path('storage/' . $filePath);
+
+            if (!file_exists($fullPath)) {
+                throw new \Exception("File not found at path: $fullPath");
+            }
+
+            // Read all sheets data from Excel file
+            $allSheetsData = Excel::toArray([], $fullPath);
+
+            // Flatten all sheets rows into a single array of rows
+            $data = collect($allSheetsData)->flatten(1)->toArray();
+
+                $request = Request::create('', 'POST', [
+                    'file'          => $data,
+                ]);
+            $companyId = $request->input('companySelect');
+            $entityId = $request->input('entitySelect');
+            $branchId = $request->input('branchSelect');
+            $ease_compliance_date = $request->input('date_range');
+    
+        $file =  $request->input('file');
+    
+        $headers = array_filter(array_map('trim', $file[0]), function ($header) {
+            return $header !== '';
+        });
+
+    // Fetch expected headers
+    $contentRegister = ContentRegister::where('page_name', 'compliance-skill-wages-range')->where('is_active', 1)->first();
+   
+    if (!$contentRegister) {
+        return back()->withErrors(['error' => 'Content register not found or inactive.']);
+    }
+
+    $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
+    if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
+        return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
+    }
+
+
+    try {
+      
+        foreach (array_slice($file, 1) as $row) {
+            $row = array_filter(array_map('trim', $row), function ($header) {
+                return $header !== '';
+            });
+            
+            $rowData = array_combine($headers, $row);
+            $stateId = DB::table('states')
+                ->where('state_name', $rowData['STATE'])
+                ->value('id');
+            $skill_wages_details = [
+                'state_id' => $stateId,
+                'highly_skilled' => $rowData['HIGHLY_SKILLED_RANGE'],
+                'skilled' => $rowData['SKILLED_RANGE'],
+                'semi_skilled' => $rowData['SEMI_SKILLED_RANGE'],
+                'unskilled' => $rowData['UNSKILLED_RANGE'],
+            ];
+
+            // Handle Other Date Fields
+            $dateFields = [
+                'NOTIFICATION_DATE' => 'notification_date',
+            ];
+
+            foreach ($dateFields as $excelColumn => $arrayKey) {
+                if (!empty($rowData[$excelColumn])) {
+                    if (is_numeric($rowData[$excelColumn])) {
+                        $skill_wages_details[$arrayKey] = Date::excelToDateTimeObject($rowData[$excelColumn])->format('Y-m-d');
+                    } else {
+                        try {
+                            $skill_wages_details[$arrayKey] = Carbon::parse($rowData[$excelColumn])->format('Y-m-d');
+                        } catch (\Exception $e) {
+                            $skill_wages_details[$arrayKey] = null;
+                        }
+                    }
+                } else {
+                    $skill_wages_details[$arrayKey] = null;
+                }
+            }
+            // Insert or update the record
+            DB::table('new_notification_skilled_wages')->insert(
+                $skill_wages_details
+            );
+        }
+
+        return redirect()->back()->with('success', 'File uploaded and processed successfully.');
+
+    } catch (\Exception $e) {
+        Log::error('Error during processing: ' . $e->getMessage());
+        return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+    }
+}
+
 }

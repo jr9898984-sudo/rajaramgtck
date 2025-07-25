@@ -11,13 +11,13 @@ class UploadFileController extends Controller
     {
         // Step 1: Validate input
         $request->validate([
-            'file' => 'required|file|mimes:xlsx,xls,csv',
-            'companySelect' => 'required|string',
-            'entitySelect' => 'required|string',
-            'branchSelect' => 'required|string',
+            'file' => 'nullable|file|mimes:xlsx,xls,csv',
+            'companySelect' => 'nullable|string',
+            'entitySelect' => 'nullable|string',
+            'branchSelect' => 'nullable|string',
             'date_range' => 'nullable|string',
-            'controller' => 'required|string',
-            'method' => 'required|string',
+            'controller' => 'nullable|string',
+            'method' => 'nullable|string',
         ]);
 
         // Step 2: Store uploaded file
@@ -39,7 +39,7 @@ class UploadFileController extends Controller
         $method = $request->input('method'); // e.g. processUpload
 
         // Step 6: Whitelist controller names
-        $allowedControllers = ['AttendanceController', 'PayRegReportController', 'ChildLabourController','SuspensionController'];
+        $allowedControllers = ['AttendanceController', 'PayRegReportController', 'ChildLabourController','SuspensionController','AdvanceAmountController','EaseOfComplianceLWFController','NewNotificationSkilledController','ContractLabourController','AccidentController','MaternitybenefitController'];
         if (!in_array($controllerShort, $allowedControllers)) {
             return back()->withErrors(['controller' => 'Invalid controller selected.']);
         }
@@ -48,18 +48,18 @@ class UploadFileController extends Controller
 
         // Step 8: Instantiate the controller (auto resolves constructor dependencies)
         $controllerInstance = app($controllerClass);
-
         // Step 9: Check method exists
+
         if (!method_exists($controllerInstance, $method)) {
             return back()->withErrors(['method' => 'Invalid method selected.']);
         }
-
         // Step 10: Call the method and return response
         $response = call_user_func_array([$controllerInstance, $method], [
             $filePath,
             $formData,
             $userId
         ]);
+
 
         // Step 11: Return success
         return back()->with('success', 'File processed successfully');

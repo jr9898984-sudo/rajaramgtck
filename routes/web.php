@@ -318,7 +318,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     //  Route::get('/getEmployeeDetails/{payRegId}', [PayRegisterController::class, 'getEmployeeDetails']);
     // Route::get('/get-employee-details-branch/{payRegId}', [PayRegisterController::class, 'getEmployeeDetailsWithBranch']);
 
-    Route::post('/upload-file-job', [UploadFileController::class, 'upload'])->name('upload.file.job');
+    // Route::post('/upload-file-job', [UploadFileController::class, 'upload'])->name('upload.file.job');
     
     Route::get('/getEmployeeDetails/{payRegId}', [PayRegisterController::class, 'getEmployeeDetails']);
     Route::get('/getunpaidEmployeeDetails/{unpaid_accumulation_id}', [UnpaidAccumulationController::class, 'getunpaidEmployeeDetails']);

@@ -9,9 +9,13 @@
                 </button>
             </div>
             <div class="modal-body">
-                <form action="{{ url('advance-amount-upload') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+                <form action="{{ route('upload.file.job') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
                     @csrf
                     <div class="row">
+
+                        <input type="hidden" name="controller" value="AdvanceAmountController">
+                        <input type="hidden" name="method" value="processUpload">   
+
                     <div class="form-floating col-md-4 mb-3">
                         <!-- Company Dropdown -->
                         <x-company_hierarchy_dropdown
