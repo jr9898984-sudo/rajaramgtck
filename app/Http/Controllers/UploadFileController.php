@@ -53,6 +53,18 @@ class UploadFileController extends Controller
         if (!method_exists($controllerInstance, $method)) {
             return back()->withErrors(['method' => 'Invalid method selected.']);
         }
+
+
+        // // ✅ Step 6: Dispatch the job
+        // UploadFileJob::dispatch(
+        //     $filePath,
+        //     $formData,
+        //     $userId,
+        //     $controllerInstance,
+        //     $method
+        // );
+
+    
         // Step 10: Call the method and return response
         $response = call_user_func_array([$controllerInstance, $method], [
             $filePath,
