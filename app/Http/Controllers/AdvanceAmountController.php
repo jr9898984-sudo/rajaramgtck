@@ -14,6 +14,12 @@ use PhpOffice\PhpSpreadsheet\Shared\Date;
 use App\Exports\MismatchedEmployeeExport;
 use Illuminate\Support\Facades\Log;
 
+
+use Illuminate\Support\Facades\Mail;
+use ZipArchive;
+use App\Models\User;
+use App\Exports\UnmatchedEmployeesExport;
+
 class AdvanceAmountController extends Controller
 {
     protected $CompanyHierarchyController;
@@ -357,10 +363,9 @@ class AdvanceAmountController extends Controller
 
 
 
-     public function processUpload($filePath, $formData, $userId)
-    {
-
-           $fullPath = public_path('storage/' . $filePath);
+        public function processUpload($filePath, $formData, $userId)
+        {
+            $fullPath = public_path('storage/' . $filePath);
 
             if (!file_exists($fullPath)) {
                 throw new \Exception("File not found at path: $fullPath");
@@ -372,115 +377,115 @@ class AdvanceAmountController extends Controller
             // Flatten all sheets rows into a single array of rows
             $data = collect($allSheetsData)->flatten(1)->toArray();
 
-                $request = Request::create('', 'POST', [
-                    'file'          => $data,
-                    'companySelect' => $formData['companySelect'],
-                    'entitySelect'  => $formData['entitySelect'],
-                    'branchSelect'  => $formData['branchSelect'],
-                    'date_range'    => $formData['date_range'],
-                ]);
-        
+            $request = Request::create('', 'POST', [
+                'file'          => $data,
+                'companySelect' => $formData['companySelect'],
+                'entitySelect'  => $formData['entitySelect'],
+                'branchSelect'  => $formData['branchSelect'],
+                'date_range'    => $formData['date_range'],
+            ]);
+
             $companyId = $request->input('companySelect');
             $entityId = $request->input('entitySelect');
             $branchId = $request->input('branchSelect');
 
-    
-        $file =  $request->input('file');
-       
-    
-        $headers = array_filter(array_map('trim', $file[0]), function ($header) {
-            return $header !== '';
-        });
-    
+            $file = $request->input('file');
 
-        $contentRegister = ContentRegister::select('header_details')
-            ->where('page_name', 'advance-amount')
-            ->where('is_active', 1)
-            ->first();
-    
-        if (!$contentRegister) {
-            return back()->withErrors(['error' => 'Content register not found or inactive.']);
-        }
-    
-        $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
-        if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
-            return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
-        }
-    
-        $employees = DB::table('emp_company_table as ec')
-        ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
-        ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
-        ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
-        ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
-        ->where([
-            ['ec.company_id', $companyId],
-            ['ec.company_entity_id', $entityId],
-            ['ec.company_branch_id', $branchId],
-        ])
-        ->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
-        ->get()
-        ->keyBy('employee_id');
+            $headers = array_filter(array_map('trim', $file[0]), function ($header) {
+                return $header !== '';
+            });
 
- 
+            $contentRegister = ContentRegister::select('header_details')
+                ->where('page_name', 'advance-amount')
+                ->where('is_active', 1)
+                ->first();
+
+            if (!$contentRegister) {
+                return back()->withErrors(['error' => 'Content register not found or inactive.']);
+            }
+
+            $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
+            if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
+                return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
+            }
+
+            $employees = DB::table('emp_company_table as ec')
+                ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
+                ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
+                ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
+                ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
+                ->where([
+                    ['ec.company_id', $companyId],
+                    ['ec.company_entity_id', $entityId],
+                    ['ec.company_branch_id', $branchId],
+                ])
+                ->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
+                ->get()
+                ->keyBy('employee_id');
+
             if ($employees->isEmpty()) {
                 return back()->with('error', 'No employees found for this branch.');
             }
-    
+
             $processedEmployeeIds = [];
             $duplicateEmployeeIds = [];
             $notFoundEmployees = [];
             $comparisonResults = [];
-    
+
+            $insertCount = 0;
+            $updateCount = 0;
+
             $formattedData = [];
             foreach (array_slice($file, 1) as $row) {
                 $row = array_map(function ($value) {
-                    return trim((string) $value);
+                    return trim((string)$value);
                 }, array_slice($row, 0, count($headers)));
-                if (!array_filter($row)) continue; // Skip empty row
+                if (!array_filter($row)) continue;
                 $formattedData[] = array_combine($headers, $row);
             }
-    
+
             foreach ($formattedData as $rowData) {
                 $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
+
                 if ($employeeId) {
                     if (in_array($employeeId, $processedEmployeeIds)) {
                         $duplicateEmployeeIds[] = $employeeId;
+                        $comparisonResults[] = array_merge($rowData, ['status' => 'DuplicateEmployeeFound']);
                         continue;
                     }
-                    $processedEmployeeIds[] = $employeeId;
-                }
-    
-                if ($employeeId && isset($employees[$employeeId])) {
-                    $employee = $employees[$employeeId];
-                    $emp_comapny_job_id = $employee->emp_comapny_job_id;
 
-                    $status = 'EmployeeFound';
-                    $comparisonResults[] = array_merge($rowData, ['emp_company_job_id' => $emp_comapny_job_id, 'status' => $status]);
+                    $processedEmployeeIds[] = $employeeId;
+
+                    if (isset($employees[$employeeId])) {
+                        $employee = $employees[$employeeId];
+                        $comparisonResults[] = array_merge($rowData, [
+                            'emp_company_job_id' => $employee->emp_comapny_job_id,
+                            'status' => 'EmployeeFound'
+                        ]);
+                    } else {
+                        $notFoundEmployees[] = $employeeId;
+                        $comparisonResults[] = array_merge($rowData, ['status' => 'EmployeeNotFound']);
+                    }
                 } else {
-                    $comparisonResults[] = array_merge($rowData, ['status' => 'EmployeeNotFound']);
-                    $notFoundEmployees[] = $employeeId ?? 'Unknown';
+                    $comparisonResults[] = array_merge($rowData, ['status' => 'MissingEmployeeID']);
                 }
             }
 
-    
-            // if (!empty($duplicateEmployeeIds) || !empty($notFoundEmployees)) {
-            //     $combinedResults = array_merge(
-            //         array_map(fn($id) => ['EMPLOYEE_ID' => $id, 'status' => 'Duplicate'], $duplicateEmployeeIds),
-            //         array_map(fn($id) => ['EMPLOYEE_ID' => $id, 'status' => 'EmployeeNotFound'], $notFoundEmployees)
-            //     );
-    
-            //     session()->flash('error', 'Duplicate or missing employees found.');
-            //     return Excel::download(new MismatchedEmployeeExport($combinedResults), 'mismatched_employees.xlsx');
-            // }
-    
-            foreach ($formattedData as $rowData) {
+            // dd($comparisonResults); // Uncomment for debugging
+
+            $matchedResults = array_filter($comparisonResults, fn($r) => $r['status'] === 'EmployeeFound');
+
+            foreach ($matchedResults as $rowData) {
                 $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
-    
+
                 if (!$employeeId || !isset($employees[$employeeId])) {
                     continue;
                 }
+
+                $employee = $employees[$employeeId]; // Get employee object
+
                 $advance_amount_details = [
-                    'employee_id' => $emp_comapny_job_id,
+                    'employee_id' => $employee->emp_comapny_job_id, // <- Fixed: you were using $emp_comapny_job_id which was undefined
                     'company_id' => $companyId,
                     'company_entity_id' => $entityId,
                     'branch_entity_id' => $branchId,
@@ -491,7 +496,7 @@ class AdvanceAmountController extends Controller
                     'postponements_granted' => $rowData['POSTPONEMENT_GRANTED'],
                     'remarks' => $rowData['REMARKS'],
                 ];
-    
+
                 if (!empty($rowData['ADVANCE_MONTH'])) {
                     if (is_numeric($rowData['ADVANCE_MONTH'])) {
                         $advance_amount_details['month'] = Date::excelToDateTimeObject($rowData['ADVANCE_MONTH'])->format('Y-m');
@@ -505,7 +510,7 @@ class AdvanceAmountController extends Controller
                 } else {
                     $advance_amount_details['month'] = null;
                 }
-    
+
                 $dateFields = [
                     'ADVANCE_AMOUNT_PAID_DATE' => 'advance_amount_date',
                     'POSTPONEMENT_DATE' => 'postponements_advance_date',
@@ -528,12 +533,81 @@ class AdvanceAmountController extends Controller
                     }
                 }
 
-    
-                DB::table('advance_amount')->insert($advance_amount_details);
+                $affected = DB::table('advance_amount')->updateOrInsert($advance_amount_details);
+                if ($affected) {
+                    $insertCount++;
+                } else {
+                    $updateCount++;
+                }
             }
-    
-            return redirect()->back()->with('success', 'File uploaded and processed successfully.');
-    }
+
+            // Email preparation
+            $user = User::find($userId);
+            $email = optional($user)->email;
+
+            $filteredResults = array_filter($comparisonResults, fn($r) =>
+                in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound', 'MissingEmployeeID'])
+            );
+
+            if (!empty($filteredResults)) {
+                $timestamp = now()->format('Ymd_His');
+                $fileName = "unmatched_employees_{$timestamp}.xlsx";
+                $zipFileName = "unmatched_employees_{$timestamp}.zip";
+                $excelPath = storage_path("app/$fileName");
+                $zipPath = storage_path("app/$zipFileName");
+
+                $exportData = [['S.No', 'EMPLOYEE_ID', 'Status']];
+                foreach ($filteredResults as $index => $r) {
+                    $exportData[] = [$index + 1, $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']];
+                }
+
+                Excel::store(new UnmatchedEmployeesExport($exportData), $fileName, 'local');
+
+                $zip = new ZipArchive;
+                if ($zip->open($zipPath, ZipArchive::CREATE) === TRUE) {
+                    if (file_exists($excelPath)) {
+                        $zip->addFile($excelPath, $fileName);
+                    }
+
+                    $folderPath = storage_path('app/docs/unmatched');
+                    if (file_exists($folderPath)) {
+                        $files = new RecursiveIteratorIterator(
+                            new RecursiveDirectoryIterator($folderPath),
+                            RecursiveIteratorIterator::LEAVES_ONLY
+                        );
+
+                        foreach ($files as $file) {
+                            if (!$file->isDir()) {
+                                $filePath = $file->getRealPath();
+                                $relativePath = 'docs/unmatched/' . substr($filePath, strlen($folderPath) + 1);
+                                $zip->addFile($filePath, $relativePath);
+                            }
+                        }
+                    }
+
+                    $zip->close();
+                }
+
+                if (!empty($email) && file_exists($zipPath)) {
+                    Mail::raw('Advance upload completed successfully. Please find attached the unmatched employee report and documents.', function ($message) use ($email, $zipPath) {
+                        $message->to($email)
+                            ->subject('Advance Upload Successfully – Unmatched Employee Report Found')
+                            ->attach($zipPath);
+                    });
+
+                    if (file_exists($excelPath)) {
+                        unlink($excelPath);
+                    }
+                }
+            } else {
+                if (!empty($email)) {
+                    Mail::raw("Advance upload completed successfully.\nInserted records: $insertCount\nUpdated records: $updateCount.", function ($message) use ($email) {
+                        $message->to($email)->subject('Advance Upload Success');
+                    });
+                }
+            }
+        }
+
     
 
 

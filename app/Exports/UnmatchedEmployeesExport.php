@@ -1,30 +1,27 @@
 <?php
-use Maatwebsite\Excel\Concerns\FromGenerator;
+namespace App\Exports;
+
+use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 
-class UnmatchedEmployeesExport implements FromGenerator, WithHeadings
+class UnmatchedEmployeesExport implements FromArray, WithHeadings
 {
-    protected $data;
+    protected $exportData;
 
-    public function __construct(array $data)
+    public function __construct(array $exportData)
     {
-        $this->data = $data;
+        $this->exportData = $exportData;
     }
 
     public function headings(): array
     {
+        // First row is the heading
         return ['S.No', 'EMPLOYEE_ID', 'Status'];
     }
 
-    public function generator(): \Generator
+    public function array(): array
     {
-        $i = 1;
-        foreach ($this->data as $row) {
-            yield [
-                $i++,
-                $row['EMPLOYEE_ID'] ?? 'N/A',
-                $row['status'] ?? 'Unknown',
-            ];
-        }
+        // Remove heading from data (already returned above)
+        return array_slice($this->exportData, 1);
     }
 }

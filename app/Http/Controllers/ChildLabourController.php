@@ -9,9 +9,19 @@ use App\Exports\SampleDataExport;
 use Carbon\Carbon;
 use App\Models\ContentRegister;
 use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
+use App\Models\User;
+
+
+use Illuminate\Support\Facades\Mail;
+use ZipArchive;
+use App\Exports\UnmatchedEmployeesExport;
+
 
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+
 
 class ChildLabourController extends Controller
 {
@@ -335,144 +345,184 @@ class ChildLabourController extends Controller
         // If no data was inserted, return an error
         return back()->with('error', 'No data was inserted.');
     }
-        
-    public function processUpload($filePath, $formData, $userId)
-    {
-        $fullPath = public_path('storage/' . $filePath);
+            
 
-        // 1. Check if file exists
-        if (!file_exists($fullPath)) {
-            throw new \Exception("File not found at path: $fullPath");
-        }
 
-        // 2. Read and flatten Excel sheet data
-        $allSheetsData = Excel::toArray([], $fullPath);
-        $sheetData = collect($allSheetsData)->flatten(1)->toArray();
+        public function processUpload($filePath, $formData, $userId)
+        {
+            $fullPath = public_path('storage/' . $filePath);
 
-        if (empty($sheetData)) {
-            return back()->with('error', 'Excel file is empty.');
-        }
-
-        // 3. Clean: remove completely empty rows and reindex
-        $sheetData = array_filter($sheetData, function ($row) {
-            return !empty(array_filter($row, fn($cell) => trim($cell) !== ''));
-        });
-        $sheetData = array_values($sheetData);
-
-        // 4. Validate enough rows exist
-        if (count($sheetData) < 2) {
-            return back()->with('error', 'No data rows found in the Excel file.');
-        }
-
-        // 5. Extract and normalize headers
-        $rawHeaders = array_map('trim', $sheetData[0]);
-        $headers = array_values(array_filter($rawHeaders, fn($val) => $val !== ''));
-
-        $normalizedSheetHeaders = array_map(fn($h) => strtoupper(trim($h)), $headers);
-
-        // 6. Fetch expected headers from DB and normalize
-        $contentRegister = ContentRegister::where('page_name', 'child-labour')
-            ->where('is_active', 1)
-            ->first();
-
-        if (!$contentRegister) {
-            return back()->with('error', 'Content register not found or inactive.');
-        }
-
-        $expectedHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
-        $normalizedDBHeaders = array_map(fn($h) => strtoupper(trim($h)), $expectedHeaders);
-
-        // 7. Validate headers match
-        if (
-            array_diff($normalizedDBHeaders, $normalizedSheetHeaders) ||
-            array_diff($normalizedSheetHeaders, $normalizedDBHeaders)
-        ) {
-            return back()->with('error', 'Excel headers do not match the expected format.');
-        }
-
-        // 8. Simulate request from uploaded file + form (for backward compatibility if needed)
-        $request = Request::create('', 'POST', [
-            'file'          => $sheetData,
-            'companySelect' => $formData['companySelect'],
-            'entitySelect'  => $formData['entitySelect'],
-            'branchSelect'  => $formData['branchSelect'],
-            'month_year'    => $formData['date_range'],
-        ]);
-
-        // 9. Extract form inputs
-        $companyId = $request->input('companySelect');
-        $entityId = $request->input('entitySelect');
-        $branchId = $request->input('branchSelect');
-        $monthYear = $request->input('month_year');
-
-        $mappedData = [];
-
-        $headersRow = $sheetData[0];
-        $headers = array_map('trim', $headersRow);
-        $headers = array_values(array_filter($headers, fn($val) => $val !== ''));
-
-        // Loop through rows starting from index 1 (after header)
-        for ($i = 1; $i < count($sheetData); $i++) {
-            $row = array_map('trim', $sheetData[$i]);
-
-            // Match column count
-            if (count($row) >= count($headers)) {
-                $row = array_slice($row, 0, count($headers)); // Ignore extra nulls
-                $mappedData[] = array_combine($headers, $row);
-            }
-        }
-        // 11. Insert records
-        $dataInserted = false;
-
-        foreach ($mappedData as $row) {
-            // Check if record already exists
-            $exists = DB::table('child_labour')
-                ->where('branch_entity_id', $branchId)
-                ->where('child_name', $row['CHILD_NAME'])
-                ->where('month_year', $monthYear)
-                ->exists();
-
-            if ($exists) {
-                return back()->with('error', "Record already exists for child: {$row['CHILD_NAME']} in $monthYear.");
+            // 1. File exists check
+            if (!file_exists($fullPath)) {
+                throw new \Exception("File not found at path: $fullPath");
             }
 
-            // Handle DATE fields
-            $dob = !empty($row['DATE_OF_BIRTH'])
-                ? (is_numeric($row['DATE_OF_BIRTH'])
-                    ? ExcelDate::excelToDateTimeObject($row['DATE_OF_BIRTH'])->format('Y-m-d')
-                    : Carbon::parse($row['DATE_OF_BIRTH'])->format('Y-m-d'))
-                : null;
+            // 2. Read Excel
+            $allSheetsData = Excel::toArray([], $fullPath);
+            $sheetData = collect($allSheetsData)->flatten(1)->toArray();
 
-            $doj = !empty($row['DATE_OF_JOINING'])
-                ? (is_numeric($row['DATE_OF_JOINING'])
-                    ? ExcelDate::excelToDateTimeObject($row['DATE_OF_JOINING'])->format('Y-m-d')
-                    : Carbon::parse($row['DATE_OF_JOINING'])->format('Y-m-d'))
-                : null;
+            if (empty($sheetData)) {
+                return back()->with('error', 'Excel file is empty.');
+            }
 
-            // Insert into DB
-            DB::table('child_labour')->insert([
-                'branch_code'         => $row['BRANCH_CODE'] ?? null,
-                'branch_entity_id'    => $branchId,
-                'child_name'          => $row['CHILD_NAME'] ?? null,
-                'father_name'         => $row['FATHER_NAME'] ?? null,
-                'date_of_birth'       => $dob,
-                'date_of_joining'     => $doj,
-                'daily_hours_of_work' => $row['DAILY_HOURS_OF_WORK'] ?? null,
-                'nature_of_work'      => $row['NATURE_OF_WORK'] ?? null,
-                'intervals_of_rest'   => $row['INTERVALS_OF_REST'] ?? null,
-                'wages_paid'          => $row['WAGES_PAID'] ?? null,
-                'remarks'             => $row['REMARKS'] ?? null,
-                'month_year'          => $monthYear,
-                'permanent_address'   => $row['PERMANENT_ADDRESS'] ?? null,
+            // 3. Filter empty rows
+            $sheetData = array_filter($sheetData, fn($row) => !empty(array_filter($row, fn($cell) => trim($cell) !== '')));
+            $sheetData = array_values($sheetData);
+
+            if (count($sheetData) < 2) {
+                return back()->with('error', 'No data rows found in the Excel file.');
+            }
+
+            // 4. Normalize headers
+            $headers = array_values(array_filter(array_map('trim', $sheetData[0]), fn($val) => $val !== ''));
+            $normalizedSheetHeaders = array_map(fn($h) => strtoupper($h), $headers);
+
+            // 5. Get expected headers from DB
+            $contentRegister = ContentRegister::where('page_name', 'child-labour')->where('is_active', 1)->first();
+            if (!$contentRegister) {
+                return back()->with('error', 'Content register not found or inactive.');
+            }
+
+            $expectedHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
+            $normalizedDBHeaders = array_map(fn($h) => strtoupper(trim($h)), $expectedHeaders);
+
+            if (array_diff($normalizedDBHeaders, $normalizedSheetHeaders) || array_diff($normalizedSheetHeaders, $normalizedDBHeaders)) {
+                return back()->with('error', 'Excel headers do not match the expected format.');
+            }
+
+            // 6. Simulate request
+            $request = Request::create('', 'POST', [
+                'file' => $sheetData,
+                'companySelect' => $formData['companySelect'],
+                'entitySelect'  => $formData['entitySelect'],
+                'branchSelect'  => $formData['branchSelect'],
+                'month_year'    => $formData['date_range'],
             ]);
 
-            $dataInserted = true;
+            // 7. Extract form fields
+            $companyId = $request->input('companySelect');
+            $entityId = $request->input('entitySelect');
+            $branchId = $request->input('branchSelect');
+            $monthYear = $request->input('month_year');
+
+            $mappedData = [];
+            for ($i = 1; $i < count($sheetData); $i++) {
+                $row = array_map('trim', $sheetData[$i]);
+                if (count($row) >= count($headers)) {
+                    $mappedData[] = array_combine($headers, array_slice($row, 0, count($headers)));
+                }
+            }
+
+            // 8. Insert data
+            $insertCount = 0;
+            $existsData = [];
+
+            foreach ($mappedData as $row) {
+                $childName = $row['CHILD_NAME'];
+                $exists = DB::table('child_labour')
+                    ->where('branch_entity_id', $branchId)
+                    ->where('child_name', $childName)
+                    ->where('month_year', $monthYear)
+                    ->exists();
+
+                if ($exists) {
+                    $existsData[] = [
+                        'EMPLOYEE_ID' => $childName,
+                        'status' => "Already exists for $monthYear"
+                    ];
+                    continue;
+                }
+
+                // Convert dates
+                $dob = !empty($row['DATE_OF_BIRTH']) ? (is_numeric($row['DATE_OF_BIRTH']) ? ExcelDate::excelToDateTimeObject($row['DATE_OF_BIRTH'])->format('Y-m-d') : Carbon::parse($row['DATE_OF_BIRTH'])->format('Y-m-d')) : null;
+                $doj = !empty($row['DATE_OF_JOINING']) ? (is_numeric($row['DATE_OF_JOINING']) ? ExcelDate::excelToDateTimeObject($row['DATE_OF_JOINING'])->format('Y-m-d') : Carbon::parse($row['DATE_OF_JOINING'])->format('Y-m-d')) : null;
+
+                // Insert
+                DB::table('child_labour')->insert([
+                    'branch_code'         => $row['BRANCH_CODE'] ?? null,
+                    'branch_entity_id'    => $branchId,
+                    'child_name'          => $childName,
+                    'father_name'         => $row['FATHER_NAME'] ?? null,
+                    'date_of_birth'       => $dob,
+                    'date_of_joining'     => $doj,
+                    'daily_hours_of_work' => $row['DAILY_HOURS_OF_WORK'] ?? null,
+                    'nature_of_work'      => $row['NATURE_OF_WORK'] ?? null,
+                    'intervals_of_rest'   => $row['INTERVALS_OF_REST'] ?? null,
+                    'wages_paid'          => $row['WAGES_PAID'] ?? null,
+                    'remarks'             => $row['REMARKS'] ?? null,
+                    'month_year'          => $monthYear,
+                    'permanent_address'   => $row['PERMANENT_ADDRESS'] ?? null,
+                ]);
+
+                $insertCount++;
+            }
+
+            $user = User::find($userId);
+            $email = optional($user)->email;
+
+            // 9. If existsData found, create Excel + Zip + Mail
+            if (!empty($existsData)) {
+                $timestamp = now()->format('Ymd_His');
+                $fileName = "unmatched_employees_{$timestamp}.xlsx";
+                $zipFileName = "unmatched_employees_{$timestamp}.zip";
+                $excelPath = storage_path("app/$fileName");
+                $zipPath = storage_path("app/$zipFileName");
+
+                $exportData = [['S.No', 'EMPLOYEE_ID', 'Status']];
+                foreach ($existsData as $index => $r) {
+                    $exportData[] = [$index + 1, $r['EMPLOYEE_ID'], $r['status']];
+                }
+
+                Excel::store(new UnmatchedEmployeesExport($exportData), $fileName, 'local');
+
+                $zip = new ZipArchive;
+                if ($zip->open($zipPath, ZipArchive::CREATE) === TRUE) {
+                    if (file_exists($excelPath)) {
+                        $zip->addFile($excelPath, $fileName);
+                    }
+
+                    $folderPath = storage_path('app/docs/unmatched');
+                    if (file_exists($folderPath)) {
+                        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folderPath), RecursiveIteratorIterator::LEAVES_ONLY);
+                        foreach ($files as $file) {
+                            if (!$file->isDir()) {
+                                $filePath = $file->getRealPath();
+                                $relativePath = 'docs/unmatched/' . substr($filePath, strlen($folderPath) + 1);
+                                $zip->addFile($filePath, $relativePath);
+                            }
+                        }
+                    }
+
+                    $zip->close();
+                }
+
+                if (!empty($email) && file_exists($zipPath)) {
+                    Mail::raw('Child labour upload completed successfully. Please find attached the report of employees who were already registered.', function ($message) use ($zipPath, $email) {
+                        $message->to($email)
+                                ->subject('Child Labour Upload – Already Registered Employees Report')
+                                ->attach($zipPath);
+                    });
+                
+
+
+                    if (file_exists($excelPath)) {
+                        unlink($excelPath);
+                    }
+                } else {
+                    Log::warning('Email or ZIP missing', ['email' => $email, 'zip_exists' => file_exists($zipPath)]);
+                }
+
+            } else {
+                // 10. Success email
+                if (!empty($email)) {
+                    Mail::raw("Child Labour upload completed successfully.\nInserted records: $insertCount", function ($message) use ($email) {
+                        $message->to($email)->subject('Child Labour Upload Success');
+                    });
+                }
+            }
+
+            return back()->with('success', "Upload completed. Inserted: $insertCount. Duplicates: " . count($existsData));
         }
-        // 12. Final response
-        return $dataInserted
-            ? back()->with('success', 'File uploaded and data inserted successfully.')
-            : back()->with('error', 'No data inserted. File may contain invalid or duplicate rows.');
-    }
 
         
     }

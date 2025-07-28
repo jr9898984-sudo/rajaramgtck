@@ -14,6 +14,13 @@ use PhpOffice\PhpSpreadsheet\Shared\Date;
 use App\Exports\MismatchedEmployeeExport;
 use Illuminate\Support\Facades\Log;
 
+
+
+use Illuminate\Support\Facades\Mail;
+use ZipArchive;
+use App\Models\User;
+use App\Exports\UnmatchedEmployeesExport;
+
 class SuspensionController extends Controller
 {
     protected $CompanyHierarchyController;
@@ -352,206 +359,238 @@ public function getSuspensionDetails(Request $request)
 }
 
 
-public function processUpload($filePath, $formData, $userId)
-{
-    $fullPath = public_path('storage/' . $filePath);
+        public function processUpload($filePath, $formData, $userId)
+        {
+            $fullPath = public_path('storage/' . $filePath);
 
-    if (!file_exists($fullPath)) {
-        throw new \Exception("File not found at path: $fullPath");
-    }
-
-    $allSheetsData = \Excel::toArray([], $fullPath);
-    $data = collect($allSheetsData)->flatten(1)->toArray();
-
-    $request = Request::create('', 'POST', [
-        'file' => $data,
-        'companySelect' => $formData['companySelect'],
-        'entitySelect' => $formData['entitySelect'],
-        'branchSelect' => $formData['branchSelect'],
-        'date_range' => $formData['date_range'],
-    ]);
-
-    $companyId = $request->input('companySelect');
-    $entityId = $request->input('entitySelect');
-    $branchId = $request->input('branchSelect');
-    $file = $request->input('file');
-
-    $headers = array_filter(array_map('trim', $file[0]), fn($header) => $header !== '');
-
-    // Fetch expected headers
-    $contentRegister = ContentRegister::where('page_name', 'suspension')->where('is_active', 1)->first();
-
-    if (!$contentRegister) {
-        return back()->withErrors(['error' => 'Content register not found or inactive.']);
-    }
-
-    $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
-
-    if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
-        return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
-    }
-
-    // Get employees
-    $employees = DB::table('emp_company_table as ec')
-        ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
-        ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
-        ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
-        ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
-        ->where([
-            ['ec.company_id', $companyId],
-            ['ec.company_entity_id', $entityId],
-            ['ec.company_branch_id', $branchId],
-        ])
-        ->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
-        ->get()
-        ->keyBy('employee_id');
-
-    if ($employees->isEmpty()) {
-        return back()->with('error', 'No employees found for this branch.');
-    }
-
-    $formattedData = [];
-    foreach (array_slice($file, 1) as $row) {
-        $row = array_map(fn($val) => trim((string)$val), array_slice($row, 0, count($headers)));
-        $formattedData[] = array_combine($headers, $row);
-    }
-
-    $filteredArray = array_filter($formattedData, fn($row) => collect($row)->filter()->isNotEmpty());
-
-    $processedEmployeeIds = [];
-    $duplicateEmployeeIds = [];
-    $notFoundEmployees = [];
-    $comparisonResults = [];
-
-    foreach ($filteredArray as $rowData) {
-        $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
-
-        if ($employeeId) {
-            if (in_array($employeeId, $processedEmployeeIds)) {
-                $duplicateEmployeeIds[] = $employeeId;
-                continue;
+            if (!file_exists($fullPath)) {
+                throw new \Exception("File not found at path: $fullPath");
             }
-            $processedEmployeeIds[] = $employeeId;
-        }
 
-        if ($employeeId && isset($employees[$employeeId])) {
-            $employee = $employees[$employeeId];
-            $comparisonResults[] = array_merge($rowData, ['emp_company_job_id' => $employee->emp_comapny_job_id, 'status' => 'EmployeeFound']);
-        } else {
-            $comparisonResults[] = array_merge($rowData, ['status' => 'EmployeeNotFound']);
-            $notFoundEmployees[] = $employeeId ?? 'Unknown';
-        }
-    }
+            // Read and flatten Excel data
+            $allSheetsData = Excel::toArray([], $fullPath);
+            $data = collect($allSheetsData)->flatten(1)->toArray();
 
-    // Optional Excel export for mismatches
-    /*
-    if (!empty($duplicateEmployeeIds) || !empty($notFoundEmployees)) {
-        $combinedResults = array_merge(
-            array_map(fn($id) => ['EMPLOYEE_ID' => $id, 'status' => 'Duplicate'], $duplicateEmployeeIds),
-            array_map(fn($id) => ['EMPLOYEE_ID' => $id, 'status' => 'EmployeeNotFound'], $notFoundEmployees)
-        );
+            $request = Request::create('', 'POST', [
+                'file' => $data,
+                'companySelect' => $formData['companySelect'],
+                'entitySelect' => $formData['entitySelect'],
+                'branchSelect' => $formData['branchSelect'],
+                'date_range' => $formData['date_range'],
+            ]);
 
-        session()->flash('error', 'Duplicate or missing employees found.');
-        return Excel::download(new MismatchedEmployeeExport($combinedResults), 'mismatched_employees.xlsx');
-    }
-    */
+            $companyId = $request->input('companySelect');
+            $entityId = $request->input('entitySelect');
+            $branchId = $request->input('branchSelect');
+            $file = $request->input('file');
 
-    foreach ($filteredArray as $rowData) {
-        $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
+            // Validate headers
+            $headers = array_filter(array_map('trim', $file[0]), fn($header) => $header !== '');
+            $contentRegister = ContentRegister::where('page_name', 'suspension')->where('is_active', 1)->first();
 
-        if (!$employeeId || !isset($employees[$employeeId])) {
-            continue;
-        }
+            if (!$contentRegister) {
+                return back()->withErrors(['error' => 'Content register not found or inactive.']);
+            }
 
-        $suspension_details = [
-            'branch_code' => $rowData['BRANCH_CODE'],
-            'employee_id' => $employees[$employeeId]->emp_comapny_job_id,
-            'company_id' => $companyId,
-            'company_entity_id' => $entityId,
-            'branch_entity_id' => $branchId,
-            'nature_of_misconduct' => $rowData['NATURE_MISCONDUCT'],
-            'result_of_enquiry' => $rowData['RESULT_OF_ENQUIRY'],
-            'percentage_subsistance_allowance' => $rowData['PERCENTAGE_SUBSISTANCE_ALLOWANCE'],
-            'amount_of_subsistance_allowance_paid' => $rowData['AMOUNT_OF_SUBSISTANCE_ALLOWANCE_PAID'],
-            'suspension_remarks' => $rowData['REMARKS'],
-            'subsistence_allowance_period' => $rowData['subsistence_allowance_period'] ?? null,
-            'punishment' => $rowData['punishment'] ?? null,
-        ];
+            $expectedHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
+            if (array_diff($expectedHeaders, $headers) || array_diff($headers, $expectedHeaders)) {
+                return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
+            }
 
-        // Handle DATE_OF_SUSPENSION, COMMENCEMENT_START_DATE, COMMENCEMENT_END_DATE
-        $dateFields = [
-            'DATE_OF_SUSPENSION' => 'date_of_suspension',
-            'COMMENCEMENT_START_DATE' => 'commencement_start_date',
-            'COMMENCEMENT_END_DATE' => 'commencement_end_date',
-        ];
+            // Get employee mapping
+            $employees = DB::table('emp_company_table as ec')
+                ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
+                ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
+                ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
+                ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
+                ->where([
+                    ['ec.company_id', $companyId],
+                    ['ec.company_entity_id', $entityId],
+                    ['ec.company_branch_id', $branchId],
+                ])
+                ->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
+                ->get()
+                ->keyBy('employee_id');
 
-        foreach ($dateFields as $excelColumn => $arrayKey) {
-            if (!empty($rowData[$excelColumn])) {
-                if (is_numeric($rowData[$excelColumn])) {
-                    $suspension_details[$arrayKey] = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($rowData[$excelColumn])->format('Y-m-d');
+            if ($employees->isEmpty()) {
+                return back()->with('error', 'No employees found for this branch.');
+            }
+
+            // Process file rows
+            $formattedData = [];
+            foreach (array_slice($file, 1) as $row) {
+                $row = array_map(fn($val) => trim((string)$val), array_slice($row, 0, count($headers)));
+                $formattedData[] = array_combine($headers, $row);
+            }
+
+            $filteredArray = array_filter($formattedData, fn($row) => collect($row)->filter()->isNotEmpty());
+
+            $processedEmployeeIds = [];
+            $duplicateEmployeeIds = [];
+            $notFoundEmployees = [];
+            $comparisonResults = [];
+
+            foreach ($filteredArray as $rowData) {
+                $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
+
+                if ($employeeId) {
+                    if (in_array($employeeId, $processedEmployeeIds)) {
+                        $duplicateEmployeeIds[] = $employeeId;
+                        $comparisonResults[] = array_merge($rowData, ['status' => 'DuplicateEmployeeFound']);
+                        continue;
+                    }
+
+                    $processedEmployeeIds[] = $employeeId;
+
+                    if (isset($employees[$employeeId])) {
+                        $employee = $employees[$employeeId];
+                        $comparisonResults[] = array_merge($rowData, [
+                            'emp_company_job_id' => $employee->emp_comapny_job_id,
+                            'status' => 'EmployeeFound'
+                        ]);
+                    } else {
+                        $notFoundEmployees[] = $employeeId;
+                        $comparisonResults[] = array_merge($rowData, ['status' => 'EmployeeNotFound']);
+                    }
                 } else {
-                    try {
-                        $suspension_details[$arrayKey] = \Carbon\Carbon::parse($rowData[$excelColumn])->format('Y-m-d');
-                    } catch (\Exception $e) {
-                        $suspension_details[$arrayKey] = null;
+                    $comparisonResults[] = array_merge($rowData, ['status' => 'MissingEmployeeID']);
+                }
+            }
+
+            $matchedResults = array_filter($comparisonResults, fn($r) => $r['status'] === 'EmployeeFound');
+            $insertCount = 0;
+            $updateCount = 0;
+
+            foreach ($matchedResults as $rowData) {
+                $employeeId = $rowData['EMPLOYEE_ID'];
+                if (!$employeeId || !isset($employees[$employeeId])) {
+                    continue;
+                }
+
+                $employee = $employees[$employeeId];
+
+                $suspension_details = [
+                    'branch_code' => $rowData['BRANCH_CODE'],
+                    'employee_id' => $employee->emp_comapny_job_id,
+                    'company_id' => $companyId,
+                    'company_entity_id' => $entityId,
+                    'branch_entity_id' => $branchId,
+                    'nature_of_misconduct' => $rowData['NATURE_MISCONDUCT'],
+                    'result_of_enquiry' => $rowData['RESULT_OF_ENQUIRY'],
+                    'percentage_subsistance_allowance' => $rowData['PERCENTAGE_SUBSISTANCE_ALLOWANCE'],
+                    'amount_of_subsistance_allowance_paid' => $rowData['AMOUNT_OF_SUBSISTANCE_ALLOWANCE_PAID'],
+                    'suspension_remarks' => $rowData['REMARKS'],
+                    'subsistence_allowance_period' => $rowData['subsistence_allowance_period'] ?? null,
+                    'punishment' => $rowData['punishment'] ?? null,
+                    'date_of_offence' => !empty($rowData['date_of_offence']) ? Carbon::parse(is_numeric($rowData['date_of_offence']) ? Date::excelToDateTimeObject($rowData['date_of_offence']) : $rowData['date_of_offence'])->format('Y-m-d') : null,
+                ];
+
+                $dateFields = [
+                    'DATE_OF_SUSPENSION' => 'date_of_suspension',
+                    'COMMENCEMENT_START_DATE' => 'commencement_start_date',
+                    'COMMENCEMENT_END_DATE' => 'commencement_end_date',
+                ];
+
+                foreach ($dateFields as $excelKey => $fieldKey) {
+                    $val = $rowData[$excelKey] ?? null;
+                    if (!empty($val)) {
+                        $suspension_details[$fieldKey] = is_numeric($val)
+                            ? Date::excelToDateTimeObject($val)->format('Y-m-d')
+                            : Carbon::parse($val)->format('Y-m-d');
+                    } else {
+                        $suspension_details[$fieldKey] = null;
+                    }
+                }
+
+                $formattedDate = $suspension_details['date_of_suspension'];
+
+                $affected = DB::table('suspension')->updateOrInsert(
+                    [
+                        'branch_entity_id'     => $suspension_details['branch_entity_id'],
+                        'employee_id'          => $suspension_details['employee_id'],
+                        'company_id'           => $suspension_details['company_id'],
+                        'company_entity_id'    => $suspension_details['company_entity_id'],
+                        'date_of_suspension'   => $formattedDate,
+                    ],
+                    $suspension_details
+                );
+
+                if ($affected) {
+                    $insertCount++;
+                } else {
+                    $updateCount++;
+                }
+            }
+
+            // Email preparation
+            $user = User::find($userId);
+            $email = optional($user)->email;
+
+            $filteredResults = array_filter($comparisonResults, fn($r) =>
+                in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound', 'MissingEmployeeID'])
+            );
+
+            if (!empty($filteredResults)) {
+                $timestamp = now()->format('Ymd_His');
+                $fileName = "unmatched_employees_{$timestamp}.xlsx";
+                $zipFileName = "unmatched_employees_{$timestamp}.zip";
+                $excelPath = storage_path("app/$fileName");
+                $zipPath = storage_path("app/$zipFileName");
+
+                $exportData = [['S.No', 'EMPLOYEE_ID', 'Status']];
+                foreach ($filteredResults as $index => $r) {
+                    $exportData[] = [$index + 1, $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']];
+                }
+
+                Excel::store(new UnmatchedEmployeesExport($exportData), $fileName, 'local');
+
+                $zip = new ZipArchive;
+                if ($zip->open($zipPath, ZipArchive::CREATE) === TRUE) {
+                    if (file_exists($excelPath)) {
+                        $zip->addFile($excelPath, $fileName);
+                    }
+
+                    $folderPath = storage_path('app/docs/unmatched');
+                    if (file_exists($folderPath)) {
+                        $files = new RecursiveIteratorIterator(
+                            new RecursiveDirectoryIterator($folderPath),
+                            RecursiveIteratorIterator::LEAVES_ONLY
+                        );
+
+                        foreach ($files as $file) {
+                            if (!$file->isDir()) {
+                                $filePath = $file->getRealPath();
+                                $relativePath = 'docs/unmatched/' . substr($filePath, strlen($folderPath) + 1);
+                                $zip->addFile($filePath, $relativePath);
+                            }
+                        }
+                    }
+
+                    $zip->close();
+                }
+
+                if (!empty($email) && file_exists($zipPath)) {
+                    Mail::raw('Suspension upload completed successfully. Please find attached the unmatched employee report and documents.', function ($message) use ($email, $zipPath) {
+                        $message->to($email)
+                                ->subject('Suspension Upload Successfully – Unmatched Employee Report Found')
+                                ->attach($zipPath);
+                    });
+
+                    // Delete Excel after mailing
+                    if (file_exists($excelPath)) {
+                        unlink($excelPath);
                     }
                 }
             } else {
-                $suspension_details[$arrayKey] = null;
-            }
-        }
-
-        // Handle date_of_offence separately
-        if (!empty($rowData['date_of_offence'])) {
-            try {
-                $suspension_details['date_of_offence'] = is_numeric($rowData['date_of_offence'])
-                    ? \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($rowData['date_of_offence'])->format('Y-m-d')
-                    : \Carbon\Carbon::parse($rowData['date_of_offence'])->format('Y-m-d');
-            } catch (\Exception $e) {
-                $suspension_details['date_of_offence'] = null;
-            }
-        } else {
-            $suspension_details['date_of_offence'] = null;
-        }
-
-        // dd($suspension_details); // Uncomment if needed
-
-    if (!empty($suspension_details['employee_id'])) {
-
-            // Convert date_of_suspension from Excel (numeric or string) to proper format
-            $dateValue = $rowData['DATE_OF_SUSPENSION'];
-            
-            // Handle Excel numeric date (like 45474.0)
-            if (is_numeric($dateValue)) {
-                $carbonDate = Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($dateValue));
-            } else {
-                $carbonDate = Carbon::parse($dateValue);
+                if (!empty($email)) {
+                    Mail::raw("Suspension upload completed successfully.\nInserted records: $insertCount\nUpdated records: $updateCount.", function ($message) use ($email) {
+                        $message->to($email)->subject('Suspension Upload Success');
+                    });
+                }
             }
 
-            // Format to Y-m-d
-            $formattedDate = $carbonDate->format('Y-m-d');
-
-            // Add it to the insert/update array
-            $suspension_details['date_of_suspension'] = $formattedDate;
-
-            // Perform insert or update
-            DB::table('suspension')->updateOrInsert(
-                [
-                    'branch_entity_id'     => $suspension_details['branch_entity_id'],
-                    'employee_id'          => $suspension_details['employee_id'],
-                    'company_id'           => $suspension_details['company_id'],
-                    'company_entity_id'    => $suspension_details['company_entity_id'],
-                    'date_of_suspension'   => $formattedDate,
-                ],
-                $suspension_details
-            );
         }
 
-
-    }
-
-    return back()->with('success', 'Suspension data uploaded successfully.');
-}
 
 
 public function processUploadold($filePath, $formData, $userId)

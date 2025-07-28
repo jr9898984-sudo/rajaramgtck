@@ -20,7 +20,7 @@ use App\Models\SubPayReg;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
-
+use App\Models\User;
 
 
 use Illuminate\Support\Facades\Mail;
@@ -82,7 +82,7 @@ class PayRegReportController extends Controller
     }
 
 
-        public function processUpload($filePath, $formData, $userId)
+    public function processUpload($filePath, $formData, $userId)
         {
             $fullPath = public_path('storage/' . $filePath);
 
@@ -90,22 +90,20 @@ class PayRegReportController extends Controller
                 throw new \Exception("File not found at path: $fullPath");
             }
 
-            // Read all sheets data from Excel file
+            // Step 1: Read Excel and flatten
             $allSheetsData = Excel::toArray([], $fullPath);
-
-            // Flatten all sheets rows into a single array of rows
             $data = collect($allSheetsData)->flatten(1)->toArray();
 
             $request = Request::create('', 'POST', [
-                        'file'          => $data,
-                        'companySelect' => $formData['companySelect'],
-                        'entitySelect'  => $formData['entitySelect'],
-                        'branchSelect'  => $formData['branchSelect'],
-                        'date_range'    => $formData['date_range'],
+                'file'          => $data,
+                'companySelect' => $formData['companySelect'],
+                'entitySelect'  => $formData['entitySelect'],
+                'branchSelect'  => $formData['branchSelect'],
+                'date_range'    => $formData['date_range'],
             ]);
-            // Step 2: Process the uploaded file and format the data
-            $formattedData = $this->handleFileProcessing($request);
 
+            // Step 2: Process and validate
+            $formattedData = $this->handleFileProcessing($request);
             if (!empty($formattedData['error'])) {
                 return back()->with('error', $formattedData['error']);
             }
@@ -113,55 +111,51 @@ class PayRegReportController extends Controller
                 return back()->with('error', 'Uploaded file is empty or invalid.');
             }
 
-            // Step 3: Retrieve employees associated with the branch
-            $employees = $this->getEmployeesByBranch($request); // This returns a Collection of employees
+            // Step 3: Get employees
+            $employees = $this->getEmployeesByBranch($request);
 
-            // Step 4: Compare the formatted data with existing employees
+            // Step 4: Compare uploaded data
             $result = $this->compareEmployees($formattedData['data'], $employees);
-
             if ($result['error']) {
-                return redirect()->back()->with('error', $result['message']);
+                return back()->with('error', $result['message']);
             }
 
             $comparisonResults = $result['data'];
+            $matchedResults = array_filter($comparisonResults, fn($r) => $r['status'] === 'EmployeeFound');
 
-            // Separate matched employees based on status
-            $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] === 'EmployeeFound');
-
-            // Step 5: Check if the payReg can be uploaded based on the comparison
+            // Step 5: PayReg upload check
             $payCheck = $this->isPayregUploadAllowed($formattedData, $employees, $matchedResults);
             if (!empty($payCheck['error'])) {
                 return back()->with('error', $payCheck['error']);
             }
 
-            // This will throw error if any formula is found
+            // Step 6: Abort if any formula is found
             $this->abortIfFormulaFound($payCheck['data']);
 
-            // Safe to continue only if no formula
-            $validEmployees = collect($payCheck['data'])->filter(function ($emp) {
-                return in_array($emp['checkedstatus'], [1, 2]);
-            });
+            // Step 7: Process valid employees
+            $validEmployees = collect($payCheck['data'])->filter(fn($e) =>
+                in_array($e['checkedstatus'], [1, 2])
+            );
+
+            // ✅ Initialize insert/update counters
+            $insertCount = 0;
+            $updateCount = 0;
 
             if ($validEmployees->isNotEmpty()) {
                 $branchEntityId = $employees->first()->company_branch_id ?? null;
-                $startingDate   = $formattedData['start_date'] ?? null;
-                $endingDate     = $formattedData['end_date'] ?? null;
-                $timestamp      = now();
-
+                $startingDate = $formattedData['start_date'] ?? null;
+                $endingDate = $formattedData['end_date'] ?? null;
+                $timestamp = now();
                 $insertSubPayRegRecords = [];
 
                 foreach ($validEmployees as $emp) {
                     $employeeId = $emp['emp_company_job_id'] ?? null;
                     $checkedStatus = $emp['checkedstatus'];
 
-                    // Remove unnecessary fields
                     unset($emp['checkedstatus'], $emp['status'], $emp['emp_company_job_id']);
-
-                    // Filter fields that match SubPayReg fillable columns
                     $subPayRegColumns = (new SubPayReg())->getFillable();
                     $subPayRegData = Arr::only($emp, $subPayRegColumns);
 
-                    // Common fields for PayRegister
                     $payRegData = [
                         'employee_id'        => $employeeId,
                         'monthly_start_date' => $startingDate,
@@ -172,32 +166,29 @@ class PayRegReportController extends Controller
                     ];
 
                     if ($checkedStatus == 2) {
-                        // Insert new PayRegister
                         $payRegister = PayRegister::create($payRegData);
+                        $insertCount++;
                     } elseif ($checkedStatus == 1) {
-                        // Update or Insert PayRegister
                         $payRegister = PayRegister::updateOrCreate(
                             ['employee_id' => $employeeId, 'monthly_start_date' => $startingDate],
                             $payRegData
                         );
+                        $updateCount++;
                     }
 
                     if (!$payRegister) {
                         return back()->with('error', "PayRegister insert/update failed for employee ID: $employeeId");
                     }
 
-                    // Prepare SubPayReg data
-                    $subPayRegData['employee_id']      = $employeeId;
-                    $subPayRegData['pay_reg_id']       = $payRegister->pay_reg_id;
+                    $subPayRegData['employee_id'] = $employeeId;
+                    $subPayRegData['pay_reg_id'] = $payRegister->pay_reg_id;
                     $subPayRegData['branch_entity_id'] = $branchEntityId;
-                    $subPayRegData['created_at']       = $timestamp;
-                    $subPayRegData['updated_at']       = $timestamp;
+                    $subPayRegData['created_at'] = $timestamp;
+                    $subPayRegData['updated_at'] = $timestamp;
 
                     if ($checkedStatus == 2) {
-                        // Collect for bulk insert
                         $insertSubPayRegRecords[] = $subPayRegData;
                     } elseif ($checkedStatus == 1) {
-                        // Update or Insert SubPayReg
                         SubPayReg::updateOrInsert(
                             ['employee_id' => $employeeId, 'pay_reg_id' => $payRegister->pay_reg_id],
                             $subPayRegData
@@ -205,14 +196,96 @@ class PayRegReportController extends Controller
                     }
                 }
 
-                // Bulk insert all new SubPayReg entries
+                // Bulk insert
                 if (!empty($insertSubPayRegRecords)) {
                     SubPayReg::insert($insertSubPayRegRecords);
                 }
-            } else {
-                return back()->with('error', 'Uploaded file is empty or invalid.');
+
+                // Step 8: Handle unmatched employees report
+                $user = User::find($userId);
+                $email = optional($user)->email;
+
+                $filteredResults = array_filter($comparisonResults, fn($r) =>
+                    in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound', 'MissingEmployee'])
+                );
+
+                if (!empty($filteredResults)) {
+                    $timestamp = now()->format('Ymd_His');
+                    $fileName = "unmatched_employees_{$timestamp}.xlsx";
+                    $zipFileName = "unmatched_employees_{$timestamp}.zip";
+                    $excelPath = storage_path("app/$fileName");
+                    $zipPath = storage_path("app/$zipFileName");
+
+                    $exportData = [['S.No', 'EMPLOYEE_ID', 'Status']];
+                    foreach ($filteredResults as $index => $r) {
+                        $exportData[] = [$index + 1, $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']];
+                    }
+
+                    Excel::store(new UnmatchedEmployeesExport($exportData), $fileName, 'local');
+
+                    $zip = new ZipArchive;
+                    if ($zip->open($zipPath, ZipArchive::CREATE) === TRUE) {
+                        if (file_exists($excelPath)) {
+                            $zip->addFile($excelPath, $fileName);
+                        } else {
+                            \Log::error("Excel file not found at expected path: $excelPath");
+                        }
+
+                        $folderPath = storage_path('app/docs/unmatched');
+                        if (file_exists($folderPath)) {
+                            $files = new RecursiveIteratorIterator(
+                                new RecursiveDirectoryIterator($folderPath),
+                                RecursiveIteratorIterator::LEAVES_ONLY
+                            );
+
+                            foreach ($files as $file) {
+                                if (!$file->isDir()) {
+                                    $filePath = $file->getRealPath();
+                                    $relativePath = 'docs/unmatched/' . substr($filePath, strlen($folderPath) + 1);
+                                    $zip->addFile($filePath, $relativePath);
+                                }
+                            }
+                        }
+
+                        $zip->close();
+                    } else {
+                        \Log::error("Failed to create ZIP file: $zipPath");
+                    }
+
+                    if (!empty($email) && file_exists($zipPath)) {
+                        Mail::raw("PayReg upload completed successfully.\nInserted records: $insertCount\nUpdated records: $updateCount.\n\nFind attached the unmatched employee report and documents.", function ($message) use ($zipPath, $email) {
+                            $message->to($email)
+                                    ->subject('PayReg Upload Successfully – Unmatched Employee Report Found')
+                                    ->attach($zipPath);
+                        });
+
+                        // Cleanup Excel file after mailing
+                        if (file_exists($excelPath)) {
+                            unlink($excelPath);
+                        }
+
+                        // Optional: delete the ZIP file too
+                        // if (file_exists($zipPath)) {
+                        //     unlink($zipPath);
+                        // }
+                    } else {
+                        \Log::warning('Email not sent. Either user email is missing or ZIP file not found.', [
+                            'email' => $email,
+                            'zip_exists' => file_exists($zipPath),
+                        ]);
+                    }
+                } else {
+                    // ✅ Email summary if no unmatched employees
+                    if (!empty($email)) {
+                        Mail::raw("PayReg upload completed successfully.\nInserted records: $insertCount\nUpdated records: $updateCount.", function ($message) use ($email) {
+                            $message->to($email)
+                                    ->subject('PayReg Upload Success');
+                        });
+                    }
+                }
             }
         }
+
 
 
     // public function processUpload(Request $request)

@@ -54,7 +54,6 @@ class UploadFileController extends Controller
             return back()->withErrors(['method' => 'Invalid method selected.']);
         }
 
-
         // // ✅ Step 6: Dispatch the job
         // UploadFileJob::dispatch(
         //     $filePath,

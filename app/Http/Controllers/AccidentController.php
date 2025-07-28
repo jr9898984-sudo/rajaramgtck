@@ -16,6 +16,12 @@ use App\Exports\MismatchedEmployeeExport;
 use App\Exports\AccidentDataSampleExcel;
 
 
+use Illuminate\Support\Facades\Mail;
+use ZipArchive;
+use App\Models\User;
+use App\Exports\UnmatchedEmployeesExport;
+
+
 class AccidentController extends Controller
 {
     protected $CompanyHierarchyController;
@@ -462,46 +468,43 @@ class AccidentController extends Controller
     }
 
 
-    
 
+        public function processUpload($filePath, $formData, $userId)
+            {
+                $fullPath = public_path('storage/' . $filePath);
 
-            public function processUpload($filePath, $formData, $userId)
-        {
-            $fullPath = public_path('storage/' . $filePath);
+                if (!file_exists($fullPath)) {
+                    throw new \Exception("File not found at path: $fullPath");
+                }
 
-            if (!file_exists($fullPath)) {
-                throw new \Exception("File not found at path: $fullPath");
-            }
+                $allSheetsData = Excel::toArray([], $fullPath);
+                $data = collect($allSheetsData)->flatten(1)->toArray();
 
-            $allSheetsData = Excel::toArray([], $fullPath);
-            $data = collect($allSheetsData)->flatten(1)->toArray();
+                $request = Request::create('', 'POST', [
+                    'file' => $data,
+                    'companySelect' => $formData['companySelect'],
+                    'entitySelect' => $formData['entitySelect'],
+                    'branchSelect' => $formData['branchSelect'],
+                    'date_range' => $formData['date_range'],
+                ]);
 
-            $request = Request::create('', 'POST', [
-                'file'          => $data,
-                'companySelect' => $formData['companySelect'],
-                'entitySelect'  => $formData['entitySelect'],
-                'branchSelect'  => $formData['branchSelect'],
-                'date_range'    => $formData['date_range'],
-            ]);
+                $companyId = $request->input('companySelect');
+                $entityId = $request->input('entitySelect');
+                $branchId = $request->input('branchSelect');
+                $file = $request->input('file');
 
-            $companyId  = $request->input('companySelect');
-            $entityId   = $request->input('entitySelect');
-            $branchId   = $request->input('branchSelect');
-            $file       = $request->input('file');
+                $headers = array_filter(array_map('trim', $file[0]), fn($header) => $header !== '');
 
-            $headers = array_filter(array_map('trim', $file[0]), fn($header) => $header !== '');
+                $contentRegister = ContentRegister::where('page_name', 'accident-register')->where('is_active', 1)->first();
+                if (!$contentRegister) {
+                    return back()->withErrors(['error' => 'Content register not found or inactive.']);
+                }
 
-            $contentRegister = ContentRegister::where('page_name', 'accident-register')->where('is_active', 1)->first();
-            if (!$contentRegister) {
-                return back()->withErrors(['error' => 'Content register not found or inactive.']);
-            }
+                $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
+                if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
+                    return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
+                }
 
-            $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
-            if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
-                return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
-            }
-
-            try {
                 $employees = DB::table('emp_company_table as ec')
                     ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
                     ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
@@ -535,7 +538,6 @@ class AccidentController extends Controller
 
                 $filteredArray = array_filter($formattedData, fn($row) => collect($row)->filter()->isNotEmpty());
 
-                // Pre-fetch branch employee count and ESIC number once
                 $employeeCount = DB::table('emp_company_table')->where('company_branch_id', $branchId)->count();
                 $esicNumber = DB::table('company_entity')->where('company_entity_id', $entityId)->value('esic_number');
 
@@ -547,35 +549,54 @@ class AccidentController extends Controller
                     return back()->withErrors(['error' => 'This company has less than 10 employees and is not applicable for the ESI Accident Form.']);
                 }
 
-                foreach ($filteredArray as $row) {
-                    $employeeId = $row['EMPLOYEE_ID'] ?? null;
+                $processedEmployeeIds = [];
+                $duplicateEmployeeIds = [];
+                $notFoundEmployees = [];
+                $comparisonResults = [];
 
-                    if (!$employeeId || !isset($employees[$employeeId])) {
-                        continue; // Skip if employee not found
+                foreach ($filteredArray as $rowData) {
+                    $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
+
+                    if ($employeeId) {
+                        if (in_array($employeeId, $processedEmployeeIds)) {
+                            $duplicateEmployeeIds[] = $employeeId;
+                            $comparisonResults[] = array_merge($rowData, ['status' => 'DuplicateEmployeeFound']);
+                            continue;
+                        }
+
+                        $processedEmployeeIds[] = $employeeId;
+
+                        if (isset($employees[$employeeId])) {
+                            $employee = $employees[$employeeId];
+                            $empJobId = $employee->emp_comapny_job_id ?? null;
+                            $comparisonResults[] = array_merge($rowData, ['status' => 'EmployeeFound', 'emp_comapny_job_id' => $empJobId]);
+                        } else {
+                            $notFoundEmployees[] = $employeeId;
+                            $comparisonResults[] = array_merge($rowData, ['status' => 'EmployeeNotFound']);
+                        }
+                    } else {
+                        $comparisonResults[] = array_merge($rowData, ['status' => 'MissingEmployeeID']);
                     }
+                }
 
-                    $empJobId = $employees[$employeeId]->emp_comapny_job_id;
+                $matchedResults = array_filter($comparisonResults, fn($r) => $r['status'] === 'EmployeeFound');
+                $insertCount = 0;
+                $updateCount = 0;
 
+                foreach ($matchedResults as $row) {
+                    $empJobId = $row['emp_comapny_job_id'];
                     $accidentDetails = [
-                        'employee_id' => $empJobId,
                         'company_id' => $companyId,
                         'company_entity_id' => $entityId,
                         'branch_entity_id' => $branchId,
                         'branch_code' => $row['BRANCH_CODE'],
-                        'date_of_notice' => is_numeric($row['DATE_OF_NOTICE']) 
-                            ? Carbon::createFromDate(1899, 12, 30)->addDays((int)$row['DATE_OF_NOTICE'])->format('Y-m-d')
-                            : $row['DATE_OF_NOTICE'],
-                        'time_of_notice' => is_numeric($row['TIME_OF_NOTICE']) 
-                            ? Carbon::createFromTime(0, 0)->addSeconds((floatval($row['TIME_OF_NOTICE']) * 86400))->format('H:i:s')
-                            : $row['TIME_OF_NOTICE'],
+                        'employee_id' => $empJobId,
+                        'date_of_notice' => $this->formatExcelDate($row['DATE_OF_NOTICE']),
+                        'time_of_notice' => $this->formatExcelTime($row['TIME_OF_NOTICE']),
                         'insurance_no' => $row['INSURANCE_NUMBER'],
                         'cause_of_injury' => $row['CAUSE_OF_INJURY'],
-                        'date_of_injury' => is_numeric($row['DATE_OF_INJURY']) 
-                            ? Carbon::createFromDate(1899, 12, 30)->addDays((int)$row['DATE_OF_INJURY'])->format('Y-m-d')
-                            : $row['DATE_OF_INJURY'],
-                        'time_of_injury' => is_numeric($row['TIME_OF_INJURY']) 
-                            ? Carbon::createFromTime(0, 0)->addSeconds((floatval($row['TIME_OF_INJURY']) * 86400))->format('H:i:s')
-                            : $row['TIME_OF_INJURY'],
+                        'date_of_injury' => $this->formatExcelDate($row['DATE_OF_INJURY']),
+                        'time_of_injury' => $this->formatExcelTime($row['TIME_OF_INJURY']),
                         'nature_of_injury' => $row['NATURE_OF_INJURY'],
                         'place_of_injury' => $row['PLACE_OF_INJURY'],
                         'activity_at_time_of_accident' => $row['ACTIVITY_AT_THE_TIME_OF_ACCIDENT'],
@@ -584,34 +605,107 @@ class AccidentController extends Controller
                         'witness_one' => $row['THE_NAME_ADDRESS_AND_OCCUPATION_OF_FIRST_WITNESSES'],
                         'witness_two' => $row['THE_NAME_ADDRESS_AND_OCCUPATION_OF_SECOND_WITNESSES'],
                         'remarks' => $row['REMARKS'],
+                        'is_active' => 1,
+                        'created_at' => now(),
+                        'updated_at' => now(),
                     ];
 
-                    // Check salary eligibility only if date_of_notice is present
                     if (!empty($accidentDetails['date_of_notice'])) {
                         $noticeDate = Carbon::parse($accidentDetails['date_of_notice']);
-
                         $salary = DB::table('monthly_attendance_records')
                             ->where('employee_id', $empJobId)
                             ->whereYear('monthly_start_date', $noticeDate->year)
                             ->whereMonth('monthly_start_date', $noticeDate->month)
                             ->value('EAGES_FIXED_INCLUDING_VDA');
 
-                        // Skip this employee if salary is null or above threshold
                         if (is_null($salary) || $salary >= 21000) {
                             continue;
                         }
                     }
-                    // Insert valid, eligible record
+
                     DB::table('accident_register')->insert($accidentDetails);
+                    $insertCount++;
                 }
 
-                return redirect()->back()->with('success', 'File uploaded and processed successfully.');
-
-            } catch (\Exception $e) {
-                Log::error('Error during processing: ' . $e->getMessage());
-                return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+                $this->handleNotificationAndReport($comparisonResults, $insertCount, $updateCount, $userId);
             }
-        }
+
+            private function formatExcelDate($value)
+            {
+                return is_numeric($value)
+                    ? Carbon::createFromDate(1899, 12, 30)->addDays((int)$value)->format('Y-m-d')
+                    : $value;
+            }
+
+            private function formatExcelTime($value)
+            {
+                return is_numeric($value)
+                    ? Carbon::createFromTime(0, 0)->addSeconds((floatval($value) * 86400))->format('H:i:s')
+                    : $value;
+            }
+
+            private function handleNotificationAndReport($comparisonResults, $insertCount, $updateCount, $userId)
+            {
+                $user = User::find($userId);
+                $email = optional($user)->email;
+
+                $filteredResults = array_filter($comparisonResults, fn($r) => in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound', 'MissingEmployeeID']));
+
+                if (!empty($filteredResults)) {
+                    $timestamp = now()->format('Ymd_His');
+                    $fileName = "unmatched_employees_{$timestamp}.xlsx";
+                    $zipFileName = "unmatched_employees_{$timestamp}.zip";
+                    $excelPath = storage_path("app/$fileName");
+                    $zipPath = storage_path("app/$zipFileName");
+
+                    $exportData = [['S.No', 'EMPLOYEE_ID', 'Status']];
+                    foreach ($filteredResults as $index => $r) {
+                        $exportData[] = [$index + 1, $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']];
+                    }
+
+                    Excel::store(new UnmatchedEmployeesExport($exportData), $fileName, 'local');
+
+                    $zip = new ZipArchive;
+                    if ($zip->open($zipPath, ZipArchive::CREATE) === TRUE) {
+                        if (file_exists($excelPath)) {
+                            $zip->addFile($excelPath, $fileName);
+                        }
+
+                        $folderPath = storage_path('app/docs/unmatched');
+                        if (file_exists($folderPath)) {
+                            $files = new RecursiveIteratorIterator(
+                                new RecursiveDirectoryIterator($folderPath),
+                                RecursiveIteratorIterator::LEAVES_ONLY
+                            );
+                            foreach ($files as $file) {
+                                if (!$file->isDir()) {
+                                    $filePath = $file->getRealPath();
+                                    $relativePath = 'docs/unmatched/' . substr($filePath, strlen($folderPath) + 1);
+                                    $zip->addFile($filePath, $relativePath);
+                                }
+                            }
+                        }
+                        $zip->close();
+                    }
+
+                    if (!empty($email) && file_exists($zipPath)) {
+                        Mail::raw("Accident upload completed successfully.\nInserted Records: $insertCount\nPlease find attached unmatched employee report and documents.", function ($message) use ($zipPath, $email) {
+                            $message->to($email)
+                                ->subject('Accident Upload Successfully – Unmatched Employee Report Found')
+                                ->attach($zipPath);
+                        });
+                        if (file_exists($excelPath)) {
+                            unlink($excelPath);
+                        }
+                    }
+                } elseif (!empty($email)) {
+                    Mail::raw("Accident upload completed successfully.\nInserted records: $insertCount\nUpdated records: $updateCount.", function ($message) use ($email) {
+                        $message->to($email)
+                                ->subject('Accident Upload Success');
+                    });
+                }
+            }
+
 
     public function uploadAccidentFile(Request $request)
     {

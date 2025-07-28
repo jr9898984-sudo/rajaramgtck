@@ -243,6 +243,7 @@ class UnpaidAccumulationController extends Controller
 
                     $comparisonResults[] = array_merge($row, ['status' => $status]);
                 }
+                dd($comparisonResults);
 
                 // Filter matched employees
                 $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] === 'EmployeeFound');
