@@ -82,16 +82,32 @@ class UnpaidAccumulationController extends Controller
     }
 
 
-            public function upload(Request $request)
+
+    
+            public function processUpload($filePath, $formData, $userId)
             {
-                // Validate inputs
-                $request->validate([
-                    'file' => 'required|mimes:csv,xlsx,xls|max:2048',
-                    'companySelect' => 'required',
-                    'entitySelect' => 'required',
-                    'branchSelect' => 'required',
-                    'date_range' => 'required'
-                ]);
+
+            $fullPath = public_path('storage/' . $filePath);
+
+            if (!file_exists($fullPath)) {
+                throw new \Exception("File not found at path: $fullPath");
+            }
+
+            // Read all sheets data from Excel file
+            $allSheetsData = Excel::toArray([], $fullPath);
+
+            // Flatten all sheets rows into a single array of rows
+            $data = collect($allSheetsData)->flatten(1)->toArray();
+
+
+                $request = Request::create('', 'POST', [
+                        'file'          => $data,
+                        'companySelect' => $formData['companySelect'],
+                        'entitySelect'  => $formData['entitySelect'],
+                        'branchSelect'  => $formData['branchSelect'],
+                        'date_range'    => $formData['date_range'],
+                    ]);
+
 
                 [$companyId, $entityId, $branchId, $dateRange] = [
                     $request->input('companySelect'),
@@ -227,6 +243,7 @@ class UnpaidAccumulationController extends Controller
 
                     $comparisonResults[] = array_merge($row, ['status' => $status]);
                 }
+                dd($comparisonResults);
 
                 // Filter matched employees
                 $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] === 'EmployeeFound');
@@ -281,6 +298,252 @@ class UnpaidAccumulationController extends Controller
 
                 return back()->with('success', 'Data successfully inserted.');
             }
+
+
+
+
+        //     public function upload(Request $request)
+        // {
+        //     $request->validate([
+        //         'file' => 'required|mimes:csv,xlsx,xls|max:2048',
+        //         'companySelect' => 'required',
+        //         'entitySelect' => 'required',
+        //         'branchSelect' => 'required',
+        //         'date_range' => 'required'
+        //     ]);
+
+        //     [$companyId, $entityId, $branchId, $dateRange] = [
+        //         $request->input('companySelect'),
+        //         $request->input('entitySelect'),
+        //         $request->input('branchSelect'),
+        //         $request->input('date_range')
+        //     ];
+
+        //     if (empty($dateRange) || count($dateParts = explode(' - ', str_replace(' to ', ' - ', $dateRange))) !== 2) {
+        //         return back()->with('error', 'Invalid or empty date range. Use format "dd-mm-yyyy - dd-mm-yyyy".');
+        //     }
+
+        //     [$starting_date, $ending_date] = array_map('trim', $dateParts);
+
+        //     try {
+        //         $startDateCycle = Carbon::createFromFormat('d-m-Y', $starting_date)->format('Y-m-d');
+        //         $endDateCycle = Carbon::createFromFormat('d-m-Y', $ending_date)->format('Y-m-d');
+        //     } catch (\Exception $e) {
+        //         return back()->with('error', 'Invalid date format. Use "dd-mm-yyyy".');
+        //     }
+
+        //     if ($request->hasFile('file')) {
+        //         $path = $request->file('file')->store('uploads/unpaid_accumulation');
+
+        //         // Dispatch the job
+        //         ProcessUnpaidAccumulationUpload::dispatch($path, $companyId, $entityId, $branchId, $startDateCycle, $endDateCycle, optional($request->user())->email);
+
+        //         return back()->with('success', 'Upload started. You will be notified once processing is complete.');
+        //     }
+
+        //     return back()->with('error', 'No file selected.');
+        // }
+
+
+            // public function upload(Request $request)
+            // {
+            //     // Validate inputs
+            //     $request->validate([
+            //         'file' => 'required|mimes:csv,xlsx,xls|max:2048',
+            //         'companySelect' => 'required',
+            //         'entitySelect' => 'required',
+            //         'branchSelect' => 'required',
+            //         'date_range' => 'required'
+            //     ]);
+
+            //     [$companyId, $entityId, $branchId, $dateRange] = [
+            //         $request->input('companySelect'),
+            //         $request->input('entitySelect'),
+            //         $request->input('branchSelect'),
+            //         $request->input('date_range')
+            //     ];
+
+            //     // Ensure the date range is valid
+            //         if (empty($dateRange) || count($dateParts = explode(' - ', str_replace(' to ', ' - ', $dateRange))) !== 2) return back()->with('error', 'Invalid or empty date range. Please use the format "dd-mm-yyyy - dd-mm-yyyy".');
+                
+            //         // Extract start and end dates
+            //         [$starting_date, $ending_date] = array_map('trim', $dateParts);
+                
+            //         try {
+            //             // Convert date format to Y-m-d for database comparison
+            //             [$startDateCycle, $endDateCycle] = array_map(fn($date) => Carbon::createFromFormat('Y-m-d', $date)->format('Y-m-d'), [$starting_date, $ending_date]);
+            //         } catch (\Exception $e) {
+            //             return back()->with('error', 'Invalid date format. Please ensure the dates are in "dd-mm-yyyy" format.');
+            //         }
+
+            //     // Check if file exists
+            //     if (!$request->hasFile('file')) {
+            //         return back()->with('error', 'No file selected.');
+            //     }
+
+            //     $file = $request->file('file');
+            //     $data = Excel::toArray([], $file);
+            //     $sheet = $data[0] ?? [];
+
+            //     if (count($sheet) < 2) {
+            //         return back()->with('error', 'File must contain header and at least one data row.');
+            //     }
+
+            //     // Get uploaded headers (trimmed and filtered non-empty)
+            //     $uploadedHeaders = array_values(array_filter(array_map('trim', $sheet[0]), function ($value) {
+            //         return $value !== null && $value !== '';
+            //     }));
+
+            //     // Fetch expected headers from DB
+            //     $contentRegister = ContentRegister::where('page_name', 'unpaid-accumulations')
+            //         ->where('is_active', '1')
+            //         ->select('header_details')
+            //         ->first();
+
+            //     if (!$contentRegister || empty($contentRegister->header_details)) {
+            //         return back()->with('error', 'Sample format data not available.');
+            //     }
+
+            //     $expectedHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
+
+            //     // Validate header format
+            //     $mismatchedColumns = array_diff($uploadedHeaders, $expectedHeaders);
+            //     if (!empty($mismatchedColumns)) {
+            //         return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(', ', $mismatchedColumns));
+            //     }
+
+            //     // Validate branch prefix from Excel matches DB
+            //     $branchPrefixColumnIndex = array_search('BRANCH_CODE', $uploadedHeaders);
+            //     $branchPrefixExcel = trim($sheet[1][$branchPrefixColumnIndex] ?? '');
+            //     if (empty($branchPrefixExcel)) {
+            //         return back()->with('error', 'Branch Prefix value is missing in Excel file.');
+            //     }
+
+            //     $validBranchPrefixes = DB::table('company_branch')
+            //         ->where('branch_entity_id', $branchId)
+            //         ->pluck('branch_prefix')
+            //         ->toArray();
+
+            //     if (!in_array($branchPrefixExcel, $validBranchPrefixes)) {
+            //         return back()->with('error', 'Branch Code in Excel (' . $branchPrefixExcel . ') does not match for selected branch.');
+            //     }
+
+            //     // Fetch employees keyed by employee_id (you should implement getEmployees)
+            //     $employees = $this->getEmployees($branchId, $branchPrefixExcel);
+
+            //     // Initialize arrays
+            //     $comparisonResults = [];
+            //     $notFoundEmployees = [];
+            //     $processedEmployeeIds = [];
+
+            // // Step 1: Extract headers — trim and remove empty/null headers
+            // $uploadedHeaders = array_values(array_filter(array_map('trim', $sheet[0]), fn($value) => $value !== null && $value !== ''));
+
+            // // Step 2: Remove header row from $sheet
+            // unset($sheet[0]);
+            // $sheet1 = array_values($sheet); // reindex rows
+
+            // // Step 3: For each data row, **don't filter elements**, only trim each cell to clean whitespace
+            // foreach ($sheet1 as &$subArray) {
+            //     $subArray = array_map('trim', $subArray);
+            // }
+            // unset($subArray); // break reference
+
+            // // Step 4: Now combine headers and rows; slice $sheet1 to match header count if necessary
+            //  $formattedData = array_map(function($row) use ($uploadedHeaders) {
+            //     // Trim to match headers
+            //     $row = array_slice($row, 0, count($uploadedHeaders));
+            //     $assoc = array_combine($uploadedHeaders, $row);
+
+            //     // Convert Excel date if 'UNPAID_ACCUMULATION_DUE_DATE' exists and is numeric
+            //     if (isset($assoc['UNPAID_ACCUMULATION_DUE_DATE']) && is_numeric($assoc['UNPAID_ACCUMULATION_DUE_DATE'])) {
+            //         $excelDate = (int)$assoc['UNPAID_ACCUMULATION_DUE_DATE'];
+            //         $baseDate = \DateTime::createFromFormat('Y-m-d', '1899-12-30'); // Excel base date
+            //         $assoc['UNPAID_ACCUMULATION_DUE_DATE'] = $baseDate->modify("+{$excelDate} days")->format('Y-m-d');
+            //     }
+
+            //     return $assoc;
+            // }, $sheet1);
+
+            // // Process each row
+            //     foreach ($formattedData as $row) {
+            //         $employeeId = $row['EMPLOYEE_ID'] ?? null;
+            //         $status = 'EmployeeNotFound'; // default status
+
+            //         if ($employeeId) {
+            //             if ($employees->has($employeeId)) {
+            //                 // Employee found, get employee details
+            //                 $employee = $employees->get($employeeId);
+
+            //                 // Add emp_company_job_id to row if needed
+            //                 $row['emp_company_job_id'] = $employee->emp_comapny_job_id ?? null;
+
+            //                 $status = 'EmployeeFound';
+            //             } else {
+            //                 // Employee ID not found in collection
+            //                 $status = 'EmployeeNotFound';
+            //             }
+            //         } else {
+            //             // Employee ID is null or missing in Excel row
+            //             $status = 'InvalidEmployeeID';
+            //         }
+
+            //         $comparisonResults[] = array_merge($row, ['status' => $status]);
+            //     }
+
+            //     // Filter matched employees
+            //     $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] === 'EmployeeFound');
+
+            //     // Get branch entity id and name from first employee
+            //     $branchEntityId = $employees->first()->company_branch_id ?? null;
+
+            //     foreach ($matchedResults as $r) {
+            //         // Remove unwanted keys before saving (like 'status')
+            //         $excludedKeys = ['status'];
+            //         $empDetailsData = array_diff_key($r, array_flip($excludedKeys));
+
+            //         // Find existing record or create new instance by keys
+            //         $record = UnpaidAccumulation::firstOrNew([
+            //             'employee_id' => $r['emp_company_job_id'] ?? null,
+            //             'unpaid_monthly_start_date' => $starting_date ?? null,
+            //             'unpaid_monthly_end_date' => $ending_date ?? null,
+            //             'branch_entity_id' => $branchEntityId ?? null,
+            //         ]);
+
+            //         // Decode existing unpaid_emp_details JSON or start with empty array
+            //         $existingEmpDetails = $record->unpaid_emp_details ? json_decode($record->unpaid_emp_details, true) : [];
+
+            //         // Merge existing details with new data (new keys overwrite old ones)
+            //         $mergedEmpDetails = array_merge($existingEmpDetails, $empDetailsData);
+
+            //         // Encode back to JSON and assign to the model
+            //         $record->unpaid_emp_details = json_encode($mergedEmpDetails);
+
+            //         // Save the record (insert or update)
+            //         $record->save();
+            //     }
+
+            //     // Filter unmatched or problematic rows
+            //     $filteredResults = array_filter($comparisonResults, fn($r) => in_array($r['status'], ['EmployeeNotFound']));
+
+            //     if (!empty($filteredResults)) {
+            //         // Prepare export data
+            //         $exportData = array_merge(
+            //             [['S.No', 'E_CODE', 'Status']],
+            //             array_map(fn($r, $i) => [$i + 1, $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']], array_values($filteredResults), array_keys($filteredResults))
+            //         );
+
+            //         // Store export data in session for download/export
+            //         session()->put('exportData', $exportData);
+
+            //         return back()->with([
+            //             'success' => 'Data successfully inserted for matched employees only.',
+            //             'danger' => 'But we found some mismatched employees.'
+            //         ]);
+            //     }
+
+            //     return back()->with('success', 'Data successfully inserted.');
+            // }
     
         private function getEmployees($branchId, $branchPrefix) { 
             return DB::table('emp_company_table as ec')->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')->join('states as sta', 'ewk.working_state', '=', 'sta.id')->join('cityes as city', 'ewk.working_city', '=', 'city.id')->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')->where([['ec.company_branch_id', $branchId], ['cb.branch_prefix', $branchPrefix]])->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name', 'ed.department_name', 'sta.state_name', 'city.city_name')->get()->keyBy('employee_id'); 

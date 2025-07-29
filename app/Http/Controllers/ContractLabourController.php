@@ -10,6 +10,14 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
+use App\Http\Controllers\UploadNotificationController;
+
+
+use Illuminate\Support\Facades\Mail;
+use ZipArchive;
+use App\Models\User;
+use App\Exports\UnmatchedEmployeesExport;
+
 
 class ContractLabourController extends Controller
 {
@@ -250,6 +258,10 @@ class ContractLabourController extends Controller
     
     }
     
+
+
+
+
     /**
      * Parse Excel date (either Excel numeric or string format)
      */
@@ -270,6 +282,112 @@ class ContractLabourController extends Controller
     {
         return Excel::download(new ContractLabourSampleExcel, 'sample_contract_labour_format.xlsx');
     }
+
+    public function processUpload($filePath, $formData, $userId)
+        {
+            $fullPath = public_path('storage/' . $filePath);
+
+            if (!file_exists($fullPath)) {
+                throw new \Exception("File not found at path: $fullPath");
+            }
+
+            // Read all sheets data from Excel file
+            $allSheetsData = Excel::toArray([], $fullPath);
+
+            // Flatten all sheets rows into a single array of rows
+            $data = collect($allSheetsData)->flatten(1)->toArray();
+
+            $request = Request::create('', 'POST', [
+                'file'          => $data,
+                'companySelect' => $formData['companySelect'],
+                'entitySelect'  => $formData['entitySelect'],
+                'branchSelect'  => $formData['branchSelect'],
+                'date_range'    => $formData['date_range'],
+            ]);
+
+            $companyId = $request->input('companySelect');
+            $entityId = $request->input('entitySelect');
+            $branchId = $request->input('branchSelect');
+            $ease_compliance_date = $request->input('date_range');
+
+            $file = $request->input('file');
+
+            $headers = array_filter(array_map('trim', $file[0]), function ($header) {
+                return $header !== '';
+            });
+
+            // Get expected headers from ContentRegister
+            $contentRegister = ContentRegister::select('header_details')
+                ->where('page_name', 'contract-labour')
+                ->where('is_active', 1)
+                ->first();
+
+            if (!$contentRegister) {
+                return back()->withErrors(['error' => 'Content register not found or inactive.']);
+            }
+
+            $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
+
+            // Validate headers match
+            if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
+                return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
+            }
+
+            $formattedData = [];
+            foreach (array_slice($file, 1) as $row) {
+                $row = array_map(fn($val) => trim((string)$val), array_slice($row, 0, count($headers)));
+                $formattedData[] = array_combine($headers, $row);
+            }
+
+            $filteredArray = array_filter($formattedData, fn($row) => collect($row)->filter()->isNotEmpty());
+
+            $insertCount = 0;
+            $updateCount = 0;
+
+            foreach ($filteredArray as $rowData) {
+                $startDate = $this->parseExcelDate($rowData['CONTRACT_START_DATE'] ?? null);
+                $endDate = $this->parseExcelDate($rowData['CONTRACT_END_DATE'] ?? null);
+
+                $contract_labour_details = [
+                    'company_id' => $companyId,
+                    'company_entity_id' => $entityId,
+                    'branch_entity_id' => $branchId,
+                    'contract_labour_name' => $rowData['CONTRACT_LABOUR_NAME'] ?? '',
+                    'contract_labour_address' => $rowData['CONTRACT_LABOUR_ADDRESS'] ?? '',
+                    'contract_start_date' => $startDate,
+                    'contract_end_date' => $endDate,
+                    'nature_of_work' => $rowData['NATURE_OF_WORK'] ?? '',
+                    'no_of_contract_workmen_employed' => $rowData['NO_OF_CONTRACT_WORKMEN_EMPLOYED'] ?? 0,
+                    'no_of_days_worked' => $rowData['NO_OF_DAYS_WORKED'] ?? 0,
+                    'no_of_mandays_worked' => $rowData['NO_OF_MANDAYS_WORKED'] ?? 0,
+                    'updated_at' => now(),
+                ];
+
+                // Check if record exists (based on branch_entity_id + name + start_date)
+                $existing = DB::table('contract_labour')->where([
+                    ['branch_entity_id', '=', $branchId],
+                    ['contract_labour_name', '=', $rowData['CONTRACT_LABOUR_NAME'] ?? ''],
+                    ['contract_start_date', '=', $startDate],
+                ])->first();
+
+                if ($existing) {
+                    DB::table('contract_labour')->where('contract_labour_id', $existing->contract_labour_id)->update($contract_labour_details);
+                    $updateCount++;
+                } else {
+                    $contract_labour_details['created_at'] = now();
+                    DB::table('contract_labour')->insert($contract_labour_details);
+                    $insertCount++;
+                }
+            }
+
+
+            $notification = new UploadNotificationController();
+            $notification->sendNotificationWithReport(null, $insertCount, $updateCount, $userId, "Contract Labour Register", $companyId, $entityId, $branchId);
+
+            // Send upload summary email
+
+        }
+
 
 
 }

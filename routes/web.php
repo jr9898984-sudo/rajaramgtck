@@ -99,6 +99,7 @@ use App\Http\Controllers\PayRegReportController;
 use App\Http\Controllers\CompanyContentRegisterController;
 use App\Http\Controllers\BulkReportMailController;
 use App\Http\Controllers\UnpaidAccumulationController;
+use App\Http\Controllers\UploadFileController;
 
 
 use App\Http\Controllers\WebsiteController;
@@ -317,7 +318,8 @@ Route::middleware([LoginAuth::class])->group(function () {
     //  Route::get('/getEmployeeDetails/{payRegId}', [PayRegisterController::class, 'getEmployeeDetails']);
     // Route::get('/get-employee-details-branch/{payRegId}', [PayRegisterController::class, 'getEmployeeDetailsWithBranch']);
 
-
+    // Route::post('/upload-file-job', [UploadFileController::class, 'upload'])->name('upload.file.job');
+    
     Route::get('/getEmployeeDetails/{payRegId}', [PayRegisterController::class, 'getEmployeeDetails']);
     Route::get('/getunpaidEmployeeDetails/{unpaid_accumulation_id}', [UnpaidAccumulationController::class, 'getunpaidEmployeeDetails']);
 
@@ -607,15 +609,20 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-accident-report', [AccidentController::class, 'downloadAccidentFile'])->name('downloadAccidentFle');
 
     Route::get('/accident-form', [AccidentController::class, 'accidentRegisterData']);
-    Route::get('/accident-form-generate/{branchEntityId}/{month}/{formPrefix}', [AccidentController::class, 'generateAccidentRegister'])->name('accident.form.generate');
-    ;
+    Route::get('/accident-form-generate/{branchEntityId}/{month}/{formPrefix}', [AccidentController::class, 'generateAccidentRegister'])->name('accident.form.generate');;
 
+
+    Route::post('/payreg-upload-job', [PayRegReportController::class, 'payreguploadjob'])->name('payreg.upload.job');
+
+    Route::post('/upload-job', [UploadFileController::class, 'uploadjob'])->name('upload.job');
 
     Route::resource('formats1', Format1Controller::class);
     Route::get('/table1-pdf', [Format1Controller::class, 'generateTablePdf']);
     // In routes/web.php
 
 
+
+    Route::post('/upload-file-job', [UploadFileController::class, 'upload'])->name('upload.file.job');
 
 
     // Route::resource('formTpayRoll', FormTpayrollController::class);
@@ -961,6 +968,8 @@ Route::prefix('attendance')->group(function () {
     Route::post('/process-upload', [AttendanceController::class, 'processUpload'])->name('attendance.processUpload');
 });
 
+
+Route::get('/attendance-data-transferring', [AttendanceController::class, 'atttransferData'])->name('attendance.transfer.date');
 
 Route::prefix('payregreport')->group(function () {
     Route::post('/process-upload', [PayRegReportController::class, 'processUpload'])

@@ -115,14 +115,25 @@
                                                 @endphp
                                                 {{ count($statuses) > 0 ? implode(', ', $statuses) : 'No Status' }}
                                             </td>
-                                            <td>
-                                                {{ $maternary->maternity_start_date ? \Carbon\Carbon::parse($maternary->maternity_start_date)->format('d, M Y') : 'N/A' }} 
-                                                - 
-                                                {{ $maternary->maternity_end_date ? \Carbon\Carbon::parse($maternary->maternity_end_date)->format('d, M Y') : 'N/A' }}
+                                           <td>
+                                                @php
+                                                    $start = $maternary->maternity_start_date && $maternary->maternity_start_date !== '0000-00-00'
+                                                        ? \Carbon\Carbon::parse($maternary->maternity_start_date)->format('d, M Y')
+                                                        : 'N/A';
+
+                                                    $end = $maternary->maternity_end_date && $maternary->maternity_end_date !== '0000-00-00'
+                                                        ? \Carbon\Carbon::parse($maternary->maternity_end_date)->format('d, M Y')
+                                                        : 'N/A';
+                                                @endphp
+                                                {{ $start }} - {{ $end }}
                                             </td>
+
                                             <td>
-                                                {{ $maternary->women_notice_date ? \Carbon\Carbon::parse($maternary->women_notice_date)->format('d, M Y') : 'N/A' }}
+                                                {{ $maternary->women_notice_date && $maternary->women_notice_date !== '0000-00-00'
+                                                    ? \Carbon\Carbon::parse($maternary->women_notice_date)->format('d, M Y')
+                                                    : 'N/A' }}
                                             </td>
+
                                         
                                             <td>
                                                 <div class="d-flex justify-content-around"> 
