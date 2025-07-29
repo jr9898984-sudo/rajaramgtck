@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\Mail;
 use ZipArchive;
 use App\Models\User;
 use App\Exports\UnmatchedEmployeesExport;
+use App\Http\Controllers\UploadNotificationController;
+
 
 class AdvanceAmountController extends Controller
 {
@@ -356,6 +358,7 @@ class AdvanceAmountController extends Controller
     
                 DB::table('advance_amount')->insert($advance_amount_details);
             }
+            
     
             return redirect()->back()->with('success', 'File uploaded and processed successfully.');
     }
@@ -541,71 +544,9 @@ class AdvanceAmountController extends Controller
                 }
             }
 
-            // Email preparation
-            $user = User::find($userId);
-            $email = optional($user)->email;
 
-            $filteredResults = array_filter($comparisonResults, fn($r) =>
-                in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound', 'MissingEmployeeID'])
-            );
-
-            if (!empty($filteredResults)) {
-                $timestamp = now()->format('Ymd_His');
-                $fileName = "unmatched_employees_{$timestamp}.xlsx";
-                $zipFileName = "unmatched_employees_{$timestamp}.zip";
-                $excelPath = storage_path("app/$fileName");
-                $zipPath = storage_path("app/$zipFileName");
-
-                $exportData = [['S.No', 'EMPLOYEE_ID', 'Status']];
-                foreach ($filteredResults as $index => $r) {
-                    $exportData[] = [$index + 1, $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']];
-                }
-
-                Excel::store(new UnmatchedEmployeesExport($exportData), $fileName, 'local');
-
-                $zip = new ZipArchive;
-                if ($zip->open($zipPath, ZipArchive::CREATE) === TRUE) {
-                    if (file_exists($excelPath)) {
-                        $zip->addFile($excelPath, $fileName);
-                    }
-
-                    $folderPath = storage_path('app/docs/unmatched');
-                    if (file_exists($folderPath)) {
-                        $files = new RecursiveIteratorIterator(
-                            new RecursiveDirectoryIterator($folderPath),
-                            RecursiveIteratorIterator::LEAVES_ONLY
-                        );
-
-                        foreach ($files as $file) {
-                            if (!$file->isDir()) {
-                                $filePath = $file->getRealPath();
-                                $relativePath = 'docs/unmatched/' . substr($filePath, strlen($folderPath) + 1);
-                                $zip->addFile($filePath, $relativePath);
-                            }
-                        }
-                    }
-
-                    $zip->close();
-                }
-
-                if (!empty($email) && file_exists($zipPath)) {
-                    Mail::raw('Advance upload completed successfully. Please find attached the unmatched employee report and documents.', function ($message) use ($email, $zipPath) {
-                        $message->to($email)
-                            ->subject('Advance Upload Successfully – Unmatched Employee Report Found')
-                            ->attach($zipPath);
-                    });
-
-                    if (file_exists($excelPath)) {
-                        unlink($excelPath);
-                    }
-                }
-            } else {
-                if (!empty($email)) {
-                    Mail::raw("Advance upload completed successfully.\nInserted records: $insertCount\nUpdated records: $updateCount.", function ($message) use ($email) {
-                        $message->to($email)->subject('Advance Upload Success');
-                    });
-                }
-            }
+              $notification = new UploadNotificationController();
+            $notification->sendNotificationWithReport($comparisonResults, $insertCount, $updateCount, $userId, "Advance Register", $companyId, $entityId, $branchId);
         }
 
     

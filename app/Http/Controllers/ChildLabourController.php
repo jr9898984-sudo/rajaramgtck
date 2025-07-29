@@ -21,6 +21,7 @@ use App\Exports\UnmatchedEmployeesExport;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
+use App\Http\Controllers\UploadNotificationController;
 
 
 class ChildLabourController extends Controller
@@ -399,6 +400,8 @@ class ChildLabourController extends Controller
                 'month_year'    => $formData['date_range'],
             ]);
 
+       
+            // Step 2: Process and validate
             // 7. Extract form fields
             $companyId = $request->input('companySelect');
             $entityId = $request->input('entitySelect');
@@ -417,28 +420,24 @@ class ChildLabourController extends Controller
             $insertCount = 0;
             $existsData = [];
 
+          $insertCount = 0;
+            $updateCount = 0;
+            $existsData = [];
+
             foreach ($mappedData as $row) {
                 $childName = $row['CHILD_NAME'];
-                $exists = DB::table('child_labour')
-                    ->where('branch_entity_id', $branchId)
-                    ->where('child_name', $childName)
-                    ->where('month_year', $monthYear)
-                    ->exists();
-
-                if ($exists) {
-                    $existsData[] = [
-                        'EMPLOYEE_ID' => $childName,
-                        'status' => "Already exists for $monthYear"
-                    ];
-                    continue;
-                }
 
                 // Convert dates
-                $dob = !empty($row['DATE_OF_BIRTH']) ? (is_numeric($row['DATE_OF_BIRTH']) ? ExcelDate::excelToDateTimeObject($row['DATE_OF_BIRTH'])->format('Y-m-d') : Carbon::parse($row['DATE_OF_BIRTH'])->format('Y-m-d')) : null;
-                $doj = !empty($row['DATE_OF_JOINING']) ? (is_numeric($row['DATE_OF_JOINING']) ? ExcelDate::excelToDateTimeObject($row['DATE_OF_JOINING'])->format('Y-m-d') : Carbon::parse($row['DATE_OF_JOINING'])->format('Y-m-d')) : null;
+                $dob = !empty($row['DATE_OF_BIRTH'])
+                    ? (is_numeric($row['DATE_OF_BIRTH']) ? ExcelDate::excelToDateTimeObject($row['DATE_OF_BIRTH'])->format('Y-m-d') : Carbon::parse($row['DATE_OF_BIRTH'])->format('Y-m-d'))
+                    : null;
 
-                // Insert
-                DB::table('child_labour')->insert([
+                $doj = !empty($row['DATE_OF_JOINING'])
+                    ? (is_numeric($row['DATE_OF_JOINING']) ? ExcelDate::excelToDateTimeObject($row['DATE_OF_JOINING'])->format('Y-m-d') : Carbon::parse($row['DATE_OF_JOINING'])->format('Y-m-d'))
+                    : null;
+
+                // Common data to insert or update
+                $childLabourData = [
                     'branch_code'         => $row['BRANCH_CODE'] ?? null,
                     'branch_entity_id'    => $branchId,
                     'child_name'          => $childName,
@@ -452,76 +451,31 @@ class ChildLabourController extends Controller
                     'remarks'             => $row['REMARKS'] ?? null,
                     'month_year'          => $monthYear,
                     'permanent_address'   => $row['PERMANENT_ADDRESS'] ?? null,
-                ]);
+                ];
 
-                $insertCount++;
-            }
+                // Check if record exists
+                $existing = DB::table('child_labour')
+                    ->where('branch_entity_id', $branchId)
+                    ->where('child_name', $childName)
+                    ->where('month_year', $monthYear)
+                    ->first();
 
-            $user = User::find($userId);
-            $email = optional($user)->email;
+                if ($existing) {
+                    DB::table('child_labour')
+                        ->where('id', $existing->id) // assuming `id` is the PK
+                        ->update($childLabourData);
 
-            // 9. If existsData found, create Excel + Zip + Mail
-            if (!empty($existsData)) {
-                $timestamp = now()->format('Ymd_His');
-                $fileName = "unmatched_employees_{$timestamp}.xlsx";
-                $zipFileName = "unmatched_employees_{$timestamp}.zip";
-                $excelPath = storage_path("app/$fileName");
-                $zipPath = storage_path("app/$zipFileName");
-
-                $exportData = [['S.No', 'EMPLOYEE_ID', 'Status']];
-                foreach ($existsData as $index => $r) {
-                    $exportData[] = [$index + 1, $r['EMPLOYEE_ID'], $r['status']];
-                }
-
-                Excel::store(new UnmatchedEmployeesExport($exportData), $fileName, 'local');
-
-                $zip = new ZipArchive;
-                if ($zip->open($zipPath, ZipArchive::CREATE) === TRUE) {
-                    if (file_exists($excelPath)) {
-                        $zip->addFile($excelPath, $fileName);
-                    }
-
-                    $folderPath = storage_path('app/docs/unmatched');
-                    if (file_exists($folderPath)) {
-                        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folderPath), RecursiveIteratorIterator::LEAVES_ONLY);
-                        foreach ($files as $file) {
-                            if (!$file->isDir()) {
-                                $filePath = $file->getRealPath();
-                                $relativePath = 'docs/unmatched/' . substr($filePath, strlen($folderPath) + 1);
-                                $zip->addFile($filePath, $relativePath);
-                            }
-                        }
-                    }
-
-                    $zip->close();
-                }
-
-                if (!empty($email) && file_exists($zipPath)) {
-                    Mail::raw('Child labour upload completed successfully. Please find attached the report of employees who were already registered.', function ($message) use ($zipPath, $email) {
-                        $message->to($email)
-                                ->subject('Child Labour Upload – Already Registered Employees Report')
-                                ->attach($zipPath);
-                    });
-                
-
-
-                    if (file_exists($excelPath)) {
-                        unlink($excelPath);
-                    }
+                    $updateCount++;
                 } else {
-                    Log::warning('Email or ZIP missing', ['email' => $email, 'zip_exists' => file_exists($zipPath)]);
-                }
-
-            } else {
-                // 10. Success email
-                if (!empty($email)) {
-                    Mail::raw("Child Labour upload completed successfully.\nInserted records: $insertCount", function ($message) use ($email) {
-                        $message->to($email)->subject('Child Labour Upload Success');
-                    });
+                    DB::table('child_labour')->insert($childLabourData);
+                    $insertCount++;
                 }
             }
 
-            return back()->with('success', "Upload completed. Inserted: $insertCount. Duplicates: " . count($existsData));
+            $notification = new UploadNotificationController();
+            $notification->sendNotificationWithReport($existsData, $insertCount, $updateCount, $userId, "ChildLabour Register", $companyId, $entityId, $branchId);
+            
+         
         }
 
         

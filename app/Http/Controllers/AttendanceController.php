@@ -22,6 +22,8 @@ use App\Http\Controllers\AllPdfGenrationForms;
 use App\Models\User;
 
 
+use App\Http\Controllers\UploadNotificationController;
+
 
 use Illuminate\Support\Facades\Mail;
 use ZipArchive;
@@ -73,6 +75,9 @@ public function processUpload($filePath, $formData, $userId)
         'branchSelect'  => $formData['branchSelect'],
         'date_range'    => $formData['date_range'],
     ]);
+     $companyId = $request->input('companySelect');
+    $entityId = $request->input('entitySelect');
+    $branchId = $request->input('branchSelect');
 
     $formattedData = $this->handleFileProcessing($request);
     if (!empty($formattedData['error'])) {
@@ -180,95 +185,12 @@ public function processUpload($filePath, $formData, $userId)
         }
     }
 
-    $user = User::find($userId);
-    $email = optional($user)->email;
-
-    $filteredResults = array_filter($comparisonResults, fn($r) =>
-        in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound', 'MissingEmployee'])
-    );
-
-    if (!empty($filteredResults)) {
-        $timestamp = now()->format('Ymd_His');
-        $fileName = "unmatched_employees_{$timestamp}.xlsx";
-        $zipFileName = "unmatched_employees_{$timestamp}.zip";
-        $excelPath = storage_path("app/$fileName");
-        $zipPath = storage_path("app/$zipFileName");
-
-        $exportData = [['S.No', 'EMPLOYEE_ID', 'Status']];
-        foreach ($filteredResults as $index => $r) {
-            $exportData[] = [$index + 1, $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']];
-        }
-
-        Excel::store(new UnmatchedEmployeesExport($exportData), $fileName, 'local');
-
-        $zip = new ZipArchive;
-        if ($zip->open($zipPath, ZipArchive::CREATE) === TRUE) {
-            if (file_exists($excelPath)) {
-                $zip->addFile($excelPath, $fileName);
-            } else {
-                \Log::error("Excel file not found at expected path: $excelPath");
-            }
-
-            $folderPath = storage_path('app/docs/unmatched');
-            if (file_exists($folderPath)) {
-                $files = new RecursiveIteratorIterator(
-                    new RecursiveDirectoryIterator($folderPath),
-                    RecursiveIteratorIterator::LEAVES_ONLY
-                );
-
-                foreach ($files as $file) {
-                    if (!$file->isDir()) {
-                        $filePath = $file->getRealPath();
-                        $relativePath = 'docs/unmatched/' . substr($filePath, strlen($folderPath) + 1);
-                        $zip->addFile($filePath, $relativePath);
-                    }
-                }
-            }
-
-            $zip->close();
-        } else {
-            \Log::error("Failed to create ZIP file: $zipPath");
-        }
-
-        if (!empty($email) && file_exists($zipPath)) {
-            Mail::raw('Attendance upload completed successfully. Find attached the unmatched employee report and documents.', function ($message) use ($zipPath, $email) {
-                $message->to($email)
-                        ->subject('Attendance Upload Successfuly – Unmatched Employee Report Found')
-                        ->attach($zipPath);
-            });
-
-                   // Delete the Excel file after sending mail
-            if (file_exists($excelPath)) {
-                    unlink($excelPath);
-                }
-
-        } else {
-            \Log::warning('Email not sent. Either user email is missing or ZIP file not found.', [
-                'email' => $email,
-                'zip_exists' => file_exists($zipPath),
-            ]);
-        }
-    } else {
-        if (!empty($email)) {
-            Mail::raw("Attendance upload completed successfully.\nInserted records: $insertCount\nUpdated records: $updateCount.", function ($message) use ($email) {
-                $message->to($email)
-                        ->subject('Attendance Upload Success');
-            });
-        }
-    }
+ 
+    $notification = new UploadNotificationController();
+    $notification->sendNotificationWithReport($comparisonResults, $insertCount, $updateCount, $userId, "Attdence Register", $companyId, $entityId, $branchId);
 
 
-    // if (!empty($email)) {
-    //     Mail::raw(
-    //         "Attendance upload completed successfully.\nInserted records: $insertCount\nUpdated records: $updateCount",
-    //         function ($message) use ($email) {
-    //             $message->to($email)
-    //                     ->subject('Attendance Upload Success');
-    //         }
-    //     );
-    // }
-
-    // return back()->with('success', "$insertCount records inserted, $updateCount records updated.");
+  
 }
 
     

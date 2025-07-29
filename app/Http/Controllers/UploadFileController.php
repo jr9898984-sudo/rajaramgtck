@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Jobs\UploadFileJob;
 use Illuminate\Support\Str;
 
 class UploadFileController extends Controller
@@ -11,19 +12,19 @@ class UploadFileController extends Controller
     {
         // Step 1: Validate input
         $request->validate([
-            'file' => 'nullable|file|mimes:xlsx,xls,csv',
-            'companySelect' => 'nullable|string',
-            'entitySelect' => 'nullable|string',
-            'branchSelect' => 'nullable|string',
-            'date_range' => 'nullable|string',
-            'controller' => 'nullable|string',
-            'method' => 'nullable|string',
+            'file' => 'required|file|mimes:xlsx,xls,csv',
+            'companySelect' => 'required|string',
+            'entitySelect' => 'required|string',
+            'branchSelect' => 'required|string',
+            'date_range' => 'required',
+            'controller' => 'required|string',
+            'method' => 'required|string',
         ]);
 
         // Step 2: Store uploaded file
         $filePath = $request->file('file')->store('common_uploads');
 
-        // Step 3: Form data
+        // Step 3: Collect additional form data
         $formData = [
             'companySelect' => $request->input('companySelect'),
             'entitySelect' => $request->input('entitySelect'),
@@ -31,48 +32,44 @@ class UploadFileController extends Controller
             'date_range' => $request->input('date_range'),
         ];
 
-        // Step 4: User ID
+        // Step 4: Get current user ID
         $userId = optional($request->user())->id ?? 0;
 
-        // Step 5: Controller & method from form
-        $controllerShort = Str::studly($request->input('controller')); // e.g. AttendanceController
-        $method = $request->input('method'); // e.g. processUpload
+        // Step 5: Dynamically build controller and method
+        $controllerShort = Str::studly($request->input('controller')); // e.g., AttendanceController
+        $method = $request->input('method'); // e.g., processUpload
 
-        // Step 6: Whitelist controller names
-        $allowedControllers = ['AttendanceController', 'PayRegReportController', 'ChildLabourController','SuspensionController','AdvanceAmountController','EaseOfComplianceLWFController','NewNotificationSkilledController','ContractLabourController','AccidentController','MaternitybenefitController'];
+        // Step 6: Allow only specific controllers
+        $allowedControllers = [
+            'AttendanceController',
+            'PayRegReportController',
+            'ChildLabourController',
+            'SuspensionController',
+            'AdvanceAmountController',
+            'EaseOfComplianceLWFController',
+            'NewNotificationSkilledController',
+            'ContractLabourController',
+            'AccidentController',
+            'MaternitybenefitController',
+        ];
+
         if (!in_array($controllerShort, $allowedControllers)) {
             return back()->withErrors(['controller' => 'Invalid controller selected.']);
         }
-        // Step 7: Build full class name
+
+        // Build full controller class path
         $controllerClass = "App\\Http\\Controllers\\{$controllerShort}";
 
-        // Step 8: Instantiate the controller (auto resolves constructor dependencies)
-        $controllerInstance = app($controllerClass);
-        // Step 9: Check method exists
-
-        if (!method_exists($controllerInstance, $method)) {
-            return back()->withErrors(['method' => 'Invalid method selected.']);
-        }
-
-        // // ✅ Step 6: Dispatch the job
-        // UploadFileJob::dispatch(
-        //     $filePath,
-        //     $formData,
-        //     $userId,
-        //     $controllerInstance,
-        //     $method
-        // );
-
-    
-        // Step 10: Call the method and return response
-        $response = call_user_func_array([$controllerInstance, $method], [
+        // Step 7: Dispatch job to queue
+        UploadFileJob::dispatch(
             $filePath,
             $formData,
-            $userId
-        ]);
+            $userId,
+            $controllerClass,
+            $method
+        );
 
-
-        // Step 11: Return success
-        return back()->with('success', 'File processed successfully');
+        // Step 8: Return success message
+        return back()->with('success', "File upload request accepted and is being processed in the background. You'll be notified by email once it's completed.");
     }
 }

@@ -10,6 +10,8 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
+use App\Http\Controllers\UploadNotificationController;
+
 
 use Illuminate\Support\Facades\Mail;
 use ZipArchive;
@@ -378,14 +380,12 @@ class ContractLabourController extends Controller
                 }
             }
 
+
+            $notification = new UploadNotificationController();
+            $notification->sendNotificationWithReport(null, $insertCount, $updateCount, $userId, "Contract Labour Register", $companyId, $entityId, $branchId);
+
             // Send upload summary email
-            $user = User::find($userId);
-            if ($user && !empty($user->email)) {
-                Mail::raw(
-                    "Contract Labour upload completed.\nInserted: $insertCount\nUpdated: $updateCount",
-                    fn($message) => $message->to($user->email)->subject('Contract Labour Upload Report')
-                );
-            }
+
         }
 
 

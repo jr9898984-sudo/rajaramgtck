@@ -16,6 +16,9 @@ use App\Exports\MismatchedEmployeeExport;
 use Illuminate\Support\Facades\Log;
 
 
+use App\Http\Controllers\UploadNotificationController;
+
+
 use Illuminate\Support\Facades\Mail;
 use ZipArchive;
 use App\Models\User;
@@ -255,9 +258,9 @@ class NewNotificationSkilledController extends Controller
         $insertCount = 0;
         $updateCount = 0;
 
-        try {
+   
 
-               $formattedData = [];
+             $formattedData = [];
             foreach (array_slice($file, 1) as $row) {
                 $row = array_map(fn($val) => trim((string)$val), array_slice($row, 0, count($headers)));
                 $formattedData[] = array_combine($headers, $row);
@@ -296,6 +299,8 @@ class NewNotificationSkilledController extends Controller
                     'is_active' => 1,
                 ];
 
+            $stateName = DB::table('states')->where('id', $stateId)->value('state_name');
+                
                 // Check for existing record
                 $existing = DB::table('new_notification_skilled_wages')
                     ->where('state_id', $stateId)
@@ -313,21 +318,24 @@ class NewNotificationSkilledController extends Controller
                 }
             }
 
-            // Send email notification to uploader
-            $user = User::find($userId);
-            if ($user && !empty($user->email)) {
-                Mail::raw(
-                    "New Notification upload completed successfully.\nInserted records: $insertCount\nUpdated records: $updateCount.",
-                    function ($message) use ($user) {
-                        $message->to($user->email)->subject('New Notification Upload Success');
-                    }
-                );
-            }
 
-        } catch (\Exception $e) {
-            Log::error('Upload processing error: ' . $e->getMessage());
-            return redirect()->back()->withErrors(['error' => 'An error occurred while processing the file.']);
-        }
+
+            $notification = new UploadNotificationController();
+            $null = null;
+
+            $notification->sendNotificationWithReport(
+                null,
+                $insertCount,
+                $updateCount,
+                $userId,
+                "Skilled Wages Register - $stateName",
+                $null,
+                $null,
+                $null
+            );
+            // Send email notification to uploader
+
+      
     }
 
 }
