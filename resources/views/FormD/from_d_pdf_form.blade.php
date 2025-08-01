@@ -32,28 +32,29 @@
                                         </tr>
 
                                         <!-- Month -->
-                                        <tr>
-                                            <th colspan="3" style="text-align: left;">Monthly</th>
-                                            <td colspan="8" style="text-align: left;">
-                                                @if (!empty($details) && isset($details[0]['monthly_start_date']))
-                                                    {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('M Y') }}
-                                                @else
-                                                    NIL
-                                                @endif
-                                            </td>
-                                        </tr>
+                                        <!-- Monthly Row -->
+                                            <tr>
+                                                <th colspan="3" style="text-align: left;">Monthly</th>
+                                                <td colspan="8" style="text-align: left;">
+                                                    @if (!empty($details['monthly_start_date']))
+                                                        {{ \Carbon\Carbon::parse($details['monthly_start_date'])->format('F Y') }}
+                                                    @else
+                                                        NIL
+                                                    @endif
+                                                </td>
+                                            </tr>
 
-                                        <!-- Establishment Info -->
-                                        <tr>
-                                            <th colspan="3" style="text-align: left;">Name of the Establishment with full address</th>
-                                            <td colspan="8" style="text-align: left;">
-                                                {{ $details[0]['branch_name'] ?? 'NIL' }},
-                                                <br>
-                                                {{ $details[0]['branch_address'] ?? 'NIL' }} -
-                                                {{ $details[0]['location_code'] ?? 'NIL' }},
-                                                {{ $details[0]['state_name'] ?? 'NIL' }}
-                                            </td>
-                                        </tr>
+                                            <!-- Establishment Info Row -->
+                                            <tr>
+                                                <th colspan="3" style="text-align: left;">Name of the Establishment with full address</th>
+                                                <td colspan="8" style="text-align: left;">
+                                                    {{ $details['branch_name'] ?? 'NIL'}},
+                                                    <br>
+                                                    {{ $details['branch_address'] ?? 'NIL' }} -
+                                                    {{ $details['location_code'] ?? 'NIL' }},
+                                                    {{ $details['state_name'] ?? 'NIL' }}
+                                                </td>
+                                            </tr>
 
                                         <!-- Worker Totals -->
                                         <tr>
@@ -87,33 +88,28 @@
                                             <th>Cash value of concessional supply of essential commodities</th>
                                         </tr>
                                     </thead>
-                                  <tbody>
+                                <tbody>
+                                @php $sn = 1; @endphp
+                                @foreach($employment_summary as $employmentType => $designations)
+                                    @foreach($designations as $designation => $data)
                                         <tr>
-                                            <td>1</td>
-                                            <td>
-                                                @if (!empty($employment_type) && count($employment_type) > 0)
-                                                    {{ implode(', ', $employment_type->toArray()) }}
-                                                @else
-                                                    NIL
-                                                @endif
-                                            </td>
-                                            <td>
-                                                @if (!empty($uniqueDesignations) && count($uniqueDesignations) > 0)
-                                                    {{ implode(', ', $uniqueDesignations->toArray()) }}
-                                                @else
-                                                    NIL
-                                                @endif
-                                            </td>
-                                            <td>{{ $male_count ?? 0 }}</td>
-                                            <td>{{ $female_count ?? 0 }}</td>
-                                            <td>{{ $salary_totals['EARNED_WAGES_TOTAL'] ?? 'NIL' }}</td>
-                                            <td>{{ $salary_totals['BASIC'] ?? 'NIL' }}</td>
-                                            <td>{{ $salary_totals['DA_VDA'] ?? '0' }}</td>
-                                            <td>{{ $salary_totals['H_R_A'] ?? '0' }}</td>
-                                            <td>{{ $salary_totals['OTHERS'] ?? '0' }}</td>
-                                            <td>{{ $salary_totals['EARNED_WAGES_TOTAL'] ?? '0' }}</td>
+                                            <td>{{ $sn++ }}</td>
+                                            <td>{{ $employmentType ?? 'NIL' }}</td>
+                                            <td>{{ $designation ?? 'NIL' }}</td>
+                                            <td>{{ $data['male'] ?? 0 }}</td>
+                                            <td>{{ $data['female'] ?? 0 }}</td>
+                                            <td>{{ number_format($data['EARNED_WAGES_TOTAL'] ?? 0, 2) }}</td>
+
+                                            <td>{{ number_format($data['BASIC'] ?? 0, 2) }}</td>
+                                            <td>{{ number_format($data['DA_VDA'] ?? 0, 2) }}</td>
+                                            <td>{{ number_format($data['H_R_A'] ?? 0, 2) }}</td>
+                                            <td>{{ number_format($data['OTHERS'] ?? 0, 2) }}</td>
+                                           <td>-</td>
+
                                         </tr>
-                                    </tbody>
+                                    @endforeach
+                                @endforeach
+                            </tbody>
 
                                 </table>
                             </div> <!-- table-responsive -->
