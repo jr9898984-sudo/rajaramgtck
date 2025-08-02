@@ -84,6 +84,7 @@ public function upload(Request $request)
         $method
     );
 
-    return back()->with('success', "File upload is b in the background");
+return back()->with('success', "File upload request accepted. You'll be notified by email once it's complete.");
+
 }
 }
