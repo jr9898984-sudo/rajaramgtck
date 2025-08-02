@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Jobs\UploadFileJob;
 use Illuminate\Support\Str;
 
 class UploadFileController extends Controller
@@ -20,10 +19,26 @@ class UploadFileController extends Controller
             'controller' => 'required|string',
             'method' => 'required|string',
         ]);
+        $destinationPath = public_path('storage/new_common_uploads');
+
+        // Step 3: Create folder if not exists
+        if (!file_exists($destinationPath)) {
+            mkdir($destinationPath, 0777, true);
+        }
+
+        // Step 4: Generate unique filename (or use original name)
+        $filename = time() . '_' . $request->file('file')->getClientOriginalName();
+
+        // Step 5: Move file to public folder
+        $request->file('file')->move($destinationPath, $filename);
+
+        // Step 6: Get full path and public URL
+        $fullPath = $destinationPath . '/' . $filename;
+        $filePath = asset('storage/new_common_uploads/' . $filename);
 
         // Step 2: Store uploaded file
-        $filePath = $request->file('file')->store('common_uploads');
-
+        // $filePath = $request->file('file')->store('common_uploads');
+        // dd( $filePath );
         // Step 3: Collect additional form data
         $formData = [
             'companySelect' => $request->input('companySelect'),
@@ -57,19 +72,26 @@ class UploadFileController extends Controller
             return back()->withErrors(['controller' => 'Invalid controller selected.']);
         }
 
-        // Build full controller class path
+        // Step 7: Build full controller class path
         $controllerClass = "App\\Http\\Controllers\\{$controllerShort}";
 
-        // Step 7: Dispatch job to queue
-        UploadFileJob::dispatch(
+        // Step 8: Instantiate controller
+        $controllerInstance = app($controllerClass);
+
+        // Step 9: Check if method exists
+        if (!method_exists($controllerInstance, $method)) {
+            return back()->withErrors(['method' => 'Invalid method selected.']);
+        }
+
+        // Step 10: Call the method and return response
+        $response = call_user_func_array([$controllerInstance, $method], [
             $filePath,
             $formData,
-            $userId,
-            $controllerClass,
-            $method
-        );
+            $userId
+        ]);
 
-        // Step 8: Return success message
+
+        // Step 11: Return success message
         return back()->with('success', "File upload request accepted and is being processed in the background. You'll be notified by email once it's completed.");
     }
 }
