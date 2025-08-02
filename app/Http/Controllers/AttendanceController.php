@@ -59,11 +59,16 @@ class AttendanceController extends Controller
 
 public function processUpload($filePath, $formData, $userId)
 {
-    $fullPath = public_path('storage/' . $filePath);
+
+    $fileName = basename($filePath); // gets "1754121447_AFPL.xlsx"
+
+    // Build the real full path
+    $fullPath = public_path('storage/new_common_uploads/' . $fileName);
 
     if (!file_exists($fullPath)) {
-        throw new \Exception("File not found at path: $fullPath");
+        throw new \Exception("File not found at: $fullPath");
     }
+    
 
     $allSheetsData = Excel::toArray([], $fullPath);
     $data = collect($allSheetsData)->flatten(1)->toArray();

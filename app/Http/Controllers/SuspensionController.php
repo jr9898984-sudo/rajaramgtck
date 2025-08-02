@@ -362,10 +362,13 @@ public function getSuspensionDetails(Request $request)
 
         public function processUpload($filePath, $formData, $userId)
         {
-            $fullPath = public_path('storage/' . $filePath);
+        $fileName = basename($filePath); // gets "1754121447_AFPL.xlsx"
+
+            // Build the real full path
+            $fullPath = public_path('storage/new_common_uploads/' . $fileName);
 
             if (!file_exists($fullPath)) {
-                throw new \Exception("File not found at path: $fullPath");
+                throw new \Exception("File not found at: $fullPath");
             }
 
             // Read and flatten Excel data
@@ -532,10 +535,13 @@ public function getSuspensionDetails(Request $request)
 
 public function processUploadold($filePath, $formData, $userId)
 {
-    $fullPath = public_path('storage/' . $filePath);
+ $fileName = basename($filePath); // gets "1754121447_AFPL.xlsx"
+
+    // Build the real full path
+    $fullPath = public_path('storage/new_common_uploads/' . $fileName);
 
     if (!file_exists($fullPath)) {
-        return back()->withErrors(['error' => "File not found at path: $fullPath"]);
+        throw new \Exception("File not found at: $fullPath");
     }
 
     // Read Excel file

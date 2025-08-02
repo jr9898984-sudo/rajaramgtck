@@ -6,40 +6,57 @@ use Illuminate\Http\Request;
 use App\Jobs\UploadFileJob;
 use Illuminate\Support\Str;
 
+
 class UploadFileController extends Controller
 {
-    public function upload(Request $request)
-    {
-        // Step 1: Validate input
-        $request->validate([
-            'file' => 'required|file|mimes:xlsx,xls,csv',
-            'companySelect' => 'required|string',
-            'entitySelect' => 'required|string',
-            'branchSelect' => 'required|string',
-            'date_range' => 'required',
-            'controller' => 'required|string',
-            'method' => 'required|string',
-        ]);
 
-        // Step 2: Store uploaded file
-        $filePath = $request->file('file')->store('common_uploads');
+public function upload(Request $request)
+{
+    $request->validate([
+        'file' => 'required|file|mimes:xlsx,xls,csv',
+        'companySelect' => 'required|string',
+        'entitySelect' => 'required|string',
+        'branchSelect' => 'required|string',
+        'date_range' => 'required',
+        'controller' => 'required|string',
+        'method' => 'required|string',
+    ]);
 
-        // Step 3: Collect additional form data
-        $formData = [
-            'companySelect' => $request->input('companySelect'),
-            'entitySelect' => $request->input('entitySelect'),
-            'branchSelect' => $request->input('branchSelect'),
-            'date_range' => $request->input('date_range'),
-        ];
+    // Step 2: Store uploaded file
+   $destinationPath = public_path('storage/new_common_uploads');
 
-        // Step 4: Get current user ID
-        $userId = optional($request->user())->id ?? 0;
+        // Step 3: Create folder if not exists
+        if (!file_exists($destinationPath)) {
+            mkdir($destinationPath, 0777, true);
+        }
 
-        // Step 5: Dynamically build controller and method
-        $controllerShort = Str::studly($request->input('controller')); // e.g., AttendanceController
-        $method = $request->input('method'); // e.g., processUpload
+        // Step 4: Generate unique filename (or use original name)
+        $filename = time() . '_' . $request->file('file')->getClientOriginalName();
 
-        // Step 6: Allow only specific controllers
+        // Step 5: Move file to public folder
+        $request->file('file')->move($destinationPath, $filename);
+
+        // Step 6: Get full path and public URL
+        $fullPath = $destinationPath . '/' . $filename;
+        $filePath = asset('storage/new_common_uploads/' . $filename);
+
+    // Step 3: Additional form data
+    $formData = [
+        'companySelect' => $request->input('companySelect'),
+        'entitySelect' => $request->input('entitySelect'),
+        'branchSelect' => $request->input('branchSelect'),
+        'date_range' => $request->input('date_range'),
+    ];
+
+    // Step 4: Current user ID
+    $userId = optional($request->user())->id ?? 0;
+
+    // ✅ Step 5: Dynamically build controller class name
+    $controllerShort = Str::studly($request->input('controller')); // e.g. AttendanceController
+    $method = $request->input('method'); // e.g. processUpload
+
+    // Optional whitelist check
+ // ✅ Step 6: Whitelist controller names
         $allowedControllers = [
             'AttendanceController',
             'PayRegReportController',
@@ -50,26 +67,23 @@ class UploadFileController extends Controller
             'NewNotificationSkilledController',
             'ContractLabourController',
             'AccidentController',
-            'MaternitybenefitController',
+            'MaternitybenefitController'
         ];
-
-        if (!in_array($controllerShort, $allowedControllers)) {
-            return back()->withErrors(['controller' => 'Invalid controller selected.']);
-        }
-
-        // Build full controller class path
-        $controllerClass = "App\\Http\\Controllers\\{$controllerShort}";
-
-        // Step 7: Dispatch job to queue
-        UploadFileJob::dispatch(
-            $filePath,
-            $formData,
-            $userId,
-            $controllerClass,
-            $method
-        );
-
-        // Step 8: Return success message
-        return back()->with('success', "File upload request accepted and is being processed in the background. You'll be notified by email once it's completed.");
+    if (!in_array($controllerShort, $allowedControllers)) {
+        return back()->withErrors(['controller' => 'Invalid controller selected.']);
     }
+
+    $controllerClass = "App\\Http\\Controllers\\{$controllerShort}";
+
+    // ✅ Step 6: Dispatch the job
+    UploadFileJob::dispatch(
+        $filePath,
+        $formData,
+        $userId,
+        $controllerClass,
+        $method
+    );
+
+    return back()->with('success', "File upload is b in the background");
+}
 }
