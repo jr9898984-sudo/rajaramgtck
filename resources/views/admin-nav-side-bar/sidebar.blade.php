@@ -145,7 +145,7 @@
 
 
                     
-                    @php
+                    <!-- @php
                             $pdfRoutes = [
                                 'State-wise-form-generation', 'monthly-pay-register', 'unpaid-accumulations',
                                 'child-labour', 'suspension', 'advance-amount', 'maternity-form',
@@ -205,7 +205,7 @@
                                 <div class="sb-nav-link-icon"><i class="fas fa-car-crash"></i></div>
                                 Accident Report
                             </a>
-                        </div>
+                        </div> -->
 
 
                             @php
