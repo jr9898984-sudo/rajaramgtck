@@ -12,16 +12,22 @@ class UploadFileController extends Controller
 
 public function upload(Request $request)
 {
-   $request->validate([
-            'file' => 'nullable|file|mimes:xlsx,xls,csv',
-            'companySelect' => 'nullable|string',
-            'entitySelect' => 'nullable|string',
-            'branchSelect' => 'nullable|string',
-            'date_range' => 'nullable',
-            'controller' => 'nullable|string',
-            'method' => 'nullable|string',
-        ]);
+    $request->merge([
+        'companySelect' => $request->input('companySelect') ?? $request->input('companyNames'),
+        'entitySelect'  => $request->input('entitySelect') ?? $request->input('entityNames'),
+        'branchSelect'  => $request->input('branchSelect') ?? $request->input('branchNames'),
+    ]);
 
+    // Step 1: Validate request
+    $request->validate([
+        'file' => 'nullable|file|mimes:xlsx,xls,csv',
+        'companySelect' => 'nullable|string',
+        'entitySelect' => 'nullable|string',
+        'branchSelect' => 'nullable|string',
+        'date_range' => 'nullable',
+        'controller' => 'nullable|string',
+        'method' => 'nullable|string',
+    ]);
     // Step 2: Store uploaded file
    $destinationPath = public_path('storage/new_common_uploads');
 
