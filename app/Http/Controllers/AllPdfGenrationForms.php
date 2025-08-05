@@ -303,6 +303,8 @@ class AllPdfGenrationForms extends Controller
 
         public function AttdencePdfgenerate($stateId, $branchId, $fromdate, $todate)
         {
+            ini_set('max_execution_time', 300); // 5 minutes
+          
             // Fetch required employee and attendance data
             $dataFetched = $this->fetchAttendanceData('attendance', $branchId, $fromdate, $todate);
             $detailsData = $dataFetched['attendanceData'];
