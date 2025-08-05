@@ -69,7 +69,7 @@
                                                     to
                                                     {{ \Carbon\Carbon::parse($register['end_date'])->format('d M Y') }}
                                                 </td>
-                                                  <!-- <td>
+                                                  <td>
                                                         <a class="btn btn-primary btn-sm" 
                                                         href="{{ route('attendance.pdf.generate', [
                                                             $attendance['state_id'],              // ✅ Use state_id from current attendance loop
@@ -79,8 +79,8 @@
                                                         ]) }}">
                                                         View PDF
                                                         </a>
-                                                    </td> -->
-                                                <td>
+                                                    </td>
+                                                <!-- <td>
                                                     
                                                     @if (!empty($register['registered_url']))
                                                         <button type="button" class="btn btn-outline-primary btn-sm"
@@ -90,7 +90,7 @@
                                                     @else
                                                         <span class="text-muted">Not Available</span>
                                                     @endif
-                                                </td>
+                                                </td> -->
                                             </tr>
                                         @endforeach
                                     @endforeach

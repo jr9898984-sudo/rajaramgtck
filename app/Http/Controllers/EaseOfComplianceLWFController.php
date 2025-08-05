@@ -184,14 +184,14 @@ class EaseOfComplianceLWFController extends Controller
                 $stateId = $employee->branch_state_id;
     
                 // Fetch pay register JSON data
-                $attendanceRegister = DB::table('attendance_register')
-                ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+                $attendanceRegister = DB::table('monthly_attendance_records')
+                ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
                 ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
                 ->where('emp_company_table.employee_id', $employeeId)
                 ->select(
-                    'attendance_register.emp_details',
+                    'monthly_attendance_records.emp_details',
                     'emp_company_table.employee_personal_id',
-                    'attendance_register.monthly_start_date' // <-- Added this line
+                    'monthly_attendance_records.monthly_start_date' // <-- Added this line
                 )
                 ->first();
 

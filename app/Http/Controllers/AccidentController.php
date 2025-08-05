@@ -167,11 +167,11 @@ class AccidentController extends Controller
     }
 
     if (!empty($validated['date_of_notice'])) {
-        $salary = DB::table('attendance_register')
+        $salary = DB::table('monthly_attendance_records')
             ->where('employee_id', $validated['employee_id'])
             ->whereYear('monthly_start_date', Carbon::parse($validated['date_of_notice'])->year)
             ->whereMonth('monthly_start_date', Carbon::parse($validated['date_of_notice'])->month)
-            ->selectRaw("JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.EAGES_fIXED_INCLUDING_VDA')) as EAGES_FIXED_INCLUDING_VDA")
+            ->selectRaw("JSON_UNQUOTE(JSON_EXTRACT(monthly_attendance_records.emp_details, '$.EAGES_fIXED_INCLUDING_VDA')) as EAGES_FIXED_INCLUDING_VDA")
             ->value('EAGES_fIXED_INCLUDING_VDA'); // Extract earnings
 
         if (is_null($salary)) {
@@ -255,7 +255,7 @@ class AccidentController extends Controller
             $query = DB::table('company_branch as cb')
                 ->leftJoin('emp_company_table as ec', 'cb.branch_entity_id', '=', 'ec.company_branch_id')
                 ->leftJoin('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
-                ->join('attendance_register', 'attendance_register.employee_id', '=', 'ec.emp_comapny_job_id')
+                ->join('monthly_attendance_records', 'monthly_attendance_records.employee_id', '=', 'ec.emp_comapny_job_id')
                 ->join('company', 'company.company_id', '=', 'cb.company_id')
                 ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
                 ->select(
@@ -264,11 +264,11 @@ class AccidentController extends Controller
                     'cb.branch_entity_id',
                    'company.company_name', 'cb.branch_name',
                     'cb.branch_prefix',
-                    'attendance_register.monthly_start_date',
+                    'monthly_attendance_records.monthly_start_date',
                     DB::raw('COUNT(ec.employee_personal_id) as employee_count')
                 )
                 ->groupBy(
-                    'attendance_register.monthly_start_date',
+                    'monthly_attendance_records.monthly_start_date',
                     'cb.branch_entity_id',
                     'cb.branch_prefix',
                     'sta.id',
@@ -285,7 +285,7 @@ class AccidentController extends Controller
         $stateIds = $query->pluck('state_id')->unique();
         // Fetch state-wise forms efficiently in a single query
         $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
-            ->where('form_prefix', 'LIKE', '%AAC%')
+            ->where('form_prefix', 'LIKE', '%__AC%')
             ->select('state_id', 'form_prefix', 'form_name')
             ->get()
             ->groupBy('state_id');
@@ -329,88 +329,94 @@ class AccidentController extends Controller
             'companies' => $companies,
             'page' => "accidentRegister.accident_register_pdf_generation",
         ];
+
         // Return view with data
         return view('admin-main-view')->with($data);
     }
 
-
-    public function accidentData($branchSelect, $monthYear) {
-        $result = AccidentRegister::with(['company', 'companyEntity', 'branchEntity'])
-        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'accident_register.branch_entity_id') // Correct join with company_branch
+public function accidentData($branchSelect, $monthYear)
+{
+    $result = AccidentRegister::with(['company', 'companyEntity', 'branchEntity'])
+        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'accident_register.branch_entity_id')
         ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
-        ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'accident_register.employee_id') // Join emp_company_table
-        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Join employee_personal_details
-        ->leftJoin('attendance_register', 'attendance_register.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+        ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'accident_register.employee_id')
+        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+        ->leftJoin('monthly_attendance_records', 'monthly_attendance_records.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
         ->leftJoin('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
         ->leftJoin('address_details', 'address_details.emp_personal_details_id', '=', 'emp_company_table.employee_personal_id')
         ->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')
         ->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')
         ->where('accident_register.branch_entity_id', $branchSelect)
         ->whereRaw("DATE_FORMAT(accident_register.date_of_notice, '%Y-%m') = ?", [$monthYear])
-        ->whereRaw("CAST(
-            JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.EAGES_fIXED_INCLUDING_VDA')) AS UNSIGNED) < 21000") 
+        ->whereRaw("CAST(monthly_attendance_records.EAGES_FIXED_INCLUDING_VDA AS UNSIGNED) < 21000")
         ->where('accident_register.is_active', 1)
-        ->select('accident_register.*', 
+        ->select(
+            'accident_register.*',
             DB::raw("CONCAT(IFNULL(employee_personal_details.first_name, ''), ' ', IFNULL(employee_personal_details.middle_name, ''), ' ', IFNULL(employee_personal_details.last_name, '')) as fullname"),
             'employee_personal_details.gender',
             'employee_personal_details.date_of_birth',
-            'ej.shift_start_time','ej.shift_end_time',
-            'ed.department_name','des.designation_name',
+            'ej.shift_start_time',
+            'ej.shift_end_time',
+            'ed.department_name',
+            'des.designation_name',
             'emp_company_table.employee_id',
             'states.id',
-            'address_details.current_address_line1','address_details.current_zip_code',
-            'states.state_name','company_branch.branch_prefix',
-            DB::raw("JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.EAGES_fIXED_INCLUDING_VDA')) as EAGES_FIXED_INCLUDING_VDA") ,// Extract earnings
-            DB::raw("TIMESTAMPDIFF(YEAR, employee_personal_details.date_of_birth, CURDATE()) as age") // Calculate age
+            'address_details.current_address_line1',
+            'address_details.current_zip_code',
+            'states.state_name',
+            'company_branch.branch_prefix',
+            'monthly_attendance_records.EAGES_FIXED_INCLUDING_VDA',
+            DB::raw("TIMESTAMPDIFF(YEAR, employee_personal_details.date_of_birth, CURDATE()) as age")
+        )
+        ->groupBy('monthly_attendance_records.employee_id')
+        ->get();
 
-            
-        )->groupby('attendance_register.employee_id')->get(); // Select employee name along with suspension data
-        if ($result->isEmpty()) {
-            $branchDetails = DB::table('company_branch as cb')
-                ->join('company as com', 'com.company_id', '=', 'cb.company_id')
-                ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
-                ->where('cb.branch_entity_id', $branchSelect)
-                ->select(
-                    'cb.branch_name',
-                    'cb.branch_prefix',
-                    'com.company_name',
-                    'sta.state_name',
-                    'cb.branch_address',
-                    'cb.location_code',
-                    'sta.id'
-                )
-                ->first();
-    
-            if ($branchDetails) {
-                return collect([
-                    (object) array_merge((array) $branchDetails, [
-                        'fullname' => null,
-                        'gender' => null,
-                        'age' => null,
-                        'time_of_notice'=> null,
-                        'shift_start_time'=> null,
-                        'shift_end_time'=> null,
-                        'date_of_notice' => null,
-                        'department_name' => null,
-                        'designation_name' => null,
-                        'cause_of_injury' => null,
-                        'nature_of_injury' => null,
-                        'time_of_injury' => null,
-                        'date_of_injury' => null,
-                        'place_of_injury' => null,
-                        'activity_at_time_of_accident' => null,
-                        'person_giving_notice' => null,
-                        'person_entry_in_accident_book' => null,
-                        'witness_one' => null,
-                        'witness_two' => null,
-                        'remarks' => null,
-                    ])
-                ]);
-            }    
+    if ($result->isEmpty()) {
+        $branchDetails = DB::table('company_branch as cb')
+            ->join('company as com', 'com.company_id', '=', 'cb.company_id')
+            ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
+            ->where('cb.branch_entity_id', $branchSelect)
+            ->select(
+                'cb.branch_name',
+                'cb.branch_prefix',
+                'com.company_name',
+                'sta.state_name',
+                'cb.branch_address',
+                'cb.location_code',
+                'sta.id'
+            )
+            ->first();
+
+        if ($branchDetails) {
+            return collect([
+                (object) array_merge((array) $branchDetails, [
+                    'fullname' => null,
+                    'gender' => null,
+                    'age' => null,
+                    'time_of_notice' => null,
+                    'shift_start_time' => null,
+                    'shift_end_time' => null,
+                    'date_of_notice' => null,
+                    'department_name' => null,
+                    'designation_name' => null,
+                    'cause_of_injury' => null,
+                    'nature_of_injury' => null,
+                    'time_of_injury' => null,
+                    'date_of_injury' => null,
+                    'place_of_injury' => null,
+                    'activity_at_time_of_accident' => null,
+                    'person_giving_notice' => null,
+                    'person_entry_in_accident_book' => null,
+                    'witness_one' => null,
+                    'witness_two' => null,
+                    'remarks' => null,
+                ])
+            ]);
         }
-        return $result;
     }
 
+    return $result;
+}
 
     public function generateAccidentRegister($branchId,$month,$prefix)
     {   
@@ -914,11 +920,11 @@ $notification->sendNotificationWithReport($comparisonResults, $insertCount, $upd
             }
 
             if (!empty($accdent_details['date_of_notice'])) {
-                $salary = DB::table('attendance_register')
+                $salary = DB::table('monthly_attendance_records')
                 ->where('employee_id', $employees[$employeeId]->emp_comapny_job_id)
                 ->whereYear('monthly_start_date', Carbon::parse($accdent_details['date_of_notice'])->year)
                     ->whereMonth('monthly_start_date', Carbon::parse($accdent_details['date_of_notice'])->month)
-                    ->selectRaw("JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.EAGES_fIXED_INCLUDING_VDA')) as EAGES_FIXED_INCLUDING_VDA")
+                    ->selectRaw("JSON_UNQUOTE(JSON_EXTRACT(monthly_attendance_records.emp_details, '$.EAGES_fIXED_INCLUDING_VDA')) as EAGES_FIXED_INCLUDING_VDA")
                     ->value('EAGES_fIXED_INCLUDING_VDA'); // Extract earnings
                 if (is_null($salary)) {
                     return back()->withErrors(['error' => 'No attendance record found for the selected date.']);
