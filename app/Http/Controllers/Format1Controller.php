@@ -26,38 +26,38 @@ class Format1Controller extends Controller
         }
         // Data to pass to the view (if any)
         $attendanceDetails = DB::table('monthly_attendance_records')
-                            ->join('emp_company_table', 'monthly_attendance_records.employee_id', '=', 'emp_company_table.emp_comapny_job_id') // Join with employee-company table
-                            ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-                            ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
-                            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
-                            ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
-                            ->leftJoin('designation', 'designation.company_branch_id', '=', 'company_branch.branch_entity_id')
-                            ->where('monthly_attendance_records.branch_entity_id', 1)
-                            ->where('monthly_attendance_records.is_active', 1)
-                            ->select(
-                                DB::raw("CONCAT(
-                                    IFNULL(employee_personal_details.first_name, ''), ' ', 
-                                    IFNULL(employee_personal_details.middle_name, ''), ' ', 
-                                    IFNULL(employee_personal_details.last_name, '')
-                                ) as fullname"),
-                                'emp_company_table.employee_id',
-                                'monthly_attendance_records.attendance_reg_id',
-                                'monthly_attendance_records.emp_details',
-                                'company.company_name',
-                                'company_branch.branch_address',
-                                'employee_personal_details.father_name',
-                                'employee_personal_details.gender',
-                                'ej.group_date_of_joining',
-                                'designation.designation_name'
-                            )
-                            ->groupBy('emp_company_table.employee_id')
-                            ->get();
+                ->join('emp_company_table', 'monthly_attendance_records.employee_id', '=', 'emp_company_table.emp_comapny_job_id') // Join with employee-company table
+                ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+                ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
+                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+                ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+                ->leftJoin('designation', 'designation.company_branch_id', '=', 'company_branch.branch_entity_id')
+                ->where('monthly_attendance_records.branch_entity_id', 1)
+                ->where('monthly_attendance_records.is_active', 1)
+                ->select(
+                    DB::raw("CONCAT(
+                        IFNULL(employee_personal_details.first_name, ''), ' ', 
+                        IFNULL(employee_personal_details.middle_name, ''), ' ', 
+                        IFNULL(employee_personal_details.last_name, '')
+                    ) as fullname"),
+                    'emp_company_table.employee_id',
+                    'monthly_attendance_records.attendance_reg_id',
+                    'monthly_attendance_records.*',
+                    'company.company_name',
+                    'company_branch.branch_address',
+                    'employee_personal_details.father_name',
+                    'employee_personal_details.gender',
+                    'ej.group_date_of_joining',
+                    'designation.designation_name'
+                )
+                ->groupBy('emp_company_table.employee_id')
+                ->get();
 
-            $data['page'] = "PDFformat1.pdfform1";
-            $data['attendanceDetails'] =$attendanceDetails;    
-            $data['dates'] =$dates; 
-            // Return the view with the attendance details
-            return view('admin-main-view')->with($data);
+$data['page'] = "PDFformat1.pdfform1";
+$data['attendanceDetails'] =$attendanceDetails;    
+$data['dates'] =$dates; 
+// Return the view with the attendance details
+return view('admin-main-view')->with($data);
         
     }
 
@@ -100,7 +100,7 @@ class Format1Controller extends Controller
                       ) as fullname"),
             'emp_company_table.employee_id',
             'monthly_attendance_records.attendance_reg_id',
-            'monthly_attendance_records.emp_details',
+            'monthly_attendance_records.*',
             'company.company_name',
             'company_branch.branch_address',
             'employee_personal_details.father_name',
