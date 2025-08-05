@@ -166,18 +166,22 @@ class AccidentController extends Controller
         return back()->withErrors(['error' => 'This company has less than 10 employees and is not applicable for the ESI Accident Form.']);
     }
 
-    if (!empty($validated['date_of_notice'])) {
-        $salary = DB::table('monthly_attendance_records')
-            ->where('employee_id', $validated['employee_id'])
-            ->whereYear('monthly_start_date', Carbon::parse($validated['date_of_notice'])->year)
-            ->whereMonth('monthly_start_date', Carbon::parse($validated['date_of_notice'])->month)
-            ->selectRaw("JSON_UNQUOTE(JSON_EXTRACT(monthly_attendance_records.emp_details, '$.EAGES_fIXED_INCLUDING_VDA')) as EAGES_FIXED_INCLUDING_VDA")
-            ->value('EAGES_fIXED_INCLUDING_VDA'); // Extract earnings
+        if (!empty($validated['date_of_notice'])) {
+            $noticeDate = Carbon::parse($validated['date_of_notice']);
+            $month = $noticeDate->month;
+            $year = $noticeDate->year;
 
-        if (is_null($salary)) {
-            return back()->withErrors(['error' => 'No attendance record found for the selected date.']);
-        }
+            $salary = DB::table('pay_register')
+                ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
+                ->where('pay_register.employee_id', $validated['employee_id'])
+                ->whereYear('pay_register.pay_month', $year)
+                ->whereMonth('pay_register.pay_month', $month)
+                ->value('spr.EAGES_FIXED_INCLUDING_VDA');
 
+            if (is_null($salary)) {
+                return back()->withErrors(['error' => 'No payroll record found for the selected notice date.']);
+            }
+        
         if ($salary >= 21000) {
             return back()->withErrors(['error' => 'This employee is not eligible for the ESI Accident Register as their EAGES_FIXED_INCLUDING_VDA is ₹' . $salary . '.']);
         }
@@ -919,16 +923,22 @@ $notification->sendNotificationWithReport($comparisonResults, $insertCount, $upd
                 return back()->withErrors(['error' => 'This company has less than 10 employees and is not applicable for the ESI Accident Form.']);
             }
 
-            if (!empty($accdent_details['date_of_notice'])) {
-                $salary = DB::table('monthly_attendance_records')
-                ->where('employee_id', $employees[$employeeId]->emp_comapny_job_id)
-                ->whereYear('monthly_start_date', Carbon::parse($accdent_details['date_of_notice'])->year)
-                    ->whereMonth('monthly_start_date', Carbon::parse($accdent_details['date_of_notice'])->month)
-                    ->selectRaw("JSON_UNQUOTE(JSON_EXTRACT(monthly_attendance_records.emp_details, '$.EAGES_fIXED_INCLUDING_VDA')) as EAGES_FIXED_INCLUDING_VDA")
-                    ->value('EAGES_fIXED_INCLUDING_VDA'); // Extract earnings
-                if (is_null($salary)) {
-                    return back()->withErrors(['error' => 'No attendance record found for the selected date.']);
-                }
+        if (!empty($validated['date_of_notice'])) {
+            $noticeDate = Carbon::parse($validated['date_of_notice']);
+            $month = $noticeDate->month;
+            $year = $noticeDate->year;
+
+            $salary = DB::table('pay_register')
+                ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
+                ->where('pay_register.employee_id', $validated['employee_id'])
+                ->whereYear('pay_register.pay_month', $year)
+                ->whereMonth('pay_register.pay_month', $month)
+                ->value('spr.EAGES_FIXED_INCLUDING_VDA');
+
+            if (is_null($salary)) {
+                return back()->withErrors(['error' => 'No payroll record found for the selected notice date.']);
+            }
+        
 
                 if ($salary >= 21000) {
                     return back()->withErrors(['error' => 'This employee is not eligible for the ESI Accident Register as their EAGES_FIXED_INCLUDING_VDA is ₹' . $salary . '.']);

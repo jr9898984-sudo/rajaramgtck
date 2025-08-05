@@ -189,7 +189,7 @@ class EaseOfComplianceLWFController extends Controller
                 ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
                 ->where('emp_company_table.employee_id', $employeeId)
                 ->select(
-                    'monthly_attendance_records.emp_details',
+                    'monthly_attendance_records.*',
                     'emp_company_table.employee_personal_id',
                     'monthly_attendance_records.monthly_start_date' // <-- Added this line
                 )
