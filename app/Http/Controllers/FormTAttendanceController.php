@@ -19,7 +19,7 @@ class FormTAttendanceController extends Controller
     }
     public function index()
     { 
-        $attendanceRegister = DB::table('attendance_register')
+        $attendanceRegister = DB::table('monthly_attendance_records')
         ->select('monthly_start_date', 'monthly_end_date') // Select start_date and end_date
         ->first();
         $dates = []; // Initialize the dates array to avoid undefined variable errors
@@ -44,15 +44,15 @@ class FormTAttendanceController extends Controller
         // Now you can use $data['dates'] as needed
             // Data to pass to the view (if any)
         
-        $attendanceDetails = AttendanceRegister::
-        join('emp_company_table', 'attendance_register.employee_id', '=', 'emp_company_table.emp_comapny_job_id') // Join with employee-company table
+        $attendanceDetails =  DB::table('monthly_attendance_records')
+        ->join('emp_company_table', 'monthly_attendance_records.employee_id', '=', 'emp_company_table.emp_comapny_job_id') // Join with employee-company table
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
             ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
             ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
-            ->where('attendance_register.branch_entity_id', 1)
-            ->where('attendance_register.is_active', 1)
+            ->where('monthly_attendance_records.branch_entity_id', 1)
+            ->where('monthly_attendance_records.is_active', 1)
             ->select(
                 DB::raw("CONCAT(
                               IFNULL(employee_personal_details.first_name, ''), ' ', 
@@ -60,9 +60,9 @@ class FormTAttendanceController extends Controller
                               IFNULL(employee_personal_details.last_name, '')
                           ) as fullname"),
                 'emp_company_table.employee_id',
-                'attendance_register.attendance_reg_id',
-                'attendance_register.monthly_start_date',
-                'attendance_register.emp_details',
+                'monthly_attendance_records.attendance_reg_id',
+                'monthly_attendance_records.monthly_start_date',
+                'monthly_attendance_records.*',
                 'company.company_name',
                 'company_branch.branch_address',
                 'company_branch.emp_name',
@@ -85,7 +85,7 @@ class FormTAttendanceController extends Controller
 
     public function generateTablePdf()
 {
-    $attendanceRegister = DB::table('attendance_register')
+    $attendanceRegister = DB::table('monthly_attendance_records')
         ->select('monthly_start_date', 'monthly_end_date') // Select start_date and end_date
         ->first();
         
@@ -111,16 +111,16 @@ class FormTAttendanceController extends Controller
         // Now you can use $data['dates'] as needed
             // Data to pass to the view (if any)
         
-        $attendanceDetails = AttendanceRegister::
-            join('emp_company_table', 'attendance_register.employee_id', '=', 'emp_company_table.emp_comapny_job_id') // Join with employee-company table
+        $attendanceDetails =  DB::table('monthly_attendance_records')
+            ->join('emp_company_table', 'monthly_attendance_records.employee_id', '=', 'emp_company_table.emp_comapny_job_id') // Join with employee-company table
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
             ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
             ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
             ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-            ->where('attendance_register.branch_entity_id', 1)
-            ->where('attendance_register.is_active', 1)
+            ->where('monthly_attendance_records.branch_entity_id', 1)
+            ->where('monthly_attendance_records.is_active', 1)
             ->select(
                 DB::raw("CONCAT(
                               IFNULL(employee_personal_details.first_name, ''), ' ', 
@@ -128,9 +128,9 @@ class FormTAttendanceController extends Controller
                               IFNULL(employee_personal_details.last_name, '')
                           ) as fullname"),
                 'emp_company_table.employee_id',
-                'attendance_register.attendance_reg_id',
-                'attendance_register.monthly_start_date',
-                'attendance_register.emp_details',
+                'monthly_attendance_records.attendance_reg_id',
+                'monthly_attendance_records.monthly_start_date',
+                'monthly_attendance_records.*',
                 'company.company_name',
                 'company_branch.branch_address',
                 'company_branch.emp_name',

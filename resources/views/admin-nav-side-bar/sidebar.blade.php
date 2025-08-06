@@ -145,7 +145,7 @@
 
 
                     
-                    @php
+                    <!-- @php
                             $pdfRoutes = [
                                 'State-wise-form-generation', 'monthly-pay-register', 'unpaid-accumulations',
                                 'child-labour', 'suspension', 'advance-amount', 'maternity-form',
@@ -161,8 +161,8 @@
                         </a>
 
                         <div id="pdf-section" class="submenu collapse-section {{ $isPdfActive ? 'show' : 'd-none' }}">
-                            <a class="nav-link submenu-item {{ Request::is('State-wise-form-generation') ? 'active parent-open' : '' }}" href="{{ url('/State-wise-form-generation') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                            <a class="nav-link submenu-item {{ Request::is('attendance-month') ? 'active' : '' }}" href="{{ url('/attendance-month') }}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-calendar-check"></i></div>
                                 Attendance Register
                             </a>
                             <a class="nav-link submenu-item {{ Request::is('monthly-pay-register') ? 'active' : '' }}" href="{{ url('/monthly-pay-register') }}">
@@ -205,10 +205,10 @@
                                 <div class="sb-nav-link-icon"><i class="fas fa-car-crash"></i></div>
                                 Accident Report
                             </a>
-                        </div>
+                        </div> -->
 
 
-                      @php
+                            @php
                                     $bulkPdfRoutes = ['company-wise-bulk'];
                                     $isBulkPdfActive = in_array(Request::segment(1), $bulkPdfRoutes);
                                 @endphp
@@ -228,13 +228,7 @@
 
                        
 
-                        
-                    <!-- PDF Generation -->
-                
-
-
-
-                        <!-- Holiday Master -->
+                    
                         @php
                             $holidayRoutes = ['master-holidays', 'company-holidays'];
                             $isHolidayActive = in_array(Request::segment(1), $holidayRoutes);
@@ -256,99 +250,189 @@
                             </a>
                         </div>
 
+                                    @php
+                                        $contentRoutes = ['content-register', 'company-wise-content'];
+                                        $isContentActive = in_array(Request::path(), $contentRoutes);
+                                    @endphp
+
+                                    <!-- Sidebar Toggle Link -->
+                                    <a class="nav-link toggle-section d-flex justify-content-between align-items-center {{ $isContentActive ? 'active' : '' }}"
+                                    href="javascript:void(0);" data-target="#content-register-section">
+                                        <span><i class="fas fa-file-alt me-2"></i>Content Register</span>
+                                        <i class="fas fa-chevron-down toggle-icon {{ $isContentActive ? 'rotate fa-chevron-up' : '' }}"></i>
+                                    </a>
+
+                                    <!-- Submenu -->
+                                    <div id="content-register-section" class="submenu collapse-section {{ $isContentActive ? 'show' : 'd-none' }}">
+                                        <a class="nav-link submenu-item {{ Request::is('content-register') ? 'active parent-open' : '' }}"
+                                        href="{{ url('/content-register') }}">
+                                            <div class="sb-nav-link-icon"><i class="fas fa-file-alt"></i></div>
+                                            Content Register
+                                        </a>
+                                        <a class="nav-link submenu-item {{ Request::is('company-wise-content') ? 'active parent-open' : '' }}"
+                                        href="{{ url('/company-wise-content') }}">
+                                            <div class="sb-nav-link-icon"><i class="fas fa-file-contract"></i></div>
+                                            Company-wise Content Register
+                                        </a>
+                                    </div>
+
+
                         
+                                @php
+                                    $isStateFormActive = Request::is('statewise-form*'); // Matches 'statewise-form' and any subpath like 'statewise-form/edit'
+                                @endphp
 
-                        <!-- Holiday Master -->
-                     @php
-                            $pdfGenRoutes = [
-                                'State-wise-form-generation', 'All-pdf-generation-forms-list', 'child-labour-pdf-list',
-                                'maternity-list', 'form-b-lwf-list', 'leave-register-list', 'advance-register-list',
-                                'suspension-register-list', 'ease-compliance-form', 'lwf-monthly-list', 'formU-list',
-                                'workmen-form-pdf', 'ot-register-list', 'nf-register-list', 'accident-form',
-                                'leave-and-holiday-list', 'emp-pay-reg-list'
-                            ];
-                            $isPdfGenActive = in_array(Request::segment(1), $pdfGenRoutes);
-                        @endphp
+                                <!-- Sidebar Toggle Link -->
+                                <a class="nav-link toggle-section d-flex justify-content-between align-items-center {{ $isStateFormActive ? 'active' : '' }}"
+                                href="javascript:void(0);" data-target="#statewise-form-section">
+                                    <span><i class="fas fa-cogs me-2"></i>State Wise Forms</span>
+                                    <i class="fas fa-chevron-down toggle-icon {{ $isStateFormActive ? 'rotate fa-chevron-up' : '' }}"></i>
+                                </a>
 
-                       
+                                <!-- Submenu -->
+                                <div id="statewise-form-section" class="submenu collapse-section {{ $isStateFormActive ? 'show' : 'd-none' }}">
+                                    <a class="nav-link submenu-item {{ Request::is('statewise-form') ? 'active parent-open' : '' }}"
+                                    href="{{ url('/statewise-form') }}">
+                                        <div class="sb-nav-link-icon"><i class="las la-file-alt"></i></div>
+                                        State Wise Forms
+                                    </a>
+                                </div>
 
-                        <!-- PDF Generation -->
-                        <a class="nav-link toggle-section d-flex justify-content-between align-items-center {{ $isPdfGenActive ? 'active' : '' }}" href="javascript:void(0);" data-target="#pdf-generation-section">
-                            <span><i class="fas fa-file-pdf me-2"></i>PDF Generation</span>
-                            <i class="fas fa-chevron-down toggle-icon {{ $isPdfGenActive ? 'fa-chevron-up' : '' }}"></i>
-                        </a>
-                        <div id="pdf-generation-section" class="submenu collapse-section {{ $isPdfGenActive ? 'show' : 'd-none' }}">
-                            <a class="nav-link submenu-item {{ Request::is('State-wise-form-generation') ? 'active parent-open' : '' }}" href="{{ url('/State-wise-form-generation') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                                State Wise All PDF Generation
-                            </a>
-                            <a class="nav-link submenu-item {{ Request::is('All-pdf-generation-forms-list') ? 'active parent-open' : '' }}" href="{{ url('/All-pdf-generation-forms-list') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                                Attendance & Payroll List
-                            </a>
-                            <a class="nav-link submenu-item {{ Request::is('child-labour-pdf-list') ? 'active parent-open' : '' }}" href="{{ url('/child-labour-pdf-list') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                                Child Labour PDF List
-                            </a>
-                            <a class="nav-link submenu-item {{ Request::is('maternity-list') ? 'active parent-open' : '' }}" href="{{ url('/maternity-list') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                                Maternity List
-                            </a>
-                            <a class="nav-link submenu-item {{ Request::is('form-b-lwf-list') ? 'active parent-open' : '' }}" href="{{ url('/form-b-lwf-list') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                                Form B LWF Quarterly List
-                            </a>
-                            <a class="nav-link submenu-item {{ Request::is('leave-register-list') ? 'active parent-open' : '' }}" href="{{ url('/leave-register-list') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                                Leave List
-                            </a>
-                            <a class="nav-link submenu-item {{ Request::is('advance-register-list') ? 'active parent-open' : '' }}" href="{{ url('/advance-register-list') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                                Advance Amount List
-                            </a>
-                            <a class="nav-link submenu-item {{ Request::is('suspension-register-list') ? 'active parent-open' : '' }}" href="{{ url('/suspension-register-list') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                                Suspension List
-                            </a>
-                            <a class="nav-link submenu-item {{ Request::is('ease-compliance-form') ? 'active parent-open' : '' }}" href="{{ url('/ease-compliance-form') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                                Ease of Compliance Pdf
-                            </a>
-                            <a class="nav-link submenu-item {{ Request::is('lwf-monthly-list') ? 'active parent-open' : '' }}" href="{{ url('/lwf-monthly-list') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
-                                LWF Monthly List
-                            </a>
-                            <a class="nav-link submenu-item {{ Request::is('formU-list') ? 'active parent-open' : '' }}" href="{{ url('/formU-list') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
-                                Form U List
-                            </a>
-                            <a class="nav-link submenu-item {{ Request::is('workmen-form-pdf') ? 'active parent-open' : '' }}" href="{{ url('/workmen-form-pdf') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
-                                Workmen Form1 List
-                            </a>
-                            <a class="nav-link submenu-item {{ Request::is('ot-register-list') ? 'active parent-open' : '' }}" href="{{ url('/ot-register-list') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
-                                OT Register List
-                            </a>
-                            <a class="nav-link submenu-item {{ Request::is('nf-register-list') ? 'active parent-open' : '' }}" href="{{ url('/nf-register-list') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
-                                NF Register List
-                            </a>
-                            <a class="nav-link submenu-item {{ Request::is('accident-form') ? 'active parent-open' : '' }}" href="{{ url('/accident-form') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-car-crash"></i></div>
-                                Accident Register
-                            </a>
-                            <a class="nav-link submenu-item {{ Request::is('leave-and-holiday-list') ? 'active parent-open' : '' }}" href="{{ url('/leave-and-holiday-list') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                                Leave & Holiday Register List
-                            </a>
-                            <a class="nav-link submenu-item {{ Request::is('emp-pay-reg-list') ? 'active parent-open' : '' }}" href="{{ url('/emp-pay-reg-list') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                                Employee Payment Register List
-                            </a>
-                        </div>
+                                @php
+                                    // Routes for Register Section
+                                    $pdfRoutes = [
+                                        'attendance-month', 'monthly-pay-register', 'unpaid-accumulations',
+                                        'child-labour', 'suspension', 'advance-amount', 'maternity-form',
+                                        'compliance-lwf', 'new-skills-list', 'contract-labour',
+                                        'accident-report', 'company-wise-bulk'
+                                    ];
+                                    $isPdfActive = in_array(Request::segment(1), $pdfRoutes);
+
+                                    // Routes for PDF Generation Section
+                                    $pdfGenRoutes = [
+                                        'State-wise-form-generation', 'All-pdf-generation-forms-list', 'child-labour-pdf-list',
+                                        'maternity-list', 'form-b-lwf-list', 'leave-register-list', 'advance-register-list',
+                                        'suspension-register-list', 'ease-compliance-form', 'lwf-monthly-list', 'formU-list',
+                                        'workmen-form-pdf', 'ot-register-list', 'nf-register-list', 'accident-form',
+                                        'leave-and-holiday-list', 'emp-pay-reg-list'
+                                    ];
+                                    $isPdfGenActive = in_array(Request::segment(1), $pdfGenRoutes);
+                                @endphp
+
+                                <!-- 📂 Register Section -->
+                                <a class="nav-link toggle-section d-flex justify-content-between align-items-center {{ $isPdfActive ? 'active ' : '' }}"
+                                href="javascript:void(0);" data-target="#pdf-section">
+                                    <span><i class="fas fa-file-pdf me-2"></i>Register</span>
+                                    <i class="fas fa-chevron-down toggle-icon {{ $isPdfActive ? 'fa-chevron-up' : '' }}"></i>
+                                </a>
+                                <div id="pdf-section" class="submenu collapse-section {{ $isPdfActive ? 'show' : 'd-none' }}">
+                                    <a class="nav-link submenu-item {{ Request::is('attendance-month') ? 'active' : '' }}" href="{{ url('/attendance-month') }}">
+                                            <div class="sb-nav-link-icon"><i class="fas fa-calendar-check"></i></div>
+                                            Attendance Register
+                                        </a>
+                                    <a class="nav-link submenu-item {{ Request::is('monthly-pay-register') ? 'active  parent-open ' : '' }}" href="{{ url('/monthly-pay-register') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-money-bill-wave"></i></div> Pay Register
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('unpaid-accumulations') ? 'active  parent-open' : '' }}" href="{{ url('/unpaid-accumulations') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-money-bill-wave"></i></div> Unpaid Accumulations
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('child-labour') ? 'active  parent-open' : '' }}" href="{{ url('/child-labour') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-child"></i></div> Child Labour List
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('suspension') ? 'active  parent-open' : '' }}" href="{{ url('/suspension') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-exclamation-circle"></i></div> Suspension List
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('advance-amount') ? 'active  parent-open ' : '' }}" href="{{ url('/advance-amount') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-credit-card"></i></div> Advance Amount
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('maternity-form') ? 'active  parent-open ' : '' }}" href="{{ url('/maternity-form') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-baby"></i></div> Maternity Benefit
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('compliance-lwf') ? 'active  parent-open ' : '' }}" href="{{ url('/compliance-lwf') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-cogs"></i></div> Ease of Compliance Skills
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('new-skills-list') ? 'active  parent-open' : '' }}" href="{{ url('/new-skills-list') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div> Compliance Skills Wages
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('contract-labour') ? 'active  parent-open' : '' }}" href="{{ url('/contract-labour') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-handshake"></i></div> Contract Labours
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('accident-report') ? 'active  parent-open' : '' }}" href="{{ url('/accident-report') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-car-crash"></i></div> Accident Report
+                                    </a>
+                                </div>
 
 
+                                <!-- 📂 PDF Generation Section -->
+                                <a class="nav-link toggle-section d-flex justify-content-between align-items-center {{ $isPdfGenActive ? 'active' : '' }}"
+                                href="javascript:void(0);" data-target="#pdf-generation-section">
+                                    <span><i class="fas fa-file-pdf me-2"></i>PDF Generation</span>
+                                    <i class="fas fa-chevron-down toggle-icon {{ $isPdfGenActive ? 'fa-chevron-up' : '' }}"></i>
+                                </a>
+                                <div id="pdf-generation-section" class="submenu collapse-section {{ $isPdfGenActive ? 'show' : 'd-none' }}">
+                                    <a class="nav-link submenu-item {{ Request::is('State-wise-form-generation') ? 'active parent-open' : '' }}" href="{{ url('/State-wise-form-generation') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div> State Wise All PDF Generation
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('All-pdf-generation-forms-list') ? 'active parent-open' : '' }}" href="{{ url('/All-pdf-generation-forms-list') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div> Attendance PDF List
+                                    </a>
+
+                                     <a class="nav-link submenu-item {{ Request::is('payroll-pdf-list') ? 'active parent-open' : '' }}" href="{{ url('/payroll-pdf-list') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div> Payroll PDF List
+                                    </a>
+
+                                    <a class="nav-link submenu-item {{ Request::is('child-labour-pdf-list') ? 'active parent-open' : '' }}" href="{{ url('/child-labour-pdf-list') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div> Child Labour PDF List
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('maternity-list') ? 'active parent-open' : '' }}" href="{{ url('/maternity-list') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div> Maternity List
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('form-b-lwf-list') ? 'active parent-open' : '' }}" href="{{ url('/form-b-lwf-list') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div> Form B LWF Quarterly List
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('leave-register-list') ? 'active parent-open' : '' }}" href="{{ url('/leave-register-list') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div> Leave List
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('advance-register-list') ? 'active parent-open' : '' }}" href="{{ url('/advance-register-list') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div> Advance Amount List
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('suspension-register-list') ? 'active parent-open' : '' }}" href="{{ url('/suspension-register-list') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div> Suspension List
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('ease-compliance-form') ? 'active parent-open' : '' }}" href="{{ url('/ease-compliance-form') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div> Ease of Compliance Pdf
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('lwf-monthly-list') ? 'active parent-open' : '' }}" href="{{ url('/lwf-monthly-list') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div> LWF Monthly List
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('formU-list') ? 'active parent-open' : '' }}" href="{{ url('/formU-list') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div> Form U List
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('workmen-form-pdf') ? 'active parent-open' : '' }}" href="{{ url('/workmen-form-pdf') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div> Workmen Form1 List
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('ot-register-list') ? 'active parent-open' : '' }}" href="{{ url('/ot-register-list') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div> OT Register List
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('nf-register-list') ? 'active parent-open' : '' }}" href="{{ url('/nf-register-list') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div> NF Register List
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('accident-form') ? 'active parent-open' : '' }}" href="{{ url('/accident-form') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-car-crash"></i></div> Accident Register
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('leave-and-holiday-list') ? 'active parent-open' : '' }}" href="{{ url('/leave-and-holiday-list') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div> Leave & Holiday Register List
+                                    </a>
+                                    <a class="nav-link submenu-item {{ Request::is('emp-pay-reg-list') ? 'active parent-open' : '' }}" href="{{ url('/emp-pay-reg-list') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div> Employee Payment Register List
+                                    </a>
+
+                                    <a class="nav-link submenu-item {{ Request::is('formD-register-list') ? 'active parent-open' : '' }}" href="{{ url('/formD-register-list') }}">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>Form D
+                                    </a>
+                                </div>
+
+   
                 </div>
             </div>
             <div class="sb-sidenav-footer">
@@ -390,7 +474,9 @@
             }
         });
     });
+    
 </script>
+
 
 <style>
     .parent-open {

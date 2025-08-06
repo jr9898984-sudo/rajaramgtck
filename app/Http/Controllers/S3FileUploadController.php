@@ -93,6 +93,44 @@ class S3FileUploadController extends Controller
 
 
 
+        public function uploadRawFile(array $files, $document_table = "", $document_id = "")
+        {
+            $uploadedUrls = [];
+
+            foreach ($files as $fileData) {
+                $content = $fileData['content']; // Raw binary content (PDF, etc.)
+                $folderPath = $fileData['foldername']; // e.g., "state_1/entity_5/attendance_register/"
+                $fileName = $fileData['fileName'];     // e.g., "monthly_attendance_5_2025_07.pdf"
+                $documentType = $fileData['document_type'] ?? 'unknown';
+
+                $fullPath = $folderPath . $fileName;
+
+                // ✅ Upload without ACL since bucket blocks public ACLs
+                if (Storage::disk('s3')->put($fullPath, $content)) {
+
+                    // Save path in DB
+                    SubmitDocument::create([
+                        'document_table' => $document_table,
+                        'document_id' => $document_id,
+                        'document_type' => $documentType,
+                        'document_file_path' => $fullPath,
+                    ]);
+
+                    // Generate accessible URL
+                    $url = Storage::disk('s3')->url($fullPath);
+                    $uploadedUrls[] = [
+                        'type' => $documentType,
+                        'url' => $url,
+                        'path' => $fullPath,
+                    ];
+                }
+            }
+
+            return $uploadedUrls;
+        }
+
+
+
     public function getLatestFilesFromS3($entityId, $prefix = '')
     {
         $files = Storage::disk('s3')->allFiles(); // Fetch all files from S3

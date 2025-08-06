@@ -99,6 +99,7 @@ use App\Http\Controllers\PayRegReportController;
 use App\Http\Controllers\CompanyContentRegisterController;
 use App\Http\Controllers\BulkReportMailController;
 use App\Http\Controllers\UnpaidAccumulationController;
+use App\Http\Controllers\UploadFileController;
 
 
 use App\Http\Controllers\WebsiteController;
@@ -115,7 +116,20 @@ use App\Exports\MismatchedEmployeeExport;
 use App\Mail\MyTestEmail;
 use App\Http\Controllers\MonthwiseBulkDownloadController;
 
+use Illuminate\Support\Facades\Storage;
+Route::get('/test-s3-upload', function () {
+    $testContent = 'This is a test file.';
 
+    // ✅ Do not use 'public' as ACL — it causes AccessDenied if public ACLs are blocked
+    $uploaded = Storage::disk('s3')->put('test-folder/test.txt', $testContent);
+
+    if ($uploaded) {
+        $url = Storage::disk('s3')->url('test-folder/test.txt');
+        return '✅ Uploaded successfully: <a href="' . $url . '" target="_blank">' . $url . '</a>';
+    }
+
+    return '❌ Upload failed';
+});
 // use App\Jobs\ProcessStateFormsJob;
 
 // Route::get('/test-job', function () {
@@ -304,7 +318,8 @@ Route::middleware([LoginAuth::class])->group(function () {
     //  Route::get('/getEmployeeDetails/{payRegId}', [PayRegisterController::class, 'getEmployeeDetails']);
     // Route::get('/get-employee-details-branch/{payRegId}', [PayRegisterController::class, 'getEmployeeDetailsWithBranch']);
 
-
+    // Route::post('/upload-file-job', [UploadFileController::class, 'upload'])->name('upload.file.job');
+    
     Route::get('/getEmployeeDetails/{payRegId}', [PayRegisterController::class, 'getEmployeeDetails']);
     Route::get('/getunpaidEmployeeDetails/{unpaid_accumulation_id}', [UnpaidAccumulationController::class, 'getunpaidEmployeeDetails']);
 
@@ -358,7 +373,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::post('/attendance-store', [MonthlyAttendanceController::class, 'uploadAttendanceFile'])->name('uploadAttendanceFile');
     Route::get('/attendance-edit/{id}', [MonthlyAttendanceController::class, 'edit'])->name('atten-reg-edit');
-    Route::put('/attendance/{id}', [MonthlyAttendanceController::class, 'update'])->name('atten-reg-update');
+    Route::put('/attendance-update/{id}', [MonthlyAttendanceController::class, 'update'])->name('atten-reg-update');
 
 
     // Handle the file upload
@@ -404,6 +419,9 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/All-pdf-generation-forms-list', [AllPdfGenrationForms::class, 'SetgeneratePdforms']);
 
+        Route::get('/payroll-pdf-list', [AllPdfGenrationForms::class, 'SetPayreg']);
+
+
     Route::get('/form-b-lwf-list', [AllPdfGenrationForms::class, 'formblwfdetail']);
     Route::get('/formb/{branchId}/{year}/{prefix}', [AllPdfGenrationForms::class, 'generateFormB']);
 
@@ -431,6 +449,11 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/upload-cl-file', [ChildLabourController::class, 'uploadCLFile'])->name('uploadCLFile');
 
 
+
+    Route::get('/attendance-pdf-generate/{stateId}/{branchId}/{fromdate}/{todate}', [AllPdfGenrationForms::class, 'AttdencePdfgenerate'])->name('attendance.pdf.generate');
+
+
+
     Route::get('/pdf-generate/{name}/{branchId}/{date}/{branchCode}/{prefix}', [AllPdfGenrationForms::class, 'allPdfGenerate']);
 
     Route::get('/form-b-quaterly', [AllPdfGenrationForms::class, 'generateFormBQuaterly']);
@@ -451,6 +474,13 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/ot-register-list', [AllPdfGenrationForms::class, 'otlist']);
     Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}/{stateid}', [AllPdfGenrationForms::class, 'generateotpdf']);
+
+
+
+        Route::get('/formD-register-list', [AllPdfGenrationForms::class, 'formdlist']);
+        Route::get('/formd-form-generate/{branchId}/{stateid}/{fromdate}/{todate}', [AllPdfGenrationForms::class, 'generateformd']);
+
+
 
     //    Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
 //    Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatenfpdf']);
@@ -477,9 +507,14 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
 
+
     Route::get('/formU-form-generate/{prefix}/{branchId}/{year}/{State}', [AllPdfGenrationForms::class, 'generateformUpdf']);
 
     Route::get('/formU-form-generate-TN/{prefix}/{branchId}/{year}/{State}', [AllPdfGenrationForms::class, 'generateforformTNFUDate']);
+
+
+     Route::get('/formD-register-list', [AllPdfGenrationForms::class, 'formdlist']);
+    Route::get('/formd-form-generate/{branchId}/{stateid}/{fromdate}/{todate}', [AllPdfGenrationForms::class, 'generateformd']);
 
 
     Route::get('/suspension-form', [AllPdfGenrationForms::class, 'supensionData']);
@@ -574,15 +609,20 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-accident-report', [AccidentController::class, 'downloadAccidentFile'])->name('downloadAccidentFle');
 
     Route::get('/accident-form', [AccidentController::class, 'accidentRegisterData']);
-    Route::get('/accident-form-generate/{branchEntityId}/{month}/{formPrefix}', [AccidentController::class, 'generateAccidentRegister'])->name('accident.form.generate');
-    ;
+    Route::get('/accident-form-generate/{branchEntityId}/{month}/{formPrefix}', [AccidentController::class, 'generateAccidentRegister'])->name('accident.form.generate');;
 
+
+    Route::post('/payreg-upload-job', [PayRegReportController::class, 'payreguploadjob'])->name('payreg.upload.job');
+
+    Route::post('/upload-job', [UploadFileController::class, 'uploadjob'])->name('upload.job');
 
     Route::resource('formats1', Format1Controller::class);
     Route::get('/table1-pdf', [Format1Controller::class, 'generateTablePdf']);
     // In routes/web.php
 
 
+
+    Route::post('/upload-file-job', [UploadFileController::class, 'upload'])->name('upload.file.job');
 
 
     // Route::resource('formTpayRoll', FormTpayrollController::class);
@@ -928,6 +968,8 @@ Route::prefix('attendance')->group(function () {
     Route::post('/process-upload', [AttendanceController::class, 'processUpload'])->name('attendance.processUpload');
 });
 
+
+Route::get('/attendance-data-transferring', [AttendanceController::class, 'atttransferData'])->name('attendance.transfer.date');
 
 Route::prefix('payregreport')->group(function () {
     Route::post('/process-upload', [PayRegReportController::class, 'processUpload'])

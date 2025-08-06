@@ -9,9 +9,11 @@
                 </button>
             </div>
             <div class="modal-body">
-                <form action="{{ url('upload-cl-file') }}" method="POST" enctype="multipart/form-data" id="childLabourForm">
+                <form action="{{ route('upload.file.job') }}" method="POST" enctype="multipart/form-data" id="childLabourForm">
                     @csrf
                     <div class="row">
+                          <input type="hidden" name="controller" value="ChildLabourController">
+                        <input type="hidden" name="method" value="processUpload"> 
                     <div class="form-floating col-md-4 mb-3">
                         <!-- Company Dropdown -->
                         <x-company_hierarchy_dropdown
@@ -60,7 +62,7 @@
                             <label for="month_year">Select Month <span class="requiredClass">*</span>:</label>
                             <input type="month" class="form-control @error('month_year') is-invalid @enderror"
                                 id="month_year"
-                                name="month_year"
+                                name="date_range"
                                 value="{{ old('month_year', $childLabour->month_year ?? '') }}"
                                 required>
                             @error('month_year')

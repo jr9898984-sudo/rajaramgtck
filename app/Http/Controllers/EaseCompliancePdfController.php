@@ -109,12 +109,9 @@ class EaseCompliancePdfController extends Controller
         // Return the view with data
         return view('admin-main-view', $data);
     }
-    
-        
-    public function fetchPayData($branchSelect, $startDateCycle, $state_id)
+
+public function fetchPayData($branchSelect, $startDateCycle, $state_id)
 {
-    // dd($startDateCycle);
-    // Fetch pay register details with multiple joins
     $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
         ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
@@ -124,20 +121,19 @@ class EaseCompliancePdfController extends Controller
         ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
         ->leftJoin('new_notification_skilled_wages as wages', function ($join) use ($state_id) {
             $join->on('wages.state_id', '=', 'states.id')
-                ->where('wages.state_id', '=', $state_id)
-                ->where('wages.is_active', 1);
-
+                 ->where('wages.state_id', '=', $state_id)
+                 ->where('wages.is_active', 1);
         })
-        ->join('attendance_register as attendance_register_employee', 'attendance_register_employee.employee_id', '=', 'pay_register.employee_id')
+        ->join('monthly_attendance_records', 'monthly_attendance_records.employee_id', '=', 'pay_register.employee_id')
         ->whereRaw("DATE_FORMAT(pay_register.monthly_start_date, '%Y-%m') = ?", [$startDateCycle])
         ->where('pay_register.branch_entity_id', $branchSelect)
         ->where('emp_company_table.is_active', 1)
         ->select(
             DB::raw("CONCAT(
-                        IFNULL(employee_personal_details.first_name, ''), ' ', 
-                        IFNULL(employee_personal_details.middle_name, ''), ' ', 
-                        IFNULL(employee_personal_details.last_name, '')
-                    ) as fullname"),
+                IFNULL(employee_personal_details.first_name, ''), ' ',
+                IFNULL(employee_personal_details.middle_name, ''), ' ',
+                IFNULL(employee_personal_details.last_name, '')
+            ) as fullname"),
             'pay_register.pay_reg_id',
             'spr.*',
             'company.company_name',
@@ -155,17 +151,17 @@ class EaseCompliancePdfController extends Controller
             'wages.unskilled',
             'emp_company_table.employee_id',
             'emp_company_table.emp_comapny_job_id',
-            'attendance_register_employee.emp_details as attendance_emp_details'
+            'monthly_attendance_records.*'
         )
         ->groupBy('emp_company_table.employee_id')
         ->get();
+
     $totalPCount = 0;
 
     $employeeIds = $payRegisterDetails->pluck('emp_comapny_job_id')->toArray();
     $month = date('m', strtotime($startDateCycle));
     $year = date('Y', strtotime($startDateCycle));
 
-    // Step 1: Fetch daily attendance for the given month and year
     $dailyAttendance = DB::table('daily_attendance_register')
         ->whereIn('employee_id', $employeeIds)
         ->whereMonth('attendance_date', $month)
@@ -175,7 +171,6 @@ class EaseCompliancePdfController extends Controller
         ->get()
         ->groupBy('employee_id');
 
-    // Step 2: Fetch salary data for each employee for the given month
     $salaryData = DB::table('sub_pay_reg')
         ->join('pay_register', 'sub_pay_reg.pay_reg_id', '=', 'pay_register.pay_reg_id')
         ->where('pay_register.branch_entity_id', $branchSelect)
@@ -188,14 +183,12 @@ class EaseCompliancePdfController extends Controller
         )
         ->groupBy('sub_pay_reg.employee_id')
         ->get()
-        ->keyBy('employee_id'); // Map by employee_id for easy lookup
+        ->keyBy('employee_id');
 
-    // Step 3: Define the logic for calculating payable days based on attendance status
-    $nonPayableStatuses = ['A', 'L', '0', 'E', '-']; // Non-payable statuses
-    $halfDayStatuses = ['P/A', 'A/P', 'H/P', 'P/H', 'P:A', 'A:P']; // Half day statuses
+    $nonPayableStatuses = ['A', 'L', '0', 'E', '-'];
+    $halfDayStatuses = ['P/A', 'A/P', 'H/P', 'P/H', 'P:A', 'A:P'];
     $payableDaysPerEmployee = [];
 
-    // Calculate payable days for each employee
     foreach ($dailyAttendance as $employeeId => $attendances) {
         $payable = 0;
         foreach ($attendances as $attendance) {
@@ -212,26 +205,16 @@ class EaseCompliancePdfController extends Controller
         $payableDaysPerEmployee[$employeeId] = $payable;
     }
 
-    
-    
+    return $payRegisterDetails->map(function ($item) use ($branchSelect, $startDateCycle, &$totalPCount, $state_id, $payableDaysPerEmployee, $salaryData) {
+        $attendanceEmpDetails = (array) $item;
 
-    return $payRegisterDetails->map(function ($item) use ($branchSelect, $startDateCycle, &$totalPCount, $state_id, $payableDaysPerEmployee,$salaryData ) {
-        $empDetails = json_decode($item->emp_details, true);
-        $attendanceEmpDetails = json_decode($item->attendance_emp_details, true);
+        $month = date('M', strtotime($startDateCycle));
+        $year = date('Y', strtotime($startDateCycle));
 
-        if (!$attendanceEmpDetails) {
-            $item->p_count = 0;
-            return $item;
-        }
-
-            $month = date('M', strtotime($startDateCycle)); // e.g. "Jan", "Nov", "Feb"
-            $year = date('Y', strtotime($startDateCycle));
-        // Step 1: Filter date keys that match dd-MM-yyyy format
         $dateKeys = array_filter(array_keys($attendanceEmpDetails), function ($key) {
             return preg_match('/^\d{2}-\d{2}-\d{4}$/', $key);
         });
 
-        // Step 2: Count occurrences of 'P'
         $pCount = 0;
         foreach ($dateKeys as $dateKey) {
             if (trim(strtoupper($attendanceEmpDetails[$dateKey])) === 'P') {
@@ -240,10 +223,7 @@ class EaseCompliancePdfController extends Controller
         }
 
         $totalPCount += $pCount;
-        $item->p_count = $pCount;
-        $item->attendance_emp_details = array_intersect_key($attendanceEmpDetails, array_flip($dateKeys));
 
-        // Fetch the most recent and next notification based on monthly_start_date
         $monthlyStartDate = $item->monthly_start_date;
 
         $recentNotification = DB::table('new_notification_skilled_wages')
@@ -258,14 +238,10 @@ class EaseCompliancePdfController extends Controller
             ->orderBy('notification_date', 'asc')
             ->first();
 
-        // If next notification falls within the same month, use it instead
-        if ($nextNotification && date('Y-m', strtotime($nextNotification->notification_date)) == date('Y-m', strtotime($monthlyStartDate))) {
-            $selectedNotification = $nextNotification;
-        } else {
-            $selectedNotification = $recentNotification;
-        }
+        $selectedNotification = ($nextNotification && date('Y-m', strtotime($nextNotification->notification_date)) == date('Y-m', strtotime($monthlyStartDate)))
+            ? $nextNotification
+            : $recentNotification;
 
-        // Assign the selected notification wages
         $item->highly_skilled = $selectedNotification->highly_skilled ?? 0;
         $item->skilled = $selectedNotification->skilled ?? 0;
         $item->semi_skilled = $selectedNotification->semi_skilled ?? 0;
@@ -276,23 +252,14 @@ class EaseCompliancePdfController extends Controller
         if ($salary) {
             $noOfPayableDays = $payableDaysPerEmployee[$item->emp_comapny_job_id] ?? 0;
             $totalSalary = $salary->total_salary ?? 0;
-            $workingHoursPerDay = 8; // Assuming 8 working hours per day
-    
-            // Calculate per day salary and per hour salary
             $perDaySalary = ($noOfPayableDays > 0) ? $totalSalary / $noOfPayableDays : 0;
-            $perHourSalary = ($workingHoursPerDay > 0) ? $perDaySalary / $workingHoursPerDay : 0;
-    
-            // Calculate OT hours based on OT amount and per hour salary
+            $perHourSalary = ($perDaySalary > 0) ? $perDaySalary / 8 : 0;
             $otAmount = $salary->total_ot_amount ?? 0;
             $otHours = ($perHourSalary > 0) ? round($otAmount / $perHourSalary, 2) : 0;
-    
-            // Update OT hours in the employee data
-            $item->ot_hours = round($otHours, 2);
         } else {
-            // If no salary data is found, set OT hours to 0
-            $item->ot_hours = 0;
+            $otHours = 0;
         }
-    
+
         return [
             'branchSelect' => $branchSelect,
             'startDateCycle' => $startDateCycle,
@@ -300,14 +267,13 @@ class EaseCompliancePdfController extends Controller
             'emp_comapny_job_id' => $item->emp_comapny_job_id,
             'fullname' => $item->fullname,
             'pay_reg_id' => $item->pay_reg_id,
-            'emp_details' => $empDetails,
             'total_basic' => $item->BASIC ?? 0,
             'da_vda' => $item->DA_VDA ?? 0,
             'hra' => $item->H_R_A ?? 0,
             'conv' => $item->CONV ?? 0,
             'med_allow' => $item->MED_ALLOW ?? 0,
             'attendance_bonus' => $item->ATTENDANCE_BONUS ?? 0,
-            'spl_all' => $item->SPL_ALL?? 0,
+            'spl_all' => $item->SPL_ALL ?? 0,
             'ot' => $item->OT ?? 0,
             'nft' => $item->NFT ?? 0,
             'maternity_benefit' => $item->MATERNITY_BENEFIT ?? 0,
@@ -323,7 +289,7 @@ class EaseCompliancePdfController extends Controller
             'dateofpayment' => $item->DATE_OF_PAYMENT ?? 0,
             'society' => $item->SOCIETY ?? 0,
             'insurance' => $item->INSURANCE ?? 0,
-            'sal_adv' =>$item->SAL_ADV ?? 0,
+            'sal_adv' => $item->SAL_ADV ?? 0,
             'fines' => $item->FINES ?? 0,
             'remarks' => $item->REMARKS ?? 0,
             'damages_loss' => $item->DAMAGES_LOSS ?? 0,
@@ -333,8 +299,8 @@ class EaseCompliancePdfController extends Controller
             'branch_name' => $item->branch_name,
             'branch_address' => $item->branch_address,
             'emp_name' => $item->emp_name,
-            'month' =>$month,
-            'year' =>$year,
+            'month' => $month,
+            'year' => $year,
             'monthly_start_date' => $item->monthly_start_date,
             'location_code' => $item->location_code,
             'state_name' => $item->state_name,
@@ -343,15 +309,14 @@ class EaseCompliancePdfController extends Controller
             'skilled' => $item->skilled,
             'semi_skilled' => $item->semi_skilled,
             'unskilled' => $item->unskilled,
-            'attendance_emp_details' => $item->attendance_emp_details,
-            'p_count' => $item->p_count,
+            'p_count' => $pCount,
             'id' => $item->id,
             'noOfPayableDays' => $payableDaysPerEmployee[$item->emp_comapny_job_id] ?? 0,
-            'otHours'=> $otHours
+            'otHours' => $otHours
         ];
     });
-
 }
+
 
     public function generateCompliancePdf($branchId, $year, $month, $prefix, $state_id)
     {
@@ -360,10 +325,10 @@ class EaseCompliancePdfController extends Controller
     
         // Fetch compliance data
         $detailsData = $this->fetchPayData($branchId, $month_year, $state_id);
+
         if ($detailsData->isEmpty()) {
             return back()->withErrors(['error' => 'No form data available for the given parameters.']);
         }
-        // dd($detailsData);
 
         // Fetch the active form details
         $stwa = StateWiseAllForms::where('state_id', $state_id)

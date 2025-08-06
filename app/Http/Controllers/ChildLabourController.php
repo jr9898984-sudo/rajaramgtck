@@ -9,9 +9,20 @@ use App\Exports\SampleDataExport;
 use Carbon\Carbon;
 use App\Models\ContentRegister;
 use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
+use App\Models\User;
+
+
+use Illuminate\Support\Facades\Mail;
+use ZipArchive;
+use App\Exports\UnmatchedEmployeesExport;
+
 
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+use App\Http\Controllers\UploadNotificationController;
+
 
 class ChildLabourController extends Controller
 {
@@ -335,6 +346,140 @@ class ChildLabourController extends Controller
         // If no data was inserted, return an error
         return back()->with('error', 'No data was inserted.');
     }
+            
+
+
+        public function processUpload($filePath, $formData, $userId)
+        {
+            $fileName = basename($filePath); // gets "1754121447_AFPL.xlsx"
+
+                // Build the real full path
+                $fullPath = public_path('storage/new_common_uploads/' . $fileName);
+
+                if (!file_exists($fullPath)) {
+                    throw new \Exception("File not found at: $fullPath");
+                }
+
+            // 2. Read Excel
+            $allSheetsData = Excel::toArray([], $fullPath);
+            $sheetData = collect($allSheetsData)->flatten(1)->toArray();
+
+            if (empty($sheetData)) {
+                return back()->with('error', 'Excel file is empty.');
+            }
+
+            // 3. Filter empty rows
+            $sheetData = array_filter($sheetData, fn($row) => !empty(array_filter($row, fn($cell) => trim($cell) !== '')));
+            $sheetData = array_values($sheetData);
+
+            if (count($sheetData) < 2) {
+                return back()->with('error', 'No data rows found in the Excel file.');
+            }
+
+            // 4. Normalize headers
+            $headers = array_values(array_filter(array_map('trim', $sheetData[0]), fn($val) => $val !== ''));
+            $normalizedSheetHeaders = array_map(fn($h) => strtoupper($h), $headers);
+
+            // 5. Get expected headers from DB
+            $contentRegister = ContentRegister::where('page_name', 'child-labour')->where('is_active', 1)->first();
+            if (!$contentRegister) {
+                return back()->with('error', 'Content register not found or inactive.');
+            }
+
+            $expectedHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
+            $normalizedDBHeaders = array_map(fn($h) => strtoupper(trim($h)), $expectedHeaders);
+
+            if (array_diff($normalizedDBHeaders, $normalizedSheetHeaders) || array_diff($normalizedSheetHeaders, $normalizedDBHeaders)) {
+                return back()->with('error', 'Excel headers do not match the expected format.');
+            }
+
+            // 6. Simulate request
+            $request = Request::create('', 'POST', [
+                'file' => $sheetData,
+                'companySelect' => $formData['companySelect'],
+                'entitySelect'  => $formData['entitySelect'],
+                'branchSelect'  => $formData['branchSelect'],
+                'month_year'    => $formData['date_range'],
+            ]);
+
+       
+            // Step 2: Process and validate
+            // 7. Extract form fields
+            $companyId = $request->input('companySelect');
+            $entityId = $request->input('entitySelect');
+            $branchId = $request->input('branchSelect');
+            $monthYear = $request->input('month_year');
+
+            $mappedData = [];
+            for ($i = 1; $i < count($sheetData); $i++) {
+                $row = array_map('trim', $sheetData[$i]);
+                if (count($row) >= count($headers)) {
+                    $mappedData[] = array_combine($headers, array_slice($row, 0, count($headers)));
+                }
+            }
+
+            // 8. Insert data
+            $insertCount = 0;
+            $existsData = [];
+
+          $insertCount = 0;
+            $updateCount = 0;
+            $existsData = [];
+
+            foreach ($mappedData as $row) {
+                $childName = $row['CHILD_NAME'];
+
+                // Convert dates
+                $dob = !empty($row['DATE_OF_BIRTH'])
+                    ? (is_numeric($row['DATE_OF_BIRTH']) ? ExcelDate::excelToDateTimeObject($row['DATE_OF_BIRTH'])->format('Y-m-d') : Carbon::parse($row['DATE_OF_BIRTH'])->format('Y-m-d'))
+                    : null;
+
+                $doj = !empty($row['DATE_OF_JOINING'])
+                    ? (is_numeric($row['DATE_OF_JOINING']) ? ExcelDate::excelToDateTimeObject($row['DATE_OF_JOINING'])->format('Y-m-d') : Carbon::parse($row['DATE_OF_JOINING'])->format('Y-m-d'))
+                    : null;
+
+                // Common data to insert or update
+                $childLabourData = [
+                    'branch_code'         => $row['BRANCH_CODE'] ?? null,
+                    'branch_entity_id'    => $branchId,
+                    'child_name'          => $childName,
+                    'father_name'         => $row['FATHER_NAME'] ?? null,
+                    'date_of_birth'       => $dob,
+                    'date_of_joining'     => $doj,
+                    'daily_hours_of_work' => $row['DAILY_HOURS_OF_WORK'] ?? null,
+                    'nature_of_work'      => $row['NATURE_OF_WORK'] ?? null,
+                    'intervals_of_rest'   => $row['INTERVALS_OF_REST'] ?? null,
+                    'wages_paid'          => $row['WAGES_PAID'] ?? null,
+                    'remarks'             => $row['REMARKS'] ?? null,
+                    'month_year'          => $monthYear,
+                    'permanent_address'   => $row['PERMANENT_ADDRESS'] ?? null,
+                ];
+
+                // Check if record exists
+                $existing = DB::table('child_labour')
+                    ->where('branch_entity_id', $branchId)
+                    ->where('child_name', $childName)
+                    ->where('month_year', $monthYear)
+                    ->first();
+
+                if ($existing) {
+                    DB::table('child_labour')
+                        ->where('id', $existing->id) // assuming `id` is the PK
+                        ->update($childLabourData);
+
+                    $updateCount++;
+                } else {
+                    DB::table('child_labour')->insert($childLabourData);
+                    $insertCount++;
+                }
+            }
+
+            $notification = new UploadNotificationController();
+            $notification->sendNotificationWithReport($existsData, $insertCount, $updateCount, $userId, "ChildLabour Register", $companyId, $entityId, $branchId);
+            
+         
+        }
+
         
     }
     

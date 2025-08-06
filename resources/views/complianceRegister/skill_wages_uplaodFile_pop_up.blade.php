@@ -9,10 +9,12 @@
                 </button>
             </div>
             <div class="modal-body">
-                <form action="{{ url('skill-wages-upload-file') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+                <form action="{{ route('upload.file.job') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
                     @csrf
                     <div class="row">
-                    
+                        <input type="hidden" name="controller" value="NewNotificationSkilledController">
+                        <input type="hidden" name="method" value="processUpload"> 
+
                         <!-- File Input -->
                         <div class="form-group col-md-6">
                             <label for="fileInput">Upload File:</label>

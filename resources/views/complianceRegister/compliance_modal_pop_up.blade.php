@@ -9,9 +9,11 @@
             </div>
             <div class="modal-body">
                 <!-- File upload form -->
-                <form action="{{ url('compliance-skills-register') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+                <form action="{{  route('upload.file.job') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
                     @csrf
                     <div class="row">
+                        <input type="hidden" name="controller" value="EaseOfComplianceLWFController">
+                        <input type="hidden" name="method" value="processUpload">  
                     <div class="form-floating col-md-4 mb-3">
                         <!-- Company Dropdown -->
                         <x-company_hierarchy_dropdown
@@ -59,7 +61,7 @@
                             <label for="ease_compliance_date">Select Month <span class="requiredClass">*</span>:</label>
                             <input type="date" class="form-control @error('ease_compliance_date') is-invalid @enderror" 
                                 id="ease_compliance_date" 
-                                name="ease_compliance_date" 
+                                name="date_range" 
                                 value="{{ old('ease_compliance_date', $childLabour->ease_compliance_date ?? '') }}" 
                                 required>
                             @error('ease_compliance_date')
