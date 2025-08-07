@@ -4,28 +4,36 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Mail;
 use App\Mail\GenericUploadNotificationMail;
-use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
 
 class PdfProcessAndMailController extends Controller
 {
-    public function sendSuccessNotificationWithReport($userId, $reportType, $companyId, $entityId, $branchId)
+    public function sendSuccessNotificationWithReport($reportType, Request $request)
     {
-        $user = User::find($userId);
-        $email = optional($user)->email;
-        $userName = optional($user)->name ?? 'Valued User';
+        $email = optional($request->user())->email ?? null;
+        $userName = optional($request->user())->name ?? 'Valued User';
 
-        if (!$email) return;
+        if (empty($email)) {
+            \Log::warning("Success mail not sent: no user email.");
+            return;
+        }
 
-        $companyName = $companyId ? DB::table('company')->where('company_id', $companyId)->value('company_name') : 'N/A';
-        $branchName = $branchId ? DB::table('company_branch')->where('branch_entity_id', $branchId)->value('branch_name') : 'N/A';
+        $statesname = $request->state_id
+            ? DB::table('states')->where('id', $request->state_id)->value('state_name')
+            : 'N/A';
+
+        $branchName = $request->branch_entity_id
+            ? DB::table('company_branch')->where('branch_entity_id', $request->branch_entity_id)->value('branch_name')
+            : 'N/A';
 
         $subject = "$reportType PDF Generation Completed Successfully";
-        $body = "Hello $userName,\n\n"
-              . "✅ The PDF generation for **$reportType** has completed successfully.\n\n"
-              . "📌 **Company:** $companyName\n"
-              . "📍 **Branch:** $branchName\n\n"
-              . "Thank you.";
+        $body = "✅ The PDF generation for **$reportType** has completed successfully.\n\n"
+              . "📌 **State:** $statesname\n"
+              . "📍 **Branch:** $branchName\n"
+              . "📅 **Periodic Cycle:** {$request->start_date} => {$request->end_date}\n\n";
+
+        \Log::info("Sending success email to {$email}");
 
         Mail::to($email)->send(new GenericUploadNotificationMail(
             $subject,
@@ -35,24 +43,32 @@ class PdfProcessAndMailController extends Controller
         ));
     }
 
-    public function sendFailureNotificationWithReport($userId, $reportType, $errorDetails, $companyId, $entityId, $branchId)
+    public function sendFailureNotificationWithReport($reportType, Request $request)
     {
-        $user = User::find($userId);
-        $email = optional($user)->email;
-        $userName = optional($user)->name ?? 'Valued User';
+        $email = optional($request->user())->email ?? null;
+        $userName = optional($request->user())->name ?? 'Valued User';
 
-        if (!$email) return;
+        if (empty($email)) {
+            \Log::warning("Failure mail not sent: no user email.");
+            return;
+        }
 
-        $companyName = $companyId ? DB::table('company')->where('company_id', $companyId)->value('company_name') : 'N/A';
-        $branchName = $branchId ? DB::table('company_branch')->where('branch_entity_id', $branchId)->value('branch_name') : 'N/A';
+        $statesname = $request->state_id
+            ? DB::table('states')->where('id', $request->state_id)->value('state_name')
+            : 'N/A';
+
+        $branchName = $request->branch_entity_id
+            ? DB::table('company_branch')->where('branch_entity_id', $request->branch_entity_id)->value('branch_name')
+            : 'N/A';
 
         $subject = "❌ $reportType PDF Generation Failed";
-        $body = "Hello $userName,\n\n"
-              . "❌ The PDF generation for **$reportType** has failed.\n\n"
-              . "**Error:** $errorDetails\n\n"
-              . "📌 **Company:** $companyName\n"
+        $body = "❌ The PDF generation for **$reportType** has failed.\n\n"
+              . "**Error:** Not generated as per your request. Please contact the tech team.\n\n"
+              . "📌 **State:** $statesname\n"
               . "📍 **Branch:** $branchName\n\n"
-              . "Please check and try again.";
+              . "Please check and try again."; 
+
+        \Log::info("Sending failure email to {$email}");
 
         Mail::to($email)->send(new GenericUploadNotificationMail(
             $subject,

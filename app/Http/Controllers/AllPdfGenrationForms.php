@@ -251,49 +251,55 @@ class AllPdfGenrationForms extends Controller
         return view('admin-main-view')->with($data);
     }
 
-
         private function PayregData($state, $branchSelect)
         {
-            // Fetch Pay Register data with necessary joins
-            $payReg = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
-                ->join('company', 'company.company_id', '=', 'company_branch.company_id')
-                ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
+            $payReg = PayRegister::join('company_branch as cb', 'cb.branch_entity_id', '=', 'pay_register.branch_entity_id')
+                ->join('company', 'company.company_id', '=', 'cb.company_id')
+                ->join('states', 'cb.branch_state_id', '=', 'states.id')
+                ->leftJoin('pdf_registrations as pg', function ($join) {
+                    $join->on('pg.branch_id', '=', 'cb.branch_entity_id')
+                        ->whereColumn('pg.formdate', '=', 'pay_register.monthly_start_date')
+                        ->whereColumn('pg.todate', '=', 'pay_register.monthly_end_date')
+                        ->where('pg.formtype', 'Pay_Register')
+                        ->where('pg.is_active', 1);
+                })
                 ->where('pay_register.is_active', 1);
 
             if ($state) {
-                $payReg->where('company_branch.branch_state_id', $state);
+                $payReg->where('cb.branch_state_id', $state);
             }
 
             if ($branchSelect) {
-                $payReg->where('company_branch.branch_entity_id', $branchSelect);
+                $payReg->where('cb.branch_entity_id', $branchSelect);
             }
 
             $payReg = $payReg->select([
                 'pay_register.monthly_start_date',
                 'pay_register.monthly_end_date',
                 'pay_register.branch_entity_id',
-                'company_branch.branch_name',
-                'company_branch.branch_prefix',
+                'cb.branch_name',
+                'cb.branch_prefix',
                 'company.company_name',
                 'states.state_name',
-                'states.id as state_id'
+                'states.id as state_id',
+                'pg.registered_url'
             ])->get();
 
             // Group Pay Register by state_id
             $grouped = $payReg->groupBy('state_id');
 
-            // Fetch state-wise forms for Pay Register (PR only)
+            // Fetch forms only for those states present in the results
             $formsByState = StateWiseAllForms::whereIn('state_id', $grouped->keys())
                 ->where('form_prefix', 'LIKE', '%PR%')
                 ->select('state_id', 'form_name', 'form_prefix')
                 ->get()
                 ->groupBy('state_id');
 
-            // Final structured output
+            // Format output
             return $grouped->map(function ($stateGroup, $stateId) use ($formsByState) {
                 return [
                     'state_id' => $stateId,
-                    'state_name' => $stateGroup->first()->state_name,
+                    'state_name' => optional($stateGroup->first())->state_name ?? 'N/A',
                     'branches' => $stateGroup->groupBy('branch_prefix')->map(function ($branchGroup) use ($stateId, $formsByState) {
                         $first = $branchGroup->first();
                         $forms = $formsByState->get($stateId, collect());
@@ -313,6 +319,9 @@ class AllPdfGenrationForms extends Controller
                                     'start_date' => $item->monthly_start_date,
                                     'end_date' => $item->monthly_end_date,
                                     'forms' => $mappedForms,
+                                    'registered_url' => isset($item->registered_url)
+                                        ? ltrim(parse_url($item->registered_url, PHP_URL_PATH), '/')
+                                        : null,
                                 ];
                             })->unique(fn($item) => json_encode($item['forms']) . $item['start_date'])->values(),
                         ];
@@ -323,8 +332,7 @@ class AllPdfGenrationForms extends Controller
 
 
 
-
-                public function Processdfgenerate(Request $request)
+        public function Processdfgenerate(Request $request)
                 {
                     $state_id = $request->input('state_id');
                     $branchId = $request->input('branch_entity_id');
@@ -333,7 +341,6 @@ class AllPdfGenrationForms extends Controller
 
                     ini_set('max_execution_time', 300); // 5 minutes
 
-                    try {
                         $dataFetched = $this->fetchAttendanceData('attendance', $branchId, $fromdate, $todate);
                         $detailsData = $dataFetched['attendanceData'];
                         $employeeIds = $detailsData->pluck('emp_comapny_job_id')->toArray();
@@ -368,7 +375,7 @@ class AllPdfGenrationForms extends Controller
                             'calculateTotalOvertime' => $dataFetched['calculateTotalOvertime'],
                         ];
 
-                        $form = $this->getFirstActiveAttendanceForm($state_id);
+                        $form = $this->getFirstActiveAttendanceForm($state_id,"AR");
 
                         if (!$form) {
                             return back()->withErrors(['error' => 'No active forms found for this state.']);
@@ -376,9 +383,8 @@ class AllPdfGenrationForms extends Controller
 
                         $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
 
-                        $action = $request->route('action'); // assuming you're passing action in route
 
-                        if (!empty($action)) {
+                        if (!empty($pdfViewName)) {
                             $pdfContent = PDF::loadView($pdfViewName, $data)
                                 ->setPaper('a1', 'landscape')
                                 ->output();
@@ -430,12 +436,12 @@ class AllPdfGenrationForms extends Controller
                                 DB::table('pdf_registrations')->insert($registrationData);
                             }
                         }
-                    } catch (\Exception $e) {
-                        // Log the error for debugging
-                        \Log::error('PDF Generation  Failed: ' . $e->getMessage());
+                        return [
+                            'status' => true,
+                            'message' => 'Attendance',
+                        ];
 
-                        return back()->withErrors(['error' => 'Something went wrong while processing the PDF. Please try again.']);
-                    }
+                 
                 }
 
 
@@ -506,18 +512,17 @@ class AllPdfGenrationForms extends Controller
     //   }
 
 
-        public function getFirstActiveAttendanceForm($stateId)
-        {
-            $form = StateWiseAllForms::where([
-                    ['state_id', '=', $stateId],
-                    ['is_active', '=', 1],
-                ])
-                ->where('form_prefix', 'LIKE', '%_AR')
-                ->first();
+       public function getFirstActiveAttendanceForm($stateId, $shortcode)
+            {
+                $form = StateWiseAllForms::where([
+                        ['state_id', '=', $stateId],
+                        ['is_active', '=', 1],
+                    ])
+                    ->where('form_prefix', 'LIKE', "%__$shortcode")
+                    ->first();
 
-            return $form;
-        }
-
+                return $form;
+            }
 
 
  public function AttendanceDataCollect($stateId, $branchId, $fromdate, $todate)
@@ -636,7 +641,7 @@ class AllPdfGenrationForms extends Controller
 
         // Fetch pay data if the form name matches
         if ($two || $three) {
-            $payData = $this->fetchPayData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle);
+            $payData = $this->fetchPayData( $branchSelect, $startDateCycle, $endDateCycle);
         }
         // Fetch pay data if the form name matches
         if ($four) {
@@ -652,6 +657,119 @@ class AllPdfGenrationForms extends Controller
 
         return null; // Return null if no data was fetched
     }
+
+
+    public function ProcessdfgeneratePayReg(Request $request)
+    {
+        // Uncomment after testing
+
+        $branchId = $request->branch_entity_id;
+        $startDateCycle = \Carbon\Carbon::parse($request->start_date);
+        $endDateCycle = \Carbon\Carbon::parse($request->end_date);
+        $state_id = $request->state_id;
+        $fromdate = $startDateCycle->copy()->startOfMonth()->toDateString();
+        $todate = $endDateCycle->copy()->endOfMonth()->toDateString();
+
+
+        $detailsData = collect($this->fetchPayData($branchId, $startDateCycle, $endDateCycle));
+        $detailsData = $this->harayaPayReg($detailsData);
+
+        $totalPayableDays = 0;
+        $salaryData = 0;
+        $totalOtHours = 0;
+        $totalLeaveCount = 0;
+        $calculateTotalOvertime = 0;
+
+        $data = $detailsData->first();
+
+        $month = $startDateCycle->format('m');
+        $year = $startDateCycle->format('Y');
+        $employeeIds = $detailsData->pluck('emp_comapny_job_id');
+
+     
+        $maleCount = $detailsData->where('gender', 'male')->count() ?? 0;
+        $femaleCount = $detailsData->where('gender', 'female')->count() ?? 0;
+
+        $form = $this->getFirstActiveAttendanceForm($state_id,"PR");
+        if (!$form) {
+            return back()->withErrors(['error' => 'No active forms found for this state.']);
+        }
+
+        $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+
+        $data = [
+            'details' => $detailsData,
+            'malecount' => $maleCount,
+            'femalecount' => $femaleCount,
+            'dailyPCounts' => $dailyPCounts ?? 0,
+            'totalPayableDays' => $totalPayableDays,
+            'salaryData' => $salaryData,
+            'totalOtHours' => $totalOtHours,
+            'totalLeaveCount' => $totalLeaveCount,
+            'calculateTotalOvertime' => $calculateTotalOvertime,
+            'page' => $pdfViewName,
+            'is_pdf' => true,
+        ];
+
+        if (!empty($pdfViewName)) {
+            $pdfContent = \PDF::loadView($pdfViewName, $data)
+                ->setPaper('a1', 'landscape')
+                ->output();
+
+            $filename = "monthly_payReg_{$branchId}_{$year}_{$month}.pdf";
+            $folderPath = "state_{$state_id}/entity_{$branchId}/Pay_register/";
+
+            $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
+                [
+                    'content' => $pdfContent,
+                    'foldername' => $folderPath,
+                    'fileName' => $filename,
+                    'document_type' => 'monthly_attendance',
+                ]
+            ], 'PayRegform', $branchId);
+
+            if (empty($uploadedFiles[0]['url'])) {
+                return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
+            }
+
+            $pdfUrl = $uploadedFiles[0]['url'];
+            $pdfPath = ltrim(parse_url($pdfUrl, PHP_URL_PATH), '/');
+
+            $formType = 'Pay_Register';
+            $existingPdf = DB::table('pdf_registrations')
+                ->where('branch_id', $branchId)
+                ->where('formtype', $formType)
+                ->whereDate('formdate', $fromdate)
+                ->whereDate('todate', $todate)
+                ->first();
+
+            $registrationData = [
+                'branch_id' => $branchId,
+                'formtype' => $formType,
+                'registered_url' => $pdfPath,
+                'state_id' => $state_id,
+                'formdate' => $fromdate,
+                'todate' => $todate,
+                'is_active' => 1,
+                'updated_at' => now(),
+            ];
+
+            if ($existingPdf) {
+                DB::table('pdf_registrations')
+                    ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+                    ->update($registrationData);
+            } else {
+                $registrationData['created_at'] = now();
+                DB::table('pdf_registrations')->insert($registrationData);
+            }
+        }
+
+        return [
+            'status' => true,
+            'message' => 'Pay Register',
+        ];
+    }
+
 
 
     public function allPdfGenerate($name = null, $branchId = null, $date = null, $branchCode = null, $prefix = null)
@@ -691,7 +809,7 @@ class AllPdfGenrationForms extends Controller
 
                 break;
             case 'pay':
-             $detailsData = collect($this->fetchPayData($name, $branchId, $startDateCycle, $endDateCycle, $branchCode));
+             $detailsData = collect($this->fetchPayData( $branchId, $startDateCycle, $endDateCycle));
 
              $detailsData = $this->harayaPayReg($detailsData);
 
@@ -777,6 +895,7 @@ class AllPdfGenrationForms extends Controller
         ->setPaper( 'a1' ,'landscape');
         return $pdf->stream('pdf-generation.pdf');
     }
+
 
     public function harayaPayReg($detailsData)
     {
@@ -1154,7 +1273,7 @@ class AllPdfGenrationForms extends Controller
 
 
 
-    public function fetchPayData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle, $branchCode)
+    public function fetchPayData( $branchSelect, $startDateCycle, $endDateCycle)
     {
         $year = date('Y', strtotime($startDateCycle));
         $month = date('m', strtotime($startDateCycle));
@@ -1182,7 +1301,6 @@ class AllPdfGenrationForms extends Controller
             ->where('pay_register.branch_entity_id', $branchSelect)
             ->where('emp_company_table.is_active', 1)
             ->where('pay_register.is_active', 1)
-            ->where('company_branch.branch_prefix', $branchCode)
             ->where('pay_register.monthly_start_date', $startDateCycle)
             ->where('pay_register.monthly_end_date', $endDateCycle)
             ->select(

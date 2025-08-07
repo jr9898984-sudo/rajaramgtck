@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use App\Jobs\CommonS3FileUploadJob;
+use App\Http\Controllers\PdfProcessAndMailController;
 
 class FileUploadSaveDataS3Controller extends Controller
 {
@@ -16,7 +17,7 @@ class FileUploadSaveDataS3Controller extends Controller
         $state_id = $request->input('state_id');
 
         $controllerShort = Str::studly($request->input('controller'));
-        $method = 'Processdfgenerate';
+        $method = $request->input('method');
 
         $allowedControllers = [
             'AllPdfGenrationForms',
@@ -32,21 +33,61 @@ class FileUploadSaveDataS3Controller extends Controller
             return back()->withErrors(['controller' => 'Controller class not found.']);
         }
 
-        $controllerInstance = app($controllerClass);
 
-        if (!method_exists($controllerInstance, $method)) {
-            return back()->withErrors(['method' => "Method '{$method}' not found in {$controllerShort} controller."]);
+    
+
+    //     // // ✅ Use app() to resolve controller with dependencies
+    //  $controllerInstance = app($controllerClass);
+
+    //         $response = call_user_func_array([$controllerInstance, $method], [
+    //        $request
+    //                         ]);
+
+
+    //     dd($response);
+
+            CommonS3FileUploadJob::dispatch(
+                                    $controllerClass,
+                                    $method,
+                                    $request->all(),
+                                    optional($request->user())->toArray()
+                                );
+
+        // CommonS3FileUploadJob::dispatch($controllerClass, $method, $request->all());
+
+        // // ✅ Dispatch job with controller instance
+        // CommonS3FileUploadJob::dispatch(
+        //     $branch_entity_id,
+        //     $state_id,
+        //     $userId,
+        //     $controllerInstance,
+        //     $method,
+        //     $request->all()
+        // );
+
+        return back()->with('success', "PDF generation request submitted. You'll be notified by email once it's complete.");
+    }
+
+    
+    
+    protected function sendMail($type, $controllerInstance, $request)
+    {
+        $controllerParts = explode('\\', get_class($controllerInstance));
+        $fullControllerName = end($controllerParts);
+        $reportType = str_replace('Controller', '', $fullControllerName);
+
+        $notification = new PdfProcessAndMailController();
+
+        if ($type === 'success') {
+            $notification->sendSuccessNotificationWithReport(
+                $reportType,
+                $request
+            );
+        } else {
+            $notification->sendFailureNotificationWithReport(
+                $reportType,
+                $request
+            );
         }
-
-        CommonS3FileUploadJob::dispatch(
-            $request->all(),         // Form data
-            $branch_entity_id,
-            $state_id,
-            $userId,
-            $controllerInstance,
-            $method
-        );
-
-        return back()->with('success', "PDF generation request submitted.");
     }
 }
