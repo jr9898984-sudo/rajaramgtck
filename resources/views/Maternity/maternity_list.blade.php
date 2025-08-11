@@ -1,6 +1,17 @@
 
 <div class="wrapper">
    
+
+
+ {{-- Overlay for PDF Preview --}}
+    <div class="overlay" id="overlay" style="display: none;">
+        <div class="iframe-container">
+            <button class="close-btn btn btn-danger" onclick="closeIframe()">✖ Close</button>
+            <iframe id="iframe" src="" width="100%" height="100%" frameborder="0"></iframe>
+        </div>
+    </div>
+
+
             <div class="container-fluid px-4">
             <!-- Welcome Section -->  
             <h1 class="mt-4"> PDF Genration </h1>
@@ -71,7 +82,33 @@
                                                         <td>{{ $branch['employee_id'] ?? 'N/A' }}</td>
                                                         <td> {{ $branch['form_name'] ?? 'N/A' }}</td>
                                                         <td>{{ \Carbon\Carbon::parse($branch['monthly_start_date'])->format('Y') ?? 'N/A' }}</td>
-                                                        <td>
+                                                         <td>
+                                                        @if (!empty($branch['registered_url']))
+                                                            {{-- If a registered PDF URL exists, show View PDF button --}}
+                                                            <button type="button" class="btn btn-outline-primary btn-sm"
+                                                                onclick="getS3FileUrl('{{ $branch['registered_url'] }}')">
+                                                                View PDF
+                                                            </button>
+                                                        @else
+                                                            {{-- If no PDF exists yet, show Generate PDF form --}}
+                                                        <form action="{{ url('/save-pdf-data') }}" method="POST" enctype="multipart/form-data">
+                                                            @csrf
+                                                            <input type="hidden" name="state_id" value="{{ $branch['state_id'] ?? '' }}">
+                                                            <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                            <input type="hidden" name="method" value="Processdfgeneratematernity ">
+                                                            <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] ?? '' }}">
+                                                            <input type="hidden" name="year" 
+                                                                value="{{ !empty($branch['monthly_start_date']) ? \Carbon\Carbon::parse($branch['monthly_start_date'])->format('Y') : '' }}">
+                                                            <input type="hidden" name="employee_id" value="{{ $branch['employee_id'] ?? '' }}">
+                                                            <button type="submit" class="btn btn-primary btn-sm">
+                                                              View Pdf
+                                                            </button>
+                                                        </form>
+
+                                                        @endif
+                                                    </td>
+
+                                                        <!-- <td>
                                                             @if(!empty($branch['form_prefix']))
                                                             <a class="btn btn-primary btn-sm" 
                                                                 href="{{ url('maternity-form-generate/' . ($branch['form_prefix'] ?? 'N/A') . '/' . $branch['branch_entity_id'] . '/' . ($branch['employee_id'] ?? 'N/A') . '/' . \Carbon\Carbon::parse($branch['monthly_start_date'])->year . '/' . ($branch['state_id'] ?? 'N/A')) }}">
@@ -82,7 +119,7 @@
                                                             @else
                                                                 <span class="text-danger">No Forms Available</span>
                                                             @endif
-                                                        </td>
+                                                        </td> -->
                                                     </tr>
                                                 @endforeach
                                             @endforeach
@@ -130,3 +167,70 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 });
 </script>
 @include('states.select_state_wise_company_details')
+
+
+
+
+    {{-- Scripts and DataTable --}}
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+
+    <script>
+      function getS3FileUrl(filePath) {
+    $.ajax({
+        url: "/get-private-file-url?filePath=" + filePath,
+        type: "GET",
+        success: function (data) {
+            if (data.status) {
+                document.getElementById("iframe").src = data.url;
+                document.getElementById("overlay").style.display = "flex";
+                document.getElementById("mainContent").classList.add("blur");
+            }
+        },
+        error: function () {
+            showError("Error fetching data from the API.");
+        },
+        complete: function () {},
+    });
+}
+
+function closeIframe() {
+    document.getElementById("overlay").style.display = "none";
+    document.getElementById("mainContent").classList.remove("blur");
+}
+    </script>
+
+    {{-- Optional Styling --}}
+    <style>
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.75);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .iframe-container {
+            position: relative;
+            width: 80%;
+            height: 85%;
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            z-index: 10000;
+        }
+    </style>
+
+

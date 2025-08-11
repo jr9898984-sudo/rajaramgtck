@@ -21,6 +21,8 @@ class FileUploadSaveDataS3Controller extends Controller
 
         $allowedControllers = [
             'AllPdfGenrationForms',
+            'EaseCompliancePdfController',
+
         ];
 
         if (!in_array($controllerShort, $allowedControllers)) {
@@ -37,14 +39,14 @@ class FileUploadSaveDataS3Controller extends Controller
     
 
     //     // // ✅ Use app() to resolve controller with dependencies
-    //  $controllerInstance = app($controllerClass);
+     $controllerInstance = app($controllerClass);
 
-    //         $response = call_user_func_array([$controllerInstance, $method], [
-    //        $request
-    //                         ]);
+            $response = call_user_func_array([$controllerInstance, $method], [
+           $request
+                            ]);
 
  
-    //     dd($response); 
+        dd($response); 
 
             CommonS3FileUploadJob::dispatch(
                                     $controllerClass,

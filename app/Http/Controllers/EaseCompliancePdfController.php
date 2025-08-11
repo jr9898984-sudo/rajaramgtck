@@ -10,13 +10,20 @@ use App\Models\StateWiseAllForms;
 use Illuminate\Support\Facades\DB;
 use Barryvdh\DomPDF\Facade\Pdf;
 
+
+
+
+use App\Http\Controllers\S3FileUploadController;
+
 class EaseCompliancePdfController extends Controller
 {
     protected $CompanyHierarchyController;
 
-    public function __construct(CompanyHierarchyController $CompanyHierarchyController)
+    public function __construct(CompanyHierarchyController $CompanyHierarchyController ,S3FileUploadController $S3FileUploadController)
     {
         $this->CompanyHierarchyController = $CompanyHierarchyController;
+        $this->S3FileUploadController = $S3FileUploadController;
+
     }
  
     public function easeComplianceData(Request $request)
@@ -362,5 +369,114 @@ public function fetchPayData($branchSelect, $startDateCycle, $state_id)
         // Return PDF as a stream
         return $pdf->stream('compliance-form.pdf');
     }
-    
+
+      public function getFirstActiveAttendanceForm($stateId, $shortcode)
+            {
+                $form = StateWiseAllForms::where([
+                        ['state_id', '=', $stateId],
+                        ['is_active', '=', 1],
+                    ])
+                    ->where('form_prefix', 'LIKE', "%__$shortcode")
+                    ->first();
+
+                return $form;
+            }
+
+
+        public function Processdfgenerateeasecompliance(Request $request)
+        {
+            $state_id = $request->state_id;
+            $branchId = $request->branch_entity_id;
+            $fullDate = $request->month_year;
+
+            // Extract year & month
+            $year        = date('Y', strtotime($fullDate));
+            $month       = date('m', strtotime($fullDate));
+            $month_year  = "{$year}-{$month}";
+            $formattedDate = "{$month_year}-00"; // store as YYYY-MM-00
+
+            // Fetch compliance data
+            $detailsData = $this->fetchPayData($branchId, $month_year, $state_id);
+
+            if ($detailsData->isEmpty()) {
+                return back()->withErrors(['error' => 'No form data available for the given parameters.']);
+            }
+
+            // Get form
+            $form = $this->getFirstActiveAttendanceForm($state_id, "EC");
+            if (!$form) {
+                return back()->withErrors(['error' => 'No active forms found for this state.']);
+            }
+
+            $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+
+            if (!empty($pdfViewName)) {
+                // Generate PDF — FIXED: pass array instead of collection directly
+                $pdfContent = \PDF::loadView($pdfViewName, [
+                    'detailsData' => $detailsData
+                ])
+                ->setPaper('a2', 'landscape')
+                ->output();
+
+                $filename   = "ease_compliance{$branchId}_{$year}_{$month}.pdf";
+                $folderPath = "state_{$state_id}/entity_{$branchId}/ease_compliance/";
+
+                // Upload to S3
+                $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
+                    [
+                        'content'       => $pdfContent,
+                        'foldername'    => $folderPath,
+                        'fileName'      => $filename,
+                        'document_type' => 'ease_compliance',
+                    ]
+                ], 'ease_compliance', $branchId);
+
+                if (empty($uploadedFiles[0]['url'])) {
+                    return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
+                }
+
+                $pdfUrl  = $uploadedFiles[0]['url'];
+                $pdfPath = ltrim(parse_url($pdfUrl, PHP_URL_PATH), '/');
+
+                // Save in DB
+                $formType = 'ease_compliance';
+
+                $existingPdf = DB::table('pdf_registrations')
+                    ->whereRaw("LEFT(formdate, 7) = ?", [$month_year])
+                    ->where('branch_id', $branchId)
+                    ->where('formtype', $formType)
+                    ->first();
+
+                $registrationData = [
+                    'branch_id'      => $branchId,
+                    'formtype'       => $formType,
+                    'registered_url' => $pdfPath,
+                    'state_id'       => $state_id,
+                    'formdate'       => $formattedDate,
+                    'is_active'      => 1,
+                    'updated_at'     => now(),
+                ];
+
+                if ($existingPdf) {
+                    $registrationData['update_record_date'] = now()->toDateString();
+
+                    DB::table('pdf_registrations')
+                        ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+                        ->update($registrationData);
+                } else {
+                    $registrationData['insert_record_date'] = now()->toDateString();
+                    $registrationData['created_at'] = now();
+
+                    DB::table('pdf_registrations')->insert($registrationData);
+                }
+            }
+
+            return [
+                'status'  => true,
+                'message' => 'Ease Compliance PDF generated successfully',
+            ];
+        }
+
+
 }
+

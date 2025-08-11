@@ -27,11 +27,16 @@ class PdfProcessAndMailController extends Controller
             ? DB::table('company_branch')->where('branch_entity_id', $request->branch_entity_id)->value('branch_name')
             : 'N/A';
 
+$PeriodicCycle = $request->filled(['start_date', 'end_date'])
+                        ? $request->start_date . ' - ' . $request->end_date
+                        : ($request->filled('month_year') ? $request->month_year : 'N/A');
+      
+
         $subject = "$reportType PDF Generation Completed Successfully";
         $body = "✅ The PDF generation for **$reportType** has completed successfully.\n\n"
               . "📌 **State:** $statesname\n"
               . "📍 **Branch:** $branchName\n"
-              . "📅 **Periodic Cycle:** {$request->start_date} => {$request->end_date}\n\n";
+              . "📅 **Periodic Cycle:** {$PeriodicCycle}\n\n";
 
         \Log::info("Sending success email to {$email}");
 
