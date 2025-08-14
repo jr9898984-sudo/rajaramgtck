@@ -89,12 +89,12 @@ class UnpaidAccumulationController extends Controller
 
                 $fileName = basename($filePath); // gets "1754121447_AFPL.xlsx"
 
-                    // Build the real full path
-                    $fullPath = public_path('storage/new_common_uploads/' . $fileName);
+            // Build the real full path
+            $fullPath = public_path('storage/new_common_uploads/' . $fileName);
 
-                    if (!file_exists($fullPath)) {
-                        throw new \Exception("File not found at: $fullPath");
-                    }
+            if (!file_exists($fullPath)) {
+                throw new \Exception("File not found at: $fullPath");
+            }
 
             // Read all sheets data from Excel file
             $allSheetsData = Excel::toArray([], $fullPath);
@@ -246,7 +246,6 @@ class UnpaidAccumulationController extends Controller
 
                     $comparisonResults[] = array_merge($row, ['status' => $status]);
                 }
-                dd($comparisonResults);
 
                 // Filter matched employees
                 $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] === 'EmployeeFound');

@@ -100,6 +100,8 @@ use App\Http\Controllers\CompanyContentRegisterController;
 use App\Http\Controllers\BulkReportMailController;
 use App\Http\Controllers\UnpaidAccumulationController;
 use App\Http\Controllers\UploadFileController;
+use App\Http\Controllers\FileUploadSaveDataS3Controller;
+
 
 
 use App\Http\Controllers\WebsiteController;
@@ -450,8 +452,9 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
 
-    Route::get('/attendance-pdf-generate/{stateId}/{branchId}/{fromdate}/{todate}', [AllPdfGenrationForms::class, 'AttdencePdfgenerate'])->name('attendance.pdf.generate');
+    Route::get('/attendance-pdf-generate/{stateId}/{branchId}/{fromdate}/{todate}/{action?}', [AllPdfGenrationForms::class, 'AttdencePdfgenerate'])->name('attendance.pdf.generate');
 
+    
 
 
     Route::get('/pdf-generate/{name}/{branchId}/{date}/{branchCode}/{prefix}', [AllPdfGenrationForms::class, 'allPdfGenerate']);
@@ -959,6 +962,9 @@ Route::get('/upload-form', [S3FileUploadController::class, 'showForm']); // Opti
 Route::post('/upload-s3', [S3FileUploadController::class, 'uploadFile']);
 Route::delete('/delete-s3-file', [S3FileUploadController::class, 'deleteFile']);
 Route::get('/get-private-file-url', [S3FileUploadController::class, 'getPrivateFileUrl']); // Give it a name for easier usage in Blade
+
+
+Route::post('/save-pdf-data', [FileUploadSaveDataS3Controller::class, 'savePDFData']);
 
 Route::get('/export-attendance', [MonthlyAttendanceController::class, 'exportAttendanceReport']);
 Route::post('/branch/update-files', [BranchController::class, 'updateBranchFiles'])->name('branch.updateFiles');

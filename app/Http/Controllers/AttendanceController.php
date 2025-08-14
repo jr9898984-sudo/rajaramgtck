@@ -60,6 +60,8 @@ class AttendanceController extends Controller
 public function processUpload($filePath, $formData, $userId)
 {
 
+
+
     $fileName = basename($filePath); // gets "1754121447_AFPL.xlsx"
 
     // Build the real full path
@@ -72,7 +74,6 @@ public function processUpload($filePath, $formData, $userId)
 
     $allSheetsData = Excel::toArray([], $fullPath);
     $data = collect($allSheetsData)->flatten(1)->toArray();
-
     $request = Request::create('', 'POST', [
         'file'          => $data,
         'companySelect' => $formData['companySelect'],
@@ -159,6 +160,7 @@ public function processUpload($filePath, $formData, $userId)
         }
     }
 
+
     foreach ($validEmployees as $employee) {
         $employeeId = isset($employee['emp_company_job_id']) ? (int)$employee['emp_company_job_id'] : null;
         if (!$employeeId) continue;
@@ -189,13 +191,34 @@ public function processUpload($filePath, $formData, $userId)
             }
         }
     }
+            
+        $existingPdf = DB::table('pdf_registrations')
+            ->where('branch_id', $branchEntityId)
+            ->where('formdate', $startingDate)
+            ->where('todate', $endingDate)
+            ->first();
 
- 
+        $data = [
+            'branch_id'          => $branchEntityId,
+            'formtype'           => "monthly_attendance",
+            'formdate'           => $startingDate,
+            'todate'             => $endingDate,
+        ];
+
+        
+        if ($existingPdf) {
+            $data['update_record_date'] = Carbon::now()->toDateString();
+            DB::table('pdf_registrations')
+                ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+                ->update($data);
+        } else {
+            $data['insert_record_date'] = Carbon::now()->toDateString();
+            DB::table('pdf_registrations')->insert($data);
+        }
+
     $notification = new UploadNotificationController();
     $notification->sendNotificationWithReport($comparisonResults, $insertCount, $updateCount, $userId, "Attdence Register", $companyId, $entityId, $branchId);
 
-
-  
 }
 
     

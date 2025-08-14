@@ -69,18 +69,22 @@
                                                     to
                                                     {{ \Carbon\Carbon::parse($register['end_date'])->format('d M Y') }}
                                                 </td>
-                                                  <td>
-                                                        <a class="btn btn-primary btn-sm" 
+                                                  <!-- <td>
+
+                                                        
+
+                                                    <a class="btn btn-primary btn-sm" 
                                                         href="{{ route('attendance.pdf.generate', [
                                                             $attendance['state_id'],              // ✅ Use state_id from current attendance loop
                                                             $branch['branch_entity_id'],          // branchId
                                                             $register['start_date'],              // fromdate
-                                                            $register['end_date']                 // todate
+                                                            $register['end_date'],             // todate
+                                                            's3save'
                                                         ]) }}">
                                                         View PDF
-                                                        </a>
-                                                    </td>
-                                                <!-- <td>
+                                                        </a> 
+                                                    </td> -->
+                                                 <td>
                                                     
                                                     @if (!empty($register['registered_url']))
                                                         <button type="button" class="btn btn-outline-primary btn-sm"
@@ -88,9 +92,19 @@
                                                             View PDF
                                                         </button>
                                                     @else
-                                                        <span class="text-muted">Not Available</span>
+                                                   <form action="{{ '/save-pdf-data' }}" method="post" enctype="multipart/form-data">
+                                                            <!-- CSRF Token -->
+                                                             @csrf
+                                                            <input type="hidden" name="state_id" value="{{ $attendance['state_id'] }}">
+                                                            <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                            <input type="hidden" name="method" value="Processdfgenerate">
+                                                            <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] }}">
+                                                            <input type="hidden" name="start_date" value="{{ $register['start_date'] }}">
+                                                            <input type="hidden" name="end_date" value="{{ $register['end_date'] }}">
+                                                            <button type="submit" class="btn btn-primary btn-sm">View PDF</button>
+                                                        </form>
                                                     @endif
-                                                </td> -->
+                                                </td> 
                                             </tr>
                                         @endforeach
                                     @endforeach

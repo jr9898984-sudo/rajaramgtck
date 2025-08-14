@@ -83,6 +83,21 @@ public function upload(Request $request)
 
 
     
+    
+
+
+    
+
+    // //     // // ✅ Use app() to resolve controller with dependencies
+    //  $controllerInstance = app($controllerClass);
+
+    //         $response = call_user_func_array([$controllerInstance, $method], [
+    //       $filePath, $formData, $userId            ]);
+
+ 
+    //     dd($response); 
+
+    
     // ✅ Step 6: Dispatch the job
     UploadFileJob::dispatch(
         $filePath,

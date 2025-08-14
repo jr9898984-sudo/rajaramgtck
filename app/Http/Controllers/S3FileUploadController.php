@@ -229,6 +229,7 @@ public function EntitysubmitDoc($entityId,$documentTable)
 
         return  response()->json(['status'=>true,'url' => $url], 200);;
     }
+        
 
 
 
