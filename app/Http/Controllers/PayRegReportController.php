@@ -129,8 +129,8 @@ class PayRegReportController extends Controller
             }
 
             $comparisonResults = $result['data'];
-            $matchedResults = array_filter($comparisonResults, fn($r) => $r['status'] === 'EmployeeFound');
 
+            $matchedResults = array_filter($comparisonResults, fn($r) => $r['status'] === 'EmployeeFound');
             // Step 5: PayReg upload check
             $payCheck = $this->isPayregUploadAllowed($formattedData, $employees, $matchedResults);
             if (!empty($payCheck['error'])) {

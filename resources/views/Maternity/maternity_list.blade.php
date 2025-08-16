@@ -82,7 +82,7 @@
                                                         <td>{{ $branch['employee_id'] ?? 'N/A' }}</td>
                                                         <td> {{ $branch['form_name'] ?? 'N/A' }}</td>
                                                         <td>{{ \Carbon\Carbon::parse($branch['monthly_start_date'])->format('Y') ?? 'N/A' }}</td>
-                                                         <td>
+                                                         <!-- <td>
                                                         @if (!empty($branch['registered_url']))
                                                             {{-- If a registered PDF URL exists, show View PDF button --}}
                                                             <button type="button" class="btn btn-outline-primary btn-sm"
@@ -106,9 +106,9 @@
                                                         </form>
 
                                                         @endif
-                                                    </td>
+                                                    </td> -->
 
-                                                        <!-- <td>
+                                                        <td>
                                                             @if(!empty($branch['form_prefix']))
                                                             <a class="btn btn-primary btn-sm" 
                                                                 href="{{ url('maternity-form-generate/' . ($branch['form_prefix'] ?? 'N/A') . '/' . $branch['branch_entity_id'] . '/' . ($branch['employee_id'] ?? 'N/A') . '/' . \Carbon\Carbon::parse($branch['monthly_start_date'])->year . '/' . ($branch['state_id'] ?? 'N/A')) }}">
@@ -119,7 +119,7 @@
                                                             @else
                                                                 <span class="text-danger">No Forms Available</span>
                                                             @endif
-                                                        </td> -->
+                                                        </td>
                                                     </tr>
                                                 @endforeach
                                             @endforeach
