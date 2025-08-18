@@ -3420,8 +3420,7 @@ class AllPdfGenrationForms extends Controller
             $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
             $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
                         
-            public function maternitylist(Request $request)
-            {
+          
                 $data['page'] = "Maternity.maternity_list";
                 $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
                 $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
