@@ -1,41 +1,7 @@
 @php
     use Carbon\Carbon;
 
-    $monthly_attendance = $details['monthly_attendance'] ?? [];
-    $year = $details['attendance_year'] ?? date('Y');
 
-    // Prepare monthly data for the attendance table
-    $monthlyData = [];
-    for ($i = 0; $i < 12; $i++) {
-        $currentMonth = Carbon::create($year, 1, 1)->addMonths($i);
-        $monthKey = $currentMonth->format('M Y');  // Example: Jan 2025
-
-        $pCount = 0;
-        $laidOffDays = 0;
-        $loCount = 0;
-        $remarks = 'NIL';  // Default remark
-
-        if (isset($monthly_attendance[$monthKey])) {
-            $monthly = $monthly_attendance[$monthKey];
-
-            // Calculate presence and laid off days according to your logic
-            $pCount = ($monthly['P/OT'] ?? 0) + ($monthly['P'] ?? 0);
-            $laidOffDays = ((isset($monthly['ML']) && $monthly['ML'] > 0) ? $monthly['ML'] + $pCount : 0);
-            $loCount = $monthly['LO'] ?? 0;
-
-            if (!empty($monthly['maternity_remarks'])) {
-                $remarks = $monthly['maternity_remarks'];
-            }
-        }
-
-        $monthlyData[] = [
-            'month' => $monthKey,
-            'p_count' => $pCount,
-            'laid_off_days' => $laidOffDays,
-            'lo_count' => $loCount,
-            'remarks' => $remarks,
-        ];
-    }
 @endphp
 
 <div class="wrapper">
@@ -118,16 +84,29 @@
                                             <td>Remarks</td>
                                         </tr>
 
-                                        @foreach($monthlyData as $data)
+                                       @foreach($details['monthly_attendance'] as $key => $data)
                                             <tr style="text-align: center;">
                                                 <td></td>
-                                                <td>{{ $data['month'] }}</td>
-                                                <td>{{ $data['p_count'] }}</td>
-                                                <td>{{ $data['laid_off_days'] }}</td>
-                                                <td>-</td>
-                                                <td>{{ $data['remarks'] }}</td>
+                                                <td>{{ $key }}</td> {{-- Key, e.g. month number or custom label --}}
+                                                 <td>{{ $data['no_of_payable_days'] ?? 'Nil' }}</td>
+
+                                                <td>{{ $data['mlDays'] ?? 'Nil' }}</td>
+                                                <td>
+                                                    @php
+                                                        $currentMonthYear = date('F Y'); // Example: "August 2025"
+                                                    @endphp
+
+                                                    @if(($data['month_year'] ?? '') == $currentMonthYear || strtotime($data['month_year']) < strtotime($currentMonthYear))
+                                                        Nil
+                                                    @else
+                                                        -
+                                                    @endif
+                                                </td>                                               
+                                              <td>{{ $data['remarks'] ?? 'Nil' }}</td>
                                             </tr>
                                         @endforeach
+
+
 
                                            <tr>
                                             <td>6</td>
