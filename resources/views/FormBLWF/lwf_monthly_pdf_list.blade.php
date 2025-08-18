@@ -1,18 +1,27 @@
 <div class="wrapper">
+
+    {{-- Overlay for PDF Preview --}}
+    <div class="overlay" id="overlay" style="display: none;">
+        <div class="iframe-container">
+            <button class="close-btn btn btn-danger" onclick="closeIframe()">✖ Close</button>
+            <iframe id="iframe" src="" width="100%" height="100%" frameborder="0"></iframe>
+        </div>
+    </div>
+
     <div class="content-page">
-    <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
-            <h1 class="mt-4">LWF Monthly Wages </h1>
+        <div class="container-fluid px-4">
+            <!-- Page Header -->
+            <h1 class="mt-4">LWF Monthly Wages</h1>
             <ol class="breadcrumb mb-4">
-                <li class="breadcrumb-item active">Dashboard/LWF Monthly Wages   </li>
+                <li class="breadcrumb-item active">Dashboard / LWF Monthly Wages</li>
             </ol>
+
             <!-- Success and Error Messages -->
             @if (session('success'))
                 <div class="alert alert-success">
                     {{ session('success') }}
                 </div>
             @endif
-
             @if ($errors->any())
                 <div class="alert alert-danger">
                     <ul>
@@ -27,94 +36,123 @@
                 <div class="col-sm-12">
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
-                            <div class="header-title">
-                                <h4 class="card-title">LWF Monthly List</h4>
-                            </div>
+                            <h4 class="card-title">LWF Monthly List</h4>
                         </div>
+
                         <div class="card-body">
                             <form action="{{ url('/lwf-monthly-list') }}" method="GET">
-
-                            @include('states.state_wise_format')
-
+                                @include('states.state_wise_format')
                             </form>
+
                             <div class="table-responsive mt-4">
                                 <table id="datatablesSimple" class="table table-striped table-bordered">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
                                             <th>State Name</th>
-                                            <th>Branch code</th>
+                                            <th>Branch Code</th>
                                             <th>Branch Name</th>
                                             <th>Form Name</th>
-                                            <th>Year</th>
+                                            <th>Period</th>
                                             <th>Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                     @php $serialNumber = 1; @endphp
-                                        @foreach($lwfwages as $state)
-                                            @foreach($state['grouped_data'] as $groupKey => $group)
-                                                @foreach($group['records'] as $branches)
-                                                    @foreach($branches as $record)
-                                                        <tr>
-                                                            <td>{{ $serialNumber++ }}</td>
-                                                            <td>{{ $state['state_name'] }}</td>
-                                                            <td>{{ $record['branch_code'] ?? 'N/A' }}</td>
-                                                            <td>{{ $record['branch_name'] ?? 'N/A' }}</td>
-                                                            <td>{{ $record['form_name'] ?? 'N/A' }}</td>
+                                        @php $serialNumber = 1; @endphp
 
-                                                            {{-- Show Month/Year --}}
-                                                            <td>
-                                                                @php
-                                                                    $displayPeriod = \Str::contains($groupKey, '-')
-                                                                        ? \Carbon\Carbon::createFromFormat('Y-m', $groupKey)->format('F Y')
-                                                                        : $groupKey;
-                                                                @endphp
-                                                                {{ $displayPeriod }}
-                                                            </td>
+                                        {{-- ===================== YEARWISE LWF ===================== --}}
+                                        @foreach($lwfwages_yearwise as $state)
+                                            @foreach($state['grouped_data'] as $year => $records)
+                                                @foreach($records as $record)
+                                                    <tr>
+                                                        <td>{{ $serialNumber++ }}</td>
+                                                        <td>{{ $state['state_name'] }}</td>
+                                                        <td>{{ $record['branch_code'] ?? 'N/A' }}</td>
+                                                        <td>{{ $record['branch_name'] ?? 'N/A' }}</td>
+                                                        <td>{{ $record['form_name'] ?? 'N/A' }}</td>
+                                                        <td>{{ \Carbon\Carbon::parse($record['monthly_start_date'])->format('F Y') }}</td>
+                                                        <td>
+                                                            @php
+                                                                $urls = [
+                                                                    'jan-jun' => $record['pdf_jan_jun'] ?? null,
+                                                                    'jul-dec' => $record['pdf_jul_dec'] ?? null,
+                                                                ];
+                                                            @endphp
 
-                                                            <td>
-                                                                {{-- Tamil Nadu: show prefix buttons only if prefixes exist --}}
-                                                                @if(strtolower($state['state_name']) == 'tamil nadu')
-                                                                    @php
-                                                                        $year = $group['group_key'];
-                                                                    @endphp
-                                                                    @if (!empty($record['form_prefixes']))
-                                                                        <div class="d-flex flex-row flex-nowrap overflow-auto">
-                                                                            @foreach ($record['form_prefixes'] as $prefix)
-                                                                                <a class="btn btn-warning btn-sm me-2"
-                                                                                href="{{ url('lwf-form-generate-tn/' . $record['branch_entity_id'] . '/' . $year . '/jan-june/' . $prefix . '/' . $record['state_id']) }}">
-                                                                                    Jan - June
-                                                                                </a>
-                                                                                <a class="btn btn-warning btn-sm me-2"
-                                                                                href="{{ url('lwf-form-generate-tn/' . $record['branch_entity_id'] . '/' . $year . '/july-dec/' . $prefix . '/' . $record['state_id']) }}">
-                                                                                    July - Dec
-                                                                                </a>
-                                                                            @endforeach
-                                                                        </div>
-                                                                    @endif
+                                                            {{-- Jan-Jun --}}
+                                                            @if($urls['jan-jun'])
+                                                                <button type="button" class="btn btn-outline-primary btn-sm mb-1"
+                                                                    onclick="getS3FileUrl('{{ $urls['jan-jun'] }}')">View PDF Jan-Jun</button>
+                                                            @else
+                                                                <form action="{{ url('/save-pdf-data') }}" method="post" class="d-inline me-2">
+                                                                    @csrf
+                                                                    <input type="hidden" name="state_id" value="{{ $state['state_id'] }}">
+                                                                    <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                                    <input type="hidden" name="method" value="Processdfgeneratelwfmonthlytn">
+                                                                    <input type="hidden" name="branch_entity_id" value="{{ $record['branch_entity_id'] }}">
+                                                                    <input type="hidden" name="start_date" value="{{ $year }}">
+                                                                    <input type="hidden" name="month_name" value="jan-jun">
+                                                                    <button type="submit" class="btn btn-warning btn-sm mb-1">Generate PDF Jan-Jun</button>
+                                                                </form>
+                                                            @endif
 
-                                                                {{-- Other states --}}
-                                                                @else
-                                                                    @if (!empty($record['form_prefixes']))
-                                                                        <div class="d-flex flex-row flex-nowrap overflow-auto">
-                                                                            @foreach ($record['form_prefixes'] as $prefix)
-                                                                                <a class="btn btn-primary btn-sm me-2"
-                                                                                href="{{ url('lwf-form-generate/' . $record['branch_entity_id'] . '/' . \Carbon\Carbon::parse($record['monthly_start_date'])->year . '/' . \Carbon\Carbon::parse($record['monthly_start_date'])->month . '/' . $prefix . '/' . $record['state_id']) }}">
-                                                                                    Download
-                                                                                </a>
-                                                                            @endforeach
-                                                                        </div>
-                                                                    @endif
-                                                                @endif
-                                                            </td>
-                                                        </tr>
-                                                    @endforeach
+                                                            {{-- Jul-Dec --}}
+                                                            @if($urls['jul-dec'])
+                                                                <button type="button" class="btn btn-outline-primary btn-sm"
+                                                                    onclick="getS3FileUrl('{{ $urls['jul-dec'] }}')">View PDF Jul-Dec</button>
+                                                            @else
+                                                                <form action="{{ url('/save-pdf-data') }}" method="post" class="d-inline me-2">
+                                                                    @csrf
+                                                                    <input type="hidden" name="state_id" value="{{ $state['state_id'] }}">
+                                                                    <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                                    <input type="hidden" name="method" value="Processdfgeneratelwfmonthlytn">
+                                                                    <input type="hidden" name="branch_entity_id" value="{{ $record['branch_entity_id'] }}">
+                                                                    <input type="hidden" name="start_date" value="{{ $year }}">
+                                                                    <input type="hidden" name="month_name" value="jul-dec">
+                                                                    <button type="submit" class="btn btn-warning btn-sm">Generate PDF Jul-Dec</button>
+                                                                </form>
+                                                            @endif
+                                                        </td>
+                                                    </tr>
                                                 @endforeach
                                             @endforeach
                                         @endforeach
 
+                                        {{-- ===================== MONTHWISE LWF ===================== --}}
+                                        @foreach($lwfwages_monthwise as $state)
+                                            @foreach($state['grouped_data'] as $monthKey => $records)
+                                                @foreach($records as $record)
+                                                    <tr>
+                                                        <td>{{ $serialNumber++ }}</td>
+                                                        <td>{{ $state['state_name'] }}</td>
+                                                        <td>{{ $record['branch_code'] ?? 'N/A' }}</td>
+                                                        <td>{{ $record['branch_name'] ?? 'N/A' }}</td>
+                                                        <td>{{ $record['form_name'] ?? 'N/A' }}</td>
+                                                        <td>{{ \Carbon\Carbon::parse($record['monthly_start_date'])->format('F Y') }}</td>
+                                                        <td>
+                                                            @php
+                                                                $url = $record['pdf_url'] ?? $record['registered_url'] ?? null;
+                                                            @endphp
 
+                                                            @if($url)
+                                                                <button type="button" class="btn btn-outline-primary btn-sm"
+                                                                    onclick="getS3FileUrl('{{ $url }}')">View PDF</button>
+                                                            @else
+                                                                <form action="{{ url('/save-pdf-data') }}" method="post" class="d-inline me-2">
+                                                                    @csrf
+                                                                    <input type="hidden" name="state_id" value="{{ $state['state_id'] }}">
+                                                                    <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                                    <input type="hidden" name="method" value="Processdfgeneratelwfmonthly">
+                                                                    <input type="hidden" name="branch_entity_id" value="{{ $record['branch_entity_id'] }}">
+                                                                    <input type="hidden" name="start_date" value="{{ $record['monthly_start_date'] }}">
+                                                                    <button type="submit" class="btn btn-primary btn-sm">Generate PDF</button>
+                                                                </form>
+                                                            @endif
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            @endforeach
+                                        @endforeach
 
                                     </tbody>
                                 </table>
@@ -125,7 +163,10 @@
             </div>
         </div>
     </div>
+
 </div>
+
+{{-- Scripts --}}
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
 <script>
@@ -136,11 +177,67 @@
         }
     });
 </script>
-@if(isset($companies) && !empty($companies))
-    <script>
-        const companyData = @json($companies);
-    </script>
-@endif
-<script src="{{ asset('assets/js/select-compines.js') }}"></script>
 
+@if(isset($companies) && !empty($companies))
+<script>
+    const companyData = @json($companies);
+</script>
+@endif
+
+<script src="{{ asset('assets/js/select-compines.js') }}"></script>
 @include('states.select_state_wise_company_details')
+
+<script>
+    function getS3FileUrl(filePath) {
+        $.ajax({
+            url: "/get-private-file-url?filePath=" + filePath,
+            type: "GET",
+            success: function (data) {
+                if (data.status) {
+                    document.getElementById("iframe").src = data.url;
+                    document.getElementById("overlay").style.display = "flex";
+                    document.getElementById("mainContent").classList.add("blur");
+                }
+            },
+            error: function () {
+                alert("Error fetching PDF.");
+            }
+        });
+    }
+
+    function closeIframe() {
+        document.getElementById("overlay").style.display = "none";
+        document.getElementById("mainContent").classList.remove("blur");
+    }
+</script>
+
+<style>
+    .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.75);
+        z-index: 9999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .iframe-container {
+        position: relative;
+        width: 80%;
+        height: 85%;
+        background: #fff;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        z-index: 10000;
+    }
+</style>
