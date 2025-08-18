@@ -90,7 +90,7 @@
                                         <th>No. of days not employed</th>
                                         <th  colspan="2" >Remarks</th>
                                     </tr>
-   @foreach($details['monthly_attendance'] as $key => $data)
+                                        @foreach($details['monthly_attendance'] as $key => $data)
                                             <tr style="text-align: center;">
                                                 <td></td>
                                                 <td>{{ $key }}</td> {{-- Key, e.g. month number or custom label --}}
