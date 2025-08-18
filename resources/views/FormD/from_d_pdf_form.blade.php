@@ -31,30 +31,29 @@
                                             </th>
                                         </tr>
 
-                                        <!-- Month -->
                                         <!-- Monthly Row -->
-                                            <tr>
-                                                <th colspan="3" style="text-align: left;">Monthly</th>
-                                                <td colspan="8" style="text-align: left;">
-                                                    @if (!empty($details['monthly_start_date']))
-                                                        {{ \Carbon\Carbon::parse($details['monthly_start_date'])->format('F Y') }}
-                                                    @else
-                                                        NIL
-                                                    @endif
-                                                </td>
-                                            </tr>
+                                        <tr>
+                                            <th colspan="3" style="text-align: left;">Monthly</th>
+                                            <td colspan="8" style="text-align: left;">
+                                                @if (!empty(data_get($details, 'monthly_start_date')))
+                                                    {{ \Carbon\Carbon::parse(data_get($details, 'monthly_start_date'))->format('F Y') }}
+                                                @else
+                                                    NIL
+                                                @endif
+                                            </td>
+                                        </tr>
 
-                                            <!-- Establishment Info Row -->
-                                            <tr>
-                                                <th colspan="3" style="text-align: left;">Name of the Establishment with full address</th>
-                                                <td colspan="8" style="text-align: left;">
-                                                    {{ $details['branch_name'] ?? 'NIL'}},
-                                                    <br>
-                                                    {{ $details['branch_address'] ?? 'NIL' }} -
-                                                    {{ $details['location_code'] ?? 'NIL' }},
-                                                    {{ $details['state_name'] ?? 'NIL' }}
-                                                </td>
-                                            </tr>
+                                        <!-- Establishment Info Row -->
+                                        <tr>
+                                            <th colspan="3" style="text-align: left;">Name of the Establishment with full address</th>
+                                            <td colspan="8" style="text-align: left;">
+                                                {{ data_get($details, 'branch_name', 'NIL') }},
+                                                <br>
+                                                {{ data_get($details, 'branch_address', 'NIL') }} -
+                                                {{ data_get($details, 'location_code', 'NIL') }},
+                                                {{ data_get($details, 'state_name', 'NIL') }}
+                                            </td>
+                                        </tr>
 
                                         <!-- Worker Totals -->
                                         <tr>
@@ -88,29 +87,46 @@
                                             <th>Cash value of concessional supply of essential commodities</th>
                                         </tr>
                                     </thead>
-                                <tbody>
-                                @php $sn = 1; @endphp
-                                @foreach($employment_summary as $employmentType => $designations)
-                                    @foreach($designations as $designation => $data)
-                                        <tr>
-                                            <td>{{ $sn++ }}</td>
-                                            <td>{{ $employmentType ?? 'NIL' }}</td>
-                                            <td>{{ $designation ?? 'NIL' }}</td>
-                                            <td>{{ $data['male'] ?? 0 }}</td>
-                                            <td>{{ $data['female'] ?? 0 }}</td>
-                                            <td>{{ number_format($data['EARNED_WAGES_TOTAL'] ?? 0, 2) }}</td>
+                                    <tbody>
 
-                                            <td>{{ number_format($data['BASIC'] ?? 0, 2) }}</td>
-                                            <td>{{ number_format($data['DA_VDA'] ?? 0, 2) }}</td>
-                                            <td>{{ number_format($data['H_R_A'] ?? 0, 2) }}</td>
-                                            <td>{{ number_format($data['OTHERS'] ?? 0, 2) }}</td>
-                                           <td>-</td>
+                                        @php $sn = 1; @endphp
 
-                                        </tr>
-                                    @endforeach
-                                @endforeach
-                            </tbody>
+                                        @if(!empty($employment_summary) && count($employment_summary) > 0)
+                                            @foreach($employment_summary as $employmentType => $designations)
+                                                @foreach($designations as $designation => $data)
+                                                    <tr>
+                                                        <td>{{ $sn++ }}</td>
+                                                        <td>{{ $employmentType ?? 'NIL' }}</td>
+                                                        <td>{{ $designation ?? 'NIL' }}</td>
+                                                        <td>{{ data_get($data, 'male', 'NIL') }}</td>
+                                                        <td>{{ data_get($data, 'female', 'NIL') }}</td>
+                                                        <td>{{ data_get($data, 'EARNED_WAGES_TOTAL', 'NIL') }}</td>
+                                                        <td>{{ data_get($data, 'BASIC', 'NIL') }}</td>
+                                                        <td>{{ data_get($data, 'DA_VDA', 'NIL') }}</td>
+                                                        <td>{{ data_get($data, 'H_R_A', 'NIL') }}</td>
+                                                        <td>{{ data_get($data, 'OTHERS', 'NIL') }}</td>
+                                                        <td>-</td>
+                                                    </tr>
+                                                @endforeach
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td>NIL</td>
+                                                <td>NIL</td>
+                                                <td>NIL</td>
+                                                <td>NIL</td>
+                                                <td>NIL</td>
+                                                <td>NIL</td>
+                                                <td>NIL</td>
+                                                <td>NIL</td>
+                                                <td>NIL</td>
+                                                <td>NIL</td>
+                                                <td>NIL</td>
+                                            </tr>
 
+                                        @endif
+
+                                    </tbody>
                                 </table>
                             </div> <!-- table-responsive -->
 
