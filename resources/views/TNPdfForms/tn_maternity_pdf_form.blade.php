@@ -90,30 +90,27 @@
                                         <th>No. of days not employed</th>
                                         <th  colspan="2" >Remarks</th>
                                     </tr>
-
-                                    @foreach($details['monthly_attendance'] as $key => $data)
+   @foreach($details['monthly_attendance'] as $key => $data)
                                             <tr style="text-align: center;">
                                                 <td></td>
                                                 <td>{{ $key }}</td> {{-- Key, e.g. month number or custom label --}}
-                                                 <td>{{ $data['no_of_payable_days'] ?? 'Nil' }}</td>
+                                                 <td>{{ $data['no_of_payable_days'] ?? 0 }}</td>
 
-                                                <td>{{ $data['mlDays'] ?? 'Nil' }}</td>
+                                                <td>{{ $data['mlDays'] ?? 0 }}</td>
                                                 <td>
                                                     @php
                                                         $currentMonthYear = date('F Y'); // Example: "August 2025"
                                                     @endphp
 
                                                     @if(($data['month_year'] ?? '') == $currentMonthYear || strtotime($data['month_year']) < strtotime($currentMonthYear))
-                                                        Nil
+                                                        0
                                                     @else
                                                         -
                                                     @endif
                                                 </td>                                               
-                                              <td colspan = "2" >{{ $data['remarks'] ?? 'Nil' }}</td>
+                                              <td colspan = "2">{{ $data['remarks'] ?? 'Nil' }}</td>
                                             </tr>
                                         @endforeach
-
-
                                     <tr>
                                         <th>6</th>
                                         <th colspan="4" style="text-align: left;">Date of giving notice of pregnancy</th>
