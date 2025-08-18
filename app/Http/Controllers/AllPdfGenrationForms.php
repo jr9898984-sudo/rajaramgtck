@@ -3275,142 +3275,261 @@ class AllPdfGenrationForms extends Controller
         }
 
                         
-            public function maternitylist(Request $request)
-            {
-                $data['page'] = "Maternity.maternity_list";
-                $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-                $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+            // public function maternitylist(Request $request)
+            // {
+            //     $data['page'] = "Maternity.maternity_list";
+            //     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+            //     $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
 
-                $state = $request->input('state');
-                $branchSelect = $request->input('branch');
+            //     $state = $request->input('state');
+            //     $branchSelect = $request->input('branch');
 
-                // Step 1: Subquery to get latest month per employee for each year
-                $subQuery = DB::table('monthly_attendance_records')
-                    ->select(
-                        'employee_id',
-                        DB::raw('YEAR(monthly_start_date) as year'),
-                        DB::raw('MAX(monthly_start_date) as latest_month')
-                    )
-                    ->groupBy('employee_id', DB::raw('YEAR(monthly_start_date)'))
-                    ->havingRaw('MAX(monthly_start_date) >= "2024-01-01"');
+            //     // Step 1: Subquery to get latest month per employee for each year
+            //     $subQuery = DB::table('monthly_attendance_records')
+            //         ->select(
+            //             'employee_id',
+            //             DB::raw('YEAR(monthly_start_date) as year'),
+            //             DB::raw('MAX(monthly_start_date) as latest_month')
+            //         )
+            //         ->groupBy('employee_id', DB::raw('YEAR(monthly_start_date)'))
+            //         ->havingRaw('MAX(monthly_start_date) >= "2024-01-01"');
 
-                // Step 2: Main query
-                $maternityRecords = DB::table('monthly_attendance_records')
-                    ->joinSub($subQuery, 'latest_attendance', function ($join) {
-                        $join->on('monthly_attendance_records.employee_id', '=', 'latest_attendance.employee_id')
-                            ->on(DB::raw('YEAR(monthly_attendance_records.monthly_start_date)'), '=', 'latest_attendance.year')
-                            ->on('monthly_attendance_records.monthly_start_date', '=', 'latest_attendance.latest_month');
-                    })
-                    // Join employee company table first
-                    ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
-                    ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-                    ->join('company_branch', 'company_branch.branch_entity_id', '=', 'monthly_attendance_records.branch_entity_id')
-                    ->join('company', 'company.company_id', '=', 'company_branch.company_id')
-                    ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-                    // Left join pdf registrations and match employee_id
-                    ->leftJoin('pdf_registrations as pg', function ($join) {
-                        $join->on('pg.branch_id', '=', 'monthly_attendance_records.branch_entity_id')
-                            ->whereRaw('YEAR(pg.formdate) = YEAR(monthly_attendance_records.monthly_start_date)')
-                            ->where('pg.formtype', 'maternity')
-                            ->where('pg.is_active', 1)
-                            ->whereColumn('pg.employee_id', '=', 'emp_company_table.employee_id'); // Compare columns
-                    })
-                    ->where('employee_personal_details.gender', 'Female')
-                    ->select(
-                        DB::raw("CONCAT(
-                            IFNULL(employee_personal_details.first_name, ''), ' ',
-                            IFNULL(employee_personal_details.middle_name, ''), ' ',
-                            IFNULL(employee_personal_details.last_name, '')
-                        ) as fullname"),
-                        'employee_personal_details.gender',
-                        'company_branch.branch_prefix',
-                        'company_branch.branch_name',
-                        'company_branch.branch_entity_id',
-                        'states.state_name',
-                        'states.id as state_id',
-                        'company.company_name',
-                        'monthly_attendance_records.monthly_start_date',
-                        'monthly_attendance_records.branch_entity_id',
-                        'emp_company_table.employee_id',
-                        'pg.registered_url',
-                        'pg.update_record_date',
-                        'pg.insert_record_date'
-                    )
-                    ->groupBy(
-                        'employee_personal_details.first_name',
-                        'employee_personal_details.middle_name',
-                        'employee_personal_details.last_name',
-                        'employee_personal_details.gender',
-                        'company_branch.branch_prefix',
-                        'company_branch.branch_name',
-                        'company_branch.branch_entity_id',
-                        'states.state_name',
-                        'states.id',
-                        'company.company_name',
-                        'monthly_attendance_records.monthly_start_date',
-                        'monthly_attendance_records.branch_entity_id',
-                        'emp_company_table.employee_id',
-                        'pg.registered_url',
-                        'pg.update_record_date',
-                        'pg.insert_record_date'
-                    )
-                    ->get();
+            //     // Step 2: Main query
+            //     $maternityRecords = DB::table('monthly_attendance_records')
+            //         ->joinSub($subQuery, 'latest_attendance', function ($join) {
+            //             $join->on('monthly_attendance_records.employee_id', '=', 'latest_attendance.employee_id')
+            //                 ->on(DB::raw('YEAR(monthly_attendance_records.monthly_start_date)'), '=', 'latest_attendance.year')
+            //                 ->on('monthly_attendance_records.monthly_start_date', '=', 'latest_attendance.latest_month');
+            //         })
+            //         // Join employee company table first
+            //         ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
+            //         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+            //         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'monthly_attendance_records.branch_entity_id')
+            //         ->join('company', 'company.company_id', '=', 'company_branch.company_id')
+            //         ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+            //         // Left join pdf registrations and match employee_id
+            //         ->leftJoin('pdf_registrations as pg', function ($join) {
+            //             $join->on('pg.branch_id', '=', 'monthly_attendance_records.branch_entity_id')
+            //                 ->whereRaw('YEAR(pg.formdate) = YEAR(monthly_attendance_records.monthly_start_date)')
+            //                 ->where('pg.formtype', 'maternity')
+            //                 ->where('pg.is_active', 1)
+            //                 ->whereColumn('pg.employee_id', '=', 'emp_company_table.employee_id'); // Compare columns
+            //         })
+            //         ->where('employee_personal_details.gender', 'Female')
+            //         ->select(
+            //             DB::raw("CONCAT(
+            //                 IFNULL(employee_personal_details.first_name, ''), ' ',
+            //                 IFNULL(employee_personal_details.middle_name, ''), ' ',
+            //                 IFNULL(employee_personal_details.last_name, '')
+            //             ) as fullname"),
+            //             'employee_personal_details.gender',
+            //             'company_branch.branch_prefix',
+            //             'company_branch.branch_name',
+            //             'company_branch.branch_entity_id',
+            //             'states.state_name',
+            //             'states.id as state_id',
+            //             'company.company_name',
+            //             'monthly_attendance_records.monthly_start_date',
+            //             'monthly_attendance_records.branch_entity_id',
+            //             'emp_company_table.employee_id',
+            //             'pg.registered_url',
+            //             'pg.update_record_date',
+            //             'pg.insert_record_date'
+            //         )
+            //         ->groupBy(
+            //             'employee_personal_details.first_name',
+            //             'employee_personal_details.middle_name',
+            //             'employee_personal_details.last_name',
+            //             'employee_personal_details.gender',
+            //             'company_branch.branch_prefix',
+            //             'company_branch.branch_name',
+            //             'company_branch.branch_entity_id',
+            //             'states.state_name',
+            //             'states.id',
+            //             'company.company_name',
+            //             'monthly_attendance_records.monthly_start_date',
+            //             'monthly_attendance_records.branch_entity_id',
+            //             'emp_company_table.employee_id',
+            //             'pg.registered_url',
+            //             'pg.update_record_date',
+            //             'pg.insert_record_date'
+            //         )
+            //         ->get();
 
-                // Step 3: Get unique state IDs
-                $stateIds = $maternityRecords->pluck('state_id')->unique();
+            //     // Step 3: Get unique state IDs
+            //     $stateIds = $maternityRecords->pluck('state_id')->unique();
 
-                // Step 4: Fetch state-wise forms with 'MF' prefix
-                $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
-                    ->where('form_prefix', 'LIKE', '%MF%')
-                    ->select('state_id', 'form_prefix', 'form_name')
-                    ->get()
-                    ->groupBy('state_id');
+            //     // Step 4: Fetch state-wise forms with 'MF' prefix
+            //     $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+            //         ->where('form_prefix', 'LIKE', '%MF%')
+            //         ->select('state_id', 'form_prefix', 'form_name')
+            //         ->get()
+            //         ->groupBy('state_id');
 
-                // Step 5: Organize data
-                $data['maternity'] = $maternityRecords->groupBy('state_id')->map(function ($stateGroup, $stateId) use ($stateWiseForms) {
-                    $stateForms = $stateWiseForms[$stateId] ?? collect();
-                    $firstForm = $stateForms->first();
+            //     // Step 5: Organize data
+            //     $data['maternity'] = $maternityRecords->groupBy('state_id')->map(function ($stateGroup, $stateId) use ($stateWiseForms) {
+            //         $stateForms = $stateWiseForms[$stateId] ?? collect();
+            //         $firstForm = $stateForms->first();
 
-                    return [
-                        'state_id' => $stateId,
-                        'state_name' => $stateGroup->first()->state_name,
-                        'branches' => $stateGroup->groupBy('branch_entity_id')->map(function ($branchGroup) use ($firstForm) {
-                            return $branchGroup->map(function ($record) use ($firstForm) {
-                                $formName = $firstForm->form_name ?? null;
-                                $companyName = $record->company_name ?? '';
+            //         return [
+            //             'state_id' => $stateId,
+            //             'state_name' => $stateGroup->first()->state_name,
+            //             'branches' => $stateGroup->groupBy('branch_entity_id')->map(function ($branchGroup) use ($firstForm) {
+            //                 return $branchGroup->map(function ($record) use ($firstForm) {
+            //                     $formName = $firstForm->form_name ?? null;
+            //                     $companyName = $record->company_name ?? '';
 
-                                // Replace 'Granary' with actual company name
-                                if (!empty($formName) && str_contains($formName, 'Granary')) {
-                                    $formName = str_replace('Granary', $companyName, $formName);
-                                }
+            //                     // Replace 'Granary' with actual company name
+            //                     if (!empty($formName) && str_contains($formName, 'Granary')) {
+            //                         $formName = str_replace('Granary', $companyName, $formName);
+            //                     }
 
-                                $allowRegisteredUrl = is_null($record->insert_record_date) && is_null($record->update_record_date);
+            //                     $allowRegisteredUrl = is_null($record->insert_record_date) && is_null($record->update_record_date);
 
-                                return [
-                                    'form_prefix' => $firstForm->form_prefix ?? null,
-                                    'form_name' => $formName,
-                                    'branch_entity_id' => $record->branch_entity_id,
-                                    'company_name' => $record->company_name,
-                                    'branch_name' => $record->branch_name,
-                                    'branch_prefix' => $record->branch_prefix,
-                                    'employee_id' => $record->employee_id,
-                                    'employee_name' => $record->fullname,
-                                    'monthly_start_date' => $record->monthly_start_date,
-                                    'state_id' => $record->state_id,
-                                    'state_name' => $record->state_name,
-                                    'registered_url' => $allowRegisteredUrl
-                                        ? ltrim(parse_url($record->registered_url, PHP_URL_PATH), '/')
-                                        : null,
-                                ];
-                            });
-                        }),
-                    ];
-                });
+            //                     return [
+            //                         'form_prefix' => $firstForm->form_prefix ?? null,
+            //                         'form_name' => $formName,
+            //                         'branch_entity_id' => $record->branch_entity_id,
+            //                         'company_name' => $record->company_name,
+            //                         'branch_name' => $record->branch_name,
+            //                         'branch_prefix' => $record->branch_prefix,
+            //                         'employee_id' => $record->employee_id,
+            //                         'employee_name' => $record->fullname,
+            //                         'monthly_start_date' => $record->monthly_start_date,
+            //                         'state_id' => $record->state_id,
+            //                         'state_name' => $record->state_name,
+            //                         'registered_url' => $allowRegisteredUrl
+            //                             ? ltrim(parse_url($record->registered_url, PHP_URL_PATH), '/')
+            //                             : null,
+            //                     ];
+            //                 });
+            //             }),
+            //         ];
+            //     });
 
-                // Step 6: Return view
-                return view('admin-main-view', $data);
-            }
+            //     // Step 6: Return view
+            //     return view('admin-main-view', $data);
+            // }
 
+
+
+            
+        public function maternitylist(Request $request)
+        {
+            $data['page'] = "Maternity.maternity_list";
+            $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+            $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+
+            $state = $request->input('state');
+            $branchSelect = $request->input('branch');
+
+
+
+            $subQuery = DB::table('monthly_attendance_records')
+                ->select(
+                    DB::raw('employee_id'),
+                    DB::raw('YEAR(monthly_start_date) as year'),
+                    DB::raw('MAX(monthly_start_date) as latest_month')
+                )
+                ->groupBy('employee_id', DB::raw('YEAR(monthly_start_date)'))
+                ->havingRaw('MAX(monthly_start_date) >= "2024-01-01"'); // Only include records from 2024 onwards
+
+            // Step 2: Main query using the subquery
+            $maternityRecords = DB::table('monthly_attendance_records')
+                ->joinSub($subQuery, 'latest_attendance', function ($join) {
+                    $join->on('monthly_attendance_records.employee_id', '=', 'latest_attendance.employee_id')
+                        ->on(DB::raw('YEAR(monthly_attendance_records.monthly_start_date)'), '=', 'latest_attendance.year')
+                        ->on('monthly_attendance_records.monthly_start_date', '=', 'latest_attendance.latest_month');
+                })
+                ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
+                ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'monthly_attendance_records.branch_entity_id')
+                ->join('company', 'company.company_id', '=', 'company_branch.company_id')
+                ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+                ->where('employee_personal_details.gender', 'Female')
+                ->select(
+                    DB::raw("CONCAT(
+                        IFNULL(employee_personal_details.first_name, ''), ' ',
+                        IFNULL(employee_personal_details.middle_name, ''), ' ',
+                        IFNULL(employee_personal_details.last_name, '')
+                    ) as fullname"),
+                    'employee_personal_details.gender',
+                    'company_branch.branch_prefix',
+                    'company_branch.branch_name',
+                    'company_branch.branch_entity_id',
+                    'states.state_name',
+                    'states.id as state_id',
+                    'company.company_name',
+                    'monthly_attendance_records.monthly_start_date',
+                    'monthly_attendance_records.branch_entity_id',
+                    'emp_company_table.employee_id'
+                )
+                ->groupBy(
+                    'employee_personal_details.first_name',
+                    'employee_personal_details.middle_name',
+                    'employee_personal_details.last_name',
+                    'employee_personal_details.gender',
+                    'company_branch.branch_prefix',
+                    'company_branch.branch_name',
+                    'company_branch.branch_entity_id',
+                    'states.state_name',
+                    'states.id',
+                    'company.company_name',
+                    'monthly_attendance_records.monthly_start_date',
+                    'monthly_attendance_records.branch_entity_id',
+                    'emp_company_table.employee_id'
+                )
+                ->get();
+
+            // Step 3: Get unique state IDs
+            $stateIds = $maternityRecords->pluck('state_id')->unique();
+
+            // Step 4: Fetch state-wise forms with 'MF' prefix
+            $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+                ->where('form_prefix', 'LIKE', '%MF%')
+                ->select('state_id', 'form_prefix', 'form_name')
+                ->get()
+                ->groupBy('state_id');
+
+            // Step 5: Organize data by state and branch
+            $data['maternity'] = $maternityRecords->groupBy('state_id')->map(function ($stateGroup, $stateId) use ($stateWiseForms) {
+                $stateForms = $stateWiseForms[$stateId] ?? collect();
+                $firstForm = $stateForms->first();
+
+                return [
+                    'state_id' => $stateId,
+                    'state_name' => $stateGroup->first()->state_name,
+                    'branches' => $stateGroup->groupBy('branch_entity_id')->map(function ($branchGroup) use ($firstForm) {
+                        return $branchGroup->map(function ($record) use ($firstForm) {
+                            $formName = $firstForm->form_name ?? null;
+                            $companyName = $record->company_name ?? '';
+
+                            // Replace 'Granary' in form_name with actual company name if applicable
+                            if (!empty($formName) && str_contains($formName, 'Granary')) {
+                                $formName = str_replace('Granary', $companyName, $formName);
+                            }
+
+                            return [
+                                'form_prefix' => $firstForm->form_prefix ?? null,
+                                'form_name' => $formName,
+                                'branch_entity_id' => $record->branch_entity_id,
+                                'company_name' => $record->company_name,
+                                'branch_name' => $record->branch_name,
+                                'branch_prefix' => $record->branch_prefix,
+                                'employee_id' => $record->employee_id,
+                                'employee_name' => $record->fullname,
+                                'monthly_start_date' => $record->monthly_start_date,
+                                'state_id' => $record->state_id,
+                                'state_name' => $record->state_name,
+                            ];
+                        });
+                    }),
+                ];
+            });
+
+
+            return view('admin-main-view', $data);
+        }
 
 public function leaveRegisterData(Request $request)
 {
