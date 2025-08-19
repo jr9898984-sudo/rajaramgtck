@@ -46,7 +46,7 @@
     <!-- Favicon -->
     <link rel="shortcut icon" href="/assets/img/logo.ico" />
     <!-- <link rel="stylesheet" href="../assets/css/backend-plugin.min.css?v=1"> -->
-    <link href="../assets/css/sb-admin-2.min.css?v=1.4" rel="stylesheet">
+    <link href="../assets/css/sb-admin-2.min.css?v=1.5" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
 
     <link rel="stylesheet"
