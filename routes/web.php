@@ -200,15 +200,15 @@ Route::get('/branch_list', function () {
 Route::get('/', [LoginController::class, 'index'])->name('admin-login');
 Route::post('/login', [LoginController::class, 'authenticate'])->name('login');
 
-
+Route::get('/change-password', [\App\Http\Controllers\PasswordController::class, 'showChangeForm'])->name('password.change');
+Route::post('/change-password', [\App\Http\Controllers\PasswordController::class, 'update'])->name('password.update');
 Route::post('/sendDeatils', [FormController::class, 'index']);
 
 Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/logout', [DashboardController::class, 'logout']);
 
     Route::get('/dashboard', action: [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/change-password', [\App\Http\Controllers\PasswordController::class, 'showChangeForm'])->name('password.change');
-    Route::post('/change-password', [\App\Http\Controllers\PasswordController::class, 'update'])->name('password.update');
+
 
     Route::get('/update-entity', function () {
 
