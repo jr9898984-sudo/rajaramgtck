@@ -26,8 +26,6 @@ class FileUploadSaveDataS3Controller extends Controller
             'AccidentController',
             'WorkmenForm1Controller',
             'LeaveRegisterController',
-
-
         ];
 
         if (!in_array($controllerShort, $allowedControllers)) {
@@ -49,43 +47,22 @@ class FileUploadSaveDataS3Controller extends Controller
             'method' => 'required|string',
         ]);
 
-                // If you need to resolve the controller instance with dependencies
+
+
+        CommonS3FileUploadJob::dispatch(
+            $controllerClass,
+            $method,
+            $request->all(),
+            optional($request->user())->toArray()
+        );
+
     
-
-            //     // // ✅ Use app() to resolve controller with dependencies
-            //  $controllerInstance = app($controllerClass);
-
-            //         $response = call_user_func_array([$controllerInstance, $method], [
-            //        $request
-            //                         ]);
-
- 
-    //     dd($response); 
-
-            CommonS3FileUploadJob::dispatch(
-                                    $controllerClass,
-                                    $method,
-                                    $request->all(),
-                                    optional($request->user())->toArray()
-                                );
-
-                        // CommonS3FileUploadJob::dispatch($controllerClass, $method, $request->all());
-
-                        // // ✅ Dispatch job with controller instance
-                        // CommonS3FileUploadJob::dispatch(
-                        //     $branch_entity_id,
-                        //     $state_id,
-                        //     $userId,
-                        //     $controllerInstance,
-                        //     $method,
-                        //     $request->all()
-                        // );
 
         return back()->with('success', "PDF generation request submitted. You'll be notified by email once it's complete.");
     }
 
-    
-    
+
+
     protected function sendMail($type, $controllerInstance, $request)
     {
         $controllerParts = explode('\\', get_class($controllerInstance));

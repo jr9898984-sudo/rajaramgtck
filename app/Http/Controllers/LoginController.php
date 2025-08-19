@@ -47,13 +47,20 @@ class LoginController extends Controller
         if (Hash::check($request->password, $user->password)) {
             // Password matches, log in the user
             Auth::login($user);
-            session(['user_details' =>$user]);
-
-
             session(['user_details' => $user]);
 
-            // Redirect to dashboard or desired page
-            return redirect()->intended('dashboard'); // Change 'dashboard' to the route you want
+            // Check if first login and redirect to change password
+            if ($user->first_login) {
+                return redirect()->route('password.change');
+            }
+
+            // Redirect to intended URL if set, else dashboard
+            $intended = session('url.intended');
+            if ($intended) {
+                session()->forget('url.intended');
+                return redirect($intended);
+            }
+            return redirect()->intended('dashboard');
         } else {
             // Invalid password
             return back()->withErrors([

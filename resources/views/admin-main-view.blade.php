@@ -3,6 +3,41 @@
 
 
 <head>
+    <style>
+        /* Responsive sidebar: when sidebar is hidden, content goes full width */
+        #layoutSidenav_content {
+            margin-left: 250px;
+            transition: margin-left 0.2s;
+            padding-top: 56px;
+        }
+        #layoutSidenav_content.sidebar-collapsed {
+            margin-left: 0 !important;
+        }
+        @media (max-width: 991.98px) {
+            #layoutSidenav_content {
+                margin-left: 0;
+            }
+        }
+        #fixed-footer {
+            position: fixed;
+            left: 250px;
+            bottom: 0;
+            width: calc(100% - 250px);
+            z-index: 1000;
+            background: #fff;
+            box-shadow: 0 -1px 4px rgba(0,0,0,0.04);
+        }
+        #fixed-footer.sidebar-collapsed {
+            left: 0;
+            width: 100%;
+        }
+        @media (max-width: 991.98px) {
+            #fixed-footer {
+                left: 0;
+                width: 100%;
+            }
+        }
+    </style>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title> {{env('APP_NAME')}}</title>
@@ -26,13 +61,25 @@
         </div>
         <div id="layoutSidenav_content">
             <main>
-            <div class="container-fluid px-4">
-                @include($page)
+                <div class="container-fluid px-4">
+                    @include($page)
                 </div>
             </main>
-            @include('admin-nav-side-bar.footer')
+            <div id="fixed-footer">
+                @include('admin-nav-side-bar.footer')
+            </div>
         </div>
     </div>
+    <script>
+        // Sidebar toggle logic: add/remove sidebar-collapsed class
+        $(document).ready(function () {
+            // Assume you have a button with id #sidebarToggle for toggling
+            $('#sidebarToggle').on('click', function () {
+                $('#layoutSidenav_content').toggleClass('sidebar-collapsed');
+                $('#fixed-footer').toggleClass('sidebar-collapsed');
+            });
+        });
+    </script>
 
 
     <!-- company-hierarchy-->
@@ -77,4 +124,34 @@
 
 </body>
 
-</html>
+<style>
+    /* Prevent content from overlapping the fixed navbar */
+    #layoutSidenav_content {
+        padding-top: 56px;
+        padding-bottom: 56px; /* Adjust if your navbar height is different */
+    }
+
+    /* Prevent main content from overlapping sidebar */
+    #layoutSidenav_content {
+        margin-left: 250px;
+        transition: margin-left 0.2s;
+    }
+    #fixed-footer {
+        position: fixed;
+        left: 250px;
+        bottom: 0;
+        width: calc(100% - 250px);
+        z-index: 1000;
+        background: #fff;
+        box-shadow: 0 -1px 4px rgba(0,0,0,0.04);
+    }
+    @media (max-width: 991.98px) {
+        #layoutSidenav_content {
+            margin-left: 0;
+        }
+        #fixed-footer {
+            left: 0;
+            width: 100%;
+        }
+    }
+</style>

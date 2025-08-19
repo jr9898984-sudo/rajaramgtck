@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use App\Models\Tracker;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 class UserController extends Controller
 {
     public function index()
@@ -22,14 +25,15 @@ class UserController extends Controller
         $data['page'] = "users.add_user";
         return view('admin-main-view')->with($data); // Pass data to the view
     }
-    
+
     public function store(Request $request)
     {
         $request->validate([
             'email' => 'required|string|max:255', // Ensure company type name is unique, ignoring current record if updating
         ]);
+
         if ($request->input('id')) {
-            // Find the existing zone by ID and update it
+            // Update logic (unchanged)
             $user = User::findOrFail($request->input('id'));
             $user->update($request->all());
 
@@ -55,32 +59,44 @@ class UserController extends Controller
                 'updated_at' => now(),
             ]);
             return redirect()->route('user.index')->with('success', 'User Role updated successfully.');
-            } else {
-                // Create a new zone with the validated data
-                $users = User::create($request->all());
-                $insertedId = $users->id;
-                $user_id = $request->user_id;
-                $action = 'ADDED';
-                $module = 'User';
-                $details = [
-                    'message' => 'User added',
-                    'user_name' => $users->name,
-                    'user_id' => $insertedId,
-                    'added_by' => $user_id,
-                    'timestamp' => now()->toString(),
-                ];
+        } else {
+            // Create a new user with random password and first_login true
+            $randomPassword = Str::random(10);
+            $userData = $request->all();
+            $userData['password'] = Hash::make($randomPassword);
+            $userData['first_login'] = true;
+            $user = User::create($userData);
 
-                Tracker::create([
-                    'action' => $action,
-                    'model' => $module,
-                    'record_id' => $insertedId,
-                    'user_id' => $user_id,
-                    'details' => json_encode($details),
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-                return redirect()->route('user.index')->with('success', 'User  Role created successfully.');
-            }
+            // Send password to user email
+            Mail::raw('Your account has been created. Your password is: ' . $randomPassword, function ($message) use ($user) {
+                $message->to($user->email)
+                        ->subject('Your Account Password');
+            });
+
+            // Log the add action in the Tracker model
+            $insertedId = $user->id;
+            $user_id = $request->user_id;
+            $action = 'ADDED';
+            $module = 'User';
+            $details = [
+                'message' => 'User added',
+                'user_name' => $user->name,
+                'user_id' => $insertedId,
+                'added_by' => $user_id,
+                'timestamp' => now()->toString(),
+            ];
+
+            Tracker::create([
+                'action' => $action,
+                'model' => $module,
+                'record_id' => $insertedId,
+                'user_id' => $user_id,
+                'details' => json_encode($details),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            return redirect()->route('user.index')->with('success', 'User Role created successfully and password sent to email.');
+        }
 
 
         if ($request->input('id')) {
@@ -89,14 +105,14 @@ class UserController extends Controller
 
             return redirect()->route('user.index')->with('success', 'User Data updated successfully.');
         } else {
-            User::create($request->all()); 
+            User::create($request->all());
             return redirect()->route('user.index')->with('success', 'User created successfully.');
         }
     }
     public function show(string $id)
     {
         $data['userDetails'] = session('user_details');
-        $data['page'] = "users.add_user"; 
+        $data['page'] = "users.add_user";
         $data['edit'] = $id;
 
         // Retrieve the zone with active status
@@ -124,19 +140,19 @@ class UserController extends Controller
     // }
 
     public function destroy(Request $request, string $id)
-    {   
+    {
         // Attempt to find the company by its ID and check if it is active
         $user = User::where('id', $id)->where('is_active', 1)->first();
-    
+
         if ($user) {
             // Update the is_active status to 0 to deactivate the company
             $user->update(['is_active' => 0]);
-    
+
             // Get necessary details for logging
             $user_id = $request->user()->id; // Get the user ID from the authenticated user
             $action = 'DELETED'; // Define the action
             $module = 'User'; // Define the module
-    
+
             // Prepare details for logging
             $details = [
                 'message' => 'User deactivated', // Change to deactivated for clarity
@@ -145,7 +161,7 @@ class UserController extends Controller
                 'deactivated_by' => $user_id, // Record who deactivated the company
                 'timestamp' => now()->toString(),
             ];
-    
+
             // Log the action in the Tracker model
             Tracker::create([
                 'action' => $action,        // Set the action
@@ -156,10 +172,10 @@ class UserController extends Controller
                 'created_at' => now(),      // Timestamp for when the action was logged
                 'updated_at' => now(),      // Timestamp for when the action was logged
             ]);
-    
+
             return redirect()->route('user.index')->with('success', 'User deactivated successfully.');
         }
-    
+
         // Redirect with an error message if the company is not found or already inactive
         return redirect()->route('user.index')->with('error', 'User not found or already deactivated.');
     }

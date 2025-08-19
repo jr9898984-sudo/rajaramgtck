@@ -30,7 +30,7 @@ class PdfProcessAndMailController extends Controller
 $PeriodicCycle = $request->filled(['start_date', 'end_date'])
                         ? $request->start_date . ' - ' . $request->end_date
                         : ($request->filled('month_year') ? $request->month_year : 'N/A');
-      
+
 
         $subject = "$reportType PDF Generation Completed Successfully";
         $body = "✅ The PDF generation for **$reportType** has completed successfully.\n\n"
@@ -71,11 +71,11 @@ $PeriodicCycle = $request->filled(['start_date', 'end_date'])
               . "**Error:** Not generated as per your request. Please contact the tech team.\n\n"
               . "📌 **State:** $statesname\n"
               . "📍 **Branch:** $branchName\n\n"
-              . "Please check and try again."; 
+              . "Please check and try again.";
 
         \Log::info("Sending failure email to {$email}");
 
-        Mail::to($email)->send(new GenericUploadNotificationMail(
+        Mail::to($email)->cc('techsupport@greentickhr.com')->send(new GenericUploadNotificationMail(
             $subject,
             $body,
             null,
