@@ -75,6 +75,8 @@ public function upload(Request $request)
             'AccidentController',
             'MaternitybenefitController'
         ];
+
+   
     if (!in_array($controllerShort, $allowedControllers)) {
         return back()->withErrors(['controller' => 'Invalid controller selected.']);
     }
@@ -83,12 +85,7 @@ public function upload(Request $request)
 
 
     
-    
-
-
-    
-
-    // //     // // ✅ Use app() to resolve controller with dependencies
+    // // //     // // ✅ Use app() to resolve controller with dependencies
     //  $controllerInstance = app($controllerClass);
 
     //         $response = call_user_func_array([$controllerInstance, $method], [

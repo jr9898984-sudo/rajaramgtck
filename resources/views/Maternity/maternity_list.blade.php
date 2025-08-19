@@ -82,21 +82,33 @@
                                                         <td>{{ $branch['employee_id'] ?? 'N/A' }}</td>
                                                         <td> {{ $branch['form_name'] ?? 'N/A' }}</td>
                                                         <td>{{ \Carbon\Carbon::parse($branch['monthly_start_date'])->format('Y') ?? 'N/A' }}</td>
-                                                       
+                                                         <td>
+                                                        @if (!empty($branch['registered_url']))
+                                                            {{-- If a registered PDF URL exists, show View PDF button --}}
+                                                            <button type="button" class="btn btn-outline-primary btn-sm"
+                                                                onclick="getS3FileUrl('{{ $branch['registered_url'] }}')">
+                                                                View PDF
+                                                            </button>
+                                                        @else
+                                                            {{-- If no PDF exists yet, show Generate PDF form --}}
+                                                        <form action="{{ url('/save-pdf-data') }}" method="POST" enctype="multipart/form-data">
+                                                            @csrf
+                                                            <input type="hidden" name="state_id" value="{{ $branch['state_id'] ?? '' }}">
+                                                            <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                            <input type="hidden" name="method" value="Processdfgeneratematernity ">
+                                                            <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] ?? '' }}">
+                                                            <input type="hidden" name="year" 
+                                                                value="{{ !empty($branch['monthly_start_date']) ? \Carbon\Carbon::parse($branch['monthly_start_date'])->format('Y') : '' }}">
+                                                            <input type="hidden" name="employee_id" value="{{ $branch['employee_id'] ?? '' }}">
+                                                            <button type="submit" class="btn btn-primary btn-sm">
+                                                              View Pdf
+                                                            </button>
+                                                        </form>
 
-                                                        <td>
-                                                            @if(!empty($branch['form_prefix']))
-                                                            <a class="btn btn-primary btn-sm" 
-                                                                href="{{ url('maternity-form-generate/' . ($branch['form_prefix'] ?? 'N/A') . '/' . $branch['branch_entity_id'] . '/' . ($branch['employee_id'] ?? 'N/A') . '/' . \Carbon\Carbon::parse($branch['monthly_start_date'])->year . '/' . ($branch['state_id'] ?? 'N/A')) }}">
-                                                                    Download
-                                                                </a>
+                                                        @endif
+                                                    </td>
 
-
-                                                            @else
-                                                                <span class="text-danger">No Forms Available</span>
-                                                            @endif
-                                                        </td>
-                                                    </tr>
+                                                      
                                                 @endforeach
                                             @endforeach
                                         @endforeach

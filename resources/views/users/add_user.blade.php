@@ -26,7 +26,7 @@
                             <div class="new-user-info">
                                 <form action="{{ '/user' }}" method="post">
                                     @csrf
-                                    <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}"> 
+                                    <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                                     <input type="hidden" name="id" value="{{ isset($userData) ? $userData->id : '0' }}">
                                     <div class="row">
                                         <div class="col-md-12">
@@ -40,13 +40,9 @@
                                                     placeholder="Email" value="{{ isset($userData) ? $userData->email : old('email') }}">
                                                     <label for="eamil">Email<span class="requiredClass">*</span></label>
                                             </div>
-                                            <div class="form-floating col-md-6 position-relative mb-md-3">
-                                                <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password"
-                                                    placeholder="Password" value="{{ isset($userData) ? $userData->password : old('password') }}">
-                                                    <label for="password">Password<span class="requiredClass">*</span></label>
-                                            </div>
+                                            <!-- Password field removed: password is generated and emailed automatically -->
 
-                                            
+
                                             <div class="col-md-12 ">
                                                 <button type="submit" class="btn btn-primary">{{ isset($edit) ? "Update" : "Save" }}</button>
                                                 <button type="button" onclick="window.history.go(-1); return false;" class="btn btn-secondary">Cancel</button>
