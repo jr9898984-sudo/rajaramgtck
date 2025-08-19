@@ -1,6 +1,15 @@
 @include('payrolls.payroll_uploadFile_pop_up')
 
 <div class="wrapper">
+
+{{-- Overlay for PDF Preview --}}
+    <div class="overlay" id="overlay" style="display: none;">
+        <div class="iframe-container">
+            <button class="close-btn btn btn-danger" onclick="closeIframe()">✖ Close</button>
+            <iframe id="iframe" src="" width="100%" height="100%" frameborder="0"></iframe>
+        </div>
+    </div>
+
    
         <div class="container-fluid px-4">
             <!-- Welcome Section -->  
@@ -128,12 +137,33 @@
                                                                     <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
                                                                     <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
                                                                     <td>{{ $branch['year'] ?? 'N/A' }}</td>
+
+
                                                                     <td>
+                                                                        @if (!empty($branch['registered_url']))
+                                                                            <button type="button" class="btn btn-outline-primary btn-sm"
+                                                                                onclick="getS3FileUrl('{{ $branch['registered_url'] }}')">
+                                                                                View PDF
+                                                                            </button>
+                                                                        @else
+                                                                            <form action="{{ url('/save-pdf-data') }}" method="post" enctype="multipart/form-data">
+                                                                                @csrf
+                                                                                <input type="hidden" name="state_id" value="{{ $state['state_id'] }}">
+                                                                                <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                                                <input type="hidden" name="method" value="{{ $branch['function_url_name'] }}">
+                                                                                <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] }}">
+                                                                                <input type="hidden" name="start_date" value="{{ $branch['year'] }}">
+                                                                                <button type="submit" class="btn btn-primary btn-sm">Generate PDF</button>
+                                                                            </form>
+                                                                        @endif
+
+
+                                                                    <!-- <td>
                                                                         <a class="btn btn-primary btn-sm" 
                                                                         href="{{ url(($branch['function_url_name'] ?? '') . '/' . ($branch['form_prefix'] ?? '') . '/' . ($branch['branch_entity_id'] ?? '') . '/' . ($branch['year'] ?? '') . '/' . ($state['state_id'] ?? '')) }}">
                                                                             Download
                                                                         </a>
-                                                                    </td>
+                                                                    </td> -->
                                                                 </tr>
                                                             @endforeach
                                                         @endforeach
@@ -165,3 +195,66 @@
     }
 });
 </script>
+
+
+
+
+<script src="{{ asset('assets/js/select-compines.js') }}"></script>
+@include('states.select_state_wise_company_details')
+
+ <script>
+      function getS3FileUrl(filePath) {
+    $.ajax({
+        url: "/get-private-file-url?filePath=" + filePath,
+        type: "GET",
+        success: function (data) {
+            if (data.status) {
+                document.getElementById("iframe").src = data.url;
+                document.getElementById("overlay").style.display = "flex";
+                document.getElementById("mainContent").classList.add("blur");
+            }
+        },
+        error: function () {
+            showError("Error fetching data from the API.");
+        },
+        complete: function () {},
+    });
+}
+
+function closeIframe() {
+    document.getElementById("overlay").style.display = "none";
+    document.getElementById("mainContent").classList.remove("blur");
+}
+    </script>
+
+    {{-- Optional Styling --}}
+    <style>
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.75);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .iframe-container {
+            position: relative;
+            width: 80%;
+            height: 85%;
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            z-index: 10000;
+        }
+    </style>

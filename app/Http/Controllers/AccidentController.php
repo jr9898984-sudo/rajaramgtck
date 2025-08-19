@@ -16,6 +16,7 @@ use App\Exports\MismatchedEmployeeExport;
 use App\Exports\AccidentDataSampleExcel;
 
 use App\Http\Controllers\UploadNotificationController;
+use App\Http\Controllers\S3FileUploadController;
 
 
 use Illuminate\Support\Facades\Mail;
@@ -29,9 +30,11 @@ class AccidentController extends Controller
 {
     protected $CompanyHierarchyController;
 
-    public function __construct(CompanyHierarchyController $CompanyHierarchyController)
+    public function __construct(CompanyHierarchyController $CompanyHierarchyController, S3FileUploadController $S3FileUploadController,
+)
     {
         $this->CompanyHierarchyController = $CompanyHierarchyController;
+        $this->S3FileUploadController = $S3FileUploadController;
     }
     
     public function index(Request $request)
@@ -232,111 +235,116 @@ class AccidentController extends Controller
     }
 
 
+        public function accidentRegisterData(Request $request)
+        {
+            // Fetch company and state hierarchy
+            $companies  = $this->CompanyHierarchyController->getCompanyHierarchy();
+            $StatesData = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
 
-    public function accidentRegisterData(Request $request)
-    {
-        // Fetch company hierarchy data
-        $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
-        $StatesData = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
-        // Retrieve inputs from the request
-        $companySelect = $request->input('company');
-        $entitySelect = $request->input('entity');
-        $branchSelect = $request->input('branch');
-        $monthYear = $request->input('month');
-    
-        // Initialize default current month and year
-        $currentMonth = now()->month;
-        $currentYear = now()->year;
-    
-        if ($monthYear) {
-            // Parse monthYear into month and year
-            $parsedDate = Carbon::createFromFormat('Y-m', $monthYear);
-            $currentMonth = $parsedDate->month;
-            $currentYear = $parsedDate->year;
-        }
-        $currentMonthYear = now()->format('Y-m');
+            // Retrieve inputs from request
+            $companySelect = $request->input('company');
+            $entitySelect  = $request->input('entity');
+            $branchSelect  = $request->input('branch');
+            $monthYear     = $request->input('month');
 
+            // Default to current month/year
+            $currentMonthYear = $monthYear ?? now()->format('Y-m');
+            $parsedDate       = Carbon::createFromFormat('Y-m', $currentMonthYear);
+            $currentMonth     = $parsedDate->month;
+            $currentYear      = $parsedDate->year;
+
+            // Base query
             $query = DB::table('company_branch as cb')
                 ->leftJoin('emp_company_table as ec', 'cb.branch_entity_id', '=', 'ec.company_branch_id')
                 ->leftJoin('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
-                ->join('monthly_attendance_records', 'monthly_attendance_records.employee_id', '=', 'ec.emp_comapny_job_id')
-                ->join('company', 'company.company_id', '=', 'cb.company_id')
+                ->join('monthly_attendance_records as mar', 'mar.employee_id', '=', 'ec.emp_comapny_job_id')
+                ->join('company as c', 'c.company_id', '=', 'cb.company_id')
                 ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
+               ->leftJoin('pdf_registrations as pg', function ($join) {
+                            $join->on('pg.branch_id', '=', 'cb.branch_entity_id')
+                                ->whereRaw("DATE_FORMAT(pg.formdate, '%Y-%m') = DATE_FORMAT(mar.monthly_start_date, '%Y-%m')")
+                                ->where('pg.formtype', 'accident')
+                                ->where('pg.is_active', 1);
+                        })
                 ->select(
                     'sta.state_name',
                     'sta.id as state_id',
                     'cb.branch_entity_id',
-                   'company.company_name', 'cb.branch_name',
+                    'c.company_name',
+                    'cb.branch_name',
                     'cb.branch_prefix',
-                    'monthly_attendance_records.monthly_start_date',
-                    DB::raw('COUNT(ec.employee_personal_id) as employee_count')
+                    'mar.monthly_start_date',
+                    DB::raw('COUNT(ec.employee_personal_id) as employee_count'),
+                    'pg.registered_url',
+                    'pg.update_record_date',
+                    'pg.insert_record_date'
                 )
                 ->groupBy(
-                    'monthly_attendance_records.monthly_start_date',
+                    'mar.monthly_start_date',
                     'cb.branch_entity_id',
                     'cb.branch_prefix',
-                    'sta.id',
+                    'sta.id'
                 )
-                ->havingRaw('COUNT(ec.employee_personal_id) > 10')
-                ->get();
-                if ($branchSelect) {
-                    $query->where('cb.branch_entity_id', $branchSelect);
-                }
-            
-            // **Get Results**
-       
-           // Collect unique state IDs from employees data
-        $stateIds = $query->pluck('state_id')->unique();
-        // Fetch state-wise forms efficiently in a single query
-        $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
-            ->where('form_prefix', 'LIKE', '%__AC%')
-            ->select('state_id', 'form_prefix', 'form_name')
-            ->get()
-            ->groupBy('state_id');
+                ->havingRaw('COUNT(ec.employee_personal_id) > 10');
 
-        // Merge data and group by state and branch
-        $detailsData = $query->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
-            $stateForms = $stateWiseForms[$stateId] ?? collect();
-            $firstForm = $stateForms->first(); // Fetch first form for the state
+            // Apply branch filter if provided
+            if ($branchSelect) {
+                $query->where('cb.branch_entity_id', $branchSelect);
+            }
 
-            return [
-                'state_id' => $stateId,
-                'state_name' => $branches->first()->state_name,
-                'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm) {
-                    return $branchData->map(function ($workmen) use ($firstForm) {
-                        return [
-                            'form_prefix'       => optional($firstForm)->form_prefix,
-                            'form_name'         => optional($firstForm)->form_name,
-                            'branch_entity_id'  => $workmen->branch_entity_id,
-                            'branch_name'       => $workmen->branch_name,
-                            'company_name'  => $workmen->company_name,
-                            'branch_prefix'     => $workmen->branch_prefix,
-                            'state_id'          => $workmen->state_id,
-                            'state_name'        => $workmen->state_name,
-                            'monthly_start_date'=> $workmen->monthly_start_date,
-                        ];
-                    })->filter(function ($data) {
-                        return !empty($data['form_prefix']); // Only include items where form_prefix is present
-                    });
-                })->filter(function ($branch) {
-                    return $branch->isNotEmpty(); // Ensure branches with no form_prefix are removed
-                }),
+            $queryResult = $query->get();
+
+            // Collect unique state IDs
+            $stateIds = $queryResult->pluck('state_id')->unique();
+
+            // Fetch state-wise forms
+            $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+                ->where('form_prefix', 'LIKE', '%__AC%')
+                ->select('state_id', 'form_prefix', 'form_name')
+                ->get()
+                ->groupBy('state_id');
+
+            // Group and map results
+            $detailsData = $queryResult->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
+                $stateForms = $stateWiseForms[$stateId] ?? collect();
+                $firstForm   = $stateForms->first();
+
+                return [
+                    'state_id'   => $stateId,
+                    'state_name' => $branches->first()->state_name,
+                    'branches'   => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm) {
+                        return $branchData->map(function ($workmen) use ($firstForm) {
+                            $allowRegisteredUrl = is_null($workmen->insert_record_date) && is_null($workmen->update_record_date);
+
+                            return [
+                                'form_prefix'        => optional($firstForm)->form_prefix,
+                                'form_name'          => optional($firstForm)->form_name,
+                                'branch_entity_id'   => $workmen->branch_entity_id,
+                                'branch_name'        => $workmen->branch_name,
+                                'company_name'       => $workmen->company_name,
+                                'branch_prefix'      => $workmen->branch_prefix,
+                                'state_id'           => $workmen->state_id,
+                                'state_name'         => $workmen->state_name,
+                                'monthly_start_date' => $workmen->monthly_start_date,
+                                'registered_url'     => $allowRegisteredUrl
+                                                        ? ltrim(parse_url($workmen->registered_url, PHP_URL_PATH), '/')
+                                                        : null,
+                            ];
+                        })->filter(fn($data) => !empty($data['form_prefix']));
+                    })->filter(fn($branch) => $branch->isNotEmpty()),
+                ];
+            })->filter(fn($state) => $state['branches']->isNotEmpty());
+
+            // Prepare data for view
+            $data = [
+                'StatesData'  => $StatesData,
+                'detailsData' => $detailsData,
+                'companies'   => $companies,
+                'page'        => "accidentRegister.accident_register_pdf_generation",
             ];
-        })->filter(function ($state) {
-            return $state['branches']->isNotEmpty(); // Ensure states with no valid branches are removed
-        });
 
-        // Prepare data to pass to the view
-        $data = [
-            'StatesData' => $StatesData,
-            'detailsData' => $detailsData,
-            'companies' => $companies,
-            'page' => "accidentRegister.accident_register_pdf_generation",
-        ];
-
-        // Return view with data
-        return view('admin-main-view')->with($data);
-    }
+            return view('admin-main-view')->with($data);
+        }
 
 public function accidentData($branchSelect, $monthYear)
 {
@@ -422,8 +430,11 @@ public function accidentData($branchSelect, $monthYear)
     return $result;
 }
 
+
     public function generateAccidentRegister($branchId,$month,$prefix)
     {   
+
+        
 
         // Fetch data based on form name
         $detailsData = $this->accidentData($branchId, $month);
@@ -480,6 +491,109 @@ public function accidentData($branchSelect, $monthYear)
         return $pdf->stream('pdf-generation.pdf');
     }
 
+
+            public function Processdfgenerateaccident(Request $request)
+        {
+            $branchId = $request->branch_entity_id;
+            $stateId  = $request->state_id;
+            $startDate = $request->start_date;
+
+            // Validate
+            if (empty($branchId) || empty($stateId) || empty($startDate)) {
+                return back()->withErrors(['error' => 'Branch, State, and Start Date are required.']);
+            }
+
+            $dateObj   = Carbon::parse($startDate);
+            $year      = $dateObj->year;
+            $month     = $dateObj->format('m');
+            $yearMonth = $dateObj->format('Y-m');
+
+            // Fetch accident data
+            $detailsData = $this->accidentData($branchId, $month);
+            if ($detailsData->isEmpty()) {
+                return back()->withErrors(['error' => 'No form data available for the given parameters.']);
+            }
+
+            // Get the first active attendance form for this state
+            $form = $this->getFirstActiveAttendanceForm($stateId, "AC");
+            if (!$form) {
+                return back()->withErrors(['error' => 'No active forms found for this state.']);
+            }
+
+            $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+
+            // Generate PDF
+            $pdfContent = PDF::loadView($pdfViewName, ['details' => $detailsData])
+                            ->setPaper('a3', 'landscape')
+                            ->output();
+
+            $filename   = "accident_{$branchId}_{$year}_{$month}.pdf";
+            $folderPath = "state_{$stateId}/entity_{$branchId}/accident/";
+
+            // Upload PDF to S3
+            $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
+                [
+                    'content'       => $pdfContent,
+                    'foldername'    => $folderPath,
+                    'fileName'      => $filename,
+                    'document_type' => 'accident',
+                ]
+            ], 'AccidentForm', $branchId);
+
+            if (empty($uploadedFiles[0]['url'])) {
+                return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
+            }
+
+            $pdfPath = ltrim(parse_url($uploadedFiles[0]['url'], PHP_URL_PATH), '/');
+
+            // Insert/Update DB
+            $fromDate = "{$year}-{$month}-00";
+            $registrationData = [
+                'branch_id'          => $branchId,
+                'formtype'           => 'accident',
+                'registered_url'     => $pdfPath,
+                'state_id'           => $stateId,
+                'formdate'           => $fromDate,
+                'is_active'          => 1,
+                'updated_at'         => now(),
+                'update_record_date' => null,
+                'insert_record_date' => null
+            ];
+
+            $existingPdf = DB::table('pdf_registrations')
+                ->where('branch_id', $branchId)
+                ->where('formtype', 'accident')
+                ->whereDate('formdate', $fromDate)
+                ->first();
+
+            if ($existingPdf) {
+                DB::table('pdf_registrations')
+                    ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+                    ->update($registrationData);
+            } else {
+                $registrationData['created_at'] = now();
+                DB::table('pdf_registrations')->insert($registrationData);
+            }
+
+            return [
+                'status'  => true,
+                'message' => 'Accident PDF generated successfully.',
+            ];
+        }
+
+
+
+            public function getFirstActiveAttendanceForm($stateId, $shortcode)
+            {
+                $form = StateWiseAllForms::where([
+                        ['state_id', '=', $stateId],
+                        ['is_active', '=', 1],
+                    ])
+                    ->where('form_prefix', 'LIKE', "%__$shortcode")
+                    ->first();
+
+                return $form;
+            }
 
 public function processUpload($filePath, $formData, $userId)
 {

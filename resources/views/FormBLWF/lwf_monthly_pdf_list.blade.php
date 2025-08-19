@@ -70,7 +70,7 @@
                                                         <td>{{ $record['branch_code'] ?? 'N/A' }}</td>
                                                         <td>{{ $record['branch_name'] ?? 'N/A' }}</td>
                                                         <td>{{ $record['form_name'] ?? 'N/A' }}</td>
-                                                        <td>{{ \Carbon\Carbon::parse($record['monthly_start_date'])->format('F Y') }}</td>
+                                                        <td>{{ $year }}</td>
                                                         <td>
                                                             @php
                                                                 $urls = [

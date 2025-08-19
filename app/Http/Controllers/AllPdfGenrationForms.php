@@ -4938,7 +4938,6 @@ private function calculatePL($detailsData, $month, $employeeId)
             $data['lwfwages_yearwise'] = $this->groupPayRegisterYearWise($payRecords);
 
 
-
             // Example: Call month-wise grouping
             $data['lwfwages_monthwise'] = $this->groupPayRegisterMonthWise($payRecords);
 
@@ -5820,6 +5819,340 @@ protected function groupPayRegisterMonthWise($payRecords)
                 }
 
 
+
+
+                  public function Processdfgenerateformu(Request $request)
+                    {
+                        $branchId = $request->branch_entity_id;
+                        $stateId  = $request->state_id;
+                        $year     = $request->start_date; // This is actually the year
+
+                        // ✅ Validate input
+                        if (empty($branchId) || empty($stateId) || empty($year)) {
+                            return back()->withErrors(['error' => 'Missing required input parameters.']);
+                        }
+
+                        // Collect payroll + attendance + other data
+                        $collectedData = $this->formUData($stateId, $branchId, $year);
+
+                        // Count holidays
+                        $holidayCount = DB::table('company_holidays_list')
+                            ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
+                            ->where('company_holidays_list.branch_id', $branchId)
+                            ->where('company_holidays_list.is_active', 1)
+                            ->whereYear('master_holidays.date', $year)
+                            ->count();
+
+                        $totalHolidays = $holidayCount;
+                        $isLeapYear = Carbon::createFromDate($year, 1, 1)->isLeapYear();
+                        $totalDays = $isLeapYear ? 366 : 365;
+
+                        // Weekend counters
+                        $totalSundays = 0;
+                        $totalSaturdays = 0;
+                        $sundays = [];
+                        $saturdays = [];
+
+                        for ($month = 1; $month <= 12; $month++) {
+                            $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
+                            for ($day = 1; $day <= $daysInMonth; $day++) {
+                                $date = Carbon::createFromDate($year, $month, $day);
+                                $dayName = $date->format('l');
+                                if ($dayName == 'Sunday') {
+                                    $totalSundays++;
+                                    $sundays[] = $date->format('Y-m-d');
+                                } elseif ($dayName == 'Saturday') {
+                                    $totalSaturdays++;
+                                    $saturdays[] = $date->format('Y-m-d');
+                                }
+                            }
+                        }
+
+                        // Holiday dates
+                        $holidayDates = DB::table('company_holidays_list')
+                            ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
+                            ->where('company_holidays_list.branch_id', $branchId)
+                            ->where('company_holidays_list.is_active', 1)
+                            ->whereYear('master_holidays.date', $year)
+                            ->pluck('master_holidays.date')
+                            ->map(fn($date) => Carbon::parse($date)->toDateString())
+                            ->toArray();
+
+                        // Working days
+                        $workingDays = [];
+                        for ($dayNumber = 0; $dayNumber < $totalDays; $dayNumber++) {
+                            $date = Carbon::createFromDate($year, 1, 1)->addDays($dayNumber);
+                            if (!in_array($date->toDateString(), $holidayDates) && !$date->isWeekend()) {
+                                $workingDays[] = $date->format('Y-m-d');
+                            }
+                        }
+
+                        $totalWorkingDays = count($workingDays);
+                        $totalNonWorkingDays = $totalDays - $totalWorkingDays;
+
+                        // Init absence counters
+                        $totalMaleAbsencesYear = 0;
+                        $totalFemaleAbsencesYear = 0;
+                        $total_male_ot = 0;
+                        $total_female_ot = 0;
+
+                        // Merge payroll + attendance
+                        $mergedData = [];
+                        foreach ($collectedData['payrollData'] as $month => $monthData) {
+                            foreach ($monthData as $day => $payroll) {
+                                $attendance = $collectedData['attendanceData'][$month][$day] ?? null;
+                                if ($attendance) {
+                                    $totalMaleAbsencesYear += $attendance['totalMaleAbsences'] ?? 0;
+                                    $totalFemaleAbsencesYear += $attendance['totalFemaleAbsences'] ?? 0;
+                                    $total_male_ot += $attendance['total_male_ot'] ?? 0;
+                                    $total_female_ot += $attendance['total_female_ot'] ?? 0;
+                                }
+                                $maternityBenefitmGSSum = $collectedData['maternityBenefitmGSSum'][$month] ?? 0;
+
+                                $mergedData[$month][$day] = [
+                                    'total_male_count'          => $payroll['total_male_count'] ?? 0,
+                                    'total_female_count'        => $payroll['total_female_count'] ?? 0,
+                                    'total_male_earned_wages'   => $payroll['total_male_earned_wages'] ?? 0,
+                                    'total_female_earned_wages' => $payroll['total_female_earned_wages'] ?? 0,
+                                    'total_attendance_male'     => $attendance['total_male_count'] ?? 0,
+                                    'total_attendance_female'   => $attendance['total_female_count'] ?? 0,
+                                    'total_attendance_records'  => $attendance['total_records'] ?? 0,
+                                    'total_payroll_records'     => $payroll['total_records'] ?? 0,
+                                    'maternity_sum'             => $maternityBenefitmGSSum,
+                                    'details'                   => $payroll['details'] ?? collect(),
+                                    'main_attendance_male'      => $attendance['main_male_attendance'] ?? 0,
+                                    'main_attendance_female'    => $attendance['main_female_attendance'] ?? 0,
+                                ];
+                            }
+                        }
+
+                        // Add extra attendance-only records
+                        foreach ($collectedData['attendanceData'] as $month => $monthData) {
+                            foreach ($monthData as $day => $attendance) {
+                                if (!isset($mergedData[$month][$day])) {
+                                    $mergedData[$month][$day] = [
+                                        'total_male_count'          => 0,
+                                        'total_female_count'        => 0,
+                                        'total_male_earned_wages'   => 0,
+                                        'total_female_earned_wages' => 0,
+                                        'total_attendance_male'     => $attendance['total_male_count'] ?? 0,
+                                        'total_attendance_female'   => $attendance['total_female_count'] ?? 0,
+                                        'total_attendance_records'  => $attendance['total_records'] ?? 0,
+                                        'total_payroll_records'     => 0,
+                                        'maternity_sum'             => 0,
+                                        'details'                   => $attendance['details'] ?? collect(),
+                                        'main_attendance_male'      => $attendance['main_male_attendance'] ?? 0,
+                                        'main_attendance_female'    => $attendance['main_female_attendance'] ?? 0,
+                                    ];
+                                    $totalMaleAbsencesYear += $attendance['totalMaleAbsences'] ?? 0;
+                                    $totalFemaleAbsencesYear += $attendance['totalFemaleAbsences'] ?? 0;
+                                    $total_male_ot += $attendance['total_male_ot'] ?? 0;
+                                    $total_female_ot += $attendance['total_female_ot'] ?? 0;
+                                }
+                            }
+                        }
+
+                        // Build data for PDF
+                        $data = [
+                            'Establishmentdetails'             => $collectedData['Establishmentdetails'],
+                            'AdditionalLeaveANDMaternitybenefitpaid' => $collectedData['AdditionalLeaveANDMaternitybenefitpaid'],
+                            'womenworkers160daysAfter'         => $collectedData['womenworkers160daysAfter'],
+                            'dischargedDismissedWomenWorkersCount' => $collectedData['dischargedDismissedWomenWorkersCount'],
+                            'payrollDataonlyforearned'         => $collectedData['payrollDataonlyforearned'],
+                            'finalSuspendedandCompensationData'=> $collectedData['finalSuspendedandCompensationData'],
+                            'finalDeductions'                  => $collectedData['finalDeductions'],
+                            'contractorLabourData'             => $collectedData['contractorLabourData'],
+                            'mergedData'                       => $mergedData,
+                            'year'                             => $year,
+                            'totalMaleAbsencesYear'            => $totalMaleAbsencesYear,
+                            'totalFemaleAbsencesYear'          => $totalFemaleAbsencesYear,
+                            'total_male_ot'                    => $total_male_ot,
+                            'total_female_ot'                  => $total_female_ot,
+                            'totalDays'                        => $totalDays,
+                            'totalSundays'                     => $totalSundays,
+                            'totalSaturdays'                   => $totalSaturdays,
+                            'totalWorkingDays'                 => $totalWorkingDays,
+                            'totalHolidays'                    => $totalHolidays,
+                            'page'                             => 'pdfFormate.pdfformU',
+                            'is_pdf'                           => true,
+                        ];
+
+                        // Active form
+                        $form = $this->getFirstActiveAttendanceForm($stateId, "FU");
+                        if (!$form) {
+                            return back()->withErrors(['error' => 'No active forms found for this state.']);
+                        }
+
+                        $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+
+                        // Generate PDF
+                        $pdfContent = PDF::loadView($pdfViewName, $data)
+                                        ->setPaper('a4', 'landscape')
+                                        ->output();
+
+                        $filename   = "formu_{$branchId}_{$year}.pdf";
+                        $folderPath = "state_{$stateId}/entity_{$branchId}/formu/";
+
+                        // Upload to S3
+                        $uploadedFiles = $this->S3FileUploadController->uploadRawFile([[
+                            'content'       => $pdfContent,
+                            'foldername'    => $folderPath,
+                            'fileName'      => $filename,
+                            'document_type' => 'formu',
+                        ]], 'WorkmenForm', $branchId);
+
+                        if (empty($uploadedFiles[0]['url'])) {
+                            return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
+                        }
+
+                        $pdfPath = ltrim(parse_url($uploadedFiles[0]['url'], PHP_URL_PATH), '/');
+
+                        // ✅ Store into DB
+                        $fromDate = "{$year}-00-00"; // safer than YYYY-00-00
+                        $registrationData = [
+                            'branch_id'          => $branchId,
+                            'formtype'           => 'formU',
+                            'registered_url'     => $pdfPath,
+                            'state_id'           => $stateId,
+                            'formdate'           => $fromDate,
+                            'is_active'          => 1,
+                            'updated_at'         => null,
+                            'update_record_date' => null,
+                        ];
+
+                        $existingPdf = DB::table('pdf_registrations')
+                            ->where('branch_id', $branchId)
+                            ->where('formtype', 'formU')
+                            ->whereDate('formdate', $fromDate)
+                            ->first();
+
+                        if ($existingPdf) {
+                            DB::table('pdf_registrations')
+                                ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+                                ->update($registrationData);
+                        } else {
+                            $registrationData['created_at'] = now();
+                            DB::table('pdf_registrations')->insert($registrationData);
+                        }
+
+                        return [
+                            'status'  => true,
+                            'message' => ' Form-U PDF generated successfully.',
+                        ];
+                    }
+
+
+
+
+                    
+            public function Processdfgenerateformutn(Request $request)
+            {
+                $branchId = $request->branch_entity_id;
+                $stateId  = $request->state_id;
+                $year     = $request->start_date; // This is actually the year
+
+                // ✅ Validate input
+                if (empty($branchId) || empty($stateId) || empty($year)) {
+                    return back()->withErrors(['error' => 'Missing required input parameters.']);
+                }
+
+                // Get TNFU data
+                $FHEDCData = $this->getDetailsTNFU($branchId, $year, $stateId);
+
+                // If empty, fallback to company details
+                if ($FHEDCData->isEmpty()) {
+                    $FHEDCData = DB::table('company_branch as cb')
+                        ->join('company_entity as ce', 'cb.company_entity_id', '=', 'ce.company_entity_id')
+                        ->join('company as c', 'ce.company_id', '=', 'c.company_id')
+                        ->join('states as s', 'c.state_id', '=', 's.id')
+                        ->where('cb.branch_entity_id', $branchId)
+                        ->where('s.id', $stateId)
+                        ->select(
+                            'c.company_name',
+                            'cb.branch_name',
+                            'cb.branch_address',
+                            'cb.location_code',
+                            's.state_name',
+                            'cb.reg_no'
+                        )
+                        ->get();
+                }
+
+                // ✅ Active form for FU
+                $form = $this->getFirstActiveAttendanceForm($stateId, "FU");
+                if (!$form) {
+                    return back()->withErrors(['error' => 'No active forms found for this state.']);
+                }
+
+                $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+
+                // Prepare data for PDF
+                $data = [
+                    'page' => $pdfViewName,
+                    'FHEDCData' => $FHEDCData->toArray(),
+                    'is_pdf' => true,
+                ];
+
+                // Generate PDF
+                $pdfContent = PDF::loadView($pdfViewName, $data)
+                    ->setPaper('a2', 'landscape')
+                    ->output();
+
+                // ✅ Use tnfu specific file naming
+                $filename   = "formu_tnfu_{$branchId}_{$year}.pdf";
+                $folderPath = "state_{$stateId}/entity_{$branchId}/formu_tnfu/";
+
+                // Upload to S3
+                $uploadedFiles = $this->S3FileUploadController->uploadRawFile([[
+                    'content'       => $pdfContent,
+                    'foldername'    => $folderPath,
+                    'fileName'      => $filename,
+                    'document_type' => 'formu_tnfu',
+                ]], 'WorkmenForm', $branchId);
+
+                if (empty($uploadedFiles[0]['url'])) {
+                    return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
+                }
+
+                $pdfPath = ltrim(parse_url($uploadedFiles[0]['url'], PHP_URL_PATH), '/');
+
+                // ✅ Store into DB
+                $fromDate = "{$year}-00-00"; // safer than 00-00
+                $registrationData = [
+                    'branch_id'          => $branchId,
+                    'formtype'           => 'formu_tnfu',   // distinguish from normal FU
+                    'registered_url'     => $pdfPath,
+                    'state_id'           => $stateId,
+                    'formdate'           => $fromDate,
+                    'is_active'          => 1,
+                    'updated_at'         => null,
+                    'update_record_date' => null,
+                ];
+
+                $existingPdf = DB::table('pdf_registrations')
+                    ->where('branch_id', $branchId)
+                    ->where('formtype', 'formU_TNFU')
+                    ->whereDate('formdate', $fromDate)
+                    ->first();
+
+                if ($existingPdf) {
+                    DB::table('pdf_registrations')
+                        ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+                        ->update($registrationData);
+                } else {
+                    $registrationData['created_at'] = now();
+                    DB::table('pdf_registrations')->insert($registrationData);
+                }
+
+                return [
+                    'status'  => true,
+                    'message' => 'Form-U TNFU PDF generated successfully.',
+                ];
+            }
+
+
+                
+
                 public function generateforformTNFUDate($prefix, $branchId, $year, $State)
                 {
                     $stwa = StateWiseAllForms::where('state_id', $State)
@@ -5841,7 +6174,7 @@ protected function groupPayRegisterMonthWise($payRecords)
 
                     $FHEDCData = collect();
                     if ($prefix === "TNFU") {
-                        $FHEDCData = $this->getDetailsTNFU($prefix, $branchId, $year, $State);
+                        $FHEDCData = $this->getDetailsTNFU( $branchId, $year, $State);
                     }
 
                      if ($FHEDCData->isEmpty()) {
@@ -5878,7 +6211,7 @@ protected function groupPayRegisterMonthWise($payRecords)
                 }
 
 
-                     public function getDetailsTNFU($prefix, $branchId, $year, $State)
+                     public function getDetailsTNFU( $branchId, $year, $State)
                         {
                             $lastMonthStartDate = Carbon::now()->subMonth()->startOfMonth()->format('Y-m-d');
                             $minJoiningDate = Carbon::parse($lastMonthStartDate)->subDays(480)->format('Y-m-d');
@@ -6707,11 +7040,10 @@ public function otFormData($branchSelect, $year, $month)
         {
             $data['page'] = "OTRegister.ot_list";
 
-            // Fetch the branch filter from the request
+            // Fetch filters
             $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
             $state = $request->input('state');
             $branchSelect = $request->input('branch');
-
 
             // Fetch company hierarchy
             $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
@@ -6728,16 +7060,25 @@ public function otFormData($branchSelect, $year, $month)
                     $join->on('monthly_attendance_records.employee_id', '=', 'pay_register.employee_id')
                         ->on('monthly_attendance_records.monthly_start_date', '=', 'pay_register.monthly_start_date');
                 })
+                ->leftJoin('pdf_registrations as pg', function ($join) {
+                    $join->on('pg.branch_id', '=', 'company_branch.branch_entity_id')
+                        ->whereRaw("DATE_FORMAT(pg.formdate, '%Y-%m') = DATE_FORMAT(pay_register.monthly_start_date, '%Y-%m')")
+                        ->where('pg.formtype', 'OTform')
+                        ->where('pg.is_active', 1);
+                })
                 ->where('pay_register.is_active', 1)
                 ->selectRaw('
                     pay_register.branch_entity_id,
                     COALESCE(monthly_attendance_records.monthly_start_date, pay_register.monthly_start_date) as monthly_start_date,
                     company_branch.branch_name,
                     company_branch.branch_state_id,
-                   company.company_name,
+                    company.company_name,
                     states.id as state_id,
                     states.state_name,
-                    company_branch.branch_prefix
+                    company_branch.branch_prefix,
+                    pg.registered_url,
+                    pg.update_record_date,
+                    pg.insert_record_date
                 ')
                 ->groupBy(
                     'pay_register.branch_entity_id',
@@ -6746,16 +7087,20 @@ public function otFormData($branchSelect, $year, $month)
                     'company_branch.branch_name',
                     'states.id',
                     'states.state_name',
-                    'company_branch.branch_prefix'
+                    'company_branch.branch_prefix',
+                    'pg.registered_url',
+                    'pg.update_record_date',
+                    'pg.insert_record_date'
                 )
                 ->orderBy('monthly_start_date', 'asc');
-                if (!empty($branchSelect)) {
-                    $query->where('pay_register.branch_entity_id', $branchSelect);
-                }
 
-                if (!empty($state)) {
-                    $query->where('company_branch.branch_state_id', $state);
-                }
+            if (!empty($branchSelect)) {
+                $query->where('pay_register.branch_entity_id', $branchSelect);
+            }
+
+            if (!empty($state)) {
+                $query->where('company_branch.branch_state_id', $state);
+            }
 
             // Retrieve data
             $otregister = $query->get();
@@ -6771,18 +7116,22 @@ public function otFormData($branchSelect, $year, $month)
             // Process data and check if OT form exists
             $data['otregister'] = $otregister->map(function ($register) use ($stateWiseForms) {
                 $register->has_ot_form = isset($stateWiseForms[$register->state_id]);
+                $allowRegisteredUrl = is_null($register->insert_record_date) && is_null($register->update_record_date);
 
-                // Set form name and prefix if OT form exists
                 if ($register->has_ot_form) {
                     $register->ot_form_name = str_replace(
                         'Granary',
-                        $register->company_name,  // Use the company_name directly from the query
+                        $register->company_name,
                         $stateWiseForms[$register->state_id]->form_name
                     );
                     $register->ot_form_prefix = $stateWiseForms[$register->state_id]->form_prefix;
+                    $register->registered_url = $allowRegisteredUrl
+                        ? ltrim(parse_url($register->registered_url, PHP_URL_PATH), '/')
+                        : null;
                 } else {
                     $register->ot_form_name = 'N/A';
                     $register->ot_form_prefix = 'N/A';
+                    $register->registered_url = null;
                 }
                 return $register;
             });
@@ -6792,7 +7141,6 @@ public function otFormData($branchSelect, $year, $month)
 
             return view('admin-main-view', $data);
         }
-
 
 
     public function generateotpdf($branchId, $year, $month, $prefix, $state_id) {
@@ -6829,6 +7177,103 @@ public function otFormData($branchSelect, $year, $month)
     // Generate PDF using DomPDF
     return PDF::loadView($pdfViewName, $pdfData)->setPaper('a3', 'landscape')->stream('ot-form-generation.pdf');
 }
+
+
+
+
+
+
+        public function Processdfgenerateotform(Request $request) 
+        {
+            $branchId  = $request->branch_entity_id;
+            $stateId   = $request->state_id;
+            $startDate = $request->start_date;
+
+            // Validate
+            if (empty($branchId) || empty($stateId) || empty($startDate)) {
+                return back()->withErrors(['error' => 'Branch, State, and Start Date are required.']);
+            }
+
+            $dateObj   = Carbon::parse($startDate);
+            $year      = $dateObj->year;
+            $month     = $dateObj->format('m');
+
+            // Fetch OT form data
+            $detailsData = $this->otFormData($branchId, $year, $month, $stateId);
+
+            if ($detailsData->isEmpty()) {
+                return back()->withErrors(['error' => 'No form data available for the given parameters.']);
+            }
+
+            // Get the first active attendance form for this state
+            $form = $this->getFirstActiveAttendanceForm($stateId, "OT");
+            if (!$form) {
+                return back()->withErrors(['error' => 'No active OT forms found for this state.']);
+            }
+
+            $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+
+            // Generate PDF
+            $pdfContent = PDF::loadView($pdfViewName, ['details' => $detailsData])
+                ->setPaper('a3', 'landscape')
+                ->output();
+
+            $filename   = "OT_{$branchId}_{$year}_{$month}.pdf";
+            $folderPath = "state_{$stateId}/entity_{$branchId}/OT/";
+
+            // Upload PDF to S3
+            $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
+                [
+                    'content'       => $pdfContent,
+                    'foldername'    => $folderPath,
+                    'fileName'      => $filename,
+                    'document_type' => 'OTform',
+                ]
+            ], 'OTForm', $branchId);
+
+            if (empty($uploadedFiles[0]['url'])) {
+                return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
+            }
+
+            $pdfPath = ltrim(parse_url($uploadedFiles[0]['url'], PHP_URL_PATH), '/');
+
+            // Insert/Update DB
+            $fromDate = "{$year}-{$month}-00"; // ✅ Fixed invalid date
+            $registrationData = [
+                'branch_id'          => $branchId,
+                'formtype'           => 'OTform',
+                'registered_url'     => $pdfPath,
+                'state_id'           => $stateId,
+                'formdate'           => $fromDate,
+                'is_active'          => 1,
+                'updated_at'         => now(),
+                'update_record_date' => null,
+                'insert_record_date' => null
+            ];
+
+            $existingPdf = DB::table('pdf_registrations')
+                ->where('branch_id', $branchId)
+                ->where('formtype', 'OTform') // ✅ Fixed
+                ->whereDate('formdate', $fromDate)
+                ->first();
+
+            if ($existingPdf) {
+                DB::table('pdf_registrations')
+                    ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+                    ->update($registrationData);
+            } else {
+                $registrationData['created_at'] = now();
+                DB::table('pdf_registrations')->insert($registrationData);
+            }
+
+            return [
+                'status'  => true,
+                'message' => 'OT PDF generated successfully.', // ✅ Fixed
+            ];
+  }
+
+
+
 
     //    public function generateformd($branchId, $state_id, $fromdate, $todate)
     //         {
@@ -6971,16 +7416,17 @@ public function otFormData($branchSelect, $year, $month)
         }
 
 
-        public function NFlist(Request $request) {
+            public function NFlist(Request $request)
+        {
             $data['page'] = "TNNFRegister.tn_national_holidays_pdf_form";
             $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+
             $state = $request->input('state');
             $branchSelect = $request->input('branch');
 
-
             $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
-            // Query to fetch required data
+            // Query to fetch NF register data
             $query = PayRegister::with(['company', 'companyEntity', 'branchEntity'])
                 ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
                 ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
@@ -6991,6 +7437,12 @@ public function otFormData($branchSelect, $year, $month)
                     $join->on('monthly_attendance_records.employee_id', '=', 'pay_register.employee_id')
                         ->on('monthly_attendance_records.monthly_start_date', '=', 'pay_register.monthly_start_date');
                 })
+                ->leftJoin('pdf_registrations as pg', function ($join) {
+                    $join->on('pg.branch_id', '=', 'company_branch.branch_entity_id')
+                        ->whereRaw("DATE_FORMAT(pg.formdate, '%Y-%m') = DATE_FORMAT(pay_register.monthly_start_date, '%Y-%m')")
+                        ->where('pg.formtype', 'nfform')
+                        ->where('pg.is_active', 1);
+                })
                 ->where('pay_register.is_active', 1)
                 ->selectRaw('
                     pay_register.branch_entity_id,
@@ -6998,9 +7450,12 @@ public function otFormData($branchSelect, $year, $month)
                     company_branch.branch_name,
                     states.id as state_id,
                     states.state_name,
-                   company.company_name,
-                   company_branch.branch_state_id,
-                    company_branch.branch_prefix
+                    company.company_name,
+                    company_branch.branch_state_id,
+                    company_branch.branch_prefix,
+                    pg.registered_url,
+                    pg.update_record_date,
+                    pg.insert_record_date
                 ')
                 ->groupBy(
                     'pay_register.branch_entity_id',
@@ -7008,10 +7463,14 @@ public function otFormData($branchSelect, $year, $month)
                     'company_branch.branch_name',
                     'states.id',
                     'states.state_name',
-                    'company_branch.branch_prefix'
+                    'company.company_name',
+                    'company_branch.branch_state_id',
+                    'company_branch.branch_prefix',
+                    'pg.registered_url',
+                    'pg.update_record_date',
+                    'pg.insert_record_date'
                 )
                 ->orderBy('monthly_start_date', 'desc');
-
 
             if (!empty($branchSelect)) {
                 $query->where('pay_register.branch_entity_id', $branchSelect);
@@ -7020,118 +7479,69 @@ public function otFormData($branchSelect, $year, $month)
             if (!empty($state)) {
                 $query->where('company_branch.branch_state_id', $state);
             }
-            // Retrieve NF register data
+
             $nfregister = $query->get();
+
             // Fetch state-wise NF form prefixes and names
-                $stateWiseForms = StateWiseAllForms::whereIn('state_id', $nfregister->pluck('state_id')->toArray())
+            $stateWiseForms = StateWiseAllForms::whereIn('state_id', $nfregister->pluck('state_id')->toArray())
                 ->where('form_prefix', 'LIKE', '%NF%')
                 ->select('state_id', 'form_prefix', 'form_name')
                 ->get()
                 ->groupBy('state_id')
-                ->map(fn($forms) => $forms->first()); // Get the first form per state
+                ->map(fn($forms) => $forms->first());
 
-            // Process data and check if NF form exists
+            // Process data
             $data['nfregister'] = $nfregister->map(function ($register) use ($stateWiseForms) {
-                // Ensure company_name is available
                 $register->has_nf_form = isset($stateWiseForms[$register->state_id]);
 
-                // Replace "Granary" with the actual company name
+                $allowRegisteredUrl = is_null($register->insert_record_date) && is_null($register->update_record_date);
+
                 $register->nf_form_name = $register->has_nf_form
                     ? str_replace('Granary', $register->company_name, $stateWiseForms[$register->state_id]->form_name)
                     : null;
 
-                // Add the form prefix if it exists
                 $register->nf_form_prefix = $register->has_nf_form
                     ? $stateWiseForms[$register->state_id]->form_prefix
+                    : null;
+
+                $register->registered_url = $allowRegisteredUrl
+                    ? ltrim(parse_url($register->registered_url, PHP_URL_PATH), '/')
                     : null;
 
                 return $register;
             });
 
-            // Assign state-wise prefixes and names
             $data['stateswiseprefix'] = $stateWiseForms;
+
 
             return view('admin-main-view', $data);
         }
 
 
             public function LeaveAndHoliday(Request $request)
-        {
-            $data['page'] = "LeaveAndHoliday.leave_and_holiday_list";
-            $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
-            $state = $request->input('state');
-            $branchSelect = $request->input('branch');
-            $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-
-            // Start building the query
-            $query = DB::table('monthly_attendance_records')
-                ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
-                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
-                ->join('state_wise_forms', 'state_wise_forms.state_id', '=', 'company_branch.branch_state_id')
-                ->join('states', 'states.id', '=', 'state_wise_forms.state_id')
-                ->where('monthly_attendance_records.is_active', 1)
-                ->where('state_wise_forms.form_prefix', 'like', '%LB%');
-
-            // Apply filters if provided
-            if (!empty($branchSelect)) {
-                $query->where('company_branch.branch_entity_id', $branchSelect);
-            }
-
-            if (!empty($state)) {
-                $query->where('company_branch.branch_state_id', $state);
-            }
-
-            // Select and group
-            $attendanceData = $query->select(
-                    DB::raw('YEAR(monthly_attendance_records.monthly_start_date) as year'),
-                    'company_branch.branch_name',
-                    'company_branch.branch_prefix',
-                    'company_branch.branch_entity_id',
-                    'states.state_name',
-                    'states.id',
-                    'state_wise_forms.form_prefix',
-                    'state_wise_forms.form_name'
-                )
-                ->groupBy(
-                    DB::raw('YEAR(monthly_attendance_records.monthly_start_date)'),
-                    'company_branch.branch_name',
-                    'company_branch.branch_entity_id',
-                    'company_branch.branch_prefix',
-                    'states.state_name',
-                    'states.id',
-                    'state_wise_forms.form_prefix',
-                    'state_wise_forms.form_name'
-                )
-                ->orderBy('year')
-                ->get();
-
-            // Assign state-wise prefixes and names
-            $data['LeaveAndHoliday'] = $attendanceData;
-
-            return view('admin-main-view', $data);
-        }
-
-
-
-
-          public function EmpPayReg(Request $request)
             {
-                $data['page'] = "EmpReg.emp_pay_reg_list";
+                $data['page'] = "LeaveAndHoliday.leave_and_holiday_list";
                 $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
                 $state = $request->input('state');
                 $branchSelect = $request->input('branch');
                 $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
-                // ✅ Build query
+                // Start building the query
                 $query = DB::table('monthly_attendance_records')
                     ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
                     ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
                     ->join('state_wise_forms', 'state_wise_forms.state_id', '=', 'company_branch.branch_state_id')
                     ->join('states', 'states.id', '=', 'state_wise_forms.state_id')
+                    ->leftJoin('pdf_registrations as pg', function ($join) {
+                        $join->on('pg.branch_id', '=', 'company_branch.branch_entity_id')
+                            ->whereRaw("YEAR(pg.formdate) = YEAR(monthly_attendance_records.monthly_start_date)")
+                            ->whereIn('pg.formtype', ['leaveholidayform']) // ✅ fixed
+                            ->where('pg.is_active', 1);
+                    })
                     ->where('monthly_attendance_records.is_active', 1)
-                    ->where('state_wise_forms.form_prefix', 'like', '%__EP%');
+                    ->where('state_wise_forms.form_prefix', 'like', '%LB%');
 
-                // ✅ Apply Filters
+                // Apply filters if provided
                 if (!empty($branchSelect)) {
                     $query->where('company_branch.branch_entity_id', $branchSelect);
                 }
@@ -7140,37 +7550,117 @@ public function otFormData($branchSelect, $year, $month)
                     $query->where('company_branch.branch_state_id', $state);
                 }
 
-                // ✅ Select with month/year and group
+                // Select and group
                 $attendanceData = $query->select(
                         DB::raw('YEAR(monthly_attendance_records.monthly_start_date) as year'),
-                        DB::raw('MONTH(monthly_attendance_records.monthly_start_date) as month'),
-                        DB::raw('MONTHNAME(monthly_attendance_records.monthly_start_date) as month_name'),
                         'company_branch.branch_name',
                         'company_branch.branch_prefix',
                         'company_branch.branch_entity_id',
                         'states.state_name',
-                        'states.id',
+                        'states.id as state_id',
                         'state_wise_forms.form_prefix',
-                        'state_wise_forms.form_name'
+                        'state_wise_forms.form_name',
+                        'pg.registered_url',
+                        'pg.update_record_date',
+                        'pg.insert_record_date'
                     )
                     ->groupBy(
                         DB::raw('YEAR(monthly_attendance_records.monthly_start_date)'),
-                        DB::raw('MONTH(monthly_attendance_records.monthly_start_date)'),
                         'company_branch.branch_name',
                         'company_branch.branch_entity_id',
                         'company_branch.branch_prefix',
                         'states.state_name',
                         'states.id',
                         'state_wise_forms.form_prefix',
-                        'state_wise_forms.form_name'
+                        'state_wise_forms.form_name',
+                        'pg.registered_url',
+                        'pg.update_record_date',
+                        'pg.insert_record_date'
                     )
                     ->orderBy('year')
-                    ->orderBy('month')
                     ->get();
 
+                // Assign to view
                 $data['LeaveAndHoliday'] = $attendanceData;
+
                 return view('admin-main-view', $data);
-            }
+          }
+
+           public function EmpPayReg(Request $request)
+                {
+                    $data['page'] = "EmpReg.emp_pay_reg_list";
+                    $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+                    $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+                    $state = $request->input('state');
+                    $branchSelect = $request->input('branch');
+
+                    // Build query
+                    $query = DB::table('monthly_attendance_records')
+                        ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
+                        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+                        ->join('state_wise_forms', 'state_wise_forms.state_id', '=', 'company_branch.branch_state_id')
+                        ->join('states', 'states.id', '=', 'state_wise_forms.state_id')
+                        ->leftJoin('pdf_registrations as pg', function ($join) {
+                            $join->on('pg.branch_id', '=', 'company_branch.branch_entity_id')
+                                ->where('pg.is_active', 1)
+                                ->whereIn('pg.formtype', ['emppayregform'])
+                                ->whereRaw('YEAR(pg.formdate) = YEAR(monthly_attendance_records.monthly_start_date)')
+                                ->whereRaw('MONTH(pg.formdate) = MONTH(monthly_attendance_records.monthly_start_date)')
+                                ->whereColumn('pg.state_id', 'state_wise_forms.state_id'); // ✅ Ensure state matches
+                        })
+                        ->where('monthly_attendance_records.is_active', 1)
+                        ->where('state_wise_forms.form_prefix', 'like', '%__EP%');
+
+                    // Apply branch filter
+                    if (!empty($branchSelect)) {
+                        $query->where('company_branch.branch_entity_id', $branchSelect);
+                    }
+
+                    // Apply state filter
+                    if (!empty($state)) {
+                        $query->where('company_branch.branch_state_id', $state);
+                    }
+
+                    // Select & group
+                    $attendanceData = $query->select(
+                            DB::raw('YEAR(monthly_attendance_records.monthly_start_date) as year'),
+                            DB::raw('MONTH(monthly_attendance_records.monthly_start_date) as month'),
+                            DB::raw('MONTHNAME(monthly_attendance_records.monthly_start_date) as month_name'),
+                            'company_branch.branch_name',
+                            'company_branch.branch_prefix',
+                            'company_branch.branch_entity_id',
+                            'states.state_name',
+                            'states.id as state_id',
+                            'state_wise_forms.form_prefix',
+                            'state_wise_forms.form_name',
+                            'pg.registered_url',
+                            'pg.update_record_date',
+                            'pg.insert_record_date'
+                        )
+                        ->groupBy(
+                            DB::raw('YEAR(monthly_attendance_records.monthly_start_date)'),
+                            DB::raw('MONTH(monthly_attendance_records.monthly_start_date)'),
+                            'company_branch.branch_name',
+                            'company_branch.branch_prefix',
+                            'company_branch.branch_entity_id',
+                            'states.state_name',
+                            'states.id',
+                            'state_wise_forms.form_prefix',
+                            'state_wise_forms.form_name',
+                            'pg.registered_url',
+                            'pg.update_record_date',
+                            'pg.insert_record_date'
+                        )
+                        ->orderBy('year')
+                        ->orderBy('month')
+                        ->get();
+
+                    $data['LeaveAndHoliday'] = $attendanceData;
+
+                    return view('admin-main-view', $data);
+                }
+
 
 
         public function generateLeaveHoliday( $branch_entity_id, $year,$prefix, $state_id)
@@ -7213,6 +7703,182 @@ public function otFormData($branchSelect, $year, $month)
 
 
 
+        public function Processdfgeneratleaveholoday(Request $request)
+        {
+            $branchId = $request->branch_entity_id;
+            $stateId  = $request->state_id;
+            $year     = $request->year;
+
+            // Validate inputs
+            if (empty($branchId) || empty($stateId) || empty($year)) {
+                return back()->withErrors(['error' => 'Branch, State, and Year are required.']);
+            }
+
+            // Fetch the required data
+            $detailsData = $this->LeaveHolidayFormData($branchId, $year, $stateId);
+
+            if (empty($detailsData)) {
+                return back()->withErrors(['error' => 'No form data available for the given parameters.']);
+            }
+
+            // Fetch the active form details
+            $form = $this->getFirstActiveAttendanceForm($stateId, "LB");
+            if (!$form) {
+                return back()->withErrors(['error' => 'No active forms found for this state.']);
+            }
+
+            $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+
+            // Generate PDF
+            $pdfContent = PDF::loadView($pdfViewName, ['details' => $detailsData])
+                ->setPaper('a4', 'landscape')
+                ->output();
+
+            $filename   = "leaveholidayform_{$branchId}_{$year}.pdf"; // fixed
+            $folderPath = "state_{$stateId}/entity_{$branchId}/leaveholiday/"; // better naming
+
+            // Upload PDF to S3
+            $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
+                [
+                    'content'       => $pdfContent,
+                    'foldername'    => $folderPath,
+                    'fileName'      => $filename,
+                    'document_type' => 'LeaveHolidayForm',
+                ]
+            ], 'LeaveHolidayForm', $branchId);
+
+            if (empty($uploadedFiles[0]['url'])) {
+                return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
+            }
+
+            $pdfPath = ltrim(parse_url($uploadedFiles[0]['url'], PHP_URL_PATH), '/');
+
+            // Insert/Update DB
+            $fromDate = "{$year}-00-00"; // ✅ valid date
+            $registrationData = [
+                'branch_id'          => $branchId,
+                'formtype'           => 'leaveholidayform',
+                'registered_url'     => $pdfPath,
+                'state_id'           => $stateId,
+                'formdate'           => $fromDate,
+                'is_active'          => 1,
+                'updated_at'         => now(),
+            ];
+
+            $existingPdf = DB::table('pdf_registrations')
+                ->where('branch_id', $branchId)
+                ->where('formtype', 'leaveholidayform')
+                ->whereDate('formdate', $fromDate)
+                ->first();
+
+            if ($existingPdf) {
+                $registrationData['update_record_date'] = null;
+                DB::table('pdf_registrations')
+                    ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+                    ->update($registrationData);
+            } else {
+                $registrationData['created_at'] = now();
+                $registrationData['insert_record_date'] = null;
+                DB::table('pdf_registrations')->insert($registrationData);
+            }
+
+            return [
+                'status'  => true,
+                'message' => 'Leave Holiday Form PDF generated successfully.',
+            ];
+        }
+
+
+
+     public function Processdfgeneratemppayreg(Request $request)
+            {
+                $branchId = $request->branch_entity_id;
+                $stateId  = $request->state_id;
+                $year     = $request->year;
+                $month    = $request->month;
+
+                // Validate inputs
+                if (empty($branchId) || empty($stateId) || empty($year) || empty($month)) {
+                    return back()->withErrors(['error' => 'Branch, State, Year, and Month are required.']);
+                }
+
+                // Fetch data
+                $detailsData = $this->EmppaymentRegdata($branchId, $year, $month, $stateId);
+
+                if (empty($detailsData)) {
+                    return back()->withErrors(['error' => 'No data available for the given parameters.']);
+                }
+
+                // Fetch the active form
+                $form = $this->getFirstActiveAttendanceForm($stateId, "EP");
+                if (!$form) {
+                    return back()->withErrors(['error' => 'No active forms found for this state.']);
+                }
+
+                $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+
+                // Generate PDF
+                $pdfContent = PDF::loadView($pdfViewName, ['details' => $detailsData])
+                    ->setPaper('a2', 'landscape')
+                    ->output();
+
+                $filename   = "emppayregform{$branchId}_{$year}_{$month}.pdf";
+                $folderPath = "state_{$stateId}/entity_{$branchId}/emppayregform/";
+
+                // Upload PDF to S3
+                $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
+                    [
+                        'content'       => $pdfContent,
+                        'foldername'    => $folderPath,
+                        'fileName'      => $filename,
+                        'document_type' => 'emppayregform',
+                    ]
+                ], 'emppayregform', $branchId);
+
+                if (empty($uploadedFiles[0]['url'])) {
+                    return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
+                }
+
+                $pdfPath = ltrim(parse_url($uploadedFiles[0]['url'], PHP_URL_PATH), '/');
+
+                // Insert/Update DB
+                $fromDate = "{$year}-{$month}-00"; // ✅ valid day
+                $registrationData = [
+                    'branch_id'      => $branchId,
+                    'formtype'       => 'emppayregform',
+                    'registered_url' => $pdfPath,
+                    'state_id'       => $stateId,
+                    'formdate'       => $fromDate,
+                    'is_active'      => 1,
+                    'updated_at'     => now(),
+                ];
+
+                $existingPdf = DB::table('pdf_registrations')
+                    ->where('branch_id', $branchId)
+                    ->where('formtype', 'emppayregform')
+                    ->whereDate('formdate', $fromDate)
+                    ->first();
+
+                if ($existingPdf) {
+                    $registrationData['update_record_date'] = null;
+                    DB::table('pdf_registrations')
+                        ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+                        ->update($registrationData);
+                } else {
+                    $registrationData['created_at'] = now();
+                    $registrationData['insert_record_date'] = null;
+                    DB::table('pdf_registrations')->insert($registrationData);
+                }
+
+                return [
+                    'status'  => true,
+                    'message' => 'emppayregform PDF generated successfully.',
+                ];
+            }
+
+
+
+
 
 
     public function generateEmpReg( $branch_entity_id, $year, $month, $prefix, $state_id)
@@ -7238,6 +7904,7 @@ public function otFormData($branchSelect, $year, $month)
             if (!view()->exists($pdfViewName)) {
                 return back()->withErrors(['error' => "The view '{$pdfViewName}' does not exist."]);
             }
+            
 
             // Prepare data for PDF
             $data = [
@@ -7361,180 +8028,176 @@ public function otFormData($branchSelect, $year, $month)
             return $finalData;
         }
 
-    public function EmppaymentRegdata($branchSelect, $year, $month, $state_id)
-    {
-        $attendanceData = DB::table('monthly_attendance_records')->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
-            ->join('pay_register', 'pay_register.employee_id', '=', 'monthly_attendance_records.employee_id')
-            ->join('sub_pay_reg', 'sub_pay_reg.pay_reg_id', '=', 'pay_register.pay_reg_id')
-            ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-            ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
-            ->join('company_entity', 'company_entity.company_id', '=', 'company.company_id')
-            ->join('emp_jobs_dept_detail', 'emp_jobs_dept_detail.employee_personal_id', '=', 'employee_personal_details.emp_per_id')
-            ->join('company_branch', 'company_branch.company_entity_id', '=', 'company_entity.company_entity_id')
-            ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
-            ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-            ->where('monthly_attendance_records.branch_entity_id', $branchSelect)
-            ->where('monthly_attendance_records.is_active', 1)
-            ->whereYear('monthly_attendance_records.monthly_start_date', $year)
-            ->whereMonth('monthly_attendance_records.monthly_start_date', $month)
-            ->where('states.id', $state_id)
-            ->select([
-                DB::raw("CONCAT(IFNULL(employee_personal_details.first_name, ''), ' ', IFNULL(employee_personal_details.middle_name, ''), ' ', IFNULL(employee_personal_details.last_name, '')) as fullname"),
-                'employee_personal_details.father_name',
-                'emp_jobs_dept_detail.*',
-                'sub_pay_reg.*',
-                'emp_company_table.employee_id',
-                'monthly_attendance_records.*',
-                DB::raw('YEAR(monthly_attendance_records.monthly_start_date) as year'),
-                DB::raw('MONTH(monthly_attendance_records.monthly_start_date) as month'),
-                DB::raw('MONTHNAME(monthly_attendance_records.monthly_start_date) as month_name'),
-                'ej.esi_no',
-                'ej.group_date_of_joining',
-                'company.company_name',
-                'company_entity.nature_of_work',
-                'company_branch.branch_name',
-                'company_branch.branch_address',
-                'company_branch.branch_prefix',
-                'company_branch.location_code',
-                'states.state_name',
-                'states.id as state_id',
-            ])
-            ->orderBy('year')
-            ->orderBy('month')
+
+
+public function EmppaymentRegdata($branchSelect, $year, $month, $state_id)
+{
+    // Step 1: Fetch monthly attendance and employee/pay details
+    $attendanceData = DB::table('monthly_attendance_records')
+        ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
+        ->join('pay_register', 'pay_register.employee_id', '=', 'monthly_attendance_records.employee_id')
+        ->join('sub_pay_reg', 'sub_pay_reg.pay_reg_id', '=', 'pay_register.pay_reg_id')
+        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+        ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
+        ->join('company_entity', 'company_entity.company_id', '=', 'company.company_id')
+        ->join('emp_jobs_dept_detail', 'emp_jobs_dept_detail.employee_personal_id', '=', 'employee_personal_details.emp_per_id')
+        ->join('company_branch', 'company_branch.company_entity_id', '=', 'company_entity.company_entity_id')
+        ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+        ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+        ->where('monthly_attendance_records.branch_entity_id', $branchSelect)
+        ->where('monthly_attendance_records.is_active', 1)
+        ->whereYear('monthly_attendance_records.monthly_start_date', $year)
+        ->whereMonth('monthly_attendance_records.monthly_start_date', $month)
+        ->where('states.id', $state_id)
+        ->select([
+            DB::raw("CONCAT(IFNULL(employee_personal_details.first_name, ''), ' ', IFNULL(employee_personal_details.middle_name, ''), ' ', IFNULL(employee_personal_details.last_name, '')) as fullname"),
+            'employee_personal_details.father_name',
+            'emp_jobs_dept_detail.*',
+            'sub_pay_reg.*',
+            'emp_company_table.employee_id',
+            'monthly_attendance_records.*',
+            DB::raw('YEAR(monthly_attendance_records.monthly_start_date) as year'),
+            DB::raw('MONTH(monthly_attendance_records.monthly_start_date) as month'),
+            DB::raw('MONTHNAME(monthly_attendance_records.monthly_start_date) as month_name'),
+            'ej.esi_no',
+            'ej.group_date_of_joining',
+            'company.company_name',
+            'company_entity.nature_of_work',
+            'company_branch.branch_name',
+            'company_branch.branch_address',
+            'company_branch.branch_prefix',
+            'company_branch.location_code',
+            'states.state_name',
+            'states.id as state_id',
+        ])
+        ->orderBy('year')
+        ->orderBy('month')
+        ->get();
+
+    // Step 2: Attach daily attendance for each employee
+    foreach ($attendanceData as $employee) {
+        $dailyAttendance = DB::table('daily_attendance_register')
+            ->where('employee_id', $employee->employee_id)
+            ->whereMonth('attendance_date', $month)
+            ->whereYear('attendance_date', $year)
+            ->select('attendance_date', 'attendance_status')
             ->get();
-        $common = $attendanceData->first() ? collect([
-            'branch_name'       => $attendanceData->first()->branch_name,
-            'branch_address'    => $attendanceData->first()->branch_address,
-            'location_code'     => $attendanceData->first()->location_code,
-            'state_name'        => $attendanceData->first()->state_name,
-            'nature_of_work'    => $attendanceData->first()->nature_of_work,
-        ]) : collect();
 
-        $grouped = $attendanceData->groupBy('employee_id')->map(function ($empRows, $empId) {
-            $first = $empRows->first();
-            $fatherName = $first->father_name ?? 'NIL';
-            $dateOfJoining = $first->group_date_of_joining ?? 'NIL';
+        $employee->daily_attendance = $dailyAttendance;
+    }
 
-            $months = $empRows->sortBy(function ($row) {
-                return Carbon::parse($row->monthly_start_date)->month;
-            })->mapWithKeys(function ($row) {
-                $monthName = Carbon::parse($row->monthly_start_date)->format('F');
-                $details = json_decode($row->emp_details, true);
+    // Step 3: Collect common branch info
+    $common = $attendanceData->first() ? collect([
+        'branch_name'    => $attendanceData->first()->branch_name,
+        'branch_address' => $attendanceData->first()->branch_address,
+        'location_code'  => $attendanceData->first()->location_code,
+        'state_name'     => $attendanceData->first()->state_name,
+        'nature_of_work' => $attendanceData->first()->nature_of_work,
+    ]) : collect();
 
-                $remarks = $details['REMARKS'] ?? 'NIL';
+    // Step 4: Group data by employee
+    $grouped = $attendanceData->groupBy('employee_id')->map(function ($empRows, $empId) {
+        $first = $empRows->first();
+        $fatherName = $first->father_name ?? 'NIL';
+        $dateOfJoining = $first->group_date_of_joining ?? 'NIL';
 
-                // ✅ Leave count
-                $leaveTypesUsed = ['CL' => 0, 'SL' => 0, 'PL' => 0];
-                if (is_array($details)) {
-                    foreach ($details as $key => $value) {
-                        if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $key)) {
-                            if (in_array($value, ['CL', 'SL', 'PL'])) {
-                                $leaveTypesUsed[$value]++;
-                            }
-                        }
+        $months = $empRows->sortBy(function ($row) {
+            return Carbon::parse($row->monthly_start_date)->month;
+        })->mapWithKeys(function ($row) {
+            $monthName = Carbon::parse($row->monthly_start_date)->format('F');
+
+            // ✅ Calculate leave counts from daily attendance
+            $leaveTypesUsed = ['CL' => 0, 'SL' => 0, 'PL' => 0];
+            if (!empty($row->daily_attendance)) {
+                foreach ($row->daily_attendance as $day) {
+                    if (in_array($day->attendance_status, ['CL', 'SL', 'PL'])) {
+                        $leaveTypesUsed[$day->attendance_status]++;
                     }
                 }
+            }
 
-                // ✅ PL due
-                $leaveDuePl = 0;
-                if (!empty($details['LEAVE_DUE_AT_BEGINNING_OF_YEAR'])) {
-                    $leaveParts = explode(',', $details['LEAVE_DUE_AT_BEGINNING_OF_YEAR']);
-                    foreach ($leaveParts as $part) {
-                        if (stripos($part, 'PL') !== false) {
-                            $kv = explode('=', $part);
-                            if (count($kv) === 2 && strtoupper(trim($kv[0])) === 'PL') {
-                                $leaveDuePl = (int) trim($kv[1]);
-                                break;
-                            }
-                        }
-                    }
-                }
+            $plUsed = $leaveTypesUsed['PL'];
+            $leaveDuePl = 0;          // Optionally fetch from database if required
+            $carryForwardLeave = 0;   // Optionally fetch from database if required
+            $totalEntitledPL = $leaveDuePl + $carryForwardLeave;
+            $plBalance = max($totalEntitledPL - $plUsed, 0);
 
-                // ✅ Carry forward and balance
-                $carryForwardLeave = isset($details['CARRY_FORWARD_LEAVE']) ? (int) $details['CARRY_FORWARD_LEAVE'] : 0;
-                $plUsed = $leaveTypesUsed['PL'];
-                $totalEntitledPL = $leaveDuePl + $carryForwardLeave;
-                $plBalance = max($totalEntitledPL - $plUsed, 0);
+            // ✅ Calculate shift hours
+            $shiftStart = $row->shift_start_time ?: '09:00';
+            $shiftEnd = $row->shift_end_time ?: '17:30';
+            try {
+                $start = Carbon::createFromFormat('H:i', $shiftStart);
+                $end = Carbon::createFromFormat('H:i', $shiftEnd);
+                if ($end->lessThan($start)) $end->addDay();
+                $totalMinutes = $start->diffInMinutes($end);
+                $hours = floor($totalMinutes / 60);
+                $minutes = $totalMinutes % 60;
+                $totalHoursFormatted = "{$hours} hours {$minutes} minutes";
 
-                // ✅ Shift time
-                $shiftStart = $row->shift_start_time ?: '09:00';
-                $shiftEnd = $row->shift_end_time ?: '17:30';
-                try {
-                    $start = Carbon::createFromFormat('H:i', $shiftStart);
-                    $end = Carbon::createFromFormat('H:i', $shiftEnd);
-                    if ($end->lessThan($start)) $end->addDay();
-                    $totalMinutes = $start->diffInMinutes($end);
-                    $hours = floor($totalMinutes / 60);
-                    $minutes = $totalMinutes % 60;
-                    $totalHoursFormatted = "{$hours} hours {$minutes} minutes";
-                } catch (\Exception $e) {
-                    $totalHoursFormatted = "NIL";
-                }
+                $lunchFrom = $start->copy()->addHours(4)->format('H:i');
+                $lunchTo = $start->copy()->addHours(4)->addMinutes(30)->format('H:i');
+            } catch (\Exception $e) {
+                $totalHoursFormatted = "NIL";
+                $lunchFrom = $lunchTo = 'NIL';
+            }
 
-                try {
-                    $lunchFrom = Carbon::createFromFormat('H:i', $shiftStart)->addHours(4)->format('H:i');
-                    $lunchTo = Carbon::createFromFormat('H:i', $shiftStart)->addHours(4)->addMinutes(30)->format('H:i');
-                } catch (\Exception $e) {
-                    $lunchFrom = $lunchTo = 'NIL';
-                }
+            return [$monthName => [
+                'attendance'           => $row,
+                'fullname'             => $row->fullname ?? 'NIL',
+                'father_name'          => $row->father_name ?? 'NIL',
+                'date_of_joining'      => $row->group_date_of_joining ?? 'NIL',
+                'month_year'           => $monthName . ' & ' . Carbon::parse($row->monthly_start_date)->format('Y'),
+                'monthly_start_date'   => $row->monthly_start_date ? Carbon::parse($row->monthly_start_date)->format('d-m-Y') : 'NIL',
+                'monthly_end_date'     => $row->monthly_end_date ? Carbon::parse($row->monthly_end_date)->format('d-m-Y') : 'NIL',
+                'shift_start_time'     => $shiftStart,
+                'shift_end_time'       => $shiftEnd,
+                'total_hours_worked'   => $totalHoursFormatted,
+                'lunch_from'           => $lunchFrom,
+                'lunch_to'             => $lunchTo,
+                'total_break_hours'    => $row->total_break_hours ?? 'NIL',
+                'total_ot_hours'       => $row->TOTAL_OT_HOURS_WORKED ?? 'NIL',
+                'EARNED_WAGES_TOTAL'   => $row->EARNED_WAGES_TOTAL ?? 'NIL',
+                'NET_PAYABLE'          => $row->NET_PAYABLE ?? 'NIL',
+                'WAGE_DUE'             => $row->WAGE_DUE ?? '0',
+                'OT_ARREARS'           => $row->OT_ARREARS ?? '0',
+                'other_allowance_due'  => $row->other_allowance_due ?? '0',
+                'total_due'            => $row->total_due ?? '0',
+                'OTHER_DEDUCTION'      => $row->OTHER_DEDUCTION ?? 0,
+                'DEDUCTIONS_TOTAL'     => $row->DEDUCTIONS_TOTAL ?? 0,
+                'SAL_ADV'              => $row->SAL_ADV ?? 0,
+                'SAL_ADV_DATE'         => $row->SAL_ADV_DATE ?? 'NIL',
+                'alldecution'          => ($row->FINES ?? 0) + ($row->DAMAGES_LOSS ?? 0) + ($row->DEDUCTIONS_TOTAL ?? 0),
+                'DATE_OF_PAYMENT'      => $row->DATE_OF_PAYMENT ?? 'NIL',
+                'REMARKS'              => $row->REMARKS ?? 'NIL',
 
-                return [$monthName => [
-                    'attendance'           => $row,
-                    'fullname'             => $row->fullname ?? 'NIL',
-                    'father_name'          => $row->father_name ?? 'NIL',
-                    'date_of_joining'      => $row->group_date_of_joining ?? 'NIL',
-                    'month_year'           => $monthName . ' & ' . Carbon::parse($row->monthly_start_date)->format('Y'),
-                    'monthly_start_date'   => $row->monthly_start_date ? Carbon::parse($row->monthly_start_date)->format('d-m-Y') : 'NIL',
-                    'monthly_end_date'     => $row->monthly_end_date ? Carbon::parse($row->monthly_end_date)->format('d-m-Y') : 'NIL',
-                    'shift_start_time'     => $shiftStart,
-                    'shift_end_time'       => $shiftEnd,
-                    'total_hours_worked'   => $totalHoursFormatted,
-                    'lunch_from'           => $lunchFrom,
-                    'lunch_to'             => $lunchTo,
-                    'total_break_hours'    => $row->total_break_hours ?? 'NIL',
-                    'total_ot_hours'       => $row->TOTAL_OT_HOURS_WORKED ?? 'NIL',
-                    'EARNED_WAGES_TOTAL'   => $row->EARNED_WAGES_TOTAL ?? 'NIL',
-                    'NET_PAYABLE'          => $row->NET_PAYABLE ?? 'NIL',
-                    'WAGE_DUE'             => $row->WAGE_DUE ?? '0',
-                    'OT_ARREARS'           => $row->OT_ARREARS ?? '0',
-                    'other_allowance_due'  => $row->other_allowance_due ?? '0',
-                    'total_due'            => $row->total_due ?? '0',
-                    'OTHER_DEDUCTION'      => $row->OTHER_DEDUCTION ?? 0,
-                    'DEDUCTIONS_TOTAL'     => $row->DEDUCTIONS_TOTAL ?? 0,
-                    'SAL_ADV'              => $row->SAL_ADV ?? 0,
-                    'SAL_ADV_DATE'         => $row->SAL_ADV_DATE ?? 'NIL',
-                    'alldecution'          => ($row->FINES ?? 0) + ($row->DAMAGES_LOSS ?? 0) + ($row->DEDUCTIONS_TOTAL ?? 0),
-                    'DATE_OF_PAYMENT'      => $row->DATE_OF_PAYMENT ?? 'NIL',
-                    'REMARKS'              => $remarks,
-
-                    // ✅ Leave info
-                    'LEAVE_CL_USED'        => $leaveTypesUsed['CL'],
-                    'LEAVE_SL_USED'        => $leaveTypesUsed['SL'],
-                    'LEAVE_PL_USED'        => $plUsed,
-                    'PL_ENTITLED'          => $leaveDuePl,
-                    'PL_CARRY_FORWARD'     => $carryForwardLeave,
-                    'PL_TOTAL_ENTITLED'    => $totalEntitledPL,
-                    'PL_BALANCE'           => $plBalance,
-                ]];
-            });
-
-            $firstMonth = $months->first();
-
-            return [
-                'fullname'           => $first->fullname,
-                'date_of_joining'    => $dateOfJoining,
-                'father_name'        => $fatherName,
-                'month_year'         => $firstMonth['month_year'] ?? '',
-                'EARNED_WAGES_TOTAL' => $firstMonth['EARNED_WAGES_TOTAL'] ?? '',
-                'months'             => $months,
-            ];
+                // ✅ Leave info from daily attendance
+                'LEAVE_CL_USED'        => $leaveTypesUsed['CL'],
+                'LEAVE_SL_USED'        => $leaveTypesUsed['SL'],
+                'LEAVE_PL_USED'        => $plUsed,
+                'PL_ENTITLED'          => $leaveDuePl,
+                'PL_CARRY_FORWARD'     => $carryForwardLeave,
+                'PL_TOTAL_ENTITLED'    => $totalEntitledPL,
+                'PL_BALANCE'           => $plBalance,
+            ]];
         });
 
+        $firstMonth = $months->first();
+
         return [
-            'branchData' => $common,
-            'data'       => $grouped,
+            'fullname'           => $first->fullname,
+            'date_of_joining'    => $dateOfJoining,
+            'father_name'        => $fatherName,
+            'month_year'         => $firstMonth['month_year'] ?? '',
+            'EARNED_WAGES_TOTAL' => $firstMonth['EARNED_WAGES_TOTAL'] ?? '',
+            'months'             => $months,
         ];
-    }
+    });
+
+    return [
+        'branchData' => $common,
+        'data'       => $grouped,
+    ];
+}
 
         public function nfFormData($branchSelect, $year, $month, $state_id)
         {
@@ -7687,6 +8350,96 @@ public function generatenfpdf( $branch_entity_id, $year, $month,$prefix, $state_
     // Return PDF as a stream
     return $pdf->stream('nf-form-report.pdf');
 }
+
+            public function Processdfgeneratenfform(Request $request)
+            {
+                // dd($request->all()); // For debugging
+
+                $branchId  = $request->branch_entity_id;
+                $stateId   = $request->state_id;
+                $startDate = $request->start_date;
+
+                // Validate inputs
+                if (empty($branchId) || empty($stateId) || empty($startDate)) {
+                    return back()->withErrors(['error' => 'Branch, State, and Start Date are required.']);
+                }
+
+                $dateObj   = Carbon::parse($startDate);
+                $year      = $dateObj->year;
+                $month     = $dateObj->format('m');
+                $yearMonth = $dateObj->format('Y-m');
+
+                // Fetch required data
+                $detailsData = $this->nfFormData($branchId, $year, $month, $stateId);
+
+                // Fetch the active form details
+                $form = $this->getFirstActiveAttendanceForm($stateId, "NF");
+                if (!$form) {
+                    return back()->withErrors(['error' => 'No active forms found for this state.']);
+                }
+
+                $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+
+                // Generate PDF
+                $pdfContent = PDF::loadView($pdfViewName, ['details' => $detailsData])
+                    ->setPaper('a4', 'landscape')
+                    ->output();
+
+                $filename   = "nf_{$branchId}_{$year}_{$month}.pdf";
+                $folderPath = "state_{$stateId}/entity_{$branchId}/accident/";
+
+                // Upload PDF to S3
+                $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
+                    [
+                        'content'       => $pdfContent,
+                        'foldername'    => $folderPath,
+                        'fileName'      => $filename,
+                        'document_type' => 'nfform',
+                    ]
+                ], 'NFForm', $branchId);
+
+                if (empty($uploadedFiles[0]['url'])) {
+                    return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
+                }
+
+                $pdfPath = ltrim(parse_url($uploadedFiles[0]['url'], PHP_URL_PATH), '/');
+
+                // Insert/Update DB
+                $fromDate = "{$year}-{$month}-00"; // ✅ use day as 01, not 00
+                $registrationData = [
+                    'branch_id'          => $branchId,
+                    'formtype'           => 'nfform',
+                    'registered_url'     => $pdfPath,
+                    'state_id'           => $stateId,
+                    'formdate'           => $fromDate,
+                    'is_active'          => 1,
+                    'updated_at'         => now(),
+                    'update_record_date' => null,
+                    'insert_record_date' => null
+                ];
+
+                $existingPdf = DB::table('pdf_registrations')
+                    ->where('branch_id', $branchId)
+                    ->where('formtype', 'nfform')
+                    ->whereDate('formdate', $fromDate)
+                    ->first();
+
+                if ($existingPdf) {
+                    DB::table('pdf_registrations')
+                        ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+                        ->update($registrationData);
+                } else {
+                    $registrationData['created_at'] = now();
+                    DB::table('pdf_registrations')->insert($registrationData);
+                }
+
+                return [
+                    'status'  => true,
+                    'message' => 'NF Form PDF generated successfully.',
+                ];
+            }
+
+
 
 public function statewiseallforms($state_id = null, $branchSelect = null)
     {

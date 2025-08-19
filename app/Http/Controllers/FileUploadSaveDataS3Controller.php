@@ -13,6 +13,7 @@ class FileUploadSaveDataS3Controller extends Controller
     {
         $userId = optional($request->user())->id ?? 0;
 
+
         $branch_entity_id = $request->input('branch_entity_id');
         $state_id = $request->input('state_id');
 
@@ -22,6 +23,10 @@ class FileUploadSaveDataS3Controller extends Controller
         $allowedControllers = [
             'AllPdfGenrationForms',
             'EaseCompliancePdfController',
+            'AccidentController',
+            'WorkmenForm1Controller',
+            'LeaveRegisterController',
+
 
         ];
 
@@ -36,17 +41,26 @@ class FileUploadSaveDataS3Controller extends Controller
         }
 
 
+        // Validate the request data
+        $request->validate([
+            'branch_entity_id' => 'required|integer',
+            'state_id' => 'required|integer',
+            'controller' => 'required|string',
+            'method' => 'required|string',
+        ]);
+
+                // If you need to resolve the controller instance with dependencies
     
 
-    //     // // ✅ Use app() to resolve controller with dependencies
-     $controllerInstance = app($controllerClass);
+            //     // // ✅ Use app() to resolve controller with dependencies
+            //  $controllerInstance = app($controllerClass);
 
-            $response = call_user_func_array([$controllerInstance, $method], [
-           $request
-                            ]);
+            //         $response = call_user_func_array([$controllerInstance, $method], [
+            //        $request
+            //                         ]);
 
  
-        dd($response); 
+    //     dd($response); 
 
             CommonS3FileUploadJob::dispatch(
                                     $controllerClass,
@@ -55,17 +69,17 @@ class FileUploadSaveDataS3Controller extends Controller
                                     optional($request->user())->toArray()
                                 );
 
-        // CommonS3FileUploadJob::dispatch($controllerClass, $method, $request->all());
+                        // CommonS3FileUploadJob::dispatch($controllerClass, $method, $request->all());
 
-        // // ✅ Dispatch job with controller instance
-        // CommonS3FileUploadJob::dispatch(
-        //     $branch_entity_id,
-        //     $state_id,
-        //     $userId,
-        //     $controllerInstance,
-        //     $method,
-        //     $request->all()
-        // );
+                        // // ✅ Dispatch job with controller instance
+                        // CommonS3FileUploadJob::dispatch(
+                        //     $branch_entity_id,
+                        //     $state_id,
+                        //     $userId,
+                        //     $controllerInstance,
+                        //     $method,
+                        //     $request->all()
+                        // );
 
         return back()->with('success', "PDF generation request submitted. You'll be notified by email once it's complete.");
     }
