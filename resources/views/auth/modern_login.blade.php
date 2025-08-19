@@ -6,6 +6,7 @@
     <title>Login | {{ env('APP_NAME') }}</title>
     <link href="https://fonts.googleapis.com/css?family=Roboto:400,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <style>
         body {
             min-height: 100vh;
@@ -84,13 +85,9 @@
             float: right;
             font-size: 0.95rem;
         }
-        .show-password {
-            cursor: pointer;
-            position: absolute;
-            right: 1rem;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #aaa;
+        .password-toggle i {
+            color: #33CC33 !important;
+            font-size: 1.3rem;
         }
         @media (max-width: 900px) {
             .login-container {
@@ -135,10 +132,12 @@
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
-                <div class="mb-3 position-relative">
+                <div class="mb-3">
                     <label for="password" class="form-label">Password</label>
-                    <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" required>
-                    <span class="show-password" onclick="togglePassword()"><i class="bi bi-eye"></i></span>
+                    <div class="input-group">
+                        <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" required>
+                        <span class="input-group-text password-toggle" style="cursor:pointer;" onclick="togglePassword()"><i class="bi bi-eye-slash" style="color:#33CC33;"></i></span>
+                    </div>
                     @error('password')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -154,7 +153,7 @@
             </form>
         </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.js"></script>
+    <!-- Bootstrap Icons CSS already included above -->
     <script>
         // Tick animation for logo, slower and repeats every 15s
         function animateTick() {
@@ -178,15 +177,15 @@
         });
         function togglePassword() {
             var input = document.getElementById('password');
-            var icon = document.querySelector('.show-password i');
+            var icon = document.querySelector('.password-toggle i');
             if (input.type === 'password') {
                 input.type = 'text';
-                icon.classList.remove('bi-eye');
-                icon.classList.add('bi-eye-slash');
-            } else {
-                input.type = 'password';
                 icon.classList.remove('bi-eye-slash');
                 icon.classList.add('bi-eye');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('bi-eye');
+                icon.classList.add('bi-eye-slash');
             }
         }
     </script>

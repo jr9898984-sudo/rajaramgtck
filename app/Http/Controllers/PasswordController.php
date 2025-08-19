@@ -17,7 +17,17 @@ class PasswordController extends Controller
     {
         $request->validate([
             'old_password' => 'required',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'confirmed',
+                function ($attribute, $value, $fail) use ($request) {
+                    if (Hash::check($value, Auth::user()->password)) {
+                        $fail('The new password must be different from the old password.');
+                    }
+                },
+            ],
         ]);
 
         $user = Auth::user();
