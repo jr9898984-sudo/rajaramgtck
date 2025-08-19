@@ -20,7 +20,7 @@ class LoginController extends Controller
         }
 
        // $data['page']="dashboard";
-        return view('frontend.master');
+        return view('auth.modern_login');
 
     }
 
