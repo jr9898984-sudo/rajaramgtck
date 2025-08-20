@@ -97,6 +97,17 @@ class S3FileUploadController extends Controller
         {
             $uploadedUrls = [];
 
+            // Log S3 disk config (except sensitive values)
+            $s3Config = config('filesystems.disks.s3');
+            if ($s3Config) {
+                $safeConfig = $s3Config;
+                if (isset($safeConfig['key'])) $safeConfig['key'] = '***';
+                if (isset($safeConfig['secret'])) $safeConfig['secret'] = '***';
+                logger()->info('S3 Disk Config', $safeConfig);
+            } else {
+                logger()->warning('S3 Disk config not found!');
+            }
+
             foreach ($files as $fileData) {
                 $content = $fileData['content']; // Raw binary content (PDF, etc.)
                 $folderPath = $fileData['foldername']; // e.g., "state_1/entity_5/attendance_register/"
@@ -104,28 +115,46 @@ class S3FileUploadController extends Controller
                 $documentType = $fileData['document_type'] ?? 'unknown';
 
                 $fullPath = $folderPath . $fileName;
-                logger()->info("Uploading file to S3", [
+                // Log content type and size
+                logger()->info("Preparing to upload file to S3", [
                     'full_path' => $fullPath,
-                    'document_type' => $documentType
+                    'document_type' => $documentType,
+                    'content_type' => gettype($content),
+                    'content_is_empty' => empty($content),
+                    'content_size' => is_string($content) ? strlen($content) : (is_resource($content) ? fstat($content)['size'] ?? null : null),
                 ]);
-                // ✅ Upload without ACL since bucket blocks public ACLs
-                if (Storage::disk('s3')->put($fullPath, $content)) {
 
-                    // Save path in DB
-                    SubmitDocument::create([
-                        'document_table' => $document_table,
-                        'document_id' => $document_id,
+                try {
+                    $result = Storage::disk('s3')->put($fullPath, $content);
+                    if ($result) {
+                        // Save path in DB
+                        SubmitDocument::create([
+                            'document_table' => $document_table,
+                            'document_id' => $document_id,
+                            'document_type' => $documentType,
+                            'document_file_path' => $fullPath,
+                        ]);
+
+                        // Generate accessible URL
+                        $url = Storage::disk('s3')->url($fullPath);
+                        $uploadedUrls[] = [
+                            'type' => $documentType,
+                            'url' => $url,
+                            'path' => $fullPath,
+                        ];
+                    } else {
+                        logger()->error('S3 put() returned false', [
+                            'full_path' => $fullPath,
+                            'document_type' => $documentType,
+                        ]);
+                    }
+                } catch (\Exception $e) {
+                    logger()->error('Exception during S3 upload', [
+                        'full_path' => $fullPath,
                         'document_type' => $documentType,
-                        'document_file_path' => $fullPath,
+                        'error' => $e->getMessage(),
+                        'trace' => $e->getTraceAsString(),
                     ]);
-
-                    // Generate accessible URL
-                    $url = Storage::disk('s3')->url($fullPath);
-                    $uploadedUrls[] = [
-                        'type' => $documentType,
-                        'url' => $url,
-                        'path' => $fullPath,
-                    ];
                 }
             }
 
