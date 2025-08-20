@@ -67,11 +67,8 @@ class UserController extends Controller
             $userData['first_login'] = true;
             $user = User::create($userData);
 
-            // Send password to user email
-            Mail::raw('Your account has been created. Your password is: ' . $randomPassword, function ($message) use ($user) {
-                $message->to($user->email)
-                        ->subject('Your Account Password');
-            });
+            // Send password to user email (HTML, branded)
+            \Mail::to($user->email)->send(new \App\Mail\WelcomeMail($user->name, $randomPassword));
 
             // Log the add action in the Tracker model
             $insertedId = $user->id;
