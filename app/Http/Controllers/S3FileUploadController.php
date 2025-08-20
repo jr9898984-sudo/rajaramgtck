@@ -104,7 +104,10 @@ class S3FileUploadController extends Controller
                 $documentType = $fileData['document_type'] ?? 'unknown';
 
                 $fullPath = $folderPath . $fileName;
-
+                logger()->info("Uploading file to S3", [
+                    'full_path' => $fullPath,
+                    'document_type' => $documentType
+                ]);
                 // ✅ Upload without ACL since bucket blocks public ACLs
                 if (Storage::disk('s3')->put($fullPath, $content)) {
 
@@ -201,7 +204,7 @@ public function EntitysubmitDoc($entityId,$documentTable)
                 'extension' => $extension,
                 'imageurlpath' => CommonHelper::getPlaceholderImage($extension), // Assign placeholder image
             ];
-            
+
         }
     }
 
@@ -215,7 +218,7 @@ public function EntitysubmitDoc($entityId,$documentTable)
 
 
 
-   
+
 
     public function getPrivateFileUrl(Request $request)
     {
@@ -229,7 +232,7 @@ public function EntitysubmitDoc($entityId,$documentTable)
 
         return  response()->json(['status'=>true,'url' => $url], 200);;
     }
-        
+
 
 
 
