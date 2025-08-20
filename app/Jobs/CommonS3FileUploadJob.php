@@ -44,7 +44,7 @@ class CommonS3FileUploadJob implements ShouldQueue
             // Inject user into request context if provided
             if (!empty($this->userData)) {
                 $user = new User($this->userData);
-                $request->setUserResolver(fn () => $user);
+                $request->setUserResolver(fn() => $user);
             }
 
             $controller = app($this->controllerClass);
@@ -58,6 +58,9 @@ class CommonS3FileUploadJob implements ShouldQueue
             if (!empty($response['status']) && $response['status'] === true) {
                 $this->sendMail('success', $response['message'], $request);
             } else {
+                Log::error(
+                    "CommonS3FileUploadJob Failed: "
+                );
                 $this->sendMail('failed', $response['message'], $request);
             }
 
@@ -73,7 +76,7 @@ class CommonS3FileUploadJob implements ShouldQueue
      */
     protected function sendMail($type, $reportType, $request)
     {
-       
+
 
         $notification = new PdfProcessAndMailController();
 
