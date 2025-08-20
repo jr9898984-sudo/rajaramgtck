@@ -110,15 +110,12 @@
 </head>
 <body>
     <div class="login-container">
-        <div class="welcome-section" style="display: flex; align-items: center; justify-content: center;">
-            <!-- Logo SVG with animated tick -->
-            <svg id="logo-anim" width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="10" y="10" width="160" height="160" rx="30" fill="#fff" stroke="#33CC33" stroke-width="8"/>
-                <path id="tick-anim" d="M55 100 L85 130 L135 60" stroke="#33CC33" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            </svg>
+        <div class="welcome-section" style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            <img src="/assets/img/logo.svg" alt="Logo" style="width: 180px; max-width: 90%; margin-bottom: 1.5rem;">
+            <h1 class="mt-4" style="font-size:1.5rem; font-weight:600; text-align:center;">Welcome to GreentickHr Portal</h1>
         </div>
         <div class="login-card">
-            <img src="/assets/img/logo.svg" alt="Logo" class="logo">
+            <!-- Logo removed from right panel -->
             <h2>Sign In</h2>
             @if (session('error'))
                 <div class="alert alert-danger">{{ session('error') }}</div>
@@ -147,7 +144,7 @@
                         <input class="form-check-input" type="checkbox" name="remember" id="remember">
                         <label class="form-check-label" for="remember">Remember me</label>
                     </div>
-                    <a href="#" class="forgot-link">Forgot Password?</a>
+                    <a href="{{ route('password.request') }}" class="forgot-link">Forgot Password?</a>
                 </div>
                 <button type="submit" class="btn btn-primary w-100">Login</button>
             </form>

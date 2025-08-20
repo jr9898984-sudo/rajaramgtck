@@ -977,3 +977,9 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 });
 
+// Forgot Password
+Route::get('/forgot-password', [\App\Http\Controllers\AuthController::class, 'showForgotPasswordForm'])->name('password.request');
+Route::post('/forgot-password', [\App\Http\Controllers\AuthController::class, 'sendResetLinkEmail'])->name('password.email');
+Route::get('/reset-password/{token}', [\App\Http\Controllers\AuthController::class, 'showResetForm'])->name('password.reset');
+Route::post('/reset-password', [\App\Http\Controllers\AuthController::class, 'reset'])->name('password.update');
+

@@ -10,7 +10,8 @@ class PasswordController extends Controller
 {
     public function showChangeForm()
     {
-        return view('auth.change_password');
+        $username = Auth::user() ? Auth::user()->name : '';
+        return view('auth.change_password', compact('username'));
     }
 
     public function update(Request $request)
