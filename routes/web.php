@@ -1,5 +1,3 @@
-// S3 test upload route
-
 <?php
 
 use App\Http\Controllers\AdvanceAmountController;
