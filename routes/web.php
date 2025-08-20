@@ -1,3 +1,5 @@
+// S3 test upload route
+
 <?php
 
 use App\Http\Controllers\AdvanceAmountController;
@@ -983,3 +985,4 @@ Route::post('/forgot-password', [\App\Http\Controllers\AuthController::class, 's
 Route::get('/reset-password/{token}', [\App\Http\Controllers\AuthController::class, 'showResetForm'])->name('password.reset');
 Route::post('/reset-password', [\App\Http\Controllers\AuthController::class, 'reset'])->name('password.update');
 
+Route::get('/s3-test-upload', [App\Http\Controllers\S3TestUploadController::class, 'uploadDummyFile'])->name('s3.test.upload');
