@@ -3346,6 +3346,7 @@ class AllPdfGenrationForms extends Controller
                 'registered_url' => $pdfPath,
                 'state_id' => $stateId,
                 'formdate' => $formattedDate, // Year only "YYYY-00-00"
+                'employee_id' => $employeeId, // Year only "YYYY-00-00"
                 'is_active' => 1,
                 'updated_at' => now(),
                 'update_record_date' => null,
@@ -3519,10 +3520,6 @@ class AllPdfGenrationForms extends Controller
         $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
 
 
-        $data['page'] = "Maternity.maternity_list";
-        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-        $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
-
         $state = $request->input('state');
         $branchSelect = $request->input('branch');
 
@@ -3553,7 +3550,7 @@ class AllPdfGenrationForms extends Controller
             ->leftJoin('pdf_registrations as pg', function ($join) {
                 $join->on('pg.branch_id', '=', 'monthly_attendance_records.branch_entity_id')
                     ->whereRaw('YEAR(pg.formdate) = YEAR(monthly_attendance_records.monthly_start_date)')
-                    ->where('pg.formtype', 'maternity')
+                    ->where('pg.formtype', 'maternity')                    
                     ->where('pg.is_active', 1)
                     ->whereColumn('pg.employee_id', '=', 'emp_company_table.employee_id'); // Compare columns
             })

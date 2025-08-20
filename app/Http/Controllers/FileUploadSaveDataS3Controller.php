@@ -49,6 +49,19 @@ class FileUploadSaveDataS3Controller extends Controller
 
 
 
+        
+        // // //     // // ✅ Use app() to resolve controller with dependencies
+        //  $controllerInstance = app($controllerClass);
+
+        //         $response = call_user_func_array([$controllerInstance, $method], [
+        //      $request,  
+        //           ]);
+
+    
+        //     dd($response); 
+
+
+
         CommonS3FileUploadJob::dispatch(
             $controllerClass,
             $method,
