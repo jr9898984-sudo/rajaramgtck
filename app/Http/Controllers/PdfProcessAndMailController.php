@@ -75,7 +75,7 @@ $PeriodicCycle = $request->filled(['start_date', 'end_date'])
 
         \Log::info("Sending failure email to {$email}");
 
-        Mail::to($email)->cc('techsupport@greentickhr.com')->send(new GenericUploadNotificationMail(
+        Mail::to($email)->send(new GenericUploadNotificationMail(
             $subject,
             $body,
             null,

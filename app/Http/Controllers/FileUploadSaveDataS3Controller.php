@@ -20,6 +20,15 @@ class FileUploadSaveDataS3Controller extends Controller
         $controllerShort = Str::studly($request->input('controller'));
         $method = $request->input('method');
 
+        logger()->info("PDF generation request", [
+            'user_id' => $userId,
+            'branch_entity_id' => $branch_entity_id,
+            'state_id' => $state_id,
+            'controller' => $controllerShort,
+            'method' => $method,
+        ]);
+
+
         $allowedControllers = [
             'AllPdfGenrationForms',
             'EaseCompliancePdfController',
@@ -33,11 +42,12 @@ class FileUploadSaveDataS3Controller extends Controller
         }
 
         $controllerClass = "App\\Http\\Controllers\\{$controllerShort}";
-
+        logger()->info("PDF generation request", [
+            'controller_class' => $controllerClass
+        ]);
         if (!class_exists($controllerClass)) {
             return back()->withErrors(['controller' => 'Controller class not found.']);
         }
-
 
         // Validate the request data
         $request->validate([
@@ -56,7 +66,7 @@ class FileUploadSaveDataS3Controller extends Controller
             optional($request->user())->toArray()
         );
 
-    
+
 
         return back()->with('success', "PDF generation request submitted. You'll be notified by email once it's complete.");
     }
