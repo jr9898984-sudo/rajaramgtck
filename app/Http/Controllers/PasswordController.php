@@ -16,6 +16,7 @@ class PasswordController extends Controller
 
     public function update(Request $request)
     {
+
         $request->validate([
             'old_password' => 'required',
             'password' => [
@@ -33,6 +34,7 @@ class PasswordController extends Controller
 
         $user = Auth::user();
         if (!Hash::check($request->old_password, $user->password)) {
+            
             return back()->withErrors(['old_password' => 'The old password is incorrect.']);
         }
 
@@ -40,6 +42,7 @@ class PasswordController extends Controller
         $user->first_login = false;
         $user->save();
 
+        Auth::login($user); // Re-authenticate user after password change
         return redirect()->route('dashboard')->with('status', 'Password changed successfully!');
     }
 }

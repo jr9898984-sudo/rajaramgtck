@@ -201,7 +201,7 @@ Route::get('/', [LoginController::class, 'index'])->name('admin-login');
 Route::post('/login', [LoginController::class, 'authenticate'])->name('login');
 
 Route::get('/change-password', [\App\Http\Controllers\PasswordController::class, 'showChangeForm'])->name('password.change');
-Route::post('/change-password', [\App\Http\Controllers\PasswordController::class, 'update'])->name('password.update');
+Route::post('/change-password', [\App\Http\Controllers\PasswordController::class, 'update'])->name('password.change.update');
 Route::post('/sendDeatils', [FormController::class, 'index']);
 
 Route::middleware([LoginAuth::class])->group(function () {
