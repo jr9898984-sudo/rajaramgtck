@@ -1,6 +1,11 @@
-<nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+<nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark" style="min-height:70px;">
     <!-- Navbar Brand-->
-    <a class="navbar-brand ps-3" href="/">GreenTick HR</a>
+    <a class="navbar-brand ps-3 d-flex flex-column align-items-start" href="/" style="min-width:120px;">
+        <img src="/assets/img/logo.svg" alt="Logo" style="height:32px;width:auto;">
+        <span style="max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-size:1rem;margin-top:2px;text-align:left;">
+            Welcome, {{ Auth::user() ? Auth::user()->name : 'User' }}
+        </span>
+    </a>
     <!-- Sidebar Toggle-->
     <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" href="#!"><i
             class="fas fa-bars"></i></button>

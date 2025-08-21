@@ -129,8 +129,8 @@ class PayRegReportController extends Controller
             }
 
             $comparisonResults = $result['data'];
-            $matchedResults = array_filter($comparisonResults, fn($r) => $r['status'] === 'EmployeeFound');
 
+            $matchedResults = array_filter($comparisonResults, fn($r) => $r['status'] === 'EmployeeFound');
             // Step 5: PayReg upload check
             $payCheck = $this->isPayregUploadAllowed($formattedData, $employees, $matchedResults);
             if (!empty($payCheck['error'])) {
@@ -204,9 +204,38 @@ class PayRegReportController extends Controller
                     }
                 }
 
+
+      
+
                 // Bulk insert
                 if (!empty($insertSubPayRegRecords)) {
                     SubPayReg::insert($insertSubPayRegRecords);
+                }
+
+
+
+          
+                $existingPdf = DB::table('pdf_registrations')
+                    ->where('branch_id', $branchEntityId)
+                    ->where('formdate', $startingDate)
+                    ->where('todate', $endingDate)
+                    ->first();
+
+                $data = [
+                    'branch_id'          => $branchEntityId,
+                    'formtype'           => "Pay_Register",
+                    'formdate'           => $startingDate,
+                    'todate'             => $endingDate,
+                ];
+
+                if ($existingPdf) {
+                    $data['update_record_date'] = Carbon::now()->toDateString();
+                    DB::table('pdf_registrations')
+                        ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+                        ->update($data);
+                } else {
+                    $data['insert_record_date'] = Carbon::now()->toDateString();
+                    DB::table('pdf_registrations')->insert($data);
                 }
 
                 // Step 8: Handle unmatched employees report

@@ -422,7 +422,7 @@ class ChildLabourController extends Controller
             $insertCount = 0;
             $existsData = [];
 
-          $insertCount = 0;
+            $insertCount = 0;
             $updateCount = 0;
             $existsData = [];
 
@@ -473,6 +473,30 @@ class ChildLabourController extends Controller
                     $insertCount++;
                 }
             }
+
+            $formattedDate = $month_year . '-00'; // Save as YYYY-MM-00 (string)
+            // Check existing by matching YYYY-MM
+            $existingPdf = DB::table('pdf_registrations')
+                ->whereRaw("LEFT(formdate, 7) = ?", [$month_year])
+                ->where('branch_id', $branchEntityId)
+                ->first();
+
+            $data = [
+                'branch_id'  => $branchEntityId,
+                'formtype'   => "childlabour",
+                'formdate'   => $formattedDate,
+            ];
+
+            if ($existingPdf) {
+                $data['update_record_date'] = Carbon::now()->toDateString();
+                DB::table('pdf_registrations')
+                    ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+                    ->update($data);
+            } else {
+                $data['insert_record_date'] = Carbon::now()->toDateString();
+                DB::table('pdf_registrations')->insert($data);
+            }
+
 
             $notification = new UploadNotificationController();
             $notification->sendNotificationWithReport($existsData, $insertCount, $updateCount, $userId, "ChildLabour Register", $companyId, $entityId, $branchId);

@@ -10,105 +10,126 @@ use App\Models\StateWiseAllForms;
 use Illuminate\Support\Facades\DB;
 use Barryvdh\DomPDF\Facade\Pdf;
 
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
+
+
+use App\Http\Controllers\S3FileUploadController;
+
 class EaseCompliancePdfController extends Controller
 {
     protected $CompanyHierarchyController;
 
-    public function __construct(CompanyHierarchyController $CompanyHierarchyController)
+    public function __construct(CompanyHierarchyController $CompanyHierarchyController ,S3FileUploadController $S3FileUploadController)
     {
         $this->CompanyHierarchyController = $CompanyHierarchyController;
+        $this->S3FileUploadController = $S3FileUploadController;
+
+    }public function easeComplianceData(Request $request)
+{
+    // Fetch company hierarchy
+    $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+    $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+    $state = $request->input('state');
+    $branchSelect = $request->input('branch');   
+
+    // Query to fetch pay register records with relevant joins
+    $query = PayRegister::join('company_branch as cb', 'cb.branch_entity_id', '=', 'pay_register.branch_entity_id') // aliased
+        ->join('states', 'cb.branch_state_id', '=', 'states.id')
+        ->join('company', 'company.company_id', '=', 'cb.company_id')
+        ->leftJoin('ease_compliance_lwf', function ($join) {
+            $join->on('ease_compliance_lwf.branch_entity_id', '=', 'pay_register.branch_entity_id')
+                ->whereRaw('MONTH(ease_compliance_lwf.ease_compliance_date) = MONTH(pay_register.monthly_start_date)');
+        })
+        ->leftJoin('pdf_registrations as pg', function ($join) {
+            $join->on('pg.branch_id', '=', 'cb.branch_entity_id') // fixed alias usage
+                ->whereRaw("DATE_FORMAT(pg.formdate, '%Y-%m') = DATE_FORMAT(pay_register.monthly_start_date, '%Y-%m')")
+                ->where('pg.formtype', 'ease_compliance')
+                ->where('pg.is_active', 1);
+        })
+        ->where('pay_register.is_active', 1)
+        ->select(
+            'pay_register.branch_entity_id',
+            'pay_register.monthly_start_date',
+            'cb.branch_name',
+            'company.company_name',
+            'cb.branch_entity_id',
+            'cb.branch_state_id',
+            'states.id as state_id',
+            'states.state_name',
+            'cb.branch_prefix',
+            'pg.registered_url',
+            'pg.update_record_date',
+            'pg.insert_record_date'
+        );
+
+    if (!empty($branchSelect)) {
+        $query->where('pay_register.branch_entity_id', $branchSelect);
     }
- 
-    public function easeComplianceData(Request $request)
-    {
-        // Fetch company hierarchy
-        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-        $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
-        $state = $request->input('state');
-        $branchSelect = $request->input('branch');   
-        // Query to fetch pay register records with relevant joins
-        $query = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
-            ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
-            ->join('company', 'company.company_id', '=', 'company_branch.company_id')
-            ->leftJoin('ease_compliance_lwf', function ($join) {
-                $join->on('ease_compliance_lwf.branch_entity_id', '=', 'pay_register.branch_entity_id')
-                    ->whereRaw('MONTH(ease_compliance_lwf.ease_compliance_date) = MONTH(pay_register.monthly_start_date)');
-                    // ->whereRaw('YEAR(ease_compliance_lwf.ease_compliance_date) = YEAR(pay_register.monthly_start_date)'); 
-            })
-            ->where('pay_register.is_active', 1)
-            ->select(
-                'pay_register.branch_entity_id',
-                'pay_register.monthly_start_date',
-                'company_branch.branch_name',
-                'company.company_name',
-                'company_branch.branch_entity_id',
-                'company_branch.branch_state_id',
-                'states.id as state_id',
-                'states.state_name',
-                'company_branch.branch_prefix',
-                // 'ease_compliance_lwf.ease_compliance_date',
-            );
-        if (!empty($branchSelect)) {
-            $query->where('pay_register.branch_entity_id', $branchSelect);
-        }
+
+    if (!empty($state)) {
+        $query->where('cb.branch_state_id', $state);
+    }  
+
+    // Execute query and get results, ensuring unique records per branch per month
+    $payRegData = $query
+        ->groupBy('pay_register.branch_entity_id', 'pay_register.monthly_start_date')
+        ->orderBy('pay_register.monthly_start_date', 'desc')
+        ->get();
+
+    // Fetch state-wise form prefixes
+    $stateIds = $payRegData->pluck('state_id')->toArray();
+    $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+        ->where('form_prefix', 'LIKE', '%EC%')
+        ->select('state_id', 'form_prefix', 'form_name')
+        ->get()
+        ->groupBy('state_id');
     
-        if (!empty($state)) {
-            $query->where('company_branch.branch_state_id', $state);
-        }  
-        // Execute query and get results, ensuring unique records per branch per month
-        $payRegData = $query
-            ->groupBy('pay_register.branch_entity_id', 'pay_register.monthly_start_date')
-            ->orderBy('pay_register.monthly_start_date', 'desc')
-            ->get();
-    
-        // Fetch state-wise form prefixes
-        $stateIds = $payRegData->pluck('state_id')->toArray();
-        $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
-            ->where('form_prefix', 'LIKE', '%EC%') // Apply filtering
-            ->select('state_id', 'form_prefix', 'form_name')
-            ->get()
-            ->groupBy('state_id');
+    // Organize data by state and branch
+    $data['compliance'] = $payRegData->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
+        $stateForms = $stateWiseForms[$stateId] ?? collect();
         
-        // Organize data by state and branch
-        $data['compliance'] = $payRegData->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
-            $stateForms = $stateWiseForms[$stateId] ?? collect();
-            
-            return [
-                'state_id' => $stateId,
-                'state_name' => $branches->first()->state_name,
-                'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($stateForms) {
-                    $firstForm = $stateForms->first();
-                    
-                    return $branchData->map(function ($record) use ($firstForm) {
-                        // Dynamically replace the word 'Granary' in form_name with the company's name
-                        $formName = $firstForm->form_name ?? 'N/A';
-                        if ($firstForm->form_name) {
-                            $formName = str_replace('Granary', $record->company_name, $firstForm->form_name);
-                        }
-    
-                        return [
-                            'form_prefix' => $firstForm->form_prefix ?? null,
-                            'form_name' => $formName,
-                            'branch_entity_id' => $record->branch_entity_id,
-                            'branch_name' => $record->branch_name ?? 'N/A',
-                            'company_name' => $record->company_name,
-                            'branch_prefix' => $record->branch_prefix ?? 'N/A',
-                            'branch_code' => $record->branch_code ?? 'N/A',
-                            'month_year' => $record->monthly_start_date ?? null, // Make sure this field is set
-                            'state_id' => $record->state_id,
-                            'state_name' => $record->state_name,
-                        ];
-                    });
-                }),
-            ];
-        });
-    
-        // Define the view page
-        $data['page'] = "complianceRegister.ease_compliance_lwf_pdf_list";
-    
-        // Return the view with data
-        return view('admin-main-view', $data);
-    }
+        return [
+            'state_id' => $stateId,
+            'state_name' => $branches->first()->state_name,
+            'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($stateForms) {
+                $firstForm = $stateForms->first();
+                
+                return $branchData->map(function ($record) use ($firstForm) {
+                    // Replace "Granary" with actual company name
+                    $formName = $firstForm->form_name ?? 'N/A';
+                    if ($firstForm && $firstForm->form_name) {
+                        $formName = str_replace('Granary', $record->company_name, $firstForm->form_name);
+                    }
+
+                    $allowRegisteredUrl = is_null($record->insert_record_date) && is_null($record->update_record_date); // fixed
+
+                    return [
+                        'form_prefix' => $firstForm->form_prefix ?? null,
+                        'form_name' => $formName,
+                        'branch_entity_id' => $record->branch_entity_id,
+                        'branch_name' => $record->branch_name ?? 'N/A',
+                        'company_name' => $record->company_name,
+                        'branch_prefix' => $record->branch_prefix ?? 'N/A',
+                        'branch_code' => $record->branch_code ?? 'N/A',
+                        'month_year' => $record->monthly_start_date ?? null,
+                        'state_id' => $record->state_id,
+                        'state_name' => $record->state_name,
+                        'registered_url' => $allowRegisteredUrl
+                            ? ltrim(parse_url($record->registered_url, PHP_URL_PATH), '/') // fixed
+                            : null,
+                    ];
+                });
+            }),
+        ];
+    });
+
+    // Define the view page
+    $data['page'] = "complianceRegister.ease_compliance_lwf_pdf_list";
+
+    // Return the view with data
+    return view('admin-main-view', $data);
+}
 
 public function fetchPayData($branchSelect, $startDateCycle, $state_id)
 {
@@ -362,5 +383,111 @@ public function fetchPayData($branchSelect, $startDateCycle, $state_id)
         // Return PDF as a stream
         return $pdf->stream('compliance-form.pdf');
     }
-    
+
+      public function getFirstActiveAttendanceForm($stateId, $shortcode)
+            {
+                $form = StateWiseAllForms::where([
+                        ['state_id', '=', $stateId],
+                        ['is_active', '=', 1],
+                    ])
+                    ->where('form_prefix', 'LIKE', "%__$shortcode")
+                    ->first();
+
+                return $form;
+         }
+
+                public function Processdfgenerateeasecompliance(Request $request)
+                {
+                    $state_id = $request->state_id;
+                    $branchId = $request->branch_entity_id;
+                    $fullDate = $request->month_year;
+
+                    $lwfdate = Carbon::parse($fullDate);
+                    $year  = $lwfdate->year;
+                    $month = $lwfdate->format('m');   // "08"
+                    $month_year = $lwfdate->format('Y-m');
+
+                    // Fetch compliance data
+                    $detailsData = $this->fetchPayData($branchId, $month_year, $state_id);
+
+                    // fix: $detailsData is array with ['details' => collection]
+                 if ($detailsData->isEmpty()) {
+                        return back()->withErrors(['error' => 'No form data available for the given parameters.']);
+                    }
+
+                    // Get form
+                    $form = $this->getFirstActiveAttendanceForm($state_id, "EC");
+                    if (!$form) {
+                        return back()->withErrors(['error' => 'No active forms found for this state.']);
+                    }
+
+                    $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+
+                    if (!empty($pdfViewName)) {
+                        // Generate PDF — pass collection directly
+                        $pdfContent = \PDF::loadView($pdfViewName, [
+                                'details' => $detailsData,  // fixed
+                            ])
+                            ->setPaper('a2', 'landscape')
+                            ->output();
+
+                        $filename   = "ease_compliance{$branchId}_{$year}_{$month}.pdf";
+                        $folderPath = "state_{$state_id}/entity_{$branchId}/ease_compliance/";
+
+                        // Upload to S3
+                        $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
+                            [
+                                'content'       => $pdfContent,
+                                'foldername'    => $folderPath,
+                                'fileName'      => $filename,
+                                'document_type' => 'ease_compliance',
+                            ]
+                        ], 'ease_compliance', $branchId);
+
+                        if (empty($uploadedFiles[0]['url'])) {
+                            return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
+                        }
+
+                        $pdfUrl  = $uploadedFiles[0]['url'];
+                        $pdfPath = ltrim(parse_url($pdfUrl, PHP_URL_PATH), '/');
+
+                        // fix: proper date format (first day of month)
+                        $fromDate = "{$month_year}-00";
+
+                        $registrationData = [
+                            'branch_id'          => $branchId,
+                            'formtype'           => 'ease_compliance',
+                            'registered_url'     => $pdfPath,
+                            'state_id'           => $state_id,   // fixed variable name
+                            'formdate'           => $fromDate,
+                            'is_active'          => 1,
+                            'updated_at'         => now(),
+                            'update_record_date' => null,
+                            'insert_record_date' => null,
+                        ];
+
+                        $existingPdf = DB::table('pdf_registrations')
+                            ->where('branch_id', $branchId)
+                            ->where('formtype', 'ease_compliance')
+                            ->whereDate('formdate', $fromDate)
+                            ->first();
+
+                        if ($existingPdf) {
+                            DB::table('pdf_registrations')
+                                ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+                                ->update($registrationData);
+                        } else {
+                            $registrationData['created_at'] = now();
+                            DB::table('pdf_registrations')->insert($registrationData);
+                        }
+
+                        return [
+                            'status'  => true,
+                            'message' => 'ease_compliance PDF generated successfully.',
+                        ];
+                    }
+                }
+
+
 }
+

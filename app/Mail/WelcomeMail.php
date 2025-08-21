@@ -20,13 +20,15 @@ class WelcomeMail extends Mailable
     use Queueable, SerializesModels;
 
     private string $name;
+    private string $password;
 
     /**
      * Create a new message instance.
      */
-    public function __construct(string $name)
+    public function __construct(string $name, string $password)
     {
         $this->name = $name;
+        $this->password = $password;
     }
 
     /**
@@ -35,29 +37,9 @@ class WelcomeMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            from: new Address('no-replay@greentickhr.com', 'Jeffrey Way'),
-      
-            subject: 'Welcome Mail',
-            using: [
-                      function (Email $email) {
-                          // Headers
-                          $email->getHeaders()
-                              ->addTextHeader('X-Message-Source', 'example.com')
-                              ->add(new UnstructuredHeader('X-Mailer', 'Mailtrap PHP Client'))
-                          ;
+            from: new Address('no-reply@greentickhr.com', 'Green Tick HR'),
 
-                          // Custom Variables
-                          $email->getHeaders()
-                              ->add(new CustomVariableHeader('user_id', '45982'))
-                              ->add(new CustomVariableHeader('batch_id', 'PSJ-12'))
-                          ;
-
-                          // Category (should be only one)
-                          $email->getHeaders()
-                              ->add(new CategoryHeader('Integration Test'))
-                          ;
-                      },
-                  ]
+            subject: 'Welcome To Green Tick HR'
         );
     }
 
@@ -68,7 +50,10 @@ class WelcomeMail extends Mailable
     {
         return new Content(
             view: 'emails.welcome-email',
-            with: ['name' => $this->name],
+            with: [
+                'name' => $this->name,
+                'password' => $this->password,
+            ],
         );
     }
 
