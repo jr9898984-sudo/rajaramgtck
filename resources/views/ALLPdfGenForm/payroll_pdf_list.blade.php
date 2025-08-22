@@ -72,10 +72,10 @@
                                                                         <td>{{ $attendance['state_name'] }}</td>
                                                                         <td>{{ $branch['branch_prefix'] }}</td>
                                                                         <td>{{ $branch['branch_name'] }}</td>
-                                                                        
+
                                                                         <td>{{ $form->form_name ?? 'N/A' }}</td>
                                                                         <td>{{ \Carbon\Carbon::parse($register['start_date'])->format('d M Y') }} to {{ \Carbon\Carbon::parse($register['end_date'])->format('d M Y') }}</td>
-                                                                        
+
                                                                         <td>
 
                                                                        @if (!empty($register['registered_url']))
@@ -184,8 +184,8 @@ function closeIframe() {
 
         .iframe-container {
             position: relative;
-            width: 80%;
-            height: 85%;
+            width: 100%;
+            height: 100%;
             background: #fff;
             border-radius: 10px;
             overflow: hidden;
