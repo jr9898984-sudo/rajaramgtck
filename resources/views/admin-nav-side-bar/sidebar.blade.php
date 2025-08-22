@@ -190,10 +190,10 @@
                                                 <i class="fas fa-chevron-down toggle-icon"></i>
                                             </a>
                                             <div id="pdf-generation-section-fixed" class="submenu collapse-section d-none">
-                                                <a class="nav-link submenu-item {{ Request::is('State-wise-form-generation') ? 'active parent-open' : '' }}" href="{{ url('/State-wise-form-generation') }}">
+                                                <!-- <a class="nav-link submenu-item {{ Request::is('State-wise-form-generation') ? 'active parent-open' : '' }}" href="{{ url('/State-wise-form-generation') }}">
                                                     <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
                                                     State Wise All PDF Generation
-                                                </a>
+                                                </a> -->
                                                 <a class="nav-link submenu-item {{ Request::is('All-pdf-generation-forms-list') ? 'active parent-open' : '' }}" href="{{ url('/All-pdf-generation-forms-list') }}">
                                                     <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
                                                     Attendance PDF List
