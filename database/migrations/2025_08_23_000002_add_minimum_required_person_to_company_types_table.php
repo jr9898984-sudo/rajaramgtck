@@ -7,7 +7,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('company_types', function (Blueprint $table) {
-            $table->integer('minimum_required_person')->default(1)->after('managing_person_title');
+            $table->integer('minimum_required_person')->default(1);
         });
     }
 
