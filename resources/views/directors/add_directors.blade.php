@@ -26,7 +26,15 @@
                         <!-- Card Header -->
                         <div class="card-header d-flex justify-content-between">
                             <h4 class="card-title">
-                                {{ isset($edit) ? 'Edit Directors ' : 'Add Directors' }}
+                                @php
+                                    $personTitle = isset($entities->managing_person_title) && $entities->managing_person_title ? $entities->managing_person_title : 'Managing Person';
+                                    $companyName = isset($entities->entity_name) ? $entities->entity_name : '';
+                                @endphp
+                                @if($companyName)
+                                    {{ isset($edit) ? 'Edit ' . $personTitle : 'Add ' . $personTitle }} for {{ $companyName }}
+                                @else
+                                    {{ isset($edit) ? 'Edit ' . $personTitle : 'Add ' . $personTitle }}
+                                @endif
                             </h4>
                         </div>
                     <div class="card-body ">
@@ -39,9 +47,9 @@
                         <div class="row mb-3">
                             <!-- Director responsible for Compliance (in one row) -->
                             <div class="form-floating col-md-4 mb-3">
-                                <input type="text" class="form-control @error('compliance_lead') is-invalid @enderror" id="compliance_lead" name="compliance_lead" placeholder="Enter Director responsible for Compliance"
+                                <input type="text" class="form-control @error('compliance_lead') is-invalid @enderror" id="compliance_lead" name="compliance_lead" placeholder="Enter {{ $personTitle }} responsible for Compliance"
                                     value="{{ old('compliance_lead', isset($director) ? $director->compliance_lead : '') }}">
-                                    <label for="compliance_lead" class="ps-4">Director responsible for Compliance  <span class="requiredClass">*</span></label>
+                                    <label for="compliance_lead" class="ps-4">{{ $personTitle }} responsible for Compliance  <span class="requiredClass">*</span></label>
 
                                     @error('compliance_lead')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -60,9 +68,9 @@
                                     <div class="row mb-3" id="row{{ $index }}">
                                         <!-- Director Name -->
                                         <div class="form-floating col-md-4 mb-3">
-                                            <input type="text" class="form-control @error('director_names.' . $index) is-invalid @enderror" id="director_names{{ $index }}" name="director_names[{{ $index }}]" class="form-control" placeholder="Enter Director Name" value="{{ $value }}">
-                                         
-                                            <label  class="ps-4" for="director_names{{ $index }}" class="form-label" >Director Name <span class="requiredClass">*</span></label>
+                                            <input type="text" class="form-control @error('director_names.' . $index) is-invalid @enderror" id="director_names{{ $index }}" name="director_names[{{ $index }}]" class="form-control" placeholder="Enter {{ $personTitle }} Name" value="{{ $value }}">
+
+                                            <label  class="ps-4" for="director_names{{ $index }}" class="form-label" >{{ $personTitle }} Name <span class="requiredClass">*</span></label>
 
                                             @error('director_names.' . $index)
                                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -71,8 +79,8 @@
 
                                         <!-- Date of Joining -->
                                         <div class="form-floating col-md-4 mb-3">
-                                            <input type="date" class="form-control @error('dir_date_of_joining.' . $index) is-invalid @enderror" 
-                                                id="dir_date_of_joining{{ $index }}" name="dir_date_of_joining[{{ $index }}]" 
+                                            <input type="date" class="form-control @error('dir_date_of_joining.' . $index) is-invalid @enderror"
+                                                id="dir_date_of_joining{{ $index }}" name="dir_date_of_joining[{{ $index }}]"
                                                 value="{{ $oldJoiningDates[$index] ?? '' }}">
 
                                             <label for="dir_date_of_joining{{ $index }}" class="ps-3" style="padding-left: 10px !important;">Date of Joining <span class="requiredClass">*</span></label>
@@ -91,13 +99,13 @@
                                         </div>
                                     </div>
                                     @endforeach
-                                @else 
+                                @else
                                     <!-- Initial Row (for the first Director) -->
                                     <div class="row mb-3" id="row1">
-                                        <!-- Director Name -->
+                                        <!-- Managing Person Name -->
                                         <div class="form-floating col-md-4 mb-3">
-                                            <input type="text" id="director_names1" name="director_names[1]" class="form-control" placeholder="Enter Director Name" value="{{ old('director_names.1') }}">
-                                            <label for="director_names1" class="form-label ps-4">Director Name</label>
+                                            <input type="text" id="director_names1" name="director_names[1]" class="form-control" placeholder="Enter {{ $personTitle }} Name" value="{{ old('director_names.1') }}">
+                                            <label for="director_names1" class="form-label ps-4">{{ $personTitle }} Name</label>
 
                                             @error('director_names.*')
                                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -107,7 +115,7 @@
                                         <!-- Date of Joining -->
                                         <div class="form-floating col-md-4 mb-3">
                                             <input type="date" id="dir_date_of_joining1" name="dir_date_of_joining[1]" class="form-control" value="{{ old('dir_date_of_joining.1') }}">
-                                         
+
                                             <label for="dir_date_of_joining1" class="form-label ps-4">Date of Joining</label>
 
                                             @error('dir_date_of_joining.*')
@@ -149,23 +157,24 @@
 }
 </style>
     <script>
-      
-$(document).ready(function () {
+
+    $(document).ready(function () {
     let counter = $(".row-container .row").length+2; // Initialize counter from existing rows
     const maxDirectors = 6; // Maximum number of directors
+    var personTitle = @json($personTitle);
 
     $("#rowAdder").click(function () {
         if (counter >= maxDirectors) {
-            alert('You can only add up to 5 Director Names.');
+            alert('You can only add up to 5 ' + personTitle + ' Names.');
             return;
         }
 
         let newRow = `
             <div class="row mb-3" id="row${counter}">
                 <div class="form-floating col-md-4 mb-3">
-                    <input type="text" id="director_names${counter}" name="director_names[${counter}]" class="form-control" placeholder="Enter Director Name">
-                 
-                    <label for="director_names${counter}" class="form-label ps-4">Director Name</label>
+                    <input type="text" id="director_names${counter}" name="director_names[${counter}]" class="form-control" placeholder="Enter ${personTitle} Name">
+
+                    <label for="director_names${counter}" class="form-label ps-4">${personTitle} Name</label>
 
                     <div class="invalid-feedback"></div>
                 </div>

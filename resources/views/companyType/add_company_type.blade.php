@@ -2,7 +2,7 @@
     <div class="content-page">
         <div class="container-fluid">
             <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">Company Type</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Company Type</li>
@@ -37,7 +37,13 @@
                                                     <label for="company_type_name">Company Type Name<span class="requiredClass">*</span></label>
                                             </div>
 
-                                            
+                                            <div class="form-floating col-md-6 mb-md-3">
+                                                <input type="text" class="form-control @error('managing_person_title') is-invalid @enderror" id="managing_person_title" name="managing_person_title"
+                                                    placeholder="Managing Person Title" value="{{ isset($ComapnyTypeData) ? $ComapnyTypeData->managing_person_title : old('managing_person_title') }}">
+                                                <label for="managing_person_title">Managing Person Title</label>
+                                            </div>
+
+
                                             <div class="col-md-12 ">
                                                 <button type="submit" class="btn btn-primary">{{ isset($edit) ? "Update" : "Save" }}</button>
                                                 <button type="button" onclick="window.history.go(-1); return false;" class="btn btn-secondary">Cancel</button>
