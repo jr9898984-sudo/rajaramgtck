@@ -1,9 +1,9 @@
 @include('entity.pop_up_model')  <!-- Include the modal -->
 <!-- Wrapper Start -->
 <div class="wrapper">
-   
+
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">Entity </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/ Entity</li>
@@ -16,7 +16,7 @@
                     </div>
                 @endif
 
-                
+
             @if($errors->any())
                     <div class="alert alert-danger">
                         <ul>
@@ -35,7 +35,7 @@
                                 <h4 class="card-title">Entity List</h4>
                             </div>
                         </div>
-                        
+
                         <div class="card-body">
 
                         <div class="row justify-content-between">
@@ -44,7 +44,7 @@
                                         <a class="btn btn-primary bg-dark" href="{{ 'upload-entity' }}">
                                             Upload File
                                         </a>
-                                        
+
                                         <a class="btn btn-primary btn-block" href="{{ '/company-entity/create?' }}@if(request()->get('company_id'))company_id={{ request()->get('company_id') }} @endif">
                                             Add Entity
                                         </a>
@@ -58,7 +58,7 @@
                                         <select id="company_id" name="company_id" class="form-control">
                                             <option value="">Select Group name</option>
                                             @foreach ($companies as $company)
-                                                <option value="{{ $company->company_id }}" 
+                                                <option value="{{ $company->company_id }}"
                                                         @if(request()->get('company_id') == $company->company_id) selected @endif>
                                                     {{ $company->company_name }}
                                                 </option>
@@ -73,12 +73,12 @@
 
                             </div>
 
-                           
+
 
                             <!-- DataTable -->
                             <div class="table-responsive">
                                 <table id="entityTable" class="table table-striped table-bordered mt-4"
-                                    role="grid" aria-describedby="user-list-page-info">   
+                                    role="grid" aria-describedby="user-list-page-info">
                                        <thead>
                                         <tr>
                                             <th>S.No</th>
@@ -86,7 +86,7 @@
                                             <th>Group Name</th>
                                             <th>Entity Name</th>
                                             <th>Branch Count</th>
-                                            <th style="text-align: center;">Director Names</th>
+                                            <th style="text-align: center;">Managing Person</th>
                                             <th>Action</th>
                                         </tr>
                                     </thead>
@@ -101,22 +101,26 @@
                                                     <a class="btn btn-primary btn-sm" href="{{ 'branch?company_entity_id=' . $entities->company_entity_id }}">
                                                         <i class="ri-eye-line"></i> {{ $entities->branches_count }}
                                                     </a>
-                                                </td> 
+                                                </td>
                                                 <td style="text-align: center;">
 
+                                                @php
+                                                    $personTitle = isset($entities['managing_person_title']) && $entities['managing_person_title'] ? $entities['managing_person_title'] : 'Managing Person';
+                                                @endphp
                                                 @if(isset($directors) && $directors->contains('company_entity_id', $entities['company_entity_id']))
-                                                    <button type="button" class="btn btn-dark btn-sm" id="viewDirectorsBtn" 
-                                                        data-company_entity_id="{{ $entities['company_entity_id'] }}" 
-                                                        data-entity_name="{{ $entities['entity_name'] }}">
-                                                        <i class="ri-eye-line"></i> View Directors
+                                                    <button type="button" class="btn btn-dark btn-sm" id="viewDirectorsBtn"
+                                                        data-company_entity_id="{{ $entities['company_entity_id'] }}"
+                                                        data-entity_name="{{ $entities['entity_name'] }}"
+                                                        data-person_title="{{ $personTitle }}">
+                                                        <i class="ri-eye-line"></i> View {{ $personTitle }}
                                                     </button>
                                                 @else
                                                     <a class="btn btn-primary btn-sm" href="{{ url('/directors/' . $entities['company_entity_id']) }}">
-                                                        <i class="ri-eye-line"></i> Add Directors
+                                                        <i class="ri-eye-line"></i> Add {{ $personTitle }}
                                                     </a>
                                                 @endif
 
-                                                   
+
                                                 </td>
 
 
@@ -215,12 +219,14 @@ function performDeletion(company_entity_id) {
     });
 }
     // Handle "View Directors" button click
+
     $(document).on('click', '#viewDirectorsBtn', function () {
         var company_entity_id = $(this).data('company_entity_id');
         var entity_name = $(this).data('entity_name');
-
-        // Set the modal title dynamically based on the entity_name
-        $('#editDirectorModal .modal-title').text('Edit Directors for ' + entity_name);
+        // Try to get the managing person title from the table cell
+        var personTitle = $(this).data('person_title');
+        // Set the modal title dynamically based on the managing person title and entity_name
+        $('#editDirectorModal .modal-title').text('Edit ' + personTitle + ' for ' + entity_name);
 
         // Show the modal
         $('#editDirectorModal').modal('show');
@@ -331,7 +337,7 @@ function performDeletion(company_entity_id) {
     // Handle "Cancel" button click
     $(document).on('click', '.cancelEditBtn', function () {
         var $row = $(this).closest('tr');
-        
+
         // Reload original data from data attributes
         revertRowToOriginal($row);
     });
