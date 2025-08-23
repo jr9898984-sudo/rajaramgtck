@@ -49,7 +49,7 @@ class MonthlyAttendanceController extends Controller
             $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
             $month = $request->input('month');  // Format: YYYY-MM
-            $branch = $request->input('branch'); 
+            $branch = $request->input('branch');
 
             if (!$month || !$branch) {
                 return back()->with('error', 'Please select both branch and month.');
@@ -96,7 +96,7 @@ class MonthlyAttendanceController extends Controller
             $data['attendance'] = $employees;
             return view('admin-main-view', $data);
         }
-    
+
 
 
     public function attendanceMonthData(Request $request)
@@ -110,7 +110,7 @@ class MonthlyAttendanceController extends Controller
 
         // Fetching employee data from the database
         $query = DB::table('monthly_attendance_records as ag')
-        ->join('company_branch as eb', 'ag.branch_entity_id', '=', 'eb.branch_entity_id') 
+        ->join('company_branch as eb', 'ag.branch_entity_id', '=', 'eb.branch_entity_id')
         ->join('company_entity as ce', 'eb.company_entity_id', '=', 'ce.company_entity_id') // Get entity details
         ->join('company as c', 'ce.company_id', '=', 'c.company_id') // Get company details
         ->where('ag.is_active', 1)
@@ -122,7 +122,8 @@ class MonthlyAttendanceController extends Controller
             'c.company_name',  // Fetch company name
             'ce.entity_name',  // Fetch entity name
         )
-        ->groupBy('ag.monthly_start_date','eb.branch_entity_id') ;
+        ->groupBy('ag.monthly_start_date','eb.branch_entity_id')
+        ->orderBy('ag.monthly_start_date', 'desc');
 
 
         // Apply filters if provided in the request
@@ -143,7 +144,7 @@ class MonthlyAttendanceController extends Controller
         // Return the view with the populated data
         return view('admin-main-view', $data);
     }
-    
+
 
     private function fetchAttendanceDetails($attendanceRegId)
         {
@@ -179,7 +180,7 @@ class MonthlyAttendanceController extends Controller
                     ->select([
                         'attendance_date',
                         'attendance_status',
-                     
+
                     ])
                     ->get();
 
@@ -296,8 +297,8 @@ class MonthlyAttendanceController extends Controller
         }
 
 
-      
-       
+
+
 $headers = array_map('trim', $sheet[0]);
 
 // Convert numeric headers to proper date format
@@ -507,7 +508,7 @@ foreach ($headers as $key => $header) {
             return Excel::download($export, 'mismatched_and_duplicates_employees.xlsx');
         }
 
-      
+
 
 
         $branchEntityId = $employees->first()->company_branch_id ?? null;  // Assuming all employees in the branch have the same branch_entity_id
@@ -661,6 +662,6 @@ public function update(Request $request, $id)
 return redirect()->to('attendance-month')->with('success', 'Attendance updated successfully.');
 }
 
-    
+
 
 }
