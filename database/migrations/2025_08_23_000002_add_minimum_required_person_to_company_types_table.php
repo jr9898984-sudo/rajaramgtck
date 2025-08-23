@@ -1,0 +1,20 @@
+<?php
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration {
+    public function up(): void
+    {
+        Schema::table('company_types', function (Blueprint $table) {
+            $table->integer('minimum_required_person')->default(1)->after('managing_person_title');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('company_types', function (Blueprint $table) {
+            $table->dropColumn('minimum_required_person');
+        });
+    }
+};
