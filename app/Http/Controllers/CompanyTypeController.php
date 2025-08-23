@@ -29,7 +29,13 @@ class CompanyTypeController extends Controller
         $validated = $request->validate([
             'company_type_name' => 'required|string|max:255|unique:company_types,company_type_name,' . $request->input('company_type_id') . ',company_type_id',
             'managing_person_title' => 'nullable|string|max:255',
+            'minimum_required_person' => 'nullable|integer|min:0',
         ]);
+
+        // Set default if not provided
+        if (!isset($validated['minimum_required_person']) || $validated['minimum_required_person'] === null) {
+            $validated['minimum_required_person'] = 1;
+        }
 
         // Check if company_type_id is provided for updating
         if ($request->input('company_type_id')) {
@@ -61,7 +67,7 @@ class CompanyTypeController extends Controller
             return redirect()->route('company-types.index')->withErrors(['msg' => 'Comapny Type not found or is not active.']);
         }
 
-        $data['ComapnyTypeData'] = $companytype; // Pass the active zone data to the view
+    $data['ComapnyTypeData'] = $companytype; // Pass the active zone data to the view
         return view('admin-main-view')->with($data);
     }
     public function destroy(CompanyType $companyType)
