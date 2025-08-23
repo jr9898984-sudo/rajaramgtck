@@ -120,7 +120,7 @@ class DirectorController extends Controller
 
         $data['userDetails'] = session('user_details');
         $data['page'] = "directors.add_directors";
-        $data['entities'] = CompanyEntity::select('company_entity.*', 'company_types.managing_person_title')
+        $data['entities'] = CompanyEntity::select('company_entity.*', 'company_types.managing_person_title','company_types.minimum_required_person')
             ->leftJoin('company_types', 'company_entity.entity_type_id', '=', 'company_types.company_type_id')
             ->where('company_entity.company_entity_id', $company_entity_id)
             ->first();

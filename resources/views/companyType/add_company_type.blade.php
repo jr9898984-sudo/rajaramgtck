@@ -43,6 +43,11 @@
                                                 <label for="managing_person_title">Managing Person Title</label>
                                             </div>
 
+                                            <div class="form-floating col-md-6 mb-md-3">
+                                                <input type="number" min="0" class="form-control @error('minimum_required_person') is-invalid @enderror" id="minimum_required_person" name="minimum_required_person"
+                                                    placeholder="Minimum Required Person" value="{{ isset($ComapnyTypeData) ? $ComapnyTypeData->minimum_required_person : old('minimum_required_person') }}">
+                                                <label for="minimum_required_person">Minimum Required Person</label>
+                                            </div>
 
                                             <div class="col-md-12 ">
                                                 <button type="submit" class="btn btn-primary">{{ isset($edit) ? "Update" : "Save" }}</button>

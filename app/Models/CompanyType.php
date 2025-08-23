@@ -19,7 +19,8 @@ class CompanyType extends Model
     protected $fillable = [
         'company_type_name',
         'is_active',
-        'managing_person_title'
+        'managing_person_title',
+        'minimum_required_person'
     ];
 
     // Optionally, disable auto-incrementing if needed

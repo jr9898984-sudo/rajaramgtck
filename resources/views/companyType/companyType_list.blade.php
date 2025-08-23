@@ -34,6 +34,7 @@
                                         <th scope="col">S.No</th>
                                             <th scope="col">Company Type Name</th>
                                             <th scope="col">Managing Person Title</th>
+                                            <th scope="col">Minimum Required Person</th>
                                             <th scope="col" class="text-center">Actions</th>
                                         </tr>
                                     </thead>
@@ -44,6 +45,7 @@
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $type->company_type_name }}</td>
                                                 <td>{{ $type->managing_person_title ?? '-' }}</td>
+                                                <td>{{ $type->minimum_required_person ?? '-' }}</td>
                                                 <td>
                                                     <div>
                                                     <a class="btn btn-primary btn-sm me-2"  href="{{'company-types/'.$type['company_type_id'].''}}">
