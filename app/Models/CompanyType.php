@@ -19,6 +19,7 @@ class CompanyType extends Model
     protected $fillable = [
         'company_type_name',
         'is_active',
+        'managing_person_title'
     ];
 
     // Optionally, disable auto-incrementing if needed

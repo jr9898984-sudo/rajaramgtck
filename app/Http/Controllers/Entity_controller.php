@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Contracts\Support\ValidatedData;
 use App\Http\Controllers\S3FileUploadController;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon; 
+use Carbon\Carbon;
 
 
 class Entity_controller extends Controller
@@ -45,10 +45,6 @@ class Entity_controller extends Controller
 
     function index()
     {
-
-
-
-        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
         $data['statesandcitiesandzones'] = $this->GeographicEntityController->geographicEntities();
 
         $data['userDetails'] = session('user_details');
@@ -56,12 +52,16 @@ class Entity_controller extends Controller
         $data['directors'] = Directors::where('is_active', 1)->get(['director_id', 'company_entity_id']);
 
         $data['companies'] = CompanyModel::all()->where('status', 1)->where('is_active', 1);
+        $query = CompanyEntity::select(['company_entity.*', 'company.prefix', 'company.company_name','managing_person_title'])->withCount([
+                'branches' => function ($query) {
+                    $query->where('is_active', 1);
+                }
+            ])->join('company', 'company.company_id', '=', 'company_entity.company_id')
+            ->join('company_types', 'company_types.company_type_id', '=', 'company_entity.entity_type_id')
+            ->where('company_entity.is_active', 1);
         if (isset($_GET['company_id']))
-            $data['entity'] = CompanyEntity::select(['company_entity.*', 'company.prefix', 'company.company_name'])->withCount(['branches' => function ($query) {
-                $query->where('is_active', 1); }])->join('company', 'company.company_id', '=', 'company_entity.company_id')->where('company_entity.company_id', $_GET['company_id'])->where('company_entity.is_active', 1)->get();
-        else
-            $data['entity'] = CompanyEntity::select(['company_entity.*', 'company.prefix', 'company.company_name'])->withCount(['branches' => function ($query) {
-                $query->where('is_active', 1); }])->join('company', 'company.company_id', '=', 'company_entity.company_id')->where('company_entity.is_active', 1)->get();
+            $query->where('company_entity.company_id', $_GET['company_id']);
+        $data['entity'] = $query->get();
         return view('admin-main-view')->with($data);
     }
 
@@ -124,52 +124,52 @@ class Entity_controller extends Controller
         // Render the view with data
         return view('admin-main-view')->with($data);
     }
-   
+
     public function store(Request $request)
     {
         $data['userDetails'] = session('user_details');
-    
+
         // Check if entity already exists
         $entity = CompanyEntity::where('company_entity_id', $request->entity_id)->first();
-    
+
         // Fetch state and city IDs
         $state = State::where('state_name', $request->StateSelect)->first();
         $city = City::where('city_name', $request->CitySelect)
             ->orWhere('alternate_city_name', $request->CitySelect)
             ->first();
 
-                    // Validation
-            $request->merge([
-                'company_id'       => $request->input('company'),
-                'entity_state_id'  => $state ? $state->id : null,
-                'entity_city_id'   => $city ? $city->id : null,
-            ]);
+        // Validation
+        $request->merge([
+            'company_id' => $request->input('company'),
+            'entity_state_id' => $state ? $state->id : null,
+            'entity_city_id' => $city ? $city->id : null,
+        ]);
 
-            $validatedData = $request->validate([
-                'company_id'                => 'required',
-                'entity_name'               => 'required',
-                'entity_reg_office_address' => 'required',
-                'gst_number'                => 'required_if:gst_registered,Yes|nullable',
-                'pf_code_number'            => 'required_if:pf_registered,Yes|nullable',
-                'pan'                       => 'required_if:pan_registered,Yes|nullable',
-                'lin_number'                => 'required_if:lin_registered,Yes|nullable|regex:/^[A-Z]{1}[0-9]{7}$/',
-                'tan'                       => 'required_if:tan_registered,Yes|nullable|regex:/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/',
-                'incorporation_date'        => 'required_if:incorp_registered,Yes|date',
-                'commencement_date'         => 'required|date',
-                'entity_type_id'            => 'required|integer',
-                'esic_number'               => 'required_if:esic_registered,Yes|nullable',
-                'nature_of_work'            => 'required|string',
-                'pincode'                   => 'required|integer',
-                'entity_state_id'           => 'nullable|integer',  // <-- added state id
-                'entity_city_id'            => 'nullable|integer',  // <-- added city id
-            ]);
+        $validatedData = $request->validate([
+            'company_id' => 'required',
+            'entity_name' => 'required',
+            'entity_reg_office_address' => 'required',
+            'gst_number' => 'required_if:gst_registered,Yes|nullable',
+            'pf_code_number' => 'required_if:pf_registered,Yes|nullable',
+            'pan' => 'required_if:pan_registered,Yes|nullable',
+            'lin_number' => 'required_if:lin_registered,Yes|nullable|regex:/^[A-Z]{1}[0-9]{7}$/',
+            'tan' => 'required_if:tan_registered,Yes|nullable|regex:/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/',
+            'incorporation_date' => 'required_if:incorp_registered,Yes|date',
+            'commencement_date' => 'required|date',
+            'entity_type_id' => 'required|integer',
+            'esic_number' => 'required_if:esic_registered,Yes|nullable',
+            'nature_of_work' => 'required|string',
+            'pincode' => 'required|integer',
+            'entity_state_id' => 'nullable|integer',  // <-- added state id
+            'entity_city_id' => 'nullable|integer',  // <-- added city id
+        ]);
 
-    
+
         // If entity does not exist, create a new one
         if (!$entity) {
             $entity = new CompanyEntity();
         }
-    
+
         // Assign validated values to entity model
         foreach ($validatedData as $key => $value) {
             if (!is_null($value)) {
@@ -178,46 +178,46 @@ class Entity_controller extends Controller
         }
         $entity->save();
         $entityId = $entity->company_entity_id;
-    
+
         // Define document types for file uploads
         $documents = [
-            'pan_file'         => ['document' => 'pan_file', 'folder' => "entitypanInfo_{$entityId}", 'pathKey' => 'pan_file_path'],
-            'esic_document'    => ['document' => 'esic_document', 'folder' => "entityesicInfo_{$entityId}", 'pathKey' => 'esic_file_path'],
-            'gst_document'     => ['document' => 'gst_document', 'folder' => "entitygstInfo_{$entityId}", 'pathKey' => 'gst_file_path'],
-            'pf_file'          => ['document' => 'pf_file', 'folder' => "entitypfInfo_{$entityId}", 'pathKey' => 'pf_file_path'],
-            'incorp_file'      => ['document' => 'incorp_file', 'folder' => "entityincorporationInfo_{$entityId}", 'pathKey' => 'incorporation_file_path'],
+            'pan_file' => ['document' => 'pan_file', 'folder' => "entitypanInfo_{$entityId}", 'pathKey' => 'pan_file_path'],
+            'esic_document' => ['document' => 'esic_document', 'folder' => "entityesicInfo_{$entityId}", 'pathKey' => 'esic_file_path'],
+            'gst_document' => ['document' => 'gst_document', 'folder' => "entitygstInfo_{$entityId}", 'pathKey' => 'gst_file_path'],
+            'pf_file' => ['document' => 'pf_file', 'folder' => "entitypfInfo_{$entityId}", 'pathKey' => 'pf_file_path'],
+            'incorp_file' => ['document' => 'incorp_file', 'folder' => "entityincorporationInfo_{$entityId}", 'pathKey' => 'incorporation_file_path'],
         ];
-    
+
         $allFiles = [];
         foreach ($documents as $key => $doc) {
             $validated[$doc['pathKey']] = null; // Reset file path
-    
+
             if ($request->hasFile($doc['document'])) {
                 $file = $request->file($doc['document']);
                 $fileName = "{$key}.{$file->getClientOriginalExtension()}";
-    
+
                 $foldername = "company_{$request->company_id}/entity_{$entityId}/{$doc['folder']}/";
                 $storageDisk = "s3"; // Storage disk
                 $document_type = $key; // Document type
-    
+
                 // Prepare for batch file upload
                 $allFiles[] = compact('foldername', 'fileName', 'storageDisk', 'file', 'document_type');
             }
         }
-    
+
         // Upload files if any
         if ($allFiles) {
             $uploadRequest = new \Illuminate\Http\Request(['files' => $allFiles]);
             $this->S3FileUploadController->uploadFile($uploadRequest, 'entity_table', $entityId);
         }
-    
+
         // Log action in Tracker
         Tracker::create([
-            'action'    => $request->entity_id == 0 ? 'ADDED' : "UPDATED",
-            'model'     => 'CompanyEntity',
+            'action' => $request->entity_id == 0 ? 'ADDED' : "UPDATED",
+            'model' => 'CompanyEntity',
             'record_id' => $entityId,
-            'user_id'   => $request->user_id,
-            'details'   => json_encode([
+            'user_id' => $request->user_id,
+            'details' => json_encode([
                 'message' => $request->entity_id == 0 ? 'Company Entity added' : 'Company Entity updated',
                 'entity_name' => $entity->entity_name,
                 'entity_id' => $entityId,
@@ -227,16 +227,16 @@ class Entity_controller extends Controller
             'created_at' => now(),
             'updated_at' => now(),
         ]);
-            if($request->viewform == 1){
-                    return response()->json([
-                        'status' => 'success',
-                        'message' => $request->entity_id == 0 ? 'Company Entity successfully created' : 'Company Entity successfully updated',
-                    ]);
-                
-                }
+        if ($request->viewform == 1) {
+            return response()->json([
+                'status' => 'success',
+                'message' => $request->entity_id == 0 ? 'Company Entity successfully created' : 'Company Entity successfully updated',
+            ]);
+
+        }
         return redirect('/company-entity')->with('success', $request->entity_id == 0 ? 'Company Entity successfully created' : 'Company Entity successfully updated');
     }
-   
+
 
     public function getImagePath($imagePath)
     {
@@ -427,27 +427,27 @@ class Entity_controller extends Controller
 
         // Validation
         $validatedData = $request->merge([
-            'company_id'       => $request->input('company'),
-            'entity_state_id'  => $state ? $state->id : null,
-            'entity_city_id'   => $city ? $city->id : null,
+            'company_id' => $request->input('company'),
+            'entity_state_id' => $state ? $state->id : null,
+            'entity_city_id' => $city ? $city->id : null,
         ])->validate([
-            'company_id'              => 'required',
-            'entity_name'             => 'required',
-            'entity_reg_office_address' => 'required',
-            'entity_state_id'         => 'required|exists:states,id',
-            'entity_city_id'          => 'required|exists:cityes,id',
-            'gst_number'              => 'required_if:gst_registered,Yes|nullable',
-            'pf_code_number'          => 'required_if:pf_registered,Yes|nullable',
-            'pan'                     => 'required_if:pan_registered,Yes|nullable',
-            'lin_number'              => 'required_if:lin_registered,Yes|nullable|regex:/^[A-Z]{1}[0-9]{7}$/',
-            'tan'                     => 'required_if:tan_registered,Yes|nullable|regex:/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/',
-            'incorporation_date'      => 'required_if:incorp_registered,Yes|date',
-            'commencement_date'       => 'required|date',
-            'entity_type_id'          => 'required|integer',
-            'esic_number'             => 'required_if:esic_registered,Yes|nullable',
-            'nature_of_work'          => 'required|string',
-            'pincode'                 => 'required|integer',
-        ]);
+                    'company_id' => 'required',
+                    'entity_name' => 'required',
+                    'entity_reg_office_address' => 'required',
+                    'entity_state_id' => 'required|exists:states,id',
+                    'entity_city_id' => 'required|exists:cityes,id',
+                    'gst_number' => 'required_if:gst_registered,Yes|nullable',
+                    'pf_code_number' => 'required_if:pf_registered,Yes|nullable',
+                    'pan' => 'required_if:pan_registered,Yes|nullable',
+                    'lin_number' => 'required_if:lin_registered,Yes|nullable|regex:/^[A-Z]{1}[0-9]{7}$/',
+                    'tan' => 'required_if:tan_registered,Yes|nullable|regex:/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/',
+                    'incorporation_date' => 'required_if:incorp_registered,Yes|date',
+                    'commencement_date' => 'required|date',
+                    'entity_type_id' => 'required|integer',
+                    'esic_number' => 'required_if:esic_registered,Yes|nullable',
+                    'nature_of_work' => 'required|string',
+                    'pincode' => 'required|integer',
+                ]);
 
         // Create or update entity
         if (!$entity) {
@@ -464,11 +464,11 @@ class Entity_controller extends Controller
 
         // Document uploads
         $documents = [
-            'pan_file'         => ['document' => 'pan_file', 'folder' => "entitypanInfo_{$entityId}", 'pathKey' => 'pan_file_path'],
-            'esic_document'    => ['document' => 'esic_document', 'folder' => "entityesicInfo_{$entityId}", 'pathKey' => 'esic_file_path'],
-            'gst_document'     => ['document' => 'gst_document', 'folder' => "entitygstInfo_{$entityId}", 'pathKey' => 'gst_file_path'],
-            'pf_file'          => ['document' => 'pf_file', 'folder' => "entitypfInfo_{$entityId}", 'pathKey' => 'pf_file_path'],
-            'incorp_file'      => ['document' => 'incorp_file', 'folder' => "entityincorporationInfo_{$entityId}", 'pathKey' => 'incorporation_file_path'],
+            'pan_file' => ['document' => 'pan_file', 'folder' => "entitypanInfo_{$entityId}", 'pathKey' => 'pan_file_path'],
+            'esic_document' => ['document' => 'esic_document', 'folder' => "entityesicInfo_{$entityId}", 'pathKey' => 'esic_file_path'],
+            'gst_document' => ['document' => 'gst_document', 'folder' => "entitygstInfo_{$entityId}", 'pathKey' => 'gst_file_path'],
+            'pf_file' => ['document' => 'pf_file', 'folder' => "entitypfInfo_{$entityId}", 'pathKey' => 'pf_file_path'],
+            'incorp_file' => ['document' => 'incorp_file', 'folder' => "entityincorporationInfo_{$entityId}", 'pathKey' => 'incorporation_file_path'],
         ];
 
         $allFiles = [];
@@ -493,11 +493,11 @@ class Entity_controller extends Controller
 
         // Log to Tracker
         Tracker::create([
-            'action'    => $request->entity_id == 0 ? 'ADDED' : "UPDATED",
-            'model'     => 'CompanyEntity',
+            'action' => $request->entity_id == 0 ? 'ADDED' : "UPDATED",
+            'model' => 'CompanyEntity',
             'record_id' => $entityId,
-            'user_id'   => $request->user_id,
-            'details'   => json_encode([
+            'user_id' => $request->user_id,
+            'details' => json_encode([
                 'message' => $request->entity_id == 0 ? 'Company Entity added' : 'Company Entity updated',
                 'entity_name' => $entity->entity_name,
                 'entity_id' => $entityId,
@@ -513,4 +513,4 @@ class Entity_controller extends Controller
             'message' => $request->entity_id == 0 ? 'Company Entity successfully created' : 'Company Entity successfully updated',
         ]);
     }
-    }
+}

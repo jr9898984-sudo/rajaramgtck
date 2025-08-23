@@ -33,6 +33,7 @@
                                         <tr>
                                         <th scope="col">S.No</th>
                                             <th scope="col">Company Type Name</th>
+                                            <th scope="col">Managing Person Title</th>
                                             <th scope="col" class="text-center">Actions</th>
                                         </tr>
                                     </thead>
@@ -42,8 +43,9 @@
                                             <tr>
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $type->company_type_name }}</td>
+                                                <td>{{ $type->managing_person_title ?? '-' }}</td>
                                                 <td>
-                                                    <div> 
+                                                    <div>
                                                     <a class="btn btn-primary btn-sm me-2"  href="{{'company-types/'.$type['company_type_id'].''}}">
                                                             <i class="ri-pencil-line"></i>Edit
                                                         </a>
@@ -70,7 +72,7 @@
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
 
 <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('datatablesSimple');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);

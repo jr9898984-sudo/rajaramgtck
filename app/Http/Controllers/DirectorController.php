@@ -7,7 +7,7 @@ use App\Models\CompanyEntity;
 use App\Models\CompanyModel;
 use App\Models\Directors;
 use Illuminate\Http\Request;
-use Carbon\Carbon; 
+use Carbon\Carbon;
 
 
 class DirectorController extends Controller
@@ -29,9 +29,9 @@ class DirectorController extends Controller
     }
     public function show(string $id)
     {
-       
+
         $data['userDetails'] = session('user_details');
-        $data['page'] = "directors.add_directors"; 
+        $data['page'] = "directors.add_directors";
         $data['edit'] = $id;
         $data['entities'] = CompanyEntity::where('company_entity_id', $id)->first();
         $director = Directors::where('director_id', $id)->first();
@@ -49,25 +49,25 @@ class DirectorController extends Controller
     //     $validated = $request->validate([
     //         'director_names' => 'required|min:1',
     //         'director_names.*' => 'required|string',                // Ensure 'director_names' is a non-empty array
-    //         'compliance_lead' => 'required|string|max:255',     
+    //         'compliance_lead' => 'required|string|max:255',
     //         'company_entity_id' => 'required',
     //         'dir_date_of_joining'=> 'nullable',
-    //         'dir_date_of_joining.*' => 'nullable', 
+    //         'dir_date_of_joining.*' => 'nullable',
     //         'dir_last_working_date'=> 'nullable',       // Validate 'compliance_lead'
     //     ]);
-    
+
     //     // Convert the director_names array to a JSON string
     //     // Check if there's a director_id for updating an existing director
     //     if ($request->input('director_id')) {
     //         // Find the existing director by ID and update it
     //         $director = Directors::findOrFail($request->input('director_id'));
     //         $director->update($validated);
-    
+
     //         return redirect('/company-entity')->with('success', 'Director updated successfully.');
     //     } else {
     //         // Create a new director with the validated data
     //         Directors::create($validated + ['is_active' => 1]); // Default active status
-    
+
     //         return redirect('/company-entity')->with('success', 'Director created successfully.');
     //     }
     // }
@@ -120,14 +120,17 @@ class DirectorController extends Controller
 
         $data['userDetails'] = session('user_details');
         $data['page'] = "directors.add_directors";
-        $data['entities'] = CompanyEntity::find($company_entity_id);
+        $data['entities'] = CompanyEntity::select('company_entity.*', 'company_types.managing_person_title')
+            ->leftJoin('company_types', 'company_entity.entity_type_id', '=', 'company_types.company_type_id')
+            ->where('company_entity.company_entity_id', $company_entity_id)
+            ->first();
         return view('admin-main-view')->with($data);
     }
 
 
 
 
-    
+
 
     public function getDirectors($company_entity_id)
     {
@@ -174,13 +177,13 @@ class DirectorController extends Controller
     {
         // Find the director by ID
         $director = Directors::find($director_id);
-        
+
         if ($director) {
             // Check if the director is active
             if ($director->is_active == 1) {
                 // Mark the director as inactive (set is_active to 0)
                 $director->update(['is_active' => 0]);
-    
+
                 // Return success response
                 return response()->json(['message' => 'Director marked as inactive successfully']);
             } else {
@@ -188,7 +191,7 @@ class DirectorController extends Controller
                 return response()->json(['message' => 'Director is already inactive and cannot be deleted'], 400);
             }
         }
-        
+
         // If the director is not found
         return response()->json(['message' => 'Director not found'], 404);
     }
