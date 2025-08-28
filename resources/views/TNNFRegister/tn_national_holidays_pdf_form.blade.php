@@ -8,10 +8,10 @@
         </div>
     </div>
 
-    
+
     <div class="content-page">
     <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">PDF Genration</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/PDF Genration</li>
@@ -45,7 +45,7 @@
                              <form action="{{ url('/nf-register-list') }}" method="GET">
                              @include('states.state_wise_format')
                             </form>
-                         
+
 
                             <!-- Existing Table -->
                             <div class="table-responsive mt-4"> <!-- Added margin-top class for spacing -->
@@ -62,7 +62,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                    @php 
+                                    @php
                                         $serialNumber = 1;
                                     @endphp
 
@@ -77,11 +77,11 @@
 
                                                 <!-- Display NF form name -->
                                                 <td>
-                                                    {{ $nf->nf_form_name }} 
+                                                    {{ $nf->nf_form_name }}
                                                 </td>
 
                                                  <td>
-                                                    
+
                                                     @if (!empty($nf['registered_url']))
                                                         <button type="button" class="btn btn-outline-primary btn-sm"
                                                             onclick="getS3FileUrl('{{ $nf['registered_url']}}')">
@@ -99,7 +99,7 @@
                                                                 <button type="submit" class="btn btn-primary btn-sm">View PDF</button>
                                                             </form>
                                                         @endif
-                                                    </td> 
+                                                    </td>
 
 
 
@@ -117,7 +117,7 @@
 
 
 
-                                                
+
                                             </tr>
                                         @endif
                                     @endforeach
@@ -140,9 +140,8 @@
 </div>
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
         <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('datatablesSimple');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);

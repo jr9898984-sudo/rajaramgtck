@@ -3,14 +3,14 @@
 
     <div class="content-page">
         <div class="container-fluid">
-        <h1 class="mt-4">User Role</h1>
+            <h1 class="mt-4">User Role</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/User Role</li>
             </ol>
             @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
-            </div>
+                <div class="alert alert-success">
+                    {{ session('success') }}
+                </div>
             @endif
             <div class="row">
                 <div class="col-sm-12">
@@ -19,40 +19,45 @@
                             <div class="header-title">
                                 <h4 class="card-title">User Role List</h4>
                             </div>
+
                         </div>
                         <div class="card-body">
                             <div class="row justify-content-between">
-                            <div class="mt-4 mb-2 text-end">
-                                    <div ><a class="btn btn-primary btn-block" href="{{ route('user-role.create') }}">Add User Role</a></div>
+                                <div class="mt-4 mb-2 text-end">
+                                    <div><a class="btn btn-primary btn-block" href="{{ route('user-role.create') }}">AddUser Role</a></div>
                                 </div>
-                                
+
                             </div>
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4"
-                                    role="grid" aria-describedby="user-list-page-info">
+                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4" role="grid"
+                                    aria-describedby="user-list-page-info">
                                     <thead>
                                         <tr>
                                             <th scope="col">S.No</th>
                                             <th scope="col">User Role Name</th>
-                                            <th scope="col" class="text-center" >Actions</th>
+                                            <th scope="col" class="text-center">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                    <?php $i = 1; ?>
+                                        <?php $i = 1; ?>
                                         @foreach($userrole as $user)
                                             <tr>
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $user->user_role_name }}</td>
                                                 <td>
-                                                    <div> 
-                                                    <a class="btn btn-primary btn-sm me-2"  href="{{'user-role/'.$user['user_role_id'].''}}">
+                                                    <div>
+                                                        <a class="btn btn-primary btn-sm me-2"
+                                                            href="{{'user-role/' . $user['user_role_id'] . ''}}">
                                                             <i class="ri-pencil-line"></i>Edit
                                                         </a>
-                                                        <form action="{{ route('user-role.destroy', $user->user_role_id) }}" method="POST" style="display:inline-block;">
+                                                        <form action="{{ route('user-role.destroy', $user->user_role_id) }}"
+                                                            method="POST" style="display:inline-block;">
                                                             @csrf
                                                             @method('DELETE')
-                                                            <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
-                                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">Delete</button>
+                                                            <input type="hidden" name="user_id"
+                                                                value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
+                                                            <button type="submit" class="btn btn-danger btn-sm"
+                                                                onclick="return confirm('Are you sure?')">Delete</button>
                                                         </form>
                                                     </div>
                                                 </td>
@@ -69,13 +74,12 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
 
 <script>window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
+
+        const datatablesSimple = document.getElementById('datatablesSimple');
+        if (datatablesSimple) {
+            new simpleDatatables.DataTable(datatablesSimple);
+        }
+    });
 </script>
