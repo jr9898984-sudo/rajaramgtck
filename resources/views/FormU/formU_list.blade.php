@@ -10,13 +10,13 @@
         </div>
     </div>
 
-   
+
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4"> Form U  Pdf Generation</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/ Form U  </li>
-            </ol> 
+            </ol>
 
             <div class="content-page">
                 @if (session('success'))
@@ -25,7 +25,7 @@
                     </div>
                 @endif
 
-                
+
             @if($errors->any())
                     <div class="alert alert-danger">
                         <ul>
@@ -111,7 +111,7 @@
                                         </div>
                                     </form>
 
-                                    <div class="table-responsive mt-4"> 
+                                    <div class="table-responsive mt-4">
                                 <table id="datatablesSimple" class="table table-striped table-bordered">
                                     <thead>
                                         <tr>
@@ -153,13 +153,15 @@
                                                                                 <input type="hidden" name="method" value="{{ $branch['function_url_name'] }}">
                                                                                 <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] }}">
                                                                                 <input type="hidden" name="start_date" value="{{ $branch['year'] }}">
+                                                                                 <input type="hidden" name="formtype" value="formU">
+                                                            <input type="hidden" name="fromDateCheck" value="{{ $branch['year'].'-00-00' }}">
                                                                                 <button type="submit" class="btn btn-primary btn-sm">Generate PDF</button>
                                                                             </form>
                                                                         @endif
 
 
                                                                     <!-- <td>
-                                                                        <a class="btn btn-primary btn-sm" 
+                                                                        <a class="btn btn-primary btn-sm"
                                                                         href="{{ url(($branch['function_url_name'] ?? '') . '/' . ($branch['form_prefix'] ?? '') . '/' . ($branch['branch_entity_id'] ?? '') . '/' . ($branch['year'] ?? '') . '/' . ($state['state_id'] ?? '')) }}">
                                                                             Download
                                                                         </a>
@@ -188,7 +190,7 @@
 @include('states.select_state_wise_company_details')
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
         <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('datatablesSimple');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);

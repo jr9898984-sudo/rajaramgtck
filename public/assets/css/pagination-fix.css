@@ -1,0 +1,25 @@
+
+/* Stronger fix for pagination icon and link size */
+.pagination .page-link svg,
+.pagination .page-link i {
+    font-size: 1rem !important;
+    width: 1em !important;
+    height: 1em !important;
+    min-width: 1em !important;
+    min-height: 1em !important;
+    max-width: 1.5em !important;
+    max-height: 1.5em !important;
+    vertical-align: middle !important;
+}
+
+.pagination .page-link {
+    font-size: 1rem !important;
+    padding: 0.25rem 0.75rem !important;
+    min-width: 2em !important;
+    min-height: 2em !important;
+    line-height: 1.5 !important;
+}
+
+.pagination .page-item {
+    min-width: 2em !important;
+}
