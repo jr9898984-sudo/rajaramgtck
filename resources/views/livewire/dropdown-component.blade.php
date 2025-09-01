@@ -1,7 +1,7 @@
 <div class="container mt-2">
 
     <select wire:model.live="selectedValue">
-        <?php 
+        <?php
     for ($i = date('n'); $i < 13; $i++) {?>
         <option
             value="{{date('Y-m-01 00:00:00', mktime(0, 0, 0, $i, 10))}}~{{date('Y-m-t 23:59:59', mktime(0, 0, 0, $i, 10))}}">
@@ -70,7 +70,7 @@ if (sizeof($items) > 0)
                                 <?php        $i++;
     } else {?>
                                 <div class="col-md-12 justify-center" style="padding: 50px;font-size: 26px;">
-                                    Sorry, No payment Pending for your Selection
+                                    {{$msg}}
                                 </div>
                                 <?php }
 ?>

@@ -12,7 +12,7 @@
 
     <div class="content-page">
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">PDF Generation</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard / PDF Generation</li>
@@ -78,7 +78,7 @@
 
                                                     <td>
 
-                                                    
+
                                                                     @if (!empty($LAH->registered_url) && is_null($LAH->update_record_date) && is_null($LAH->insert_record_date))
                                                                 <button type="button" class="btn btn-outline-primary btn-sm"
                                                                     onclick="getS3FileUrl('{{ $LAH->registered_url }}')">
@@ -93,8 +93,8 @@
                                                                     <input type="hidden" name="branch_entity_id" value="{{ $LAH->branch_entity_id }}">
                                                                     <input type="hidden" name="year" value="{{ $LAH->year }}">
                                                                     <input type="hidden" name="month" value="{{ $LAH->month }}">
-
-
+                                                                  <input type="hidden" name="formtype" value="emppayregform">
+                                                            <input type="hidden" name="fromDateCheck" value="{{ $LAH->year }}-{{ $LAH->month }}-01">
                                                                     <button type="submit" class="btn btn-primary btn-sm">Generate PDF</button>
                                                                 </form>
                                                             @endif

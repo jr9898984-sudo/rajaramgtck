@@ -1,7 +1,7 @@
 
 
 <div class="wrapper">
-   
+
  {{-- Overlay for PDF Preview --}}
     <div class="overlay" id="overlay" style="display: none;">
         <div class="iframe-container">
@@ -11,7 +11,7 @@
     </div>
 
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4"> PDF Generation  </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/ PDF Generation  </li>
@@ -24,7 +24,7 @@
                     </div>
                 @endif
 
-                
+
             @if($errors->any())
                     <div class="alert alert-danger">
                         <ul>
@@ -43,9 +43,9 @@
                                 <h4 class="card-title">FORM 'B' L-W-F List</h4>
                             </div>
                         </div>
-                        
+
                         <div class="card-body">
-                          
+
                             <form action="{{ url('form-b-lwf-list') }}" method="GET">
                                 <div class="row">
                                 <div class="form-floating col-md-4 mb-3">
@@ -79,7 +79,7 @@
                                         @error('branch')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
-                                    </div>             
+                                    </div>
                                 </div>
                                 <div class="form-group mb-4">
                                     <button class="btn btn-primary" type="submit">Search</button>
@@ -130,21 +130,16 @@
                                                                 @csrf
                                                                 <input type="hidden" name="state_id" value="{{ $branch['state_id']?? '' }}">
                                                                 <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                                <input type="hidden" name="formtype" value="formb_qf">
+                                                            <input type="hidden" name="fromDateCheck" value="{{ $branch['year'].'-00-00' }}">
                                                                 <input type="hidden" name="method" value="ProcessdfgenerateformB">
                                                                 <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] ?? '' }}">
                                                                 <input type="hidden" name="year" value="{{ $branch['year'] ?? '' }}">
                                                                 <button type="submit" class="btn btn-primary btn-sm">View PDF</button>
                                                             </form>
                                                         @endif
-
-
                                                         </td>
-                                                        <!-- <td>
-                                                            <a class="btn btn-primary btn-sm" 
-                                                            href="{{ url('formb/' . $branch['branch_entity_id'] . '/' . $branch['year'] . '/' . $branch['form_prefix']) }}">
-                                                                Download
-                                                            </a>
-                                                        </td> -->
+
                                                     </tr>
                                                 @endforeach
                                             @endforeach
@@ -190,7 +185,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
         <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('formB');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);

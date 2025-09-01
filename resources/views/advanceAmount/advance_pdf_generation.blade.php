@@ -10,9 +10,9 @@
         </div>
     </div>
 
-   
+
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4"> PDF Generation  </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/ PDF Generation  </li>
@@ -25,7 +25,7 @@
                     </div>
                 @endif
 
-                
+
             @if($errors->any())
                     <div class="alert alert-danger">
                         <ul>
@@ -45,19 +45,19 @@
                                 <h4 class="card-title">Advance Amount Register</h4>
                             </div>
                         </div>
-                       
+
                         <div class="card-body">
 
-                                                        
+
                                 <form action="{{ url('/advance-register-list') }}" method="GET">
                                     @include('states.state_wise_format')
-                                        
+
                                     </form>
 
 
 
                                     <div class="table-responsive">
-                                    <table id="advanceReg" class="table table-striped table-bordered mt-4"> 
+                                    <table id="advanceReg" class="table table-striped table-bordered mt-4">
                                 <thead>
                                     <tr>
                                         <th>SI No</th>
@@ -84,9 +84,9 @@
                                                     <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
                                                     <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
                                                     <td>{{ isset($branch['monthly_start_date']) ? \Carbon\Carbon::parse($branch['monthly_start_date'])->format('M, Y') : 'N/A' }}</td>
-                                                  
+
                                                   <td>
-                                                    
+
                                                     @if (!empty($branch['registered_url']))
                                                         <button type="button" class="btn btn-outline-primary btn-sm"
                                                             onclick="getS3FileUrl('{{ $branch['registered_url']}}')">
@@ -99,16 +99,18 @@
                                                                 <input type="hidden" name="state_id" value="{{ $branch['state_id'] }}">
                                                                 <input type="hidden" name="controller" value="AllPdfGenrationForms">
                                                                 <input type="hidden" name="method" value="Processdfgenerateadvance">
+                                                                 <input type="hidden" name="formtype" value="advance">
+                                                            <input type="hidden" name="fromDateCheck" value="{{ $branch['monthly_start_date'] }}">
                                                                 <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] }}">
                                                                 <input type="hidden" name="start_date" value="{{ $branch['monthly_start_date'] }}">
                                                                 <button type="submit" class="btn btn-primary btn-sm">View PDF</button>
                                                             </form>
                                                         @endif
-                                                    </td> 
+                                                    </td>
 
-                                                  
+
                                                     <!-- <td>
-                                                    <a class="btn btn-primary btn-sm" 
+                                                    <a class="btn btn-primary btn-sm"
                                                         href="{{ url($branch['function_url_name'] ?? '#', [$branch['branch_entity_id'], date('Y-m', strtotime($branch['monthly_start_date'])), $branch['form_prefix']]) }}">
                                                         Download
                                                         </a>
@@ -156,7 +158,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
         <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('advanceReg');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);

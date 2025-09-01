@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire;
+namespace App\Http\Livewire;
 
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -11,6 +11,8 @@ class DropdownComponent extends Component
     public $selectedValue;
     public $type;
     public $items = [];
+
+    public $msg = "No Data Found";
 
     public $count = 0;
 
@@ -25,8 +27,8 @@ class DropdownComponent extends Component
         ->groupBy(function ($item) {
             return $item->state_name == 0 ? 'All States' : $item->state_name;
         })
-        ->toArray();    
-    
+        ->toArray();
+
     }
 
     public function increment()
@@ -38,10 +40,10 @@ class DropdownComponent extends Component
 
 
 
-    #[Computed()]
 
     public function updatedSelectedValue()
     {
+         $this->msg = "No Data Foundasss".$this->count++;
         $this->getData();
     }
 
@@ -77,7 +79,12 @@ class DropdownComponent extends Component
             return empty($item->state_name) || $item->state_name == 0 ? 'All States' : $item->state_name;
         })
         ->toArray();
-    
+
+        // if (empty($this->items)) {
+        //     $this->msg = "No Data Founda";
+        // } else {
+        //     $this->msg = "ok";
+        // }
 
     }
     public function render()

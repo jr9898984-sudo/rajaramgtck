@@ -9,9 +9,9 @@
             <iframe id="iframe" src="" width="100%" height="100%" frameborder="0"></iframe>
         </div>
     </div>
-   
+
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4"> PDF Generation  </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/ PDF Generation  </li>
@@ -24,7 +24,7 @@
                     </div>
                 @endif
 
-                
+
             @if($errors->any())
                     <div class="alert alert-danger">
                         <ul>
@@ -49,10 +49,10 @@
 
 
                         <div class="card-body">
-                        
-                                            
+
+
                         <form action="{{ url('/workmen-form-pdf') }}" method="GET">
-                            @include('states.state_wise_format')                                        
+                            @include('states.state_wise_format')
                         </form>
 
                                     <div class="table-responsive">
@@ -69,7 +69,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                
+
 
                                 @php $serialNumber = 1; @endphp
 
@@ -84,9 +84,9 @@
                                                 <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
                                                 <td>{{ \Carbon\Carbon::parse($branch['month'])->format('F Y') }}</td>
 
-                                                
+
                                                     <td>
-                                                    
+
                                                     @if (!empty($branch['registered_url']))
                                                         <button type="button" class="btn btn-outline-primary btn-sm"
                                                             onclick="getS3FileUrl('{{ $branch['registered_url']}}')">
@@ -99,18 +99,20 @@
                                                                 <input type="hidden" name="state_id" value="{{ $detail['state_id'] }}">
                                                                 <input type="hidden" name="controller" value="WorkmenForm1Controller">
                                                                 <input type="hidden" name="method" value="Processdfgenerateworkmen">
+                                                                <input type="hidden" name="formtype" value="workmen">
+                                                            <input type="hidden" name="fromDateCheck" value="{{ $branch['month']. '-00' }}">
                                                                 <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] }}">
                                                                 <input type="hidden" name="start_date" value="{{ $branch['month'] }}">
                                                                 <button type="submit" class="btn btn-primary btn-sm">View PDF</button>
                                                             </form>
                                                         @endif
-                                                    </td> 
+                                                    </td>
 
 
-<!-- 
+<!--
                                                 <td>
                                                     @if(!empty($branch['form_prefix']))
-                                                        <a class="btn btn-primary btn-sm" 
+                                                        <a class="btn btn-primary btn-sm"
                                                         href="{{ url('workmen-form-generate/' . $branch['form_prefix'] . '/' . $branch['branch_entity_id'] . '/' . $branch['month'] . '/' . $detail['state_id']) }}">
                                                             Download
                                                         </a>
@@ -126,9 +128,9 @@
                                 </tbody>
                             </table>
                         </div>
-                
 
-                
+
+
 
                     </div>
                 </div>
@@ -167,7 +169,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
         <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
 const datatablesSimple = document.getElementById('suspensionpdf');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);

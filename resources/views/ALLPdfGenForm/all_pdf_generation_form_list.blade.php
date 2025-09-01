@@ -69,42 +69,45 @@
                                                     to
                                                     {{ \Carbon\Carbon::parse($register['end_date'])->format('d M Y') }}
                                                 </td>
-                                                  <!-- <td>
+                                                <!-- <td>
 
-                                                        
 
-                                                    <a class="btn btn-primary btn-sm" 
-                                                        href="{{ route('attendance.pdf.generate', [
-                                                            $attendance['state_id'],              // ✅ Use state_id from current attendance loop
-                                                            $branch['branch_entity_id'],          // branchId
-                                                            $register['start_date'],              // fromdate
-                                                            $register['end_date'],             // todate
-                                                            's3save'
-                                                        ]) }}">
-                                                        View PDF
-                                                        </a> 
-                                                    </td> -->
-                                                 <td>
-                                                    
+
+                                                                    <a class="btn btn-primary btn-sm"
+                                                                        href="{{ route('attendance.pdf.generate', [
+                                                                            $attendance['state_id'],              // ✅ Use state_id from current attendance loop
+                                                                            $branch['branch_entity_id'],          // branchId
+                                                                            $register['start_date'],              // fromdate
+                                                                            $register['end_date'],             // todate
+                                                                            's3save'
+                                                                        ]) }}">
+                                                                        View PDF
+                                                                        </a>
+                                                                    </td> -->
+                                                <td>
+
                                                     @if (!empty($register['registered_url']))
                                                         <button type="button" class="btn btn-outline-primary btn-sm"
                                                             onclick="getS3FileUrl('{{ $register['registered_url']}}')">
                                                             View PDF
                                                         </button>
                                                     @else
-                                                   <form action="{{ '/save-pdf-data' }}" method="post" enctype="multipart/form-data">
+                                                        <form action="{{ '/save-pdf-data' }}" method="post" enctype="multipart/form-data">
                                                             <!-- CSRF Token -->
-                                                             @csrf
+                                                            @csrf
                                                             <input type="hidden" name="state_id" value="{{ $attendance['state_id'] }}">
                                                             <input type="hidden" name="controller" value="AllPdfGenrationForms">
                                                             <input type="hidden" name="method" value="Processdfgenerate">
-                                                            <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] }}">
+                                                            <input type="hidden" name="formtype" value="monthly_attendance">
+                                                            <input type="hidden" name="fromDateCheck" value="{{ $register['start_date'] }}">
+                                                            <input type="hidden" name="branch_entity_id"
+                                                                value="{{ $branch['branch_entity_id'] }}">
                                                             <input type="hidden" name="start_date" value="{{ $register['start_date'] }}">
                                                             <input type="hidden" name="end_date" value="{{ $register['end_date'] }}">
                                                             <button type="submit" class="btn btn-primary btn-sm">View PDF</button>
                                                         </form>
                                                     @endif
-                                                </td> 
+                                                </td>
                                             </tr>
                                         @endforeach
                                     @endforeach
@@ -120,31 +123,32 @@
     {{-- Scripts and DataTable --}}
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js"
+        crossorigin="anonymous"></script>
 
     <script>
-      function getS3FileUrl(filePath) {
-    $.ajax({
-        url: "/get-private-file-url?filePath=" + filePath,
-        type: "GET",
-        success: function (data) {
-            if (data.status) {
-                document.getElementById("iframe").src = data.url;
-                document.getElementById("overlay").style.display = "flex";
-                document.getElementById("mainContent").classList.add("blur");
-            }
-        },
-        error: function () {
-            showError("Error fetching data from the API.");
-        },
-        complete: function () {},
-    });
-}
+        function getS3FileUrl(filePath) {
+            $.ajax({
+                url: "/get-private-file-url?filePath=" + filePath,
+                type: "GET",
+                success: function (data) {
+                    if (data.status) {
+                        document.getElementById("iframe").src = data.url;
+                        document.getElementById("overlay").style.display = "flex";
+                        document.getElementById("mainContent").classList.add("blur");
+                    }
+                },
+                error: function () {
+                    showError("Error fetching data from the API.");
+                },
+                complete: function () { },
+            });
+        }
 
-function closeIframe() {
-    document.getElementById("overlay").style.display = "none";
-    document.getElementById("mainContent").classList.remove("blur");
-}
+        function closeIframe() {
+            document.getElementById("overlay").style.display = "none";
+            document.getElementById("mainContent").classList.remove("blur");
+        }
     </script>
 
     {{-- Optional Styling --}}
@@ -155,7 +159,7 @@ function closeIframe() {
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0,0,0,0.75);
+            background: rgba(0, 0, 0, 0.75);
             z-index: 9999;
             display: flex;
             justify-content: center;
