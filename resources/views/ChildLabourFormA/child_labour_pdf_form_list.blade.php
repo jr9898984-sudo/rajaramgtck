@@ -2,7 +2,7 @@
 @include('ChildLabourFormA.child_labour_modal_pop_up')
 
 <div class="wrapper">
-   
+
  {{-- Overlay for PDF Preview --}}
     <div class="overlay" id="overlay" style="display: none;">
         <div class="iframe-container">
@@ -12,7 +12,7 @@
     </div>
 
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4"> PDF Generation  </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/ PDF Generation  </li>
@@ -25,7 +25,7 @@
                     </div>
                 @endif
 
-                
+
             @if($errors->any())
                     <div class="alert alert-danger">
                         <ul>
@@ -45,10 +45,10 @@
                                 <h4 class="card-title">Child Labour Pdf List</h4>
                             </div>
                         </div>
-                        
+
                         <div class="card-body">
-                       
-                        
+
+
                            <form action="{{ url('child-labour-pdf-list') }}" method="GET">
                                 @include('states.state_wise_format')
 
@@ -94,6 +94,8 @@
                                                                 @csrf
                                                                 <input type="hidden" name="state_id" value="{{ $state['state_id'] ?? '' }}">
                                                                 <input type="hidden" name="controller" value="AllPdfGenrationForms">
+<input type="hidden" name="formtype" value="childlabour">
+                                                            <input type="hidden" name="fromDateCheck" value="{{ $branch['month_year'].'-00' }}">
                                                                 <input type="hidden" name="method" value="ProcessdfgenerateChildLabour">
                                                                 <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] ?? '' }}">
                                                                 <input type="hidden" name="month_year" value="{{ $branch['month_year'] ?? '' }}">
@@ -113,7 +115,7 @@
                                                 @endforeach
                                             @endforeach
                                         @endforeach
-                                
+
                                     </tbody>
 
                                 </table>

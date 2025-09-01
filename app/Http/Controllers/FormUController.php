@@ -36,15 +36,11 @@ class FormUController extends Controller
             $state_id      = $request->input('state');
             $month_data    = $request->input('month');
 
-            $year = null;
-            $month = null;
 
-            // Parse month if provided
-            if ($month_data) {
-                $date  = Carbon::parse($month_data);
-                $year  = $date->year;
-                $month = $date->month;
-            }
+            // Always get data for last year
+            $currentYear = Carbon::now()->year;
+            $year = $currentYear - 1;
+            $month = null;
 
             // Query construction
             $query = DB::table('monthly_attendance_records')
@@ -162,5 +158,5 @@ class FormUController extends Controller
             return view('admin-main-view', $data);
         }
 
-}    
-    
+}
+

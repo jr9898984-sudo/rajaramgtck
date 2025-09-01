@@ -2,7 +2,7 @@
 
 
 <div class="wrapper">
-   
+
 
  {{-- Overlay for PDF Preview --}}
     <div class="overlay" id="overlay" style="display: none;">
@@ -13,7 +13,7 @@
     </div>
 
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4"> PDF Generation  </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/ PDF Generation  </li>
@@ -26,7 +26,7 @@
                     </div>
                 @endif
 
-                
+
             @if($errors->any())
                     <div class="alert alert-danger">
                         <ul>
@@ -50,7 +50,7 @@
                         <div class="card-body">
                              <form action="{{ url('/suspension-register-list') }}" method="GET">
                                   @include('states.state_wise_format')
-                                  
+
                                     </form>
 
                                     <div class="table-responsive">
@@ -83,7 +83,7 @@
                                                                 {{ \Carbon\Carbon::parse($branch['month_year'])->format('M, Y') }}
                                                                 @php
                                                                     $month = \Carbon\Carbon::parse($branch['month_year'])->format('n');
-                                                                @endphp                                                  
+                                                                @endphp
                                                                 @else
                                                                 N/A
                                                             @endif
@@ -102,6 +102,8 @@
                                                                 @csrf
                                                                 <input type="hidden" name="state_id" value="{{ $branch['state_id'] ?? '' }}">
                                                                 <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                               <input type="hidden" name="formtype" value="suspension">
+                                                            <input type="hidden" name="fromDateCheck" value="{{ $branch['month_year'].'-00' }}">
                                                                 <input type="hidden" name="method" value="Processdfgeneratesuspension ">
                                                                 <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] ?? '' }}">
                                                                 <input type="hidden" name="month_year" value="{{  $branch['month_year']  ?? '' }}">
@@ -112,9 +114,9 @@
 
                                                             @endif
                                                         </td>
-                                                        
+
                                                          <!-- <td>
-                                                        <a class="{{ !empty($branch['date_of_suspension']) ? 'btn btn-primary btn-sm' : 'btn btn-dark btn-sm' }}" 
+                                                        <a class="{{ !empty($branch['date_of_suspension']) ? 'btn btn-primary btn-sm' : 'btn btn-dark btn-sm' }}"
                                                         href="{{ url('suspension-form-generate/' . $branch['branch_entity_id'] . '/' . $branch['state_id'] . '/' . $branch['month_year'] . '/' . $branch['form_prefix']) }}">
                                                             Download
                                                             </a>

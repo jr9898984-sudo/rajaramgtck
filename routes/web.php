@@ -942,7 +942,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/upload-s3', [S3FileUploadController::class, 'uploadFile']);
     Route::delete('/delete-s3-file', [S3FileUploadController::class, 'deleteFile']);
     Route::get('/get-private-file-url', [S3FileUploadController::class, 'getPrivateFileUrl']); // Give it a name for easier usage in Blade
-
+    Route::post('/MaternityPdf',[AllPdfGenrationForms::class, 'MaternityPdf']);
 
     Route::post('/save-pdf-data', [FileUploadSaveDataS3Controller::class, 'savePDFData']);
 

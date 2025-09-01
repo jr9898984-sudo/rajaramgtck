@@ -10,7 +10,7 @@
 
     <div class="content-page">
     <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">PDF Genration</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/PDF Genration</li>
@@ -40,12 +40,12 @@
                                 <h4 class="card-title">OT PDF Generation</h4>
                             </div>
                         </div>
-                          <div class="card-body">                    
+                          <div class="card-body">
                             <form action="{{ url('/ot-register-list') }}" method="GET">
                             @include('states.state_wise_format')
 
                             </form>
-                         
+
 
                             <!-- Existing Table -->
                             <div class="table-responsive mt-4"> <!-- Added margin-top class for spacing -->
@@ -56,7 +56,7 @@
                                             <th>State Name</th>
                                             <th>Branch Name</th>
                                             <th>Branch code</th>
-                                            
+
                                         <th>Periodic Cycle</th>
                                         <th>Form Name</th>
 
@@ -64,7 +64,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                    @php 
+                                    @php
                                         $serialNumber = 1;
                                     @endphp
 
@@ -79,12 +79,12 @@
 
                                                 <!-- Display OT form name -->
                                                 <td>
-                                                    {{ $register->ot_form_name }} 
+                                                    {{ $register->ot_form_name }}
                                                 </td>
 
 
                                                   <td>
-                                                    
+
                                                     @if (!empty($register['registered_url']))
                                                         <button type="button" class="btn btn-outline-primary btn-sm"
                                                             onclick="getS3FileUrl('{{ $register['registered_url']}}')">
@@ -99,10 +99,12 @@
                                                                 <input type="hidden" name="method" value="Processdfgenerateotform">
                                                                 <input type="hidden" name="branch_entity_id" value="{{ $register['branch_entity_id'] }}">
                                                                 <input type="hidden" name="start_date" value="{{ $register['monthly_start_date'] }}">
+                                                                <input type="hidden" name="formtype" value="OTform">
+                                                            <input type="hidden" name="fromDateCheck" value="{{ $register['monthly_start_date'] }}">
                                                                 <button type="submit" class="btn btn-primary btn-sm">View PDF</button>
                                                             </form>
                                                         @endif
-                                                    </td> 
+                                                    </td>
 
 
                                                 <!-- Show the "Download" button -->
@@ -133,7 +135,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
         <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('datatablesSimple');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);
