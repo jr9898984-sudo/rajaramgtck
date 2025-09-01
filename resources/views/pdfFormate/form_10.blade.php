@@ -42,7 +42,7 @@
                                             <td>1</td>
                                             <td colspan="2">Serial Number</td>
                                             <td colspan="3">
-                                                {{ $detail['employee_id'] ?? 'NIL' }}
+                                                {{ $detail['emp_company_id'] ?? 'NIL' }}
                                             </td>
                                         </tr>
                                          <tr>
@@ -119,7 +119,7 @@
                                                      @endif
                                                  </td>
 
-                                                <td>{{ $data['mlDays']+$data['pDays'] ?? 0 }}</td>
+                                                <td>{{ $data['mlDays'] ?? 0 }}</td>
                                                 <td>
                                                     @php
                                                         $currentMonthYear = date('F Y'); // Example: "August 2025"

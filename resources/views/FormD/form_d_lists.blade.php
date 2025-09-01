@@ -87,7 +87,7 @@
                                                                     <input type="hidden" name="end_date" value="{{ $register['monthly_end_date'] }}">
                                                             <input type="hidden" name="formtype" value="regformd">
                                                             <input type="hidden" name="fromDateCheck" value="{{ $register['monthly_start_date'] }}">
-                                                                    <button type="submit" class="btn btn-primary btn-sm">View PDF</button>
+                                                                    <button type="submit" class="btn btn-primary btn-sm">Generate PDF</button>
                                                                 </form>
                                                             @endif
                                                         </td>

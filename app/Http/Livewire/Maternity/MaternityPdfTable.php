@@ -55,7 +55,10 @@ class MaternityPdfTable extends Component
                                             'pdf_url' => null,
                                         ];
                                     }
-                                    $monthYearGroups[$key]['employees'][] = $employee;
+                                    $monthYearGroups[$key]['employees'][] = [
+                                        'employee_id' => $employee['emp_company_id']  ?? '',
+                                        'fullname' => $employee['employee_name'] ?? '',
+                                    ];
                                     if (!$monthYearGroups[$key]['has_pdf'] && !empty($att['registered_url'])) {
                                         $monthYearGroups[$key]['has_pdf'] = true;
                                         $monthYearGroups[$key]['pdf_url'] = $att['registered_url'];
@@ -74,6 +77,7 @@ class MaternityPdfTable extends Component
                                 'entity_name' => $branch['company_entity_name'],
                                 'branch_name' => $branch['branch_name'],
                                 'total_employees' => count($group['employees']),
+                                'employees' => $group['employees'],
                                 'has_pdf' => $group['has_pdf'],
                                 'pdf_url' => $group['pdf_url'],
                                 'year' => $group['year'],

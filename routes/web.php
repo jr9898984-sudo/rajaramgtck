@@ -973,7 +973,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-report', [CompanyWiseBulkUploadController::class, 'downloadReport'])
         ->name('download.report');
 
-    // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
+    Route::post('/Processdfgenerateformd', [AllPdfGenrationForms::class, 'Processdfgenerateformd']);
 
 });
 

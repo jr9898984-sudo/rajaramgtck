@@ -3235,6 +3235,7 @@ class AllPdfGenrationForms extends Controller
             ->whereBetween('ar.monthly_start_date', [$startDate, $endDate])
             ->select(
                 'ar.employee_id',
+                'ect.employee_id as emp_company_id',
                 'no_of_payable_days',
                 DB::raw("CONCAT(IFNULL(epd.first_name, ''), ' ', IFNULL(epd.middle_name, ''), ' ', IFNULL(epd.last_name, '')) as fullname"),
                 'epd.father_name',
@@ -3285,6 +3286,7 @@ class AllPdfGenrationForms extends Controller
             ->orderBy('ar.monthly_start_date')
             ->select(
                 'ar.no_of_payable_days',
+                'ect.employee_id as emp_company_id',
                 'ar.present',
                 'ar.absent',
                 'ar.monthly_start_date',
@@ -3376,6 +3378,7 @@ class AllPdfGenrationForms extends Controller
 
             $result = [
                 'employee_id' => $employeeId,
+                'emp_company_id' => $first->emp_company_id,
                 'fullname' => $first->fullname,
                 'father_name' => $first->father_name,
                 'spouse_name' => $first->spouse_name,
@@ -3544,6 +3547,7 @@ class AllPdfGenrationForms extends Controller
                     ->where('pr.is_active', '=', 1);
             })
             ->where('epd.gender', 'Female')
+
             ->select(
                 'ar.employee_id',
                 'ect.employee_id as emp_company_id',
@@ -3569,6 +3573,8 @@ class AllPdfGenrationForms extends Controller
             ->orderBy('year')
             ->orderBy('month')
             ->get();
+
+
 
         // Group by state, then company, then company entity, then branch, then employee
         $data['maternity'] = $records->groupBy('state_id')->map(function ($stateGroup) {
@@ -3607,6 +3613,7 @@ class AllPdfGenrationForms extends Controller
                 });
             });
         });
+        // dd($data['maternity']);
         return view('admin-main-view', $data);
     }
 
@@ -3927,7 +3934,7 @@ class AllPdfGenrationForms extends Controller
                 'pg.update_record_date',
                 'pg.insert_record_date'
             )
-            ->orderBy('monthly_start_date', 'asc');
+            ->orderBy('monthly_start_date', 'desc');
 
         // Apply filters
         if (!empty($branchSelect)) {
@@ -4064,7 +4071,7 @@ class AllPdfGenrationForms extends Controller
         $maleCount = $payRegisterDetails->where('gender', 'male')->count();
         $femaleCount = $payRegisterDetails->where('gender', 'female')->count();
         $totalCount = $payRegisterDetails->count();
-
+        //dd($payRegisterDetails->toArray());
         // Step 4: Grouped summary by employment type and designation
         $groupedSummary = $payRegisterDetails
             ->groupBy('employment_type')
@@ -4072,7 +4079,7 @@ class AllPdfGenrationForms extends Controller
                 return $employmentGroup
                     ->groupBy('designation_name')
                     ->filter(function ($group, $designation) {
-                        return !empty(trim($designation)) && $group->count() > 0;
+                        return  $group->count() > 0;
                     })
                     ->map(function ($group) {
                         return [
@@ -4092,6 +4099,7 @@ class AllPdfGenrationForms extends Controller
                 return $group->isNotEmpty();
             });
 
+             dd($groupedSummary);
         // Step 5: Final return
         return [
             'company_info' => $payRegisterDetails->first(),
@@ -6932,41 +6940,6 @@ class AllPdfGenrationForms extends Controller
     }
 
 
-
-
-    //    public function generateformd($branchId, $state_id, $fromdate, $todate)
-    //         {
-    //             // Step 1: Fetch OT form data
-    //             $detailsData = $this->collectFormddata($branchId, $state_id, $fromdate, $todate);
-    //             // Step 4: Fetch active OT form for the state
-    //             $stwa = StateWiseAllForms::where('state_id', $state_id)
-    //                 ->where('form_prefix', 'LIKE', '%FD%')
-    //                 ->where('is_active', 1)
-    //                 ->first();
-
-    //             if (!$stwa) {
-    //                 return back()->withErrors(['error' => 'No active forms found for this state.']);
-    //             }
-
-    //             // Step 5: Generate PDF view name
-    //             $pdfViewName = "{$stwa->directory_name}.{$stwa->html_form_name}";
-
-    //             // Step 6: Prepare data for the PDF view
-    //             $pdfData = [
-    //                 'details' => $detailsData['company_info'],
-    //                 'male_count' => $detailsData['male_count'],
-    //                 'female_count' => $detailsData['female_count'],
-    //                 'total_count' => $detailsData['total_count'],
-    //                 'employment_summary' => $detailsData['employment_summary'],
-    //                 'page' => $pdfViewName,
-    //                 'is_pdf' => true,
-    //             ];
-    //             //dd($pdfData['details']['branch_name']);
-    //             // Step 7: Generate PDF
-    //             return PDF::loadView($pdfViewName, $pdfData)
-    //                 ->setPaper('a3', 'landscape')
-    //                 ->stream('formd-generation.pdf');
-    //         }
 
 
     public function Processdfgenerateformd(Request $request)
