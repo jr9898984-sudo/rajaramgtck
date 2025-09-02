@@ -469,73 +469,6 @@ class AllPdfGenrationForms extends Controller
     }
 
 
-    //     public function AttdencePdfgenerate($stateId, $branchId, $fromdate, $todate)
-    //     {
-    //         ini_set('max_execution_time', 300); // 5 minutes
-
-    //         // Fetch required employee and attendance data
-    //         $dataFetched = $this->fetchAttendanceData('attendance', $branchId, $fromdate, $todate);
-    //         $detailsData = $dataFetched['attendanceData'];
-    //         $dailyPCounts = $dataFetched['dailyPCounts'];
-    //         $totalPayableDays = $dataFetched['totalPayableDays'];
-    //         $salaryData = $dataFetched['salaryData'];
-    //         $totalOtHours = $dataFetched['totalOtHours'];
-    //         $totalLeaveCount = $dataFetched['totalLeaveCount'];
-    //         $calculateTotalOvertime = $dataFetched['calculateTotalOvertime'];
-    //         $employeeIds = $detailsData->pluck('emp_comapny_job_id')->toArray();
-    //         $month = date('m', strtotime($fromdate));
-    //         $year = date('Y', strtotime($fromdate));
-
-    //         // Create list of dates between fromdate and todate
-    //         $period = CarbonPeriod::create(Carbon::parse($fromdate), Carbon::parse($todate));
-    //         $dates = [];
-    //         foreach ($period as $date) {
-    //             $dates[] = $date->format('Y-m-d');
-    //         }
-    //         // Get daily attendance grouped by employee
-    //         $dailyAttendance = DB::table('daily_attendance_register')
-    //             ->whereIn('employee_id', $employeeIds)
-    //             ->whereBetween('attendance_date', [$fromdate, $todate])
-    //             ->orderBy('employee_id')
-    //             ->orderBy('attendance_date')
-    //             ->get()
-    //             ->groupBy('employee_id');
-    //         // Gender-wise count
-    //         $maleCount = $detailsData->where('gender', 'male')->count();
-    //         $femaleCount = $detailsData->where('gender', 'female')->count();
-
-    //         // Prepare view data
-    //         $data = [
-    //             'details' => $detailsData,
-    //             'malecount' => $maleCount,
-    //             'femalecount' => $femaleCount,
-    //             'dates' => $dates,
-    //             'dailyAttendance' => $dailyAttendance,
-    //             'dailyPCounts' => $dailyPCounts,
-    //             'totalPayableDays' => $totalPayableDays,
-    //             'salaryData' => $salaryData,
-    //             'totalOtHours' => $totalOtHours,
-    //             'totalLeaveCount' => $totalLeaveCount,
-    //             'calculateTotalOvertime' => $calculateTotalOvertime,
-    //         ];
-
-    //         // Get active form
-    //         $form = $this->getFirstActiveAttendanceForm($stateId);
-
-    //         if (!$form) {
-    //             return back()->withErrors(['error' => 'No active forms found for this state.']);
-    //         }
-
-    //         $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
-    //         // Generate and stream PDF
-    //         dd($data);
-    //         $pdf = PDF::loadView($pdfViewName, $data)
-    //             ->setPaper('a1', 'landscape');
-
-    //         return $pdf->stream('attendance-report.pdf');
-    //   }
-
-
     public function getFirstActiveAttendanceForm($stateId, $shortcode)
     {
         $form = StateWiseAllForms::where([
@@ -555,7 +488,7 @@ class AllPdfGenrationForms extends Controller
         $year = \Carbon\Carbon::parse($fromdate)->year;
 
         $attendanceData = DB::table('monthly_attendance_records as ar')
-            ->join('emp_company_table as ect', 'ect.emp_comapny_job_id', '=', 'ar.employee_id')
+            ->join('emp_company_table as ect', 'ect.employee_personal_id', '=', 'ar.employee_id')
             ->join('employee_personal_details as epd', 'epd.emp_per_id', '=', 'ect.employee_personal_id')
             ->join('company as c', 'c.company_id', '=', 'ect.company_id')
             ->join('company_entity as ce', 'ce.company_id', '=', 'c.company_id')
@@ -950,7 +883,7 @@ class AllPdfGenrationForms extends Controller
 
         $attendanceData = DB::table('monthly_attendance_records as ar')
             ->join('daily_attendance_register as dar', 'dar.employee_id', '=', 'ar.employee_id') // ✅ Correct alias for daily
-            ->join('emp_company_table as ect', 'ect.emp_comapny_job_id', '=', 'ar.employee_id')
+            ->join('emp_company_table as ect', 'ect.employee_personal_id', '=', 'ar.employee_id')
             ->join('employee_personal_details as epd', 'epd.emp_per_id', '=', 'ect.employee_personal_id')
             ->join('company as c', 'c.company_id', '=', 'ect.company_id')
             ->join('company_entity as ce', 'ce.company_id', '=', 'c.company_id')
@@ -4079,7 +4012,7 @@ class AllPdfGenrationForms extends Controller
                 return $employmentGroup
                     ->groupBy('designation_name')
                     ->filter(function ($group, $designation) {
-                        return  $group->count() > 0;
+                        return $group->count() > 0;
                     })
                     ->map(function ($group) {
                         return [
@@ -4099,7 +4032,7 @@ class AllPdfGenrationForms extends Controller
                 return $group->isNotEmpty();
             });
 
-           //  dd($groupedSummary);
+        //  dd($groupedSummary);
         // Step 5: Final return
         return [
             'company_info' => $payRegisterDetails->first(),
