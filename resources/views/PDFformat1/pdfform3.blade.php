@@ -92,7 +92,7 @@
                                                     $q = ${'q' . $qIndex};
                                                     $value = $q["Quarter_ending_{$month}_total_LWF"] ?? null;
                                                 @endphp
-                                                <td>{{ formatQuarterValue($value, $isFutureQuarter) }}</td>
+                                            <td>{{ isset($Nilldata) ? ($Nilldata === true ? 'NIL' : formatQuarterValue($value, $isFutureQuarter)) : formatQuarterValue($value, $isFutureQuarter) }}</td>
                                             @endforeach
                                         </tr>
 
@@ -116,7 +116,8 @@
                                                         $valueKey = "Quarter_ending_{$month}_{$type['key']}";
                                                         $value = $q[$valueKey] ?? null;
                                                     @endphp
-                                                    <td>{{ formatQuarterValue($value, $isFutureQuarter) }}</td>
+                                                <td>{{ isset($Nilldata) ? ($Nilldata === true ? 'NIL' : formatQuarterValue($value, $isFutureQuarter)) : formatQuarterValue($value, $isFutureQuarter) }}</td>
+
                                                 @endforeach
                                             </tr>
                                         @endforeach
@@ -138,7 +139,9 @@
                                                     }
                                                     $total += $q["Quarter_ending_{$month}_total_LWF"] ?? 0;
                                                 @endphp
-                                                <td>{{ formatQuarterValue($total, $isFutureQuarter) }}</td>
+                                            <td>{{ isset($Nilldata) ? ($Nilldata === true ? 'NIL' : formatQuarterValue($value, $isFutureQuarter)) : formatQuarterValue($value, $isFutureQuarter) }}</td>
+
+
                                             @endforeach
                                         </tr>
 

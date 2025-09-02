@@ -469,71 +469,70 @@ class AllPdfGenrationForms extends Controller
     }
 
 
-    //     public function AttdencePdfgenerate($stateId, $branchId, $fromdate, $todate)
-    //     {
-    //         ini_set('max_execution_time', 300); // 5 minutes
+            public function AttdencePdfgenerate($stateId, $branchId, $fromdate, $todate)
+            {
+                ini_set('max_execution_time', 300); // 5 minutes
 
-    //         // Fetch required employee and attendance data
-    //         $dataFetched = $this->fetchAttendanceData('attendance', $branchId, $fromdate, $todate);
-    //         $detailsData = $dataFetched['attendanceData'];
-    //         $dailyPCounts = $dataFetched['dailyPCounts'];
-    //         $totalPayableDays = $dataFetched['totalPayableDays'];
-    //         $salaryData = $dataFetched['salaryData'];
-    //         $totalOtHours = $dataFetched['totalOtHours'];
-    //         $totalLeaveCount = $dataFetched['totalLeaveCount'];
-    //         $calculateTotalOvertime = $dataFetched['calculateTotalOvertime'];
-    //         $employeeIds = $detailsData->pluck('emp_comapny_job_id')->toArray();
-    //         $month = date('m', strtotime($fromdate));
-    //         $year = date('Y', strtotime($fromdate));
+                // Fetch required employee and attendance data
+                $dataFetched = $this->fetchAttendanceData('attendance', $branchId, $fromdate, $todate);
+                $detailsData = $dataFetched['attendanceData'];
+                $dailyPCounts = $dataFetched['dailyPCounts'];
+                $totalPayableDays = $dataFetched['totalPayableDays'];
+                $salaryData = $dataFetched['salaryData'];
+                $totalOtHours = $dataFetched['totalOtHours'];
+                $totalLeaveCount = $dataFetched['totalLeaveCount'];
+                $calculateTotalOvertime = $dataFetched['calculateTotalOvertime'];
+                $employeeIds = $detailsData->pluck('emp_comapny_job_id')->toArray();
+                $month = date('m', strtotime($fromdate));
+                $year = date('Y', strtotime($fromdate));
 
-    //         // Create list of dates between fromdate and todate
-    //         $period = CarbonPeriod::create(Carbon::parse($fromdate), Carbon::parse($todate));
-    //         $dates = [];
-    //         foreach ($period as $date) {
-    //             $dates[] = $date->format('Y-m-d');
-    //         }
-    //         // Get daily attendance grouped by employee
-    //         $dailyAttendance = DB::table('daily_attendance_register')
-    //             ->whereIn('employee_id', $employeeIds)
-    //             ->whereBetween('attendance_date', [$fromdate, $todate])
-    //             ->orderBy('employee_id')
-    //             ->orderBy('attendance_date')
-    //             ->get()
-    //             ->groupBy('employee_id');
-    //         // Gender-wise count
-    //         $maleCount = $detailsData->where('gender', 'male')->count();
-    //         $femaleCount = $detailsData->where('gender', 'female')->count();
+                // Create list of dates between fromdate and todate
+                $period = CarbonPeriod::create(Carbon::parse($fromdate), Carbon::parse($todate));
+                $dates = [];
+                foreach ($period as $date) {
+                    $dates[] = $date->format('Y-m-d');
+                }
+                // Get daily attendance grouped by employee
+                $dailyAttendance = DB::table('daily_attendance_register')
+                    ->whereIn('employee_id', $employeeIds)
+                    ->whereBetween('attendance_date', [$fromdate, $todate])
+                    ->orderBy('employee_id')
+                    ->orderBy('attendance_date')
+                    ->get()
+                    ->groupBy('employee_id');
+                // Gender-wise count
+                $maleCount = $detailsData->where('gender', 'male')->count();
+                $femaleCount = $detailsData->where('gender', 'female')->count();
 
-    //         // Prepare view data
-    //         $data = [
-    //             'details' => $detailsData,
-    //             'malecount' => $maleCount,
-    //             'femalecount' => $femaleCount,
-    //             'dates' => $dates,
-    //             'dailyAttendance' => $dailyAttendance,
-    //             'dailyPCounts' => $dailyPCounts,
-    //             'totalPayableDays' => $totalPayableDays,
-    //             'salaryData' => $salaryData,
-    //             'totalOtHours' => $totalOtHours,
-    //             'totalLeaveCount' => $totalLeaveCount,
-    //             'calculateTotalOvertime' => $calculateTotalOvertime,
-    //         ];
+                // Prepare view data
+                $data = [
+                    'details' => $detailsData,
+                    'malecount' => $maleCount,
+                    'femalecount' => $femaleCount,
+                    'dates' => $dates,
+                    'dailyAttendance' => $dailyAttendance,
+                    'dailyPCounts' => $dailyPCounts,
+                    'totalPayableDays' => $totalPayableDays,
+                    'salaryData' => $salaryData,
+                    'totalOtHours' => $totalOtHours,
+                    'totalLeaveCount' => $totalLeaveCount,
+                    'calculateTotalOvertime' => $calculateTotalOvertime,
+                ];
 
-    //         // Get active form
-    //         $form = $this->getFirstActiveAttendanceForm($stateId);
+                // Get active form
+                $form = $this->getFirstActiveAttendanceForm($stateId,'AR');
 
-    //         if (!$form) {
-    //             return back()->withErrors(['error' => 'No active forms found for this state.']);
-    //         }
+                if (!$form) {
+                    return back()->withErrors(['error' => 'No active forms found for this state.']);
+                }
 
-    //         $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
-    //         // Generate and stream PDF
-    //         dd($data);
-    //         $pdf = PDF::loadView($pdfViewName, $data)
-    //             ->setPaper('a1', 'landscape');
+                $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+                // Generate and stream PDF
+                $pdf = PDF::loadView($pdfViewName, $data)
+                    ->setPaper('a1', 'landscape');
 
-    //         return $pdf->stream('attendance-report.pdf');
-    //   }
+                return $pdf->stream('attendance-report.pdf');
+        }
 
 
     public function getFirstActiveAttendanceForm($stateId, $shortcode)
