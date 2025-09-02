@@ -4099,7 +4099,7 @@ class AllPdfGenrationForms extends Controller
                 return $group->isNotEmpty();
             });
 
-             dd($groupedSummary);
+           //  dd($groupedSummary);
         // Step 5: Final return
         return [
             'company_info' => $payRegisterDetails->first(),
