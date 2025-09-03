@@ -12,8 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('emp_company_table', function (Blueprint $table) {
-            // Rename the column job_id to employee_personal_id
-            $table->renameColumn('job_id', 'employee_personal_id');
+            // Rename the column job_id to emp_comapny_job_id
+            $table->renameColumn('job_id', 'emp_comapny_job_id');
             
             // Change data type of employee_id and add a unique constraint
             $table->string('employee_id')->unique()->change();
@@ -29,8 +29,8 @@ return new class extends Migration
             // Reverse the unique constraint and column type change for employee_id
             $table->string('employee_id')->change(); // You can set the old type here (e.g., integer or text)
             
-            // Rename the column back from employee_personal_id to job_id
-            $table->renameColumn('employee_personal_id', 'job_id');
+            // Rename the column back from emp_comapny_job_id to job_id
+            $table->renameColumn('emp_comapny_job_id', 'job_id');
         });
     }
 };

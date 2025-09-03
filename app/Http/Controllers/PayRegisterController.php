@@ -48,7 +48,7 @@ class PayRegisterController extends Controller
     // Query to filter employees
     $query = DB::table('pay_register as pg')
         ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pg.pay_reg_id')
-        ->join('emp_company_table as ec', 'pg.employee_id', '=', 'ec.employee_personal_id')
+        ->join('emp_company_table as ec', 'pg.employee_id', '=', 'ec.emp_comapny_job_id')
         ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
         ->join('company_entity as ce', 'eb.company_entity_id', '=', 'ce.company_entity_id')
         ->join('company as c', 'ce.company_id', '=', 'c.company_id')
@@ -110,13 +110,13 @@ public function edit(Request $request)
 
     $query = PayRegister::where('pay_register.pay_reg_id', $id)
         ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
-        ->join('emp_company_table', 'pay_register.employee_id', '=', 'emp_company_table.employee_personal_id')
+        ->join('emp_company_table', 'pay_register.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
         ->select(
             'pay_register.*',
             'spr.*',
             'emp_company_table.employee_id',
-            'emp_company_table.employee_personal_id',
+            'emp_company_table.emp_comapny_job_id',
         )
         ->first();
 
@@ -162,10 +162,10 @@ public function edit(Request $request)
             return back()->with('error', 'Missing Pay Register ID.');
         }
 
-        // ✅ Map employee_personal_id to employee_id
-        if (isset($empData['employee_personal_id'])) {
-            $empData['employee_id'] = $empData['employee_personal_id'];
-            unset($empData['employee_personal_id']); // Optional: remove it to avoid confusion
+        // ✅ Map emp_comapny_job_id to employee_id
+        if (isset($empData['emp_comapny_job_id'])) {
+            $empData['employee_id'] = $empData['emp_comapny_job_id'];
+            unset($empData['emp_comapny_job_id']); // Optional: remove it to avoid confusion
         }
         // ✅ Update PayRegister
         $payRegister = PayRegister::find($payRegId);
@@ -378,7 +378,7 @@ public function edit(Request $request)
                 } else {
                     $processedEmployeeIds[$employeeId] = true;
                     if (isset($employees[$employeeId])) {
-                        $row['emp_company_job_id'] = $employees[$employeeId]->employee_personal_id;
+                        $row['emp_company_job_id'] = $employees[$employeeId]->emp_comapny_job_id;
                         $status = 'EmployeeFound';
                     } else {
                         $notFoundEmployees[] = $employeeId;
@@ -446,7 +446,7 @@ public function edit(Request $request)
 
 
     private function getEmployees($branchId, $branchPrefix) { 
-        return DB::table('emp_company_table as ec')->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')->join('states as sta', 'ewk.working_state', '=', 'sta.id')->join('cityes as city', 'ewk.working_city', '=', 'city.id')->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')->where([['ec.company_branch_id', $branchId], ['cb.branch_prefix', $branchPrefix]])->select('ec.employee_personal_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name', 'ed.department_name', 'sta.state_name', 'city.city_name')->get()->keyBy('employee_id'); 
+        return DB::table('emp_company_table as ec')->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')->join('states as sta', 'ewk.working_state', '=', 'sta.id')->join('cityes as city', 'ewk.working_city', '=', 'city.id')->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')->where([['ec.company_branch_id', $branchId], ['cb.branch_prefix', $branchPrefix]])->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name', 'ed.department_name', 'sta.state_name', 'city.city_name')->get()->keyBy('employee_id'); 
     }
 
     
@@ -500,7 +500,7 @@ public function edit(Request $request)
         // Fetch the pay register details
         $payRegister = DB::table('pay_register as pg')
         ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pg.pay_reg_id')
-            ->join('emp_company_table as ec', 'pg.employee_id', '=', 'ec.employee_personal_id')
+            ->join('emp_company_table as ec', 'pg.employee_id', '=', 'ec.emp_comapny_job_id')
             ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
             ->where('pg.pay_reg_id', $payRegId)
             ->where('pg.is_active', 1)

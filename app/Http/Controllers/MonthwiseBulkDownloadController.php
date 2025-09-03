@@ -751,7 +751,7 @@ class MonthwiseBulkDownloadController extends Controller
 
                 // 1. Get eligible female employees
                 $employees = DB::table('attendance_register')
-                    ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'attendance_register.employee_id')
+                    ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
                     ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
                     ->join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
                     ->where('employee_personal_details.gender', 'Female')
@@ -987,7 +987,7 @@ class MonthwiseBulkDownloadController extends Controller
         $tempDate->addDay();
     }
 
-    $employeeIds = $dataFetched['attendanceData']->pluck('employee_personal_id');
+    $employeeIds = $dataFetched['attendanceData']->pluck('emp_comapny_job_id');
 
     $dailyAttendance = DB::table('daily_attendance_register')
         ->whereIn('employee_id', $employeeIds)

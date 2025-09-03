@@ -31,7 +31,7 @@
                         }
 
                         // Hidden fields that should be submitted but not shown
-                        $hiddenFields = ['pay_reg_id', 'id', 'branch_entity_id', 'employee_id', 'employee_personal_id'];
+                        $hiddenFields = ['pay_reg_id', 'id', 'branch_entity_id', 'employee_id', 'emp_comapny_job_id'];
                     @endphp
 
                     @if(in_array($key, $hiddenFields))

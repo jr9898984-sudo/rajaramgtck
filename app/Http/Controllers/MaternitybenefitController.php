@@ -46,7 +46,7 @@ class MaternitybenefitController extends Controller
 
     // Build base query
     $query = DB::table('maternity_benefit as mb')
-        ->leftJoin('emp_company_table as emp', 'mb.employee_id', '=', 'emp.employee_personal_id')
+        ->leftJoin('emp_company_table as emp', 'mb.employee_id', '=', 'emp.emp_comapny_job_id')
         ->leftJoin('employee_personal_details as epd', 'emp.employee_personal_id', '=', 'epd.emp_per_id')
         ->leftJoin('company_branch as cb', 'mb.branch_entity_id', '=', 'cb.branch_entity_id')
         ->leftJoin('states as s', 'cb.branch_state_id', '=', 's.id')
@@ -115,7 +115,7 @@ class MaternitybenefitController extends Controller
                 'maternity_benefit.*',
                 'emp_company_table.*'
             )
-            ->leftJoin('emp_company_table', 'maternity_benefit.employee_id', '=', 'emp_company_table.employee_personal_id')
+            ->leftJoin('emp_company_table', 'maternity_benefit.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
             ->where('maternity_benefit.maternity_id', $maternity_id); // Use maternity_id instead of id
     
             $data['maternity'] = $query->first(); // Fetch the record or null
@@ -138,7 +138,7 @@ class MaternitybenefitController extends Controller
                 'maternity_benefit.*',
                 'emp_company_table.*'
             )
-            ->leftJoin('emp_company_table', 'maternity_benefit.employee_id', '=', 'emp_company_table.employee_personal_id')
+            ->leftJoin('emp_company_table', 'maternity_benefit.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
             ->where('maternity_benefit.maternity_id', $maternity_id); // Use maternity_id instead of id
     
             $data['maternity'] = $query->first(); // Fetch the record or null
@@ -166,7 +166,7 @@ class MaternitybenefitController extends Controller
         ->join('employee_personal_details', 'emp_company_table.employee_personal_id', '=', 'employee_personal_details.emp_per_id')
         ->where('emp_company_table.company_branch_id', $branchId)
         ->where('employee_personal_details.gender', 'female') // Assuming gender is stored as 'Female'
-        ->get(['emp_company_table.employee_personal_id', 'emp_company_table.employee_id']);
+        ->get(['emp_company_table.emp_comapny_job_id', 'emp_company_table.employee_id']);
         
    
         if ($employees->isEmpty()) {
@@ -316,7 +316,7 @@ class MaternitybenefitController extends Controller
     
         // Retrieve maternity details along with related company, company entity, branch entity data and employee ID
         $data['maternity'] = Maternity_Benefit::with(['company', 'companyEntity', 'branchEntity'])
-            ->leftJoin('emp_company_table', 'maternity_benefit.employee_id', '=', 'emp_company_table.employee_personal_id') // Join with emp_company_table
+            ->leftJoin('emp_company_table', 'maternity_benefit.employee_id', '=', 'emp_company_table.emp_comapny_job_id') // Join with emp_company_table
             ->where('maternity_id', $maternityId)
             ->first();
     
@@ -407,7 +407,7 @@ class MaternitybenefitController extends Controller
                 ['ec.company_entity_id', $entityId],
                 ['ec.company_branch_id', $branchId],
             ])
-            ->select('ec.employee_personal_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
+            ->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
             ->get()
             ->keyBy('employee_id');
     
@@ -440,7 +440,7 @@ class MaternitybenefitController extends Controller
             if ($employeeId && isset($employees[$employeeId])) {
                 $employee = $employees[$employeeId];
                 $status = 'EmployeeFound';
-                $comparisonResults[] = array_merge($rowData, ['emp_company_job_id' => $employee->employee_personal_id, 'status' => $status]);
+                $comparisonResults[] = array_merge($rowData, ['emp_company_job_id' => $employee->emp_comapny_job_id, 'status' => $status]);
             } else {
                 $comparisonResults[] = array_merge($rowData, ['status' => $status]);
                 $notFoundEmployees[] = $employeeId ?? 'Unknown';
@@ -455,7 +455,7 @@ class MaternitybenefitController extends Controller
     
             // Prepare maternity benefit details for insertion
             $maternity_details = [
-                'employee_id' => $employees[$rowData['EMPLOYEE_ID']]->employee_personal_id ?? null,
+                'employee_id' => $employees[$rowData['EMPLOYEE_ID']]->emp_comapny_job_id ?? null,
                 'company_id' => $companyId,
                 'company_entity_id' => $entityId,
                 'branch_entity_id' => $branchId,
@@ -588,7 +588,7 @@ public function processUpload($filePath, $formData, $userId)
             ['ec.company_branch_id', $branchId],
             ['ep.gender', 'Female'],
         ])
-        ->select('ec.employee_personal_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name','cb.branch_state_id')
+        ->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name','cb.branch_state_id')
         ->get()
         ->keyBy('employee_id');
 
@@ -620,7 +620,7 @@ public function processUpload($filePath, $formData, $userId)
 
             if (isset($employees[$employeeId])) {
                 $comparisonResults[] = array_merge($row, [
-                    'emp_company_job_id' => $employees[$employeeId]->employee_personal_id,
+                    'emp_company_job_id' => $employees[$employeeId]->emp_comapny_job_id,
                     'status' => 'EmployeeFound',
                 ]);
             } else {
@@ -653,7 +653,7 @@ public function processUpload($filePath, $formData, $userId)
     foreach ($comparisonResults as $row) {
         if ($row['status'] !== 'EmployeeFound') continue;
 
-        $employeeCompanyJobId = $employees[$row['EMPLOYEE_ID']]->employee_personal_id;
+        $employeeCompanyJobId = $employees[$row['EMPLOYEE_ID']]->emp_comapny_job_id;
 
         $details = [
             'employee_id'          => $employeeCompanyJobId,
@@ -828,7 +828,7 @@ public function processUpload($filePath, $formData, $userId)
             ['ec.company_branch_id', $branchId],
         ])
         ->select(
-            'ec.employee_personal_id',
+            'ec.emp_comapny_job_id',
             'ec.employee_id',
             'ec.company_branch_id',
             'cb.branch_name',
@@ -863,7 +863,7 @@ public function processUpload($filePath, $formData, $userId)
                     $status = 'EmployeeFound';
 
                     // Prepare maternity benefit details
-                    $maternity_details = ['employee_id' => $employee->employee_personal_id];
+                    $maternity_details = ['employee_id' => $employee->emp_comapny_job_id];
 
                     // Define fields that need date processing
                     $dateFields = [
@@ -899,9 +899,9 @@ public function processUpload($filePath, $formData, $userId)
                     }
 
                     // Check if maternity benefit already exists and insert or update
-                    $existing = DB::table('maternity_benefit')->where('employee_id', $employee->employee_personal_id)->first();
+                    $existing = DB::table('maternity_benefit')->where('employee_id', $employee->emp_comapny_job_id)->first();
                     if ($existing) {
-                        DB::table('maternity_benefit')->where('employee_id', $employee->employee_personal_id)->update($maternity_details);
+                        DB::table('maternity_benefit')->where('employee_id', $employee->emp_comapny_job_id)->update($maternity_details);
                     } else {
                         DB::table('maternity_benefit')->insert($maternity_details);
                     }
@@ -911,7 +911,7 @@ public function processUpload($filePath, $formData, $userId)
 
         // Append the status and employee data for comparison results
         $comparisonResults[] = array_merge($rowData, [
-            'emp_company_job_id' => $employees[$employeeId]->employee_personal_id ?? null,
+            'emp_company_job_id' => $employees[$employeeId]->emp_comapny_job_id ?? null,
             'status' => $status,
         ]);
     }
@@ -985,7 +985,7 @@ public function processUpload($filePath, $formData, $userId)
                     ['ec.company_entity_id', $entityId],
                     ['ec.company_branch_id', $branchId],
                 ])
-                ->select('ec.employee_personal_id', 'ec.employee_id', 'cb.branch_state_id')
+                ->select('ec.emp_comapny_job_id', 'ec.employee_id', 'cb.branch_state_id')
                 ->get()->keyBy('employee_id');
 
             if ($employees->isEmpty()) {
@@ -1020,7 +1020,7 @@ public function processUpload($filePath, $formData, $userId)
                     $employee = $employees[$employeeId];
 
                     $maternity_details = [
-                        'employee_id'       => $employee->employee_personal_id,
+                        'employee_id'       => $employee->emp_comapny_job_id,
                         'company_id'        => $companyId,
                         'company_entity_id' => $entityId,
                         'branch_entity_id'  => $branchId,
@@ -1052,7 +1052,7 @@ public function processUpload($filePath, $formData, $userId)
 
                     // Insert or update maternity_benefit
                     $existing = DB::table('maternity_benefit')
-                        ->where('employee_id', $employee->employee_personal_id)
+                        ->where('employee_id', $employee->emp_comapny_job_id)
                         ->where('company_id', $companyId)
                         ->where('company_entity_id', $entityId)
                         ->where('branch_entity_id', $branchId)
@@ -1097,7 +1097,7 @@ public function processUpload($filePath, $formData, $userId)
 
                 // Add to comparisonResults
                 $comparisonResults[] = array_merge($rowData, [
-                    'emp_company_job_id' => $employees[$employeeId]->employee_personal_id ?? null,
+                    'emp_company_job_id' => $employees[$employeeId]->emp_comapny_job_id ?? null,
                     'status' => $status,
                 ]);
             }

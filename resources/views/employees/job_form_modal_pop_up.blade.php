@@ -3,13 +3,13 @@
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="editJobModalLabel">{{ isset($job_data['employee_personal_id']) ? 'Edit Job Details' : 'Add Job Details' }}</h5>
+                <h5 class="modal-title" id="editJobModalLabel">{{ isset($job_data['emp_comapny_job_id']) ? 'Edit Job Details' : 'Add Job Details' }}</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
              </div>
              <div class="modal-body">
-                    <form id="jobForm" method="POST" action="{{ isset($job_data['employee_personal_id']) ? route('storeJobInfo', $job_data['employee_personal_id']) : route('storeJobInfo') }}" enctype="multipart/form-data" novalidate>
+                    <form id="jobForm" method="POST" action="{{ isset($job_data['emp_comapny_job_id']) ? route('storeJobInfo', $job_data['emp_comapny_job_id']) : route('storeJobInfo') }}" enctype="multipart/form-data" novalidate>
                     @csrf
                     <meta name="csrf-token" content="{{ csrf_token() }}">
                     <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
@@ -393,7 +393,7 @@
 
                                                             <!-- Submit Button -->
                                                             <div class="modal-footer">
-                                                                <button type="submit" id = "submitformJoBBtn" class="btn btn-primary">{{ isset($job_data['employee_personal_id']) ? 'Update Job' : 'Add Job' }}</button>
+                                                                <button type="submit" id = "submitformJoBBtn" class="btn btn-primary">{{ isset($job_data['emp_comapny_job_id']) ? 'Update Job' : 'Add Job' }}</button>
                                                                 <button type="button" class="btn btn-danger" data-dismiss="modal">Cancel</button>
                                                             </div>
                                                         </form>

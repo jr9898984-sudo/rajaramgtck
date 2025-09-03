@@ -61,7 +61,7 @@ class MonthlyAttendanceController extends Controller
 
             // Main query with daily_attendance_register joined
             $employees = DB::table('monthly_attendance_records as ag')
-                ->join('emp_company_table as ec', 'ag.employee_id', '=', 'ec.employee_personal_id')
+                ->join('emp_company_table as ec', 'ag.employee_id', '=', 'ec.emp_comapny_job_id')
                 ->join('employee_personal_details as ep', 'ep.emp_per_id', '=', 'ec.employee_personal_id')
                 ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
                 ->join('company_entity as ce', 'ec.company_entity_id', '=', 'ce.company_entity_id')
@@ -150,10 +150,10 @@ class MonthlyAttendanceController extends Controller
         {
            // Step 1: Get Monthly Attendance Record
             $monthly = DB::table('monthly_attendance_records as a')
-                ->join('emp_company_table as e', fn($j) => $j->on('a.employee_id', '=', 'e.employee_personal_id'))
+                ->join('emp_company_table as e', fn($j) => $j->on('a.employee_id', '=', 'e.emp_comapny_job_id'))
                 ->join('company_branch as c', fn($j) => $j->on('e.company_branch_id', '=', 'c.branch_entity_id'))
                 ->join('employee_personal_details as p', fn($j) => $j->on('e.employee_personal_id', '=', 'p.emp_per_id'))
-                ->leftJoin('emp_jobs_dept_detail as j', fn($j) => $j->on('j.employee_personal_id', '=', 'e.employee_personal_id'))
+                ->leftJoin('emp_jobs_dept_detail as j', fn($j) => $j->on('j.emp_comapny_job_id', '=', 'e.emp_comapny_job_id'))
                 ->leftJoin('designation as d', fn($j) => $j->on('d.designation_id', '=', 'j.designation'))
                 ->where([
                     ['a.id', '=', $attendanceRegId],
@@ -356,7 +356,7 @@ foreach ($headers as $key => $header) {
                     ['cb.branch_prefix', $branchPrefixExcel],
                 ])
             ->select(
-                'ec.employee_personal_id',
+                'ec.emp_comapny_job_id',
                 'ec.employee_id',
                 'ec.company_branch_id',
                 'cb.branch_name',
@@ -477,7 +477,7 @@ foreach ($headers as $key => $header) {
             if ($employeeId && isset($employees[$employeeId])) {
                 $employee = $employees[$employeeId];
                 $status = 'EmployeeFound';
-                $comparisonResults[] = array_merge($row, ['emp_company_job_id' => $employee->employee_personal_id, 'status' => $status]);
+                $comparisonResults[] = array_merge($row, ['emp_company_job_id' => $employee->emp_comapny_job_id, 'status' => $status]);
             } else {
                 $comparisonResults[] = array_merge($row, ['status' => $status]);
                 $notFoundEmployees[] = $employeeId ?? 'Unknown';
@@ -613,7 +613,7 @@ foreach ($headers as $key => $header) {
 {
     // Step 1: Fetch Monthly Attendance Record
     $attendance = DB::table('monthly_attendance_records as m')
-        ->join('emp_company_table as e', 'm.employee_id', '=', 'e.employee_personal_id')
+        ->join('emp_company_table as e', 'm.employee_id', '=', 'e.emp_comapny_job_id')
         ->where('m.id', $id)
         ->select('m.*', 'e.employee_id as system_employee_id')
         ->first();

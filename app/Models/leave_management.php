@@ -15,6 +15,6 @@ class leave_management extends Model
 
     public function employee()
     {
-        return $this->belongsTo(Employee::class, 'employee_id', 'employee_personal_id');
+        return $this->belongsTo(Employee::class, 'employee_id', 'emp_comapny_job_id');
     }
 }

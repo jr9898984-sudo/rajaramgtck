@@ -26,7 +26,7 @@ class PayRegister extends Model
     public function empCompanyTable()
     {
         return $this->belongsTo(EmpCompanyTable::class, 'company_branch_id')->select([
-            'employee_personal_id',
+            'emp_comapny_job_id',
             'employee_id',
             'employee_personal_id',
             'company_id',

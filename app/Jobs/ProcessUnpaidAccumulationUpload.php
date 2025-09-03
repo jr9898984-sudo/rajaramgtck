@@ -70,7 +70,7 @@ class ProcessUnpaidAccumulationUpload implements ShouldQueue
             $status = 'EmployeeNotFound';
 
             if ($employeeId && $employees->has($employeeId)) {
-                $row['emp_company_job_id'] = $employees[$employeeId]->employee_personal_id ?? null;
+                $row['emp_company_job_id'] = $employees[$employeeId]->emp_comapny_job_id ?? null;
                 $status = 'EmployeeFound';
             } elseif (!$employeeId) {
                 $status = 'InvalidEmployeeID';

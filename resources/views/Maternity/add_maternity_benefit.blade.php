@@ -85,8 +85,8 @@
                                     </div>
                                     <div class="form-floating col-md-4 mt-3">
                                             <select id="employee_id" class="form-control" name="employee_id">
-                                            <option value="{{ old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($maternity->employee_personal_id) ? $maternity->employee_personal_id : '')) }}"
-                                                {{ (old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($maternity->employee_personal_id) ? $maternity->employee_personal_id : '')) == (isset($maternity->employee_personal_id) ? $maternity->employee_personal_id : '')) ? 'selected' : '' }}>
+                                            <option value="{{ old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($maternity->emp_comapny_job_id) ? $maternity->emp_comapny_job_id : '')) }}"
+                                                {{ (old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($maternity->emp_comapny_job_id) ? $maternity->emp_comapny_job_id : '')) == (isset($maternity->emp_comapny_job_id) ? $maternity->emp_comapny_job_id : '')) ? 'selected' : '' }}>
                                                 {{ isset($maternity->employee_id) ? $maternity->employee_id : 'Select Employee' }}
                                             </option>
                                             </select>
