@@ -177,16 +177,19 @@ class EmployeeController extends Controller
 
             $data['job_data'] = $this->EmpJobDetailController->getJobDetails($employeeId);
 
-            $empCompanyJob = DB::table('emp_company_table')
-            ->where('employee_personal_id', $employeeId)
-            ->first();
+            // $empCompanyJob = DB::table('emp_company_table')
+            // ->where('employee_personal_id', $employeeId)
+            // ->first();
+
+             $emp_per_id = EmployeePersonalDetail::where('emp_per_id', $employeeId)->first();
+
 
             $empEducation = DB::table('emp_education_details')
             ->where('employee_personal_id', $employeeId)
             ->first();
             
-            $data['latestFiles'] = $this->S3FileUploadController->EntitysubmitDoc($empCompanyJob->emp_comapny_job_id,'bank_table');
-            $data['latestPanFiles'] = $this->S3FileUploadController->EntitysubmitDoc($empCompanyJob->emp_comapny_job_id,'identity_table');
+            $data['latestFiles'] = $this->S3FileUploadController->EntitysubmitDoc($emp_per_id->emp_per_id,'bank_table');
+            $data['latestPanFiles'] = $this->S3FileUploadController->EntitysubmitDoc($emp_per_id->emp_per_id,'identity_table');
             $educations = EducationDetail::all();
             $latestEducationFiles = [];
 
@@ -755,7 +758,7 @@ public function companywiseemployee(Request $request)
             // Upload files if available
             if (!empty($allFiles)) {
                 $uploadRequest = new \Illuminate\Http\Request(['files' => $allFiles]);
-                $this->S3FileUploadController->uploadFile($uploadRequest, 'identity_table', $empCompDetails->emp_comapny_job_id);
+                $this->S3FileUploadController->uploadFile($uploadRequest, 'identity_table', $empCompDetails->employee_personal_id);
             }
     
             return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
@@ -803,7 +806,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
                 'required',
                 'string',
                 Rule::unique('emp_company_table', 'employee_id')
-                    ->ignore($emp_company_job_id, 'emp_comapny_job_id'), // Ignore the current job ID during update
+                    ->ignore($emp_company_job_id, 'employee_personal_id'), // Ignore the current job ID during update
             ],
             'company_id' => 'required|integer',
             'company_entity_id' => 'required|integer',
@@ -890,10 +893,10 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
                     if ($emp_company_tableID) {
                         // Update existing record
                         DB::table('emp_company_table')
-                            ->where('emp_comapny_job_id', $emp_company_tableID->emp_comapny_job_id)
+                            ->where('employee_personal_id', $emp_company_tableID->employee_personal_id)
                             ->update($emp_company_table);
 
-                        $SavedDataCompany = $emp_company_tableID->emp_comapny_job_id;
+                        $SavedDataCompany = $emp_company_tableID->employee_personal_id;
                     } else {
                         // Insert new record
                         $SavedDataCompany = DB::table('emp_company_table')->insertGetId($emp_company_table);
@@ -901,7 +904,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
 
                     // Insert or update department/job-related data
                     $emp_jobs_dept_detail = [
-                        'emp_comapny_job_id' => $SavedDataCompany,
+                        'employee_personal_id' => $SavedDataCompany,
                         'employee_personal_id' => $request->input('employee_personal_id'),
                         'department' => $request->input('department'),
                         'grade' => $request->input('grade'),
@@ -923,13 +926,13 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
 
                     // Update or insert job and department data
                     DB::table('emp_jobs_dept_detail')->updateOrInsert(
-                        ['emp_comapny_job_id' => $SavedDataCompany],
+                        ['employee_personal_id' => $SavedDataCompany],
                         $emp_jobs_dept_detail
                     );
 
                     // Insert or update work location data
                     $emp_work_location = [
-                        'emp_comapny_job_id' => $SavedDataCompany,
+                        'employee_personal_id' => $SavedDataCompany,
                         'employee_personal_id' => $request->input('employee_personal_id'),
                         'working_location_code' => $request->input('working_location_code'),
                         'working_location_name' => $request->input('working_location_name'),
@@ -945,7 +948,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
 
                     // Update or insert work location data
                     DB::table('emp_work_location')->updateOrInsert(
-                        ['emp_comapny_job_id' => $SavedDataCompany],
+                        ['employee_personal_id' => $SavedDataCompany],
                         $emp_work_location
                     );
 
@@ -1054,7 +1057,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
                 // Upload files if available
                 if (!empty($allFiles)) {
                     $uploadRequest = new \Illuminate\Http\Request(['files' => $allFiles]);
-                    $uploadResponse = $this->S3FileUploadController->uploadFile($uploadRequest, 'bank_table', $empCompDetails->emp_comapny_job_id);
+                    $uploadResponse = $this->S3FileUploadController->uploadFile($uploadRequest, 'bank_table', $empCompDetails->employee_personal_id);
                 }
         
                 // Redirect based on action

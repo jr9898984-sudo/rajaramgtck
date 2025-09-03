@@ -35,12 +35,12 @@ class EaseOfComplianceLWFController extends Controller
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
     
         // Build the compliance query
-        $query = EaseComplianceLWFModel::join('emp_company_table', 'ease_compliance_lwf.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+        $query = EaseComplianceLWFModel::join('emp_company_table', 'ease_compliance_lwf.employee_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company_branch', 'ease_compliance_lwf.branch_entity_id', '=', 'company_branch.branch_entity_id')
             ->join('sub_pay_reg', 'ease_compliance_lwf.branch_entity_id', '=', 'sub_pay_reg.branch_entity_id')
             ->join('states', 'company_branch.branch_state_id', '=', 'states.id') // Joining states table
             ->leftJoin('pay_register', function ($join) {
-                $join->on('pay_register.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+                $join->on('pay_register.employee_id', '=', 'emp_company_table.employee_personal_id')
                      ->where('pay_register.is_active', 1);
             }) // Using LEFT JOIN to prevent duplication issues
             ->select(
@@ -185,7 +185,7 @@ class EaseOfComplianceLWFController extends Controller
     
                 // Fetch pay register JSON data
                 $attendanceRegister = DB::table('monthly_attendance_records')
-                ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
+                ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'monthly_attendance_records.employee_id')
                 ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
                 ->where('emp_company_table.employee_id', $employeeId)
                 ->select(
@@ -273,15 +273,15 @@ class EaseOfComplianceLWFController extends Controller
         // Save valid data to the database
         foreach ($comparisonResults as $result) {
             $payRegister = DB::table('pay_register')
-                ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+                ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
                 ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-                ->select('emp_company_table.employee_personal_id','emp_company_table.emp_comapny_job_id')
+                ->select('emp_company_table.employee_personal_id','emp_company_table.employee_personal_id')
                 ->where('emp_company_table.employee_id', $result['EMP_CODE'])
                 ->first();
     
             if ($payRegister) {
                 EaseComplianceLWFModel::create([
-                    'employee_id' => $payRegister->emp_comapny_job_id,
+                    'employee_id' => $payRegister->employee_personal_id,
                     'category' => $result['CATEGORY'],
                     'branch_entity_id' => $branchId,
                     'ease_compliance_date' => $ease_compliance_date,
@@ -340,7 +340,7 @@ class EaseOfComplianceLWFController extends Controller
             }
 
             $comparisonResults[] = array_merge($row, [
-                'emp_company_job_id' => $employee->emp_comapny_job_id,
+                'emp_company_job_id' => $employee->employee_personal_id,
                 'status' => 'Valid',
             ]);
         } else {
@@ -479,7 +479,7 @@ public function downloadSampleCompliance()
                 $stateId = $employee->branch_state_id;
 
                 $attendance = DB::table('monthly_attendance_records')
-                    ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
+                    ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'monthly_attendance_records.employee_id')
                     ->where('emp_company_table.employee_id', $employeeId)
                     ->select('monthly_attendance_records.EAGES_fIXED_INCLUDING_VDA', 'monthly_attendance_records.monthly_start_date')
                     ->first();
@@ -544,15 +544,15 @@ public function downloadSampleCompliance()
 
             foreach ($validRecords as $result) {
                 $payRegister = DB::table('pay_register')
-                    ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+                    ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
                     ->where('emp_company_table.employee_id', $result['EMP_CODE'])
-                    ->select('emp_company_table.emp_comapny_job_id')
+                    ->select('emp_company_table.employee_personal_id')
                     ->first();
 
                 if ($payRegister) {
                     $record = EaseComplianceLWFModel::updateOrCreate(
                         [
-                            'employee_id' => $payRegister->emp_comapny_job_id,
+                            'employee_id' => $payRegister->employee_personal_id,
                             'category' => $result['CATEGORY'],
                             'branch_entity_id' => $branchId,
                             'ease_compliance_date' => $easeComplianceDate,

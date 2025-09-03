@@ -242,7 +242,7 @@ class CompanyWiseBulkUploadController extends Controller
         //             $tempDate->addDay();
         //         }
 
-        //         $employeeIds = $detailsData->pluck('emp_comapny_job_id');
+        //         $employeeIds = $detailsData->pluck('employee_personal_id');
 
         //         $dailyAttendance = DB::table('daily_attendance_register')
         //             ->whereIn('employee_id', $employeeIds)
@@ -368,7 +368,7 @@ class CompanyWiseBulkUploadController extends Controller
         $tempDate->addDay();
     }
 
-    $employeeIds = $detailsData->pluck('emp_comapny_job_id');
+    $employeeIds = $detailsData->pluck('employee_personal_id');
 
     $dailyAttendance = DB::table('daily_attendance_register')
         ->whereIn('employee_id', $employeeIds)
@@ -602,7 +602,7 @@ class CompanyWiseBulkUploadController extends Controller
 
             // Fetch eligible female employees for the given branch and state
             $employees = DB::table('attendance_register')
-                ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+                ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'attendance_register.employee_id')
                 ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
                 ->join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
                 ->where('employee_personal_details.gender', 'Female')
@@ -1711,7 +1711,7 @@ public function storestateform($companyId, $entityId, $branchId, $month, $year, 
     {
         // Query to fetch all eligible female employees
         $employees = DB::table('attendance_register')
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'attendance_register.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->leftJoin('maternity_benefit', 'maternity_benefit.employee_id', '=', 'attendance_register.employee_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
@@ -1799,7 +1799,7 @@ public function storestateform($companyId, $entityId, $branchId, $month, $year, 
     {
         // Query to fetch all eligible female employees
         $employees = DB::table('attendance_register')
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'attendance_register.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->leftJoin('maternity_benefit', 'maternity_benefit.employee_id', '=', 'attendance_register.employee_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')

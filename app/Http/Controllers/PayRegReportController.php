@@ -495,7 +495,7 @@ class PayRegReportController extends Controller
                     ['ec.company_branch_id', '=', $request['branchSelect']],
                 ])
                 ->select(
-                    'ec.emp_comapny_job_id',
+                    'ec.employee_personal_id',
                     'ec.employee_id',
                     'ec.company_branch_id',
                     'cb.branch_name',
@@ -591,7 +591,7 @@ class PayRegReportController extends Controller
                     $comparisonResults[] = array_merge(
                         $row,
                         [
-                            'emp_company_job_id' => $employee->emp_comapny_job_id ?? null,
+                            'emp_company_job_id' => $employee->employee_personal_id ?? null,
                             'status' => 'EmployeeFound'
                         ]
                     );

@@ -186,7 +186,7 @@ class WorkmenForm1Controller extends Controller
             ->leftJoin('address_details', 'address_details.emp_personal_details_id', '=', 'ec.employee_personal_id')
             ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
             ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
-            ->leftJoin('employee_status as es', 'es.employee_id', '=', 'ec.emp_comapny_job_id')
+            ->leftJoin('employee_status as es', 'es.employee_id', '=', 'ec.employee_personal_id')
             ->where('ec.company_branch_id', $branchSelect)
             ->where('cb.branch_state_id', $stateid)
             ->where(function ($query) use ($currentMonthYear) {

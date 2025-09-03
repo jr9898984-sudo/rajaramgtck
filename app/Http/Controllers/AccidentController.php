@@ -49,8 +49,9 @@ class AccidentController extends Controller
         $query = AccidentRegister::with(['company', 'companyEntity', 'branchEntity'])
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'accident_register.branch_entity_id') // Correct join with company_branch
             ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'accident_register.employee_id') // Join emp_company_table
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Join employee_personal_details
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'accident_register.employee_id') // Join emp_company_table
+
             ->where('accident_register.is_active', 1)
             ->select(
                 'accident_register.*',
@@ -83,7 +84,7 @@ class AccidentController extends Controller
             $query = AccidentRegister::with(['company', 'companyEntity', 'branchEntity'])
                 ->join('company_branch', 'company_branch.branch_entity_id', '=', 'accident_register.branch_entity_id') // Correct join with company_branch
                 ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
-                ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'accident_register.employee_id') // Join emp_company_table
+                ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'accident_register.employee_id') // Join emp_company_table
                 ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Join employee_personal_details
                 ->where('accident_register.accident_id', $accident_id)
                 ->where('accident_register.is_active', 1)
@@ -95,7 +96,7 @@ class AccidentController extends Controller
                     'emp_company_table.employee_id',
                     'states.state_name',
                     'company_branch.branch_prefix',
-                    'emp_company_table.emp_comapny_job_id',
+                    'employee_personal_details.emp_per_id',
 
                 );
             $data['accident'] = $query->first();
@@ -137,7 +138,7 @@ class AccidentController extends Controller
                     'company_entity_id' => 'required',
                     'branch_entity_id' => 'required',
                     'branch_code' => 'required|string',
-                    'employee_id' => 'required|exists:emp_company_table,emp_comapny_job_id',
+                    'employee_id' => 'required|exists:employee_personal_details,emp_per_id',
                     'date_of_notice' => 'required|date',
                     'time_of_notice' => 'nullable',
                     'insurance_no' => 'nullable|string',
@@ -262,7 +263,7 @@ class AccidentController extends Controller
         $query = DB::table('company_branch as cb')
             ->leftJoin('emp_company_table as ec', 'cb.branch_entity_id', '=', 'ec.company_branch_id')
             ->leftJoin('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
-            ->join('monthly_attendance_records as mar', 'mar.employee_id', '=', 'ec.emp_comapny_job_id')
+            ->join('monthly_attendance_records as mar', 'mar.employee_id', '=', 'ec.employee_personal_id')
             ->join('company as c', 'c.company_id', '=', 'cb.company_id')
             ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
             ->leftJoin('pdf_registrations as pg', function ($join) {
@@ -279,7 +280,7 @@ class AccidentController extends Controller
                 'cb.branch_name',
                 'cb.branch_prefix',
                 'mar.monthly_start_date',
-                DB::raw('COUNT(ec.employee_personal_id) as employee_count'),
+                DB::raw('COUNT(ep.emp_per_id) as employee_count'),
                 'pg.registered_url',
                 'pg.update_record_date',
                 'pg.insert_record_date'
@@ -291,7 +292,7 @@ class AccidentController extends Controller
                 'sta.id'
             )
             ->orderBy('mar.monthly_start_date', 'desc')
-            ->havingRaw('COUNT(ec.employee_personal_id) > 10');
+            ->havingRaw('COUNT(ep.emp_per_id) > 10');
 
         // Apply branch filter if provided
         if ($branchSelect) {
@@ -357,9 +358,9 @@ class AccidentController extends Controller
         $result = AccidentRegister::with(['company', 'companyEntity', 'branchEntity'])
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'accident_register.branch_entity_id')
             ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'accident_register.employee_id')
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'accident_register.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-            ->leftJoin('monthly_attendance_records', 'monthly_attendance_records.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+            ->leftJoin('monthly_attendance_records', 'monthly_attendance_records.employee_id', '=', 'emp_company_table.employee_personal_id')
             ->leftJoin('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
             ->leftJoin('address_details', 'address_details.emp_personal_details_id', '=', 'emp_company_table.employee_personal_id')
             ->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')
@@ -649,7 +650,7 @@ class AccidentController extends Controller
                 ['ec.company_entity_id', $entityId],
                 ['ec.company_branch_id', $branchId],
             ])
-            ->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
+            ->select('ec.employee_personal_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
             ->get()
             ->keyBy('employee_id');
 
@@ -703,8 +704,8 @@ class AccidentController extends Controller
 
                 if (isset($employees[$employeeId])) {
                     $employee = $employees[$employeeId];
-                    $empJobId = $employee->emp_comapny_job_id ?? null;
-                    $comparisonResults[] = array_merge($rowData, ['status' => 'EmployeeFound', 'emp_comapny_job_id' => $empJobId]);
+                    $empJobId = $employee->employee_personal_id ?? null;
+                    $comparisonResults[] = array_merge($rowData, ['status' => 'EmployeeFound', 'employee_personal_id' => $empJobId]);
                 } else {
                     $notFoundEmployees[] = $employeeId;
                     $comparisonResults[] = array_merge($rowData, ['status' => 'EmployeeNotFound']);
@@ -719,7 +720,7 @@ class AccidentController extends Controller
         $updateCount = 0;
 
         foreach ($matchedResults as $row) {
-            $empJobId = $row['emp_comapny_job_id'];
+            $empJobId = $row['employee_personal_id'];
 
             $accidentDetails = [
                 'company_id' => $companyId,
@@ -930,7 +931,7 @@ class AccidentController extends Controller
                     ['ec.company_entity_id', $entityId],
                     ['ec.company_branch_id', $branchId],
                 ])
-                ->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
+                ->select('ec.employee_personal_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
                 ->get()
                 ->keyBy('employee_id');
 
@@ -973,7 +974,7 @@ class AccidentController extends Controller
                 if ($employeeId && isset($employees[$employeeId])) {
                     $employee = $employees[$employeeId];
                     $status = 'EmployeeFound';
-                    $comparisonResults[] = array_merge($rowData, ['emp_company_job_id' => $employee->emp_comapny_job_id, 'status' => $status]);
+                    $comparisonResults[] = array_merge($rowData, ['emp_company_job_id' => $employee->employee_personal_id, 'status' => $status]);
                 } else {
                     $comparisonResults[] = array_merge($rowData, ['status' => 'EmployeeNotFound']);
                     $notFoundEmployees[] = $employeeId ?? 'Unknown';
@@ -998,7 +999,7 @@ class AccidentController extends Controller
                 }
 
                 $accdent_details = [
-                    'employee_id' => $employees[$employeeId]->emp_comapny_job_id,
+                    'employee_id' => $employees[$employeeId]->employee_personal_id,
                     'company_id' => $companyId,
                     'company_entity_id' => $entityId,
                     'branch_entity_id' => $branchId,

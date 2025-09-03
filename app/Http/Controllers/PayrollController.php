@@ -30,7 +30,7 @@ class PayrollController extends Controller
                 'emp_company_table.employee_id',
                 'emp_company_table.company_branch_id'  // Include company_branch_id from emp_company_table
             )
-            ->leftJoin('emp_company_table', 'payrolls.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+            ->leftJoin('emp_company_table', 'payrolls.employee_id', '=', 'emp_company_table.employee_personal_id')
             ->where('payrolls.is_active', 1);
     
         // Apply branch filter if provided
@@ -55,7 +55,7 @@ class PayrollController extends Controller
                 'payrolls.*',
                 'emp_company_table.*'
             )
-            ->leftJoin('emp_company_table', 'payrolls.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+            ->leftJoin('emp_company_table', 'payrolls.employee_id', '=', 'emp_company_table.employee_personal_id')
             ->where('payrolls.payroll_id', $payroll_id);
         
             $data['payroll'] = $query->first(); // Fetch a single record
@@ -80,7 +80,7 @@ class PayrollController extends Controller
     // Fetch employees based on branch_id
     $employees = DB::table('emp_company_table')
         ->where('company_branch_id', $branchId)
-        ->get(['emp_comapny_job_id', 'employee_id']);
+        ->get(['employee_personal_id', 'employee_id']);
 
     if ($employees->isEmpty()) {
         return response()->json(['error' => 'No employees found for the given branch'], 404);

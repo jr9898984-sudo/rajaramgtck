@@ -67,8 +67,8 @@
                                     <div class="form-group col-md-4">
                                         <label for="employee_id">Employee ID:</label>
                                         <select id="employee_id" class="form-control" name="employee_id">
-                                        <option value="{{ old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($attendance->emp_comapny_job_id) ? $attendance->emp_comapny_job_id : '')) }}"
-                                            {{ (old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($attendance->emp_comapny_job_id) ? $attendance->emp_comapny_job_id : '')) == (isset($attendance->emp_comapny_job_id) ? $attendance->emp_comapny_job_id : '')) ? 'selected' : '' }}>
+                                        <option value="{{ old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($attendance->employee_personal_id) ? $attendance->employee_personal_id : '')) }}"
+                                            {{ (old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($attendance->employee_personal_id) ? $attendance->employee_personal_id : '')) == (isset($attendance->employee_personal_id) ? $attendance->employee_personal_id : '')) ? 'selected' : '' }}>
                                             {{ isset($attendance->employee_id) ? $attendance->employee_id : 'Select Employee' }}
                                         </option>
 

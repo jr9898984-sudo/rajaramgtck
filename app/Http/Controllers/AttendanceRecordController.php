@@ -31,7 +31,7 @@ class AttendanceRecordController extends Controller
     //         'emp_attendance_records.*',
     //        'emp_company_table.employee_id',
     //        )
-    //        ->leftJoin('emp_company_table', 'emp_attendance_records.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+    //        ->leftJoin('emp_company_table', 'emp_attendance_records.employee_id', '=', 'emp_company_table.employee_personal_id')
     //        ->where('emp_attendance_records.is_active', 1);
     //        $data['attendance'] = $query->get();
     //     return view('admin-main-view')->with($data);
@@ -51,7 +51,7 @@ class AttendanceRecordController extends Controller
                 'emp_company_table.employee_id',
                 'emp_company_table.company_branch_id'  // Include company_branch_id from emp_company_table
             )
-            ->leftJoin('emp_company_table', 'emp_attendance_records.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+            ->leftJoin('emp_company_table', 'emp_attendance_records.employee_id', '=', 'emp_company_table.employee_personal_id')
             ->where('emp_attendance_records.is_active', 1);
     
             // $data['attedancePopFiles'] = ['attendence.attendence-record-UploadFile-pop-up'];
@@ -76,7 +76,7 @@ class AttendanceRecordController extends Controller
                 'emp_attendance_records.*',
                 'emp_company_table.*'
             )
-            ->leftJoin('emp_company_table', 'emp_attendance_records.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+            ->leftJoin('emp_company_table', 'emp_attendance_records.employee_id', '=', 'emp_company_table.employee_personal_id')
             ->where('emp_attendance_records.emp_attendance_record_id', $emp_attendance_record_id);
         
             $data['attendance'] = $query->first(); // Fetch a single record
@@ -100,7 +100,7 @@ class AttendanceRecordController extends Controller
     // Fetch employees based on branch_id
     $employees = DB::table('emp_company_table')
         ->where('company_branch_id', $branchId)
-        ->get(['emp_comapny_job_id', 'employee_id']);
+        ->get(['employee_personal_id', 'employee_id']);
 
     if ($employees->isEmpty()) {
         return response()->json(['error' => 'No employees found for the given branch'], 404);
@@ -272,7 +272,7 @@ class AttendanceRecordController extends Controller
             if ($employeeExists) {
                 // Insert valid data into insert_arrays
                 $insert_arrays[] = [
-                    'employee_id' => $employeeExists->emp_comapny_job_id,
+                    'employee_id' => $employeeExists->employee_personal_id,
                     'date' => date('Y-m-d', strtotime($holiday[1])),  // Assuming column 2 is the date
                     'check_in' => $holiday[2],  // Store check-in time as 'HH:mm:ss'
                     'check_out' => $holiday[3], // Store check-out time as 'HH:mm:ss'

@@ -358,7 +358,7 @@ class EmployeesUploadController extends Controller
         );
         $SavedDataCompany = DB::table('emp_company_table')
             ->where('employee_id', $employeeId)
-            ->value('emp_comapny_job_id');
+            ->value('employee_personal_id');
 
         $departmentId = DB::table('department')
         ->where('department_name', $rowData['DEPARTMENT'])
@@ -380,7 +380,7 @@ class EmployeesUploadController extends Controller
         $positionEndDate = convertToDate($rowData['POSITION_END_DATE'] ?? null);
         // Step 3: Insert or update job and department-related data
         $emp_jobs_dept_detail = cleanData([
-            'emp_comapny_job_id' => $SavedDataCompany,
+            'employee_personal_id' => $SavedDataCompany,
             'employee_personal_id' => $emp_personal_id,
             'department' => $departmentId,
             'grade' => $rowData['GRADE'],
@@ -399,7 +399,7 @@ class EmployeesUploadController extends Controller
         ]);
         // Update or insert job and department data
         DB::table('emp_jobs_dept_detail')->updateOrInsert(
-            ['emp_comapny_job_id' => $SavedDataCompany],
+            ['employee_personal_id' => $SavedDataCompany],
             $emp_jobs_dept_detail
         );
 
@@ -430,7 +430,7 @@ class EmployeesUploadController extends Controller
         ->value('id');
         // Step 4: Insert or update work location data
         $emp_work_location = cleanData([
-            'emp_comapny_job_id' => $SavedDataCompany,
+            'employee_personal_id' => $SavedDataCompany,
             'employee_personal_id' => $emp_personal_id,
             'working_location_code' => $rowData['WORKING_LOCATION_CODE'],
             'working_location_name' => $rowData['WORKING_LOCATION_NAME'],
@@ -447,7 +447,7 @@ class EmployeesUploadController extends Controller
 
         // Update or insert work location data
         DB::table('emp_work_location')->updateOrInsert(
-            ['emp_comapny_job_id' => $SavedDataCompany],
+            ['employee_personal_id' => $SavedDataCompany],
             $emp_work_location
         );
 

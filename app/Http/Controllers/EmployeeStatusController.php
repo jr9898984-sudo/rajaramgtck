@@ -23,7 +23,7 @@ class EmployeeStatusController extends Controller
         ];
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
         $query = EmployeeStatus::with(['company', 'companyEntity', 'branchEntity'])
-        ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'employee_status.employee_id') // Join emp_company_table
+        ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'employee_status.employee_id') // Join emp_company_table
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Join employee_personal_details
         ->where('employee_status.is_active', 1)
         ->select('employee_status.*', 
@@ -49,7 +49,7 @@ class EmployeeStatusController extends Controller
         if ($employee_status_id) {
             $query = EmployeeStatus::
             join('company_branch', 'company_branch.branch_entity_id', '=', 'employee_status.branch_entity_id')
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'employee_status.employee_id') // Join emp_company_table
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'employee_status.employee_id') // Join emp_company_table
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_entity', 'company_entity.company_entity_id', '=', 'emp_company_table.company_entity_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Join employee_personal_details
@@ -60,7 +60,7 @@ class EmployeeStatusController extends Controller
                 'employee_personal_details.middle_name',
                 'employee_personal_details.last_name',
                 'emp_company_table.*',
-                'emp_company_table.emp_comapny_job_id',
+                'emp_company_table.employee_personal_id',
                 'employee_status.branch_code'
             ); 
         
@@ -81,7 +81,7 @@ class EmployeeStatusController extends Controller
         $validated = $request->merge([
             'branch_entity_id' => $request->input('branch'),
         ])->validate([
-            'employee_id' => 'required|exists:emp_company_table,emp_comapny_job_id',
+            'employee_id' => 'required|exists:emp_company_table,employee_personal_id',
             'branch_entity_id' => 'required',
             'branch_code' => 'required|string',
             'employee_status' => 'required|string',
