@@ -49,8 +49,8 @@ class AccidentController extends Controller
         $query = AccidentRegister::with(['company', 'companyEntity', 'branchEntity'])
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'accident_register.branch_entity_id') // Correct join with company_branch
             ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
-            ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Join employee_personal_details
             ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'accident_register.employee_id') // Join emp_company_table
+            ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Join employee_personal_details
 
             ->where('accident_register.is_active', 1)
             ->select(
@@ -641,6 +641,7 @@ class AccidentController extends Controller
             return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
         }
 
+
         $employees = DB::table('emp_company_table as ec')
             ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
             ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
@@ -658,6 +659,7 @@ class AccidentController extends Controller
             return back()->with('error', 'No employees found for this branch.');
         }
 
+
         $branchCodeDb = optional(DB::table('company_branch')->where('branch_entity_id', $branchId)->first())->branch_prefix;
         $branchCodeColumnIndex = array_search('BRANCH_CODE', $headers);
         $branchCodeExcel = trim($file[1][$branchCodeColumnIndex] ?? '');
@@ -672,10 +674,12 @@ class AccidentController extends Controller
             $formattedData[] = array_combine($headers, $row);
         }
 
+
         $filteredArray = array_filter($formattedData, fn($row) => collect($row)->filter()->isNotEmpty());
 
         $employeeCount = DB::table('emp_company_table')->where('company_branch_id', $branchId)->count();
         $esicNumber = DB::table('company_entity')->where('company_entity_id', $entityId)->value('esic_number');
+
 
         if ($employeeCount > 10 && empty($esicNumber)) {
             return back()->withErrors(['error' => 'The company has more than 10 employees but does not have an ESIC number. ESI Accident Register cannot be submitted.']);

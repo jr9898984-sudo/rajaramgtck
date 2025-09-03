@@ -196,7 +196,6 @@ class AllPdfGenrationForms extends Controller
 
         // Group by state_id
         $grouped = $attendanceReg->groupBy('state_id');
-
         // Fetch state-wise AR forms
         $stateForms = StateWiseAllForms::whereIn('state_id', $grouped->keys())
             ->where('form_prefix', 'LIKE', '%__AR%')
@@ -428,7 +427,6 @@ class AllPdfGenrationForms extends Controller
 
             $pdfUrl = $uploadedFiles[0]['url'];
             $pdfPath = ltrim(parse_url($pdfUrl, PHP_URL_PATH), '/');
-
             $formType = 'monthly_attendance';
             $existingPdf = DB::table('pdf_registrations')
                 ->where('branch_id', $branchId)
@@ -642,7 +640,6 @@ class AllPdfGenrationForms extends Controller
         $month = $startDateCycle->format('m');
         $year = $startDateCycle->format('Y');
         $employeeIds = $detailsData->pluck('employee_personal_id');
-
 
         $maleCount = $detailsData->where('gender', 'male')->count() ?? 0;
         $femaleCount = $detailsData->where('gender', 'female')->count() ?? 0;

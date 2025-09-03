@@ -74,6 +74,18 @@ class FileUploadSaveDataS3Controller extends Controller
         logger()->info("PDF generation request", [
             'All' => $request->all()
         ]);
+
+        // $controllerInstance = app($controllerClass);
+
+        // $response = call_user_func_array([$controllerInstance, $method], [
+        //     $request
+        // ]);
+
+        // Optionally handle the $response if needed
+        // For debugging, you can log the response instead of dd()
+        // logger()->info('PDF generation response', ['response' => $response]);
+
+    
         CommonS3FileUploadJob::dispatch(
             $controllerClass,
             $method,

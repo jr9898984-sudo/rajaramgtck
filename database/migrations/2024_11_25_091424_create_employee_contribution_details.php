@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('employee_contribution_details', function (Blueprint $table) {
             $table->id('contribution_id'); // Primary Key: fund_contribution_id
-            $table->unsignedBigInteger('emp_comapny_job_id'); // Emp company job ID
+            $table->unsignedBigInteger('employee_personal_id'); // Emp company job ID
 
             $table->unsignedBigInteger('employee_personal_id');
             $table->enum('pf_type', ['PFR', 'PFUN', 'PFBR'])->nullable(); // PF type (PFR, PFUN, PFBR)
@@ -23,8 +23,8 @@ return new class extends Migration
             $table->integer('is_member_of_pension_fund')->default(0); // Indicates if the record is a member of pension fund
             $table->integer('is_active')->default(1); // Indicates if the record is active
 
-            $table->foreign('emp_comapny_job_id')
-                  ->references('emp_comapny_job_id') // Assuming `emp_company_job_id` is the primary key of the related company jobs table
+            $table->foreign('employee_personal_id')
+                  ->references('employee_personal_id') // Assuming `emp_company_job_id` is the primary key of the related company jobs table
                   ->on('emp_company_table') // Ensure this is the correct table name for the company job table
                   ->onDelete('cascade'); // Cascade delete when related company job record is deleted
 

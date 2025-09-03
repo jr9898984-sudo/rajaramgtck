@@ -26,7 +26,7 @@ class Format1Controller extends Controller
         }
         // Data to pass to the view (if any)
         $attendanceDetails = DB::table('monthly_attendance_records')
-                ->join('emp_company_table', 'monthly_attendance_records.employee_id', '=', 'emp_company_table.emp_comapny_job_id') // Join with employee-company table
+                ->join('emp_company_table', 'monthly_attendance_records.employee_id', '=', 'emp_company_table.employee_personal_id') // Join with employee-company table
                 ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
                 ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
                 ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
