@@ -13,14 +13,14 @@ return new class extends Migration
     {
         Schema::create('emp_jobs_dept_detail', function (Blueprint $table) {
             // Primary Key
-            $table->id('emp_jobs_dept_id'); 
-            
+            $table->id('emp_jobs_dept_id');
+
             // Foreign Key referencing the emp_company_table
-            $table->unsignedBigInteger('employee_personal_idid');
-            
+            $table->unsignedBigInteger('employee_personal_id');
+
             // Foreign Key referencing the employee_personal_details table
             $table->unsignedBigInteger('employee_personal_id');
-            
+
             // Other columns (nullable where appropriate)
             $table->string('department')->nullable();
             $table->string('grade')->nullable();

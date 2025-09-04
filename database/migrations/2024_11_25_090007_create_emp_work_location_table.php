@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('emp_work_location', function (Blueprint $table) {
             $table->id('emp_location_id'); // Primary Key: emp_location_id
-            $table->unsignedBigInteger('employee_personal_idid'); // Emp company job ID
+            $table->unsignedBigInteger('employee_personal_id'); // Emp company job ID
           // Foreign Key referencing the employee_personal_details table
           $table->unsignedBigInteger('employee_personal_id');
             $table->string('work_location')->nullable(); // Work location
@@ -41,7 +41,7 @@ return new class extends Migration
                   ->references('emp_per_id')
                   ->on('employee_personal_details')
                   ->onDelete('cascade'); // Cascade delete when employee personal details are deleted
-  
+
             // Add timestamps
             $table->timestamps(); // Created at and updated at timestamps
         });
