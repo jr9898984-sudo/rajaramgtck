@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('emp_work_location', function (Blueprint $table) {
             $table->id('emp_location_id'); // Primary Key: emp_location_id
-            $table->unsignedBigInteger('emp_comapny_job_id'); // Emp company job ID
+            $table->unsignedBigInteger('employee_personal_id'); // Emp company job ID
           // Foreign Key referencing the employee_personal_details table
           $table->unsignedBigInteger('employee_personal_id');
             $table->string('work_location')->nullable(); // Work location
@@ -32,8 +32,8 @@ return new class extends Migration
             $table->string('statutory_zone')->nullable(); // Statutory working zone
 
             // Foreign key constraint for emp_company_job_id
-            $table->foreign('emp_comapny_job_id')
-                  ->references('emp_comapny_job_id') // Assuming `emp_company_job_id` is the primary key of the related company jobs table
+            $table->foreign('employee_personal_id')
+                  ->references('employee_personal_id') // Assuming `emp_company_job_id` is the primary key of the related company jobs table
                   ->on('emp_company_table') // Ensure this is the correct table name for the company job table
                   ->onDelete('cascade'); // Cascade delete when related company job record is deleted
 
@@ -41,7 +41,7 @@ return new class extends Migration
                   ->references('emp_per_id')
                   ->on('employee_personal_details')
                   ->onDelete('cascade'); // Cascade delete when employee personal details are deleted
-  
+
             // Add timestamps
             $table->timestamps(); // Created at and updated at timestamps
         });

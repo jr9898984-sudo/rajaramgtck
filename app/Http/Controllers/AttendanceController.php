@@ -741,7 +741,7 @@ public function processUpload($filePath, $formData, $userId)
                 ['ec.company_branch_id', $request->input('branchSelect')],
             ])
             ->select(
-                'ec.emp_comapny_job_id',
+                'ec.employee_personal_id',
                 'ec.employee_id',
                 'ec.company_branch_id',
                 'cb.branch_name',
@@ -813,7 +813,7 @@ public function processUpload($filePath, $formData, $userId)
             $comparisonResults[] = array_merge(
                 $row,
                 [
-                    'emp_company_job_id' => $employee->emp_comapny_job_id,
+                    'emp_company_job_id' => $employee->employee_personal_id,
                     'status' => $status
                 ]
             );
@@ -928,7 +928,7 @@ public function processUpload($filePath, $formData, $userId)
     //             $totalLeaveCount = $dataFetched['totalLeaveCount'];
     //             $calculateTotalOvertime = $dataFetched['calculateTotalOvertime'];
 
-    //             $employeeIds = $detailsData->pluck('emp_comapny_job_id')->toArray();
+    //             $employeeIds = $detailsData->pluck('employee_personal_id')->toArray();
     //             $month = date('m', strtotime($fromDate));
     //             $year = date('Y', strtotime($fromDate));
 
@@ -1029,7 +1029,7 @@ public function processUpload($filePath, $formData, $userId)
         $totalLeaveCount = $dataFetched['totalLeaveCount'];
         $calculateTotalOvertime = $dataFetched['calculateTotalOvertime'];
 
-        $employeeIds = $detailsData->pluck('emp_comapny_job_id')->toArray();
+        $employeeIds = $detailsData->pluck('employee_personal_id')->toArray();
         $month = date('m', strtotime($fromDate));
         $year = date('Y', strtotime($fromDate));
 

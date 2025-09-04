@@ -13,14 +13,14 @@ return new class extends Migration
     {
         Schema::create('emp_jobs_dept_detail', function (Blueprint $table) {
             // Primary Key
-            $table->id('emp_jobs_dept_id'); 
-            
+            $table->id('emp_jobs_dept_id');
+
             // Foreign Key referencing the emp_company_table
-            $table->unsignedBigInteger('emp_comapny_job_id');
-            
+            $table->unsignedBigInteger('employee_personal_id');
+
             // Foreign Key referencing the employee_personal_details table
             $table->unsignedBigInteger('employee_personal_id');
-            
+
             // Other columns (nullable where appropriate)
             $table->string('department')->nullable();
             $table->string('grade')->nullable();
@@ -37,9 +37,9 @@ return new class extends Migration
             // is_active column, default to 1
             $table->integer('is_active')->default(1); // Indicates if the record is active
 
-            // Foreign key constraint for emp_comapny_job_id
-            $table->foreign('emp_comapny_job_id')
-                ->references('emp_comapny_job_id')
+            // Foreign key constraint for employee_personal_id
+            $table->foreign('employee_personal_id')
+                ->references('employee_personal_id')
                 ->on('emp_company_table')
                 ->onDelete('cascade'); // Cascade delete when related company job record is deleted
 

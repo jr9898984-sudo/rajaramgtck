@@ -28,7 +28,7 @@ class UnpaidAccumulationController extends Controller
 {
     public function index(Request $request)
     {
-        
+
         // Modal view files (for popups)
         $data['modelPopFiles'] = [
             'UnpaidAcc.unpaid_accumulation_UploadFile_pop_up',
@@ -83,7 +83,7 @@ class UnpaidAccumulationController extends Controller
 
 
 
-    
+
             public function processUpload($filePath, $formData, $userId)
             {
 
@@ -121,10 +121,10 @@ class UnpaidAccumulationController extends Controller
 
                 // Ensure the date range is valid
                     if (empty($dateRange) || count($dateParts = explode(' - ', str_replace(' to ', ' - ', $dateRange))) !== 2) return back()->with('error', 'Invalid or empty date range. Please use the format "dd-mm-yyyy - dd-mm-yyyy".');
-                
+
                     // Extract start and end dates
                     [$starting_date, $ending_date] = array_map('trim', $dateParts);
-                
+
                     try {
                         // Convert date format to Y-m-d for database comparison
                         [$startDateCycle, $endDateCycle] = array_map(fn($date) => Carbon::createFromFormat('Y-m-d', $date)->format('Y-m-d'), [$starting_date, $ending_date]);
@@ -232,7 +232,7 @@ class UnpaidAccumulationController extends Controller
                             $employee = $employees->get($employeeId);
 
                             // Add emp_company_job_id to row if needed
-                            $row['emp_company_job_id'] = $employee->emp_comapny_job_id ?? null;
+                            $row['emp_company_job_id'] = $employee->employee_personal_id ?? null;
 
                             $status = 'EmployeeFound';
                         } else {
@@ -367,10 +367,10 @@ class UnpaidAccumulationController extends Controller
 
             //     // Ensure the date range is valid
             //         if (empty($dateRange) || count($dateParts = explode(' - ', str_replace(' to ', ' - ', $dateRange))) !== 2) return back()->with('error', 'Invalid or empty date range. Please use the format "dd-mm-yyyy - dd-mm-yyyy".');
-                
+
             //         // Extract start and end dates
             //         [$starting_date, $ending_date] = array_map('trim', $dateParts);
-                
+
             //         try {
             //             // Convert date format to Y-m-d for database comparison
             //             [$startDateCycle, $endDateCycle] = array_map(fn($date) => Carbon::createFromFormat('Y-m-d', $date)->format('Y-m-d'), [$starting_date, $ending_date]);
@@ -478,7 +478,7 @@ class UnpaidAccumulationController extends Controller
             //                 $employee = $employees->get($employeeId);
 
             //                 // Add emp_company_job_id to row if needed
-            //                 $row['emp_company_job_id'] = $employee->emp_comapny_job_id ?? null;
+            //                 $row['emp_company_job_id'] = $employee->employee_personal_id ?? null;
 
             //                 $status = 'EmployeeFound';
             //             } else {
@@ -546,9 +546,9 @@ class UnpaidAccumulationController extends Controller
 
             //     return back()->with('success', 'Data successfully inserted.');
             // }
-    
-        private function getEmployees($branchId, $branchPrefix) { 
-            return DB::table('emp_company_table as ec')->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')->join('states as sta', 'ewk.working_state', '=', 'sta.id')->join('cityes as city', 'ewk.working_city', '=', 'city.id')->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')->where([['ec.company_branch_id', $branchId], ['cb.branch_prefix', $branchPrefix]])->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name', 'ed.department_name', 'sta.state_name', 'city.city_name')->get()->keyBy('employee_id'); 
+
+        private function getEmployees($branchId, $branchPrefix) {
+            return DB::table('emp_company_table as ec')->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')->join('states as sta', 'ewk.working_state', '=', 'sta.id')->join('cityes as city', 'ewk.working_city', '=', 'city.id')->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')->where([['ec.company_branch_id', $branchId], ['cb.branch_prefix', $branchPrefix]])->select('ec.employee_personal_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name', 'ed.department_name', 'sta.state_name', 'city.city_name')->get()->keyBy('employee_id');
         }
 
 
@@ -559,7 +559,7 @@ class UnpaidAccumulationController extends Controller
             ];
 
             $query = DB::table('unpaid_accumulations as ua')
-                ->join('emp_company_table as ec', 'ua.employee_id', '=', 'ec.emp_comapny_job_id')
+                ->join('emp_company_table as ec', 'ua.employee_id', '=', 'ec.employee_personal_id')
                 ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
                 ->join('company_entity as ce', 'eb.company_entity_id', '=', 'ce.company_entity_id')
                 ->join('company as c', 'ce.company_id', '=', 'c.company_id')
@@ -634,7 +634,7 @@ class UnpaidAccumulationController extends Controller
             $id = $request->query('unpaid_accumulation_id');
 
             $query = UnpaidAccumulation::where('unpaid_accumulations.unpaid_accumulation_id', $id)
-                ->join('emp_company_table', 'unpaid_accumulations.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+                ->join('emp_company_table', 'unpaid_accumulations.employee_id', '=', 'emp_company_table.employee_personal_id')
                 ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
                 ->select(
                     'unpaid_accumulations.*',
@@ -646,7 +646,7 @@ class UnpaidAccumulationController extends Controller
                 $unpaid = $query->toArray();
 
                 $skipMainFields = [
-                    'emp_comapny_job_id',
+                    'employee_personal_id',
                     'branch_entity_id',
                     'created_at',
                     'updated_at',
@@ -694,7 +694,7 @@ class UnpaidAccumulationController extends Controller
         public function getunpaidEmployeeDetails($unpaid_accumulation_id)
         {
            $unpaid = DB::table('unpaid_accumulations as ua')
-                ->join('emp_company_table as ec', 'ua.employee_id', '=', 'ec.emp_comapny_job_id') // <-- fix typo if needed
+                ->join('emp_company_table as ec', 'ua.employee_id', '=', 'ec.employee_personal_id') // <-- fix typo if needed
                 ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
                 ->where('ua.unpaid_accumulation_id', 1)
                 ->where('ua.is_active', 1)
@@ -732,7 +732,7 @@ class UnpaidAccumulationController extends Controller
         }
 
         // ✅ Step 3: Fields that should NOT be updated directly
-        $readOnlyFields = ['employee_id', 'BRANCH_CODE', 'emp_comapny_job_id'];
+        $readOnlyFields = ['employee_id', 'BRANCH_CODE', 'employee_personal_id'];
         foreach ($readOnlyFields as $field) {
             unset($empData[$field]);
         }
@@ -760,8 +760,8 @@ class UnpaidAccumulationController extends Controller
             ->with('success', 'Unpaid accumulation details updated successfully!');
     }
 
-            
-            
+
+
     public function downloadSampleUnpaidAcc()
     {
         return Excel::download(new UnpaidAccumulationsExport, 'sample_unpaid_acc_format.xlsx');

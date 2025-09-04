@@ -134,7 +134,7 @@ class EaseCompliancePdfController extends Controller
 
     public function fetchPayData($branchSelect, $startDateCycle, $state_id)
     {
-        $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+        $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
             ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
@@ -172,7 +172,7 @@ class EaseCompliancePdfController extends Controller
                 'wages.semi_skilled',
                 'wages.unskilled',
                 'emp_company_table.employee_id',
-                'emp_company_table.emp_comapny_job_id',
+                'emp_company_table.employee_personal_id',
                 'monthly_attendance_records.*'
             )
             ->groupBy('emp_company_table.employee_id')
@@ -180,7 +180,7 @@ class EaseCompliancePdfController extends Controller
 
         $totalPCount = 0;
 
-        $employeeIds = $payRegisterDetails->pluck('emp_comapny_job_id')->toArray();
+        $employeeIds = $payRegisterDetails->pluck('employee_personal_id')->toArray();
         $month = date('m', strtotime($startDateCycle));
         $year = date('Y', strtotime($startDateCycle));
 
@@ -269,10 +269,10 @@ class EaseCompliancePdfController extends Controller
             $item->semi_skilled = $selectedNotification->semi_skilled ?? 0;
             $item->unskilled = $selectedNotification->unskilled ?? 0;
 
-            $salary = $salaryData[$item->emp_comapny_job_id] ?? null;
+            $salary = $salaryData[$item->employee_personal_id] ?? null;
 
             if ($salary) {
-                $noOfPayableDays = $payableDaysPerEmployee[$item->emp_comapny_job_id] ?? 0;
+                $noOfPayableDays = $payableDaysPerEmployee[$item->employee_personal_id] ?? 0;
                 $totalSalary = $salary->total_salary ?? 0;
                 $perDaySalary = ($noOfPayableDays > 0) ? $totalSalary / $noOfPayableDays : 0;
                 $perHourSalary = ($perDaySalary > 0) ? $perDaySalary / 8 : 0;
@@ -286,7 +286,7 @@ class EaseCompliancePdfController extends Controller
                 'branchSelect' => $branchSelect,
                 'startDateCycle' => $startDateCycle,
                 'employee_id' => $item->employee_id,
-                'emp_comapny_job_id' => $item->emp_comapny_job_id,
+                'employee_personal_id' => $item->employee_personal_id,
                 'fullname' => $item->fullname,
                 'pay_reg_id' => $item->pay_reg_id,
                 'total_basic' => $item->BASIC ?? 0,
@@ -333,7 +333,7 @@ class EaseCompliancePdfController extends Controller
                 'unskilled' => $item->unskilled,
                 'p_count' => $pCount,
                 'id' => $item->id,
-                'noOfPayableDays' => $payableDaysPerEmployee[$item->emp_comapny_job_id] ?? 0,
+                'noOfPayableDays' => $payableDaysPerEmployee[$item->employee_personal_id] ?? 0,
                 'otHours' => $otHours
             ];
         });

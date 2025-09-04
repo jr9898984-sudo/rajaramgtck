@@ -1,7 +1,7 @@
 
 <div class="content-page">
     <div class="container-fluid">
-        
+
         @if ($errors->any())
             <div class="alert alert-danger">
                 <ul>
@@ -32,8 +32,8 @@
                                 @endif
 
                                 <div class="row">
-                               
-                               
+
+
                                     <!-- Company Dropdown -->
                                     <div class="form-floating col-md-4 mb-3">
                                         <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
@@ -80,11 +80,11 @@
                                         @error('branch_code')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
-                                    </div> 
+                                    </div>
                                     <div class="form-floating col-md-4 mb-3">
                                         <select id="employee_id" class="form-control" name="employee_id">
-                                        <option value="{{ old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($accident->emp_comapny_job_id) ? $accident->emp_comapny_job_id : '')) }}"
-                                            {{ (old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($accident->emp_comapny_job_id) ? $accident->emp_comapny_job_id : '')) == (isset($accident->emp_comapny_job_id) ? $accident->emp_comapny_job_id : '')) ? 'selected' : '' }}>
+                                        <option value="{{ old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($accident->employee_personal_id) ? $accidentemployee_personal_id : '')) }}"
+                                            {{ (old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($accident->employee_personal_id) ? $accident->employee_personal_id : '')) == (isset($accident->employee_personal_id) ? $accident->employee_personal_id : '')) ? 'selected' : '' }}>
                                             <label for="employee_id"></label>
                                             {{ isset($accident->employee_id) ? $accident->employee_id : 'Select Employee' }}
                                         </option>
@@ -176,15 +176,15 @@
                                             <input type="text" class="form-control" id="remarks" name="remarks" placeholder="Additional remarks" value="{{ old('remarks', $accident->remarks ?? '') }}">
                                             <label for="remarks" class="ps-4">Remarks</label>
                                         </div>
-                                   
-                                    
+
+
 
                                 </div>
 
                                 <br>
 
                                 <!-- Submit and Cancel buttons -->
-                                
+
                                 <div class="form-group col-md-12 text-center ">
                                         <button class="btn btn-primary bg-dark" type="submit">{{ isset($edit) && $edit ? "Update" : "Save" }}</button>
                                         <a href="{{ route('accident-report.index') }}"> <button type="button" class="btn btn-danger">Cancel</button></a>
@@ -215,8 +215,8 @@ let selectedBranchId = @json(old('branch', isset($accident) ? $accident->branch_
 
 
 </script>
-   
-    
+
+
     @include('company.select_company_details')
 
 
