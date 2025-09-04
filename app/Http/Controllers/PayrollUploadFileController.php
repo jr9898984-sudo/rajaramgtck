@@ -137,7 +137,7 @@ class PayrollUploadFileController extends Controller
         $allData = $data['excelList'][0];  // Get the actual Excel data
         
         // Get all employees for matching
-        $employees = DB::table('emp_company_table')->select('employee_id', 'emp_comapny_job_id')->get()->toArray();
+        $employees = DB::table('emp_company_table')->select('employee_id', 'employee_personal_id')->get()->toArray();
         
         // Process each row in the data
         foreach ($allData as $key => $payroll) {
@@ -180,7 +180,7 @@ class PayrollUploadFileController extends Controller
     }
                           
                         $insert_array = [
-                            'employee_id' => $employee->emp_comapny_job_id,
+                            'employee_id' => $employee->employee_personal_id,
                             'payroll_month' => $payMonth,  // Assuming column 1 is the payroll month
                             'gross_salary' => $payroll[2],   // Assuming column 2 is the gross salary
                             'deductions' => $payroll[3],     // Assuming column 3 is the deductions

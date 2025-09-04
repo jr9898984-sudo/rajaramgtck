@@ -196,7 +196,6 @@ class AllPdfGenrationForms extends Controller
 
         // Group by state_id
         $grouped = $attendanceReg->groupBy('state_id');
-
         // Fetch state-wise AR forms
         $stateForms = StateWiseAllForms::whereIn('state_id', $grouped->keys())
             ->where('form_prefix', 'LIKE', '%__AR%')
@@ -364,7 +363,7 @@ class AllPdfGenrationForms extends Controller
 
         $dataFetched = $this->fetchAttendanceData('attendance', $branchId, $fromdate, $todate);
         $detailsData = $dataFetched['attendanceData'];
-        $employeeIds = $detailsData->pluck('emp_comapny_job_id')->toArray();
+        $employeeIds = $detailsData->pluck('employee_personal_id')->toArray();
         $month = date('m', strtotime($fromdate));
         $year = date('Y', strtotime($fromdate));
         $employee_record = count($employeeIds);
@@ -428,7 +427,6 @@ class AllPdfGenrationForms extends Controller
 
             $pdfUrl = $uploadedFiles[0]['url'];
             $pdfPath = ltrim(parse_url($pdfUrl, PHP_URL_PATH), '/');
-
             $formType = 'monthly_attendance';
             $existingPdf = DB::table('pdf_registrations')
                 ->where('branch_id', $branchId)
@@ -469,73 +467,6 @@ class AllPdfGenrationForms extends Controller
     }
 
 
-    //     public function AttdencePdfgenerate($stateId, $branchId, $fromdate, $todate)
-    //     {
-    //         ini_set('max_execution_time', 300); // 5 minutes
-
-    //         // Fetch required employee and attendance data
-    //         $dataFetched = $this->fetchAttendanceData('attendance', $branchId, $fromdate, $todate);
-    //         $detailsData = $dataFetched['attendanceData'];
-    //         $dailyPCounts = $dataFetched['dailyPCounts'];
-    //         $totalPayableDays = $dataFetched['totalPayableDays'];
-    //         $salaryData = $dataFetched['salaryData'];
-    //         $totalOtHours = $dataFetched['totalOtHours'];
-    //         $totalLeaveCount = $dataFetched['totalLeaveCount'];
-    //         $calculateTotalOvertime = $dataFetched['calculateTotalOvertime'];
-    //         $employeeIds = $detailsData->pluck('emp_comapny_job_id')->toArray();
-    //         $month = date('m', strtotime($fromdate));
-    //         $year = date('Y', strtotime($fromdate));
-
-    //         // Create list of dates between fromdate and todate
-    //         $period = CarbonPeriod::create(Carbon::parse($fromdate), Carbon::parse($todate));
-    //         $dates = [];
-    //         foreach ($period as $date) {
-    //             $dates[] = $date->format('Y-m-d');
-    //         }
-    //         // Get daily attendance grouped by employee
-    //         $dailyAttendance = DB::table('daily_attendance_register')
-    //             ->whereIn('employee_id', $employeeIds)
-    //             ->whereBetween('attendance_date', [$fromdate, $todate])
-    //             ->orderBy('employee_id')
-    //             ->orderBy('attendance_date')
-    //             ->get()
-    //             ->groupBy('employee_id');
-    //         // Gender-wise count
-    //         $maleCount = $detailsData->where('gender', 'male')->count();
-    //         $femaleCount = $detailsData->where('gender', 'female')->count();
-
-    //         // Prepare view data
-    //         $data = [
-    //             'details' => $detailsData,
-    //             'malecount' => $maleCount,
-    //             'femalecount' => $femaleCount,
-    //             'dates' => $dates,
-    //             'dailyAttendance' => $dailyAttendance,
-    //             'dailyPCounts' => $dailyPCounts,
-    //             'totalPayableDays' => $totalPayableDays,
-    //             'salaryData' => $salaryData,
-    //             'totalOtHours' => $totalOtHours,
-    //             'totalLeaveCount' => $totalLeaveCount,
-    //             'calculateTotalOvertime' => $calculateTotalOvertime,
-    //         ];
-
-    //         // Get active form
-    //         $form = $this->getFirstActiveAttendanceForm($stateId);
-
-    //         if (!$form) {
-    //             return back()->withErrors(['error' => 'No active forms found for this state.']);
-    //         }
-
-    //         $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
-    //         // Generate and stream PDF
-    //         dd($data);
-    //         $pdf = PDF::loadView($pdfViewName, $data)
-    //             ->setPaper('a1', 'landscape');
-
-    //         return $pdf->stream('attendance-report.pdf');
-    //   }
-
-
     public function getFirstActiveAttendanceForm($stateId, $shortcode)
     {
         $form = StateWiseAllForms::where([
@@ -555,7 +486,7 @@ class AllPdfGenrationForms extends Controller
         $year = \Carbon\Carbon::parse($fromdate)->year;
 
         $attendanceData = DB::table('monthly_attendance_records as ar')
-            ->join('emp_company_table as ect', 'ect.emp_comapny_job_id', '=', 'ar.employee_id')
+            ->join('emp_company_table as ect', 'ect.employee_personal_id', '=', 'ar.employee_id')
             ->join('employee_personal_details as epd', 'epd.emp_per_id', '=', 'ect.employee_personal_id')
             ->join('company as c', 'c.company_id', '=', 'ect.company_id')
             ->join('company_entity as ce', 'ce.company_id', '=', 'c.company_id')
@@ -582,7 +513,7 @@ class AllPdfGenrationForms extends Controller
             ->select([
                 DB::raw("CONCAT(IFNULL(epd.first_name, ''), ' ', IFNULL(epd.middle_name, ''), ' ', IFNULL(epd.last_name, '')) AS fullname"),
                 'ect.employee_id',
-                'ect.emp_comapny_job_id',
+                'ect.employee_personal_id',
                 'ar.id as attendance_reg_id',
                 'ar.monthly_start_date',
                 'ar.monthly_end_date',
@@ -624,8 +555,8 @@ class AllPdfGenrationForms extends Controller
             ->groupBy('ect.employee_id')
             ->get();
 
-        // ✅ Get emp_comapny_job_id list
-        $employeeIds = $attendanceData->pluck('emp_comapny_job_id')->toArray();
+        // ✅ Get employee_personal_id list
+        $employeeIds = $attendanceData->pluck('employee_personal_id')->toArray();
 
         // ✅ Fetch daily attendance for these employees
         $dailyAttendanceData = DB::table('daily_attendance_register')
@@ -708,8 +639,7 @@ class AllPdfGenrationForms extends Controller
 
         $month = $startDateCycle->format('m');
         $year = $startDateCycle->format('Y');
-        $employeeIds = $detailsData->pluck('emp_comapny_job_id');
-
+        $employeeIds = $detailsData->pluck('employee_personal_id');
 
         $maleCount = $detailsData->where('gender', 'male')->count() ?? 0;
         $femaleCount = $detailsData->where('gender', 'female')->count() ?? 0;
@@ -884,7 +814,7 @@ class AllPdfGenrationForms extends Controller
 
         $month = $startDateCycle->format('m');
         $year = $startDateCycle->format('Y');
-        $employeeIds = $detailsData->pluck('emp_comapny_job_id');
+        $employeeIds = $detailsData->pluck('employee_personal_id');
 
         $dailyAttendance = DB::table('daily_attendance_register')
             ->whereIn('employee_id', $employeeIds)
@@ -950,7 +880,7 @@ class AllPdfGenrationForms extends Controller
 
         $attendanceData = DB::table('monthly_attendance_records as ar')
             ->join('daily_attendance_register as dar', 'dar.employee_id', '=', 'ar.employee_id') // ✅ Correct alias for daily
-            ->join('emp_company_table as ect', 'ect.emp_comapny_job_id', '=', 'ar.employee_id')
+            ->join('emp_company_table as ect', 'ect.employee_personal_id', '=', 'ar.employee_id')
             ->join('employee_personal_details as epd', 'epd.emp_per_id', '=', 'ect.employee_personal_id')
             ->join('company as c', 'c.company_id', '=', 'ect.company_id')
             ->join('company_entity as ce', 'ce.company_id', '=', 'c.company_id')
@@ -978,7 +908,7 @@ class AllPdfGenrationForms extends Controller
             ->select([
                 DB::raw("CONCAT(IFNULL(epd.first_name, ''), ' ', IFNULL(epd.middle_name, ''), ' ', IFNULL(epd.last_name, '')) AS fullname"),
                 'ect.employee_id',
-                'ect.emp_comapny_job_id',
+                'ect.employee_personal_id',
                 'ar.id as attendance_reg_id',
                 'ar.monthly_start_date',
                 'ar.monthly_end_date',
@@ -1025,7 +955,7 @@ class AllPdfGenrationForms extends Controller
         $calculateTotalOvertime = $this->calculateTotalOvertime($attendanceData);
 
 
-        $employeeIds = $attendanceData->pluck('emp_comapny_job_id');
+        $employeeIds = $attendanceData->pluck('employee_personal_id');
         $dailyAttendance = DB::table('daily_attendance_register')
             ->whereIn('employee_id', $employeeIds)
             ->whereMonth('attendance_date', $month)
@@ -1036,7 +966,7 @@ class AllPdfGenrationForms extends Controller
             ->groupBy('employee_id');
 
         $attendanceData = $attendanceData->map(function ($record) use ($dailyAttendance) {
-            $employeeId = $record->emp_comapny_job_id;  // Assuming emp_comapny_job_id is the unique ID for the employee
+            $employeeId = $record->employee_personal_id;  // Assuming employee_personal_id is the unique ID for the employee
 
             // Get the comp-off count for this employee
             $compOffCount = $dailyAttendance[$employeeId]->where('attendance_status', 'comp-off')->count();
@@ -1072,7 +1002,7 @@ class AllPdfGenrationForms extends Controller
 
         // Step 2: Merge comp_off_remuneration into attendanceData
         $attendanceData = $attendanceData->map(function ($record) use ($payRegisterDetails) {
-            $employeeId = $record->emp_comapny_job_id;
+            $employeeId = $record->employee_personal_id;
 
             $record->comp_off_remuneration = 0; // Default value
 
@@ -1147,7 +1077,7 @@ class AllPdfGenrationForms extends Controller
         }
 
         foreach ($attendanceData as $data) {
-            $empId = $data->emp_comapny_job_id;
+            $empId = $data->employee_personal_id;
             $data->noOfPayableDays = $payableDaysPerEmployee[$empId] ?? 0;
         }
 
@@ -1177,7 +1107,7 @@ class AllPdfGenrationForms extends Controller
         $salaryMap = $salaryData->keyBy('employee_id');
 
         foreach ($attendanceData as $data) {
-            $empId = $data->emp_comapny_job_id;
+            $empId = $data->employee_personal_id;
 
             $salary = $salaryMap[$empId] ?? null;
 
@@ -1209,7 +1139,7 @@ class AllPdfGenrationForms extends Controller
             $absentDaysPerEmployee[$employeeId] = $absent;
         }
         foreach ($attendanceData as $data) {
-            $empId = $data->emp_comapny_job_id;
+            $empId = $data->employee_personal_id;
             $data->noOfAbsentDays = $absentDaysPerEmployee[$empId] ?? 0;
         }
 
@@ -1218,7 +1148,7 @@ class AllPdfGenrationForms extends Controller
 
         $salaryMap = $salaryData->keyBy('employee_id');
         foreach ($attendanceData as $data) {
-            $empId = $data->emp_comapny_job_id;
+            $empId = $data->employee_personal_id;
             $year = date('Y', strtotime($startDateCycle));
             $month = date('m', strtotime($startDateCycle));
             $totalDaysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
@@ -1306,7 +1236,7 @@ class AllPdfGenrationForms extends Controller
         $year = date('Y', strtotime($startDateCycle));
         $month = date('m', strtotime($startDateCycle));
 
-        $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+        $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
             ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('emp_jobs_dept_detail', 'emp_jobs_dept_detail.employee_personal_id', '=', 'employee_personal_details.emp_per_id')
@@ -1343,7 +1273,7 @@ class AllPdfGenrationForms extends Controller
                 'emp_jobs_dept_detail.designation',
 
                 'emp_company_table.employee_id as employee_ids',
-                'emp_company_table.emp_comapny_job_id',
+                'emp_company_table.employee_personal_id',
                 'pay_register.pay_reg_id',
                 'spr.*',
                 'monthly_attendance_records.*',
@@ -1447,7 +1377,7 @@ class AllPdfGenrationForms extends Controller
         }
 
         foreach ($payRegisterDetails as $data) {
-            $empId = $data->emp_comapny_job_id;
+            $empId = $data->employee_personal_id;
 
             $year = date('Y', strtotime($startDateCycle));
             $month = date('m', strtotime($startDateCycle));
@@ -1520,7 +1450,7 @@ class AllPdfGenrationForms extends Controller
             $previousMonthStart = date('Y-m-d', strtotime($startDateCycle . ' -1 month'));
             $previousMonthEnd = date('Y-m-d', strtotime($endDateCycle . ' -1 month'));
 
-            $previousMonthData = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+            $previousMonthData = PayRegister::join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
                 ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
                 ->where('emp_company_table.employee_id', $item->employee_id)
                 ->where('pay_register.monthly_start_date', $previousMonthStart)
@@ -1591,7 +1521,7 @@ class AllPdfGenrationForms extends Controller
             ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
             ->where('company_branch.branch_entity_id', '=', $branchSelect)
             ->leftJoin('unpaid_accumulations', function ($join) use ($branchSelect, $year) {
-                $join->on('unpaid_accumulations.employee_id', '=', 'emp_company_table.emp_comapny_job_id');
+                $join->on('unpaid_accumulations.employee_id', '=', 'emp_company_table.employee_personal_id');
 
                 if ($branchSelect) {
 
@@ -1718,7 +1648,7 @@ class AllPdfGenrationForms extends Controller
     // public function fetchFormBData($branchSelect, $year)
     // {
     //     // Fetch pay register details with necessary joins
-    //     $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+    //     $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
     //         ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
     //         ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
     //         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
@@ -2022,7 +1952,7 @@ class AllPdfGenrationForms extends Controller
 
         // Step 1: Fetch Child Labour Data (<14 years old)
         $data = DB::table('monthly_attendance_records')
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'monthly_attendance_records.employee_id')
             ->join('company_branch as cb1', 'cb1.branch_entity_id', '=', 'monthly_attendance_records.branch_entity_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->leftJoin('child_labour', 'child_labour.branch_entity_id', '=', 'cb1.branch_entity_id')
@@ -2231,7 +2161,7 @@ class AllPdfGenrationForms extends Controller
 
         // Start the query for fetching the attendance data
         $query = DB::table('monthly_attendance_records')
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'monthly_attendance_records.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company_branch as cb1', 'cb1.branch_entity_id', '=', 'monthly_attendance_records.branch_entity_id')
             ->join('company', 'company.company_id', '=', 'cb1.company_id')
@@ -2371,7 +2301,7 @@ class AllPdfGenrationForms extends Controller
             ? Carbon::createFromFormat('Y-m', $supensionDate)
             : Carbon::now(); // Default to current date if not provided
 
-        return SuspensionModel::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'suspension.employee_id')
+        return SuspensionModel::join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'suspension.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'suspension.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'suspension.branch_entity_id')
@@ -2592,7 +2522,7 @@ class AllPdfGenrationForms extends Controller
     {
         // If no date is provided, default to the current month and year
         $data = PayRegister::with(['company', 'companyEntity', 'branchEntity'])
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
             ->join('company_branch as cb1', 'cb1.branch_entity_id', '=', 'pay_register.branch_entity_id')
             ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
@@ -2939,7 +2869,7 @@ class AllPdfGenrationForms extends Controller
     public function maternityFormData($branchSelect, $employeeId, $year, $state_id)
     {
         $maternitydata = DB::table('monthly_attendance_records as ar')
-            ->join('emp_company_table as ect', 'ect.emp_comapny_job_id', '=', 'ar.employee_id')
+            ->join('emp_company_table as ect', 'ect.employee_personal_id', '=', 'ar.employee_id')
             ->join('employee_personal_details as epd', 'epd.emp_per_id', '=', 'ect.employee_personal_id')
             ->join('company_branch as cb', 'cb.branch_entity_id', '=', 'ar.branch_entity_id')
             ->join('company as c', 'c.company_id', '=', 'cb.company_id')
@@ -3625,7 +3555,7 @@ class AllPdfGenrationForms extends Controller
         $branchSelect = $request->input('branch');
 
         // Build the base query
-        $query = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
+        $query = AttendanceRegister::join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'monthly_attendance_records.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
@@ -3681,7 +3611,7 @@ class AllPdfGenrationForms extends Controller
     public function fetchLeaveRegister($branchSelect, $employeeId, $date)
     {
         return DB::table('monthly_attendance_records')
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'monthly_attendance_records.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
@@ -3890,7 +3820,7 @@ class AllPdfGenrationForms extends Controller
 
         // Main query
         $query = PayRegister::with(['company', 'companyEntity', 'branchEntity'])
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company_branch as cb', 'cb.branch_entity_id', '=', 'pay_register.branch_entity_id')
             ->join('company', 'company.company_id', '=', 'cb.company_id')
@@ -3993,7 +3923,7 @@ class AllPdfGenrationForms extends Controller
     public function collectFormddata($branchId, $state_id, $fromdate, $todate)
     {
         // Step 1: Fetch pay register details
-        $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+        $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
             ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
@@ -4017,7 +3947,7 @@ class AllPdfGenrationForms extends Controller
                         IFNULL(employee_personal_details.middle_name, ''), ' ',
                         IFNULL(employee_personal_details.last_name, '')
                     ) as fullname"),
-                'emp_company_table.emp_comapny_job_id',
+                'emp_company_table.employee_personal_id',
                 'pay_register.pay_reg_id',
                 'company.company_name',
                 'company_branch.location_code',
@@ -4079,7 +4009,7 @@ class AllPdfGenrationForms extends Controller
                 return $employmentGroup
                     ->groupBy('designation_name')
                     ->filter(function ($group, $designation) {
-                        return  $group->count() > 0;
+                        return $group->count() > 0;
                     })
                     ->map(function ($group) {
                         return [
@@ -4099,7 +4029,7 @@ class AllPdfGenrationForms extends Controller
                 return $group->isNotEmpty();
             });
 
-           //  dd($groupedSummary);
+        //  dd($groupedSummary);
         // Step 5: Final return
         return [
             'company_info' => $payRegisterDetails->first(),
@@ -4427,7 +4357,7 @@ class AllPdfGenrationForms extends Controller
     public function lwfFormData($branchSelect, $year, $month, $state_id)
     {
         // Fetch employee details
-        $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+        $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
             ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
@@ -4497,7 +4427,7 @@ class AllPdfGenrationForms extends Controller
 
 
         // Get total employee count for the given state and month
-        $employeeCountForState = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+        $employeeCountForState = PayRegister::join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
             ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
             ->whereYear('pay_register.monthly_start_date', $year)
@@ -4603,7 +4533,7 @@ class AllPdfGenrationForms extends Controller
 
     protected function getPayRegisterData($branch = null)
     {
-        $query = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+        $query = PayRegister::join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
             ->join('company', 'company.company_id', '=', 'company_branch.company_id')
             ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
@@ -5133,7 +5063,7 @@ class AllPdfGenrationForms extends Controller
 
     public function generatelwfpdftn($branchId, $year, $month, $state_id)
     {
-        $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+        $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
             ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
@@ -5884,11 +5814,11 @@ class AllPdfGenrationForms extends Controller
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'monthly_attendance_records.branch_entity_id')
             ->join('company', 'company.company_id', '=', 'company_branch.company_id')
             ->join('service_types', 'service_types.service_type_id', '=', 'company_branch.branch_category_id')
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'monthly_attendance_records.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('emp_jobs_dept_detail', 'employee_personal_details.emp_per_id', '=', 'emp_jobs_dept_detail.employee_personal_id')
             ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
-            ->leftJoin('employee_status', 'employee_status.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+            ->leftJoin('employee_status', 'employee_status.employee_id', '=', 'emp_company_table.employee_personal_id')
             ->leftJoin('emp_contact_info', 'emp_contact_info.emp_personal_details_id', '=', 'employee_personal_details.emp_per_id')
             ->leftJoin('address_details', 'address_details.emp_personal_details_id', '=', 'employee_personal_details.emp_per_id')
             ->leftJoin('bank_detail', 'bank_detail.emp_personal_details_id', '=', 'employee_personal_details.emp_per_id')
@@ -5975,7 +5905,7 @@ class AllPdfGenrationForms extends Controller
 
         $attendanceData = DB::table('monthly_attendance_records')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'monthly_attendance_records.branch_entity_id')
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'monthly_attendance_records.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
             ->where('monthly_attendance_records.is_active', 1)
@@ -6013,7 +5943,7 @@ class AllPdfGenrationForms extends Controller
         // Fetch Payroll Data
         $payrollData = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
             ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
             ->where('pay_register.is_active', 1)
@@ -6158,7 +6088,7 @@ class AllPdfGenrationForms extends Controller
 
         $payrollDataonlyforearned = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
             ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('emp_jobs_dept_detail', 'employee_personal_details.emp_per_id', '=', 'emp_jobs_dept_detail.employee_personal_id')
             ->join('monthly_attendance_records', 'monthly_attendance_records.employee_id', '=', 'pay_register.employee_id')
@@ -6539,7 +6469,7 @@ class AllPdfGenrationForms extends Controller
 
     public function otFormData($branchSelect, $year, $month)
     {
-        $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+        $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
             ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
@@ -6558,7 +6488,7 @@ class AllPdfGenrationForms extends Controller
                                 GROUP_CONCAT(attendance_date ORDER BY attendance_date SEPARATOR ',') as attendance_dates
                             FROM daily_attendance_register
                             WHERE YEAR(attendance_date) = $year AND MONTH(attendance_date) = $month
-                            GROUP BY employee_id) as dar"), 'dar.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+                            GROUP BY employee_id) as dar"), 'dar.employee_id', '=', 'emp_company_table.employee_personal_id')
             ->where('pay_register.branch_entity_id', $branchSelect)
             ->where('spr.OT', '>', 0)
             ->where('emp_company_table.is_active', 1)
@@ -6570,7 +6500,7 @@ class AllPdfGenrationForms extends Controller
                 IFNULL(employee_personal_details.middle_name, ''), ' ',
                 IFNULL(employee_personal_details.last_name, '')
             ) as fullname"),
-                'emp_company_table.emp_comapny_job_id',
+                'emp_company_table.employee_personal_id',
                 'pay_register.pay_reg_id',
                 'company.company_name',
                 'company_branch.location_code',
@@ -6595,7 +6525,7 @@ class AllPdfGenrationForms extends Controller
 
         // Fallback in case no data is found
         if ($payRegisterDetails->isEmpty()) {
-            $fallback = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+            $fallback = PayRegister::join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
                 ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
                 ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
                 ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
@@ -6717,7 +6647,7 @@ class AllPdfGenrationForms extends Controller
 
         // Query to fetch required data
         $query = PayRegister::with(['company', 'companyEntity', 'branchEntity'])
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
             ->join('company', 'company.company_id', '=', 'company_branch.company_id')
@@ -7060,7 +6990,7 @@ class AllPdfGenrationForms extends Controller
 
         // Query to fetch NF register data
         $query = PayRegister::with(['company', 'companyEntity', 'branchEntity'])
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
             ->join('company', 'company.company_id', '=', 'company_branch.company_id')
@@ -7160,7 +7090,7 @@ class AllPdfGenrationForms extends Controller
 
         // Start building the query
         $query = DB::table('monthly_attendance_records')
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'monthly_attendance_records.employee_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
             ->join('state_wise_forms', 'state_wise_forms.state_id', '=', 'company_branch.branch_state_id')
             ->join('states', 'states.id', '=', 'state_wise_forms.state_id')
@@ -7229,7 +7159,7 @@ class AllPdfGenrationForms extends Controller
 
         // Build query
         $query = DB::table('monthly_attendance_records')
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'monthly_attendance_records.employee_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
             ->join('state_wise_forms', 'state_wise_forms.state_id', '=', 'company_branch.branch_state_id')
             ->join('states', 'states.id', '=', 'state_wise_forms.state_id')
@@ -7556,7 +7486,7 @@ class AllPdfGenrationForms extends Controller
     {
         // Step 1: Fetch attendance data
         $attendanceData = DB::table('monthly_attendance_records')
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'monthly_attendance_records.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
@@ -7668,7 +7598,7 @@ class AllPdfGenrationForms extends Controller
     {
         // Step 1: Fetch monthly attendance and employee/pay details
         $attendanceData = DB::table('monthly_attendance_records')
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'monthly_attendance_records.employee_id')
             ->join('pay_register', 'pay_register.employee_id', '=', 'monthly_attendance_records.employee_id')
             ->join('sub_pay_reg', 'sub_pay_reg.pay_reg_id', '=', 'pay_register.pay_reg_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
@@ -7855,7 +7785,7 @@ class AllPdfGenrationForms extends Controller
 
         // Main attendance query
         $attendanceData = DB::table('monthly_attendance_records')
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'monthly_attendance_records.employee_id')
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'monthly_attendance_records.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')

@@ -24,7 +24,7 @@ class AttendanceRegister extends Model
         return $this->belongsTo(EmpCompanyTable::class, 'branch_entity_id', 'company_branch_id')
             ->select([
                 'emp_company_table.company_id',           // Fully qualified column name
-                'emp_company_table.emp_comapny_job_id',
+                'emp_company_table.employee_personal_id',
                 'emp_company_table.employee_id',
                 'emp_company_table.employee_personal_id',
                 'emp_company_table.company_entity_id',

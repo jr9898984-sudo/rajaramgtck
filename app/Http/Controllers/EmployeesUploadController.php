@@ -25,9 +25,7 @@ class EmployeesUploadController extends Controller
     }
 
     public function uploadEmployeeFile(Request $request)
-{
-
-
+    {
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
         // Validate the request
@@ -131,8 +129,6 @@ class EmployeesUploadController extends Controller
             $formattedData[] = array_combine($headers, $row);
         }
 
-
-    try {
         function cleanData($data) {
             return array_map(function ($value) {
                 return ($value === '' || $value === '-') ? null : $value;
@@ -168,7 +164,6 @@ class EmployeesUploadController extends Controller
             return null;
         }
 
-
         foreach ($formattedData as $rowData) {
             $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
             if (!$employeeId) {
@@ -197,6 +192,7 @@ class EmployeesUploadController extends Controller
             $emp_personal_id = DB::table('emp_company_table')
                 ->where('employee_id', $employeeId)
                 ->value('employee_personal_id');
+
         
             // Query the database while excluding the current employee's record (using emp_personal_id)
             $existingRecords = [
@@ -465,13 +461,7 @@ class EmployeesUploadController extends Controller
     // Redirect with success message if no duplicates exist
     return redirect()->route('view-employee')
     ->with('success', 'Employee Details saved successfully!');
-
-    } catch (\Exception $e) {
-        Log::error('Error during processing: ' . $e->getMessage());
-        return redirect()->back()
-            ->with('error', 'An unexpected error occurred. Please try again later.');
     }
-}
 
 
 

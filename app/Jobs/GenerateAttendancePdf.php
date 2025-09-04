@@ -46,7 +46,7 @@ class GenerateAttendancePdf implements ShouldQueue
             $totalLeaveCount = $dataFetched['totalLeaveCount'];
             $calculateTotalOvertime = $dataFetched['calculateTotalOvertime'];
 
-            $employeeIds = $detailsData->pluck('emp_comapny_job_id')->toArray();
+            $employeeIds = $detailsData->pluck('employee_personal_id')->toArray();
             $month = date('m', strtotime($this->fromDate));
             $year = date('Y', strtotime($this->fromDate));
 

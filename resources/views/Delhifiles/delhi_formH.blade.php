@@ -110,7 +110,7 @@
 
                                         @foreach($details as $detail)
                                             @php
-                                                $employeeId = $detail->emp_comapny_job_id;
+                                                $employeeId = $detail->employee_personal_id;
                                                 $employeeAttendance = $dailyAttendance[$employeeId] ?? collect();
                                                 $attendanceByDate = $employeeAttendance->keyBy(fn($item) => \Carbon\Carbon::parse($item->attendance_date)->format('d-m-Y'));
                                                 $presentCount = $employeeAttendance->where('attendance_status', 'P')->count();

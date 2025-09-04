@@ -181,12 +181,15 @@ class EmployeeController extends Controller
             ->where('employee_personal_id', $employeeId)
             ->first();
 
+
+
+
             $empEducation = DB::table('emp_education_details')
             ->where('employee_personal_id', $employeeId)
             ->first();
             
-            $data['latestFiles'] = $this->S3FileUploadController->EntitysubmitDoc($empCompanyJob->emp_comapny_job_id,'bank_table');
-            $data['latestPanFiles'] = $this->S3FileUploadController->EntitysubmitDoc($empCompanyJob->emp_comapny_job_id,'identity_table');
+            $data['latestFiles'] = $this->S3FileUploadController->EntitysubmitDoc($empCompanyJob->employee_personal_id,'bank_table');
+            $data['latestPanFiles'] = $this->S3FileUploadController->EntitysubmitDoc($empCompanyJob->employee_personal_id,'identity_table');
             $educations = EducationDetail::all();
             $latestEducationFiles = [];
 
@@ -755,7 +758,7 @@ public function companywiseemployee(Request $request)
             // Upload files if available
             if (!empty($allFiles)) {
                 $uploadRequest = new \Illuminate\Http\Request(['files' => $allFiles]);
-                $this->S3FileUploadController->uploadFile($uploadRequest, 'identity_table', $empCompDetails->emp_comapny_job_id);
+                $this->S3FileUploadController->uploadFile($uploadRequest, 'identity_table', $empCompDetails->employee_personal_id);
             }
     
             return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
@@ -1054,7 +1057,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
                 // Upload files if available
                 if (!empty($allFiles)) {
                     $uploadRequest = new \Illuminate\Http\Request(['files' => $allFiles]);
-                    $uploadResponse = $this->S3FileUploadController->uploadFile($uploadRequest, 'bank_table', $empCompDetails->emp_comapny_job_id);
+                    $uploadResponse = $this->S3FileUploadController->uploadFile($uploadRequest, 'bank_table', $empCompDetails->employee_personal_id);
                 }
         
                 // Redirect based on action
@@ -1146,6 +1149,8 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
                 'employee_count' => $employeeCount,
                 'userDetails' => $userDetails,
             ];
+
+            
         
             return view('admin-main-view')->with($data);
         }

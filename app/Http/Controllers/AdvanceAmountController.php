@@ -41,7 +41,7 @@ class AdvanceAmountController extends Controller
         $query = AdvanceAmountModel::with(['company', 'companyEntity', 'branchEntity'])
         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'advance_amount.branch_entity_id') // Correct join with company_branch
         ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
-        ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'advance_amount.employee_id') // Join emp_company_table
+        ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'advance_amount.employee_id') // Join emp_company_table
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Join employee_personal_details
         ->where('advance_amount.is_active', 1)
         ->select('advance_amount.*', 
@@ -67,7 +67,7 @@ class AdvanceAmountController extends Controller
         $advance_amount_id = $request->query('advance_amount_id');
         if ($advance_amount_id) {
             $query = AdvanceAmountModel::with(['company', 'companyEntity', 'branchEntity'])
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'advance_amount.employee_id') // Join emp_company_table
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'advance_amount.employee_id') // Join emp_company_table
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Join employee_personal_details
             ->where('advance_amount.advance_amount_id', $advance_amount_id)
             ->where('advance_amount.is_active', 1)
@@ -76,7 +76,7 @@ class AdvanceAmountController extends Controller
                 'employee_personal_details.middle_name',
                 'employee_personal_details.last_name',
                 'emp_company_table.employee_id',
-                'emp_company_table.emp_comapny_job_id',
+                'emp_company_table.employee_personal_id',
             );
             $data['advance'] = $query->first();
             $data['edit'] = true; 
@@ -97,7 +97,7 @@ class AdvanceAmountController extends Controller
             'company_entity_id' => $request->input('entity'),
             'branch_entity_id' => $request->input('branch'),
         ])->validate([
-            'employee_id' => 'required|exists:emp_company_table,emp_comapny_job_id',
+            'employee_id' => 'required|exists:emp_company_table,employee_personal_id',
             'company_id' => 'required',
             'company_entity_id' => 'required',
             'branch_entity_id' => 'required',
@@ -160,7 +160,7 @@ class AdvanceAmountController extends Controller
         $advance_amount_id = $request->query('advance_amount_id');
         // Retrieve the advance amount details by ID
         $advance = AdvanceAmountModel::with(['company', 'companyEntity', 'branchEntity'])
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'advance_amount.employee_id') // Join emp_company_table
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'advance_amount.employee_id') // Join emp_company_table
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Join employee_personal_details
             ->where('advance_amount.advance_amount_id', $advance_amount_id) // Correct ID column
             ->where('advance_amount.is_active', 1)
@@ -170,7 +170,7 @@ class AdvanceAmountController extends Controller
                 'employee_personal_details.middle_name',
                 'employee_personal_details.last_name',
                 'emp_company_table.employee_id',
-                'emp_company_table.emp_comapny_job_id',
+                'emp_company_table.employee_personal_id',
             )->first();
     
         if (!$advance) {
@@ -243,7 +243,7 @@ class AdvanceAmountController extends Controller
             ['ec.company_entity_id', $entityId],
             ['ec.company_branch_id', $branchId],
         ])
-        ->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
+        ->select('ec.employee_personal_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
         ->get()
         ->keyBy('employee_id');
 
@@ -278,10 +278,10 @@ class AdvanceAmountController extends Controller
     
                 if ($employeeId && isset($employees[$employeeId])) {
                     $employee = $employees[$employeeId];
-                    $emp_comapny_job_id = $employee->emp_comapny_job_id;
+                    $employee_personal_id = $employee->employee_personal_id;
 
                     $status = 'EmployeeFound';
-                    $comparisonResults[] = array_merge($rowData, ['emp_company_job_id' => $emp_comapny_job_id, 'status' => $status]);
+                    $comparisonResults[] = array_merge($rowData, ['emp_company_job_id' => $employee_personal_id, 'status' => $status]);
                 } else {
                     $comparisonResults[] = array_merge($rowData, ['status' => 'EmployeeNotFound']);
                     $notFoundEmployees[] = $employeeId ?? 'Unknown';
@@ -307,7 +307,7 @@ class AdvanceAmountController extends Controller
                     continue;
                 }
                 $advance_amount_details = [
-                    'employee_id' => $emp_comapny_job_id,
+                    'employee_id' => $employee_personal_id,
                     'company_id' => $companyId,
                     'company_entity_id' => $entityId,
                     'branch_entity_id' => $branchId,
@@ -424,7 +424,7 @@ class AdvanceAmountController extends Controller
                     ['ec.company_entity_id', $entityId],
                     ['ec.company_branch_id', $branchId],
                 ])
-                ->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
+                ->select('ec.employee_personal_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
                 ->get()
                 ->keyBy('employee_id');
 
@@ -464,7 +464,7 @@ class AdvanceAmountController extends Controller
                     if (isset($employees[$employeeId])) {
                         $employee = $employees[$employeeId];
                         $comparisonResults[] = array_merge($rowData, [
-                            'emp_company_job_id' => $employee->emp_comapny_job_id,
+                            'employee_personal_id' => $employee->employee_personal_id,
                             'status' => 'EmployeeFound'
                         ]);
                     } else {
@@ -490,7 +490,7 @@ class AdvanceAmountController extends Controller
                 $employee = $employees[$employeeId]; // Get employee object
 
                 $advance_amount_details = [
-                    'employee_id' => $employee->emp_comapny_job_id, // <- Fixed: you were using $emp_comapny_job_id which was undefined
+                    'employee_id' => $employee->employee_personal_id, // <- Fixed: you were using $employee_personal_id which was undefined
                     'company_id' => $companyId,
                     'company_entity_id' => $entityId,
                     'branch_entity_id' => $branchId,
