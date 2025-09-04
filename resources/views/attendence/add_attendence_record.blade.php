@@ -37,38 +37,38 @@
                                         displayKey="company_name"
                                         defaultOption="Select Group Name"
                                         colSize="4"
-                                        :oldName="old('company_id', $attendance->company_id ?? '')" 
-                                        :preselect="old('company_id', $_GET['companySelect'] ?? $attendance->company_id ?? '')"   
+                                        :oldName="old('company_id', $attendance->company_id ?? '')"
+                                        :preselect="old('company_id', $_GET['companySelect'] ?? $attendance->company_id ?? '')"
                                     />
 
                                     <x-company_hierarchy_dropdown
                                         label="Entity Names"
                                         name="entitySelect"
-                                        :options="[]" 
+                                        :options="[]"
                                         valueKey="company_entity_id"
                                         displayKey="entity_name"
                                         defaultOption="Select Entity Name"
                                         :disabled="true"
-                                        :oldName="old('company_entity_id', $attendance->company_entity_id ?? '')" 
-                                        :preselect="old('company_entity_id', $_GET['entitySelect'] ?? $attendance->company_entity_id ?? '')"  
+                                        :oldName="old('company_entity_id', $attendance->company_entity_id ?? '')"
+                                        :preselect="old('company_entity_id', $_GET['entitySelect'] ?? $attendance->company_entity_id ?? '')"
                                     />
 
                                     <x-company_hierarchy_dropdown
                                         label="Branch Names"
                                         name="branchSelect"
-                                        :options="[]"  
+                                        :options="[]"
                                         valueKey="company_branch_id"
                                         displayKey="branch_name"
                                         defaultOption="Select Branch Name"
                                         :disabled="true"
-                                        :oldName="old('company_branch_id', $attendance->company_branch_id ?? '')" 
-                                        :preselect="old('company_branch_id', $_GET['branchSelect'] ?? $attendance->company_branch_id ?? '')" 
+                                        :oldName="old('company_branch_id', $attendance->company_branch_id ?? '')"
+                                        :preselect="old('company_branch_id', $_GET['branchSelect'] ?? $attendance->company_branch_id ?? '')"
                                     />
                                     <div class="form-group col-md-4">
                                         <label for="employee_id">Employee ID:</label>
                                         <select id="employee_id" class="form-control" name="employee_id">
                                         <option value="{{ old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($attendance->employee_personal_id) ? $attendance->employee_personal_id : '')) }}"
-                                            {{ (old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($attendance->employee_personal_id) ? $attendance->employee_personal_id : '')) == (isset($attendance->employee_personal_id) ? $attendance->employee_personal_idid : '')) ? 'selected' : '' }}>
+                                            {{ (old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($attendance->employee_personal_id) ? $attendance->employee_personal_id : '')) == (isset($attendance->employee_personal_id) ? $attendance->employee_personal_id : '')) ? 'selected' : '' }}>
                                             {{ isset($attendance->employee_id) ? $attendance->employee_id : 'Select Employee' }}
                                         </option>
 
@@ -84,7 +84,7 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                             
+
                                     <div class="form-group col-md-4">
                                         <label for="check_in">Check In<span class="requiredClass">*</span>:</label>
                                         <input type="time" class="form-control @error('check_in') is-invalid @enderror" id="check_in" name="check_in" value="{{ old('check_in', $attendance->check_in ?? '') }}" required>
@@ -108,14 +108,14 @@
                                             <option value="{{ $status }}" {{ old('status', $attendance->status ?? '') == "$status" ? 'selected' : '' }}>
                                                     {{ $status }}
                                                 </option>
-                                                
+
                                             @endforeach
                                         </select>
                                         @error('leave_type')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                    
+
 
                                 </div>
 
