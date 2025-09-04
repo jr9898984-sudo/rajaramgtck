@@ -49,6 +49,7 @@ class FileUploadSaveDataS3Controller extends Controller
             'AccidentController',
             'WorkmenForm1Controller',
             'LeaveRegisterController',
+            'NilRegisterController',
         ];
 
         if (!in_array($controllerShort, $allowedControllers)) {
@@ -74,6 +75,17 @@ class FileUploadSaveDataS3Controller extends Controller
         logger()->info("PDF generation request", [
             'All' => $request->all()
         ]);
+
+
+         $controllerInstance = app($controllerClass);
+
+            $response = call_user_func_array([$controllerInstance, $method], [
+         $request          ]);
+
+ 
+        dd($response); 
+
+    
         CommonS3FileUploadJob::dispatch(
             $controllerClass,
             $method,
