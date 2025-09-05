@@ -62,88 +62,76 @@
                                     @endfor
                                 </tr>
                                 </thead>
-                                <tbody>
-                                    <?php $i = 1; ?>  
+                              <tbody>
+                                <?php $i = 1; ?>
 
+                                @if(!empty($details))
+                                    @php $hasData = false; @endphp
                                     @foreach($details as $detail)
+                                        @if(isset($detail->date_of_notice) && !empty($detail->date_of_notice))
+                                            @php $hasData = true; @endphp
+                                            <tr>
+                                                <td style="border: 1px solid black;">{{ $i++ }}</td>
+                                                <td style="border: 1px solid black;">{{ \Carbon\Carbon::parse($detail->date_of_notice)->format('d-m-Y') }}</td>
+                                                <td style="border: 1px solid black;">
+                                                    {{ isset($detail->time_of_notice) ? \Carbon\Carbon::createFromFormat('H:i:s', $detail->time_of_notice)->format('h:i A') : 'NIL' }}
+                                                </td>
+                                                <td style="border: 1px solid black;">
+                                                    {{ isset($detail->fullname) ? $detail->fullname : '' }}
+                                                    @if(isset($detail->current_address_line1)) and <br>{{ $detail->current_address_line1 }} @endif
+                                                    @if(!isset($detail->fullname) && !isset($detail->current_address_line1)) NIL @endif
+                                                </td>
+                                                <td style="border: 1px solid black;">{{ isset($detail->gender) ? ucfirst($detail->gender) : 'NIL' }}</td>
+                                                <td style="border: 1px solid black;">{{ isset($detail->age) ? $detail->age : 'NIL' }}</td>
+                                                <td style="border: 1px solid black;">{{ isset($detail->insurance_no) ? $detail->insurance_no : 'NIL' }}</td>
+                                                <td style="border: 1px solid black;">
+                                                    @if(isset($detail->shift_start_time) || isset($detail->shift_end_time) || isset($detail->department_name) || isset($detail->designation_name))
+                                                        {{ isset($detail->shift_start_time) ? \Carbon\Carbon::createFromFormat('H:i:s', $detail->shift_start_time)->format('h:i A') : '' }}
+                                                        @if(isset($detail->shift_start_time) && isset($detail->shift_end_time)) TO @endif
+                                                        {{ isset($detail->shift_end_time) ? \Carbon\Carbon::createFromFormat('H:i:s', $detail->shift_end_time)->format('h:i A') : '' }}
+                                                        @if(isset($detail->shift_start_time) || isset($detail->shift_end_time)) , @endif
+                                                        {{ isset($detail->department_name) ? $detail->department_name : '' }}
+                                                        @if(isset($detail->department_name) && isset($detail->designation_name)) , @endif
+                                                        {{ isset($detail->designation_name) ? $detail->designation_name : '' }}
+                                                    @else
+                                                        NIL
+                                                    @endif
+                                                </td>
+                                                <td style="border: 1px solid black;">{{ isset($detail->cause_of_injury) ? $detail->cause_of_injury : 'NIL' }}</td>
+                                                <td style="border: 1px solid black;">{{ isset($detail->nature_of_injury) ? $detail->nature_of_injury : 'NIL' }}</td>
+                                                <td style="border: 1px solid black;">{{ isset($detail->date_of_injury) ? \Carbon\Carbon::parse($detail->date_of_injury)->format('d-m-Y') : 'NIL' }}</td>
+                                                <td style="border: 1px solid black;">{{ isset($detail->time_of_injury) ? \Carbon\Carbon::createFromFormat('H:i:s', $detail->time_of_injury)->format('h:i A') : 'NIL' }}</td>
+                                                <td style="border: 1px solid black;">{{ isset($detail->place_of_injury) ? $detail->place_of_injury : 'NIL' }}</td>
+                                                <td style="border: 1px solid black;">{{ isset($detail->activity_at_time_of_accident) ? $detail->activity_at_time_of_accident : 'NIL' }}</td>
+                                                <td style="border: 1px solid black;">{{ isset($detail->person_giving_notice) ? $detail->person_giving_notice : 'NIL' }}</td>
+                                                <td style="border: 1px solid black;">{{ isset($detail->person_entry_in_accident_book) ? $detail->person_entry_in_accident_book : 'NIL' }}</td>
+                                                <td style="border: 1px solid black;">
+                                                    {{ isset($detail->witness_one) ? $detail->witness_one : 'NIL' }} <br>
+                                                    {{ isset($detail->witness_two) ? $detail->witness_two : 'NIL' }}
+                                                </td>
+                                                <td style="border: 1px solid black;">{{ isset($detail->remarks) ? $detail->remarks : 'NIL' }}</td>
+                                            </tr>
+                                        @endif
+                                    @endforeach
+
+                                    {{-- If no row has date_of_notice, show single NIL row --}}
+                                    @if(!$hasData)
+                                        <tr>
+                                            @for($c = 1; $c <= 18; $c++)
+                                                <td style="border: 1px solid black; text-align: center;">NIL</td>
+                                            @endfor
+                                        </tr>
+                                    @endif
+                                @else
                                     <tr>
-                                        <td style="border: 1px solid black;">{{ $i++ }}</td>
-                                        <td style="border: 1px solid black;">
-                                            {{ isset($detail->date_of_notice) ? \Carbon\Carbon::parse($detail->date_of_notice)->format('d-m-Y') : 'Nill' }}
-                                        </td>
-                                        <td style="border: 1px solid black;">
-                                            {{ isset($detail->time_of_notice) ? \Carbon\Carbon::createFromFormat('H:i:s', $detail->time_of_notice)->format('h:i A') : 'Nill' }}
-                                        </td>
-                                        
-                                        <td style="border: 1px solid black;">
-                                            @if(isset($detail->fullname) || isset($detail->current_address_line1))
-                                                {{ isset($detail->fullname) ? $detail->fullname : '' }} 
-                                                @if(isset($detail->current_address_line1)) and <br>{{ $detail->current_address_line1 }} @endif
-                                            @else
-                                                Nill
-                                            @endif
-                                        </td>
+                                        @for($c = 1; $c <= 18; $c++)
+                                            <td style="border: 1px solid black; text-align: center;">NIL</td>
+                                        @endfor
+                                    </tr>
+                                @endif
+                            </tbody>
 
-                                        <td style="border: 1px solid black;">
-                                            {{ isset($detail->gender) ? ucfirst($detail->gender) : 'Nill' }}
-                                        </td>
-                                        <td style="border: 1px solid black;">
-                                            {{ isset($detail->age) ? $detail->age : 'Nill' }}
-                                        </td>
-                                        <td style="border: 1px solid black;">
-                                            {{ isset($detail->insurance_no) ? $detail->insurance_no : 'Nill' }}
-                                        </td>
-                                        <td style="border: 1px solid black;">
-                                            @if(isset($detail->shift_start_time) || isset($detail->shift_end_time) || isset($detail->department_name) || isset($detail->designation_name))
-                                                {{ isset($detail->shift_start_time) ? \Carbon\Carbon::createFromFormat('H:i:s', $detail->shift_start_time)->format('h:i A') : '' }}
-                                                @if(isset($detail->shift_start_time) && isset($detail->shift_end_time)) TO @endif
-                                                {{ isset($detail->shift_end_time) ? \Carbon\Carbon::createFromFormat('H:i:s', $detail->shift_end_time)->format('h:i A') : '' }}
-                                                @if(isset($detail->shift_start_time) || isset($detail->shift_end_time)) , @endif
-                                                {{ isset($detail->department_name) ? $detail->department_name : '' }}
-                                                @if(isset($detail->department_name) && isset($detail->designation_name)) , @endif
-                                                {{ isset($detail->designation_name) ? $detail->designation_name : '' }}
-                                            @else
-                                                Nill
-                                            @endif
-                                        </td>
-
-                                        <td style="border: 1px solid black;">
-                                            {{ isset($detail->cause_of_injury) ? $detail->cause_of_injury : 'Nill' }}
-                                        </td>
-                                        <td style="border: 1px solid black;">
-                                            {{ isset($detail->nature_of_injury) ? $detail->nature_of_injury : 'Nill' }}
-                                        </td>
-                                        <td style="border: 1px solid black;">
-                                            {{ isset($detail->date_of_injury) ? \Carbon\Carbon::parse($detail->date_of_injury)->format('d-m-Y') : 'Nill' }}
-                                        </td>
-                                        <td style="border: 1px solid black;">
-                                            {{ isset($detail->time_of_injury) ? \Carbon\Carbon::createFromFormat('H:i:s', $detail->time_of_injury)->format('h:i A') : 'Nill' }}
-                                        </td>
-                                        <td style="border: 1px solid black;">
-                                            {{ isset($detail->place_of_injury) ? $detail->place_of_injury : 'Nill' }}
-                                        </td>
-
-                                        <td style="border: 1px solid black;">
-                                            {{ isset($detail->activity_at_time_of_accident) ? $detail->activity_at_time_of_accident : 'Nill' }}
-                                        </td>
-                                        <td style="border: 1px solid black;">
-                                            {{ isset($detail->person_giving_notice) ? $detail->person_giving_notice : 'Nill' }}
-                                        </td>
-                                        <td style="border: 1px solid black;">
-                                            {{ isset($detail->person_entry_in_accident_book) ? $detail->person_entry_in_accident_book : 'Nill' }}
-                                        </td>
-                                        <td style="border: 1px solid black;">
-                                            {{ isset($detail->witness_one) ? $detail->witness_one : 'Nill' }} <br>
-                                            {{ isset($detail->witness_two) ? $detail->witness_two : 'Nill' }}
-                                        </td>
-                                        <td style="border: 1px solid black;">
-                                            {{ isset($detail->remarks) ? $detail->remarks : 'Nill' }}
-                                        </td>
-                                    </tr>	
-                                    @endforeach 
-
-                                </tbody>
-                                                               
+                   
                                 </table>
 
                             </div> <!-- Table Responsive -->
