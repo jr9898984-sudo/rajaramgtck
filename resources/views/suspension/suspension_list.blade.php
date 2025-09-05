@@ -128,9 +128,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 </script>
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
-<!-- Bootstrap JS & jQuery (if using Bootstrap 4 or below) -->
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Bootstrap removed (centralized in admin-main-view) -->
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
 
 

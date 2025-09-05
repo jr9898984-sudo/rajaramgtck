@@ -106,77 +106,56 @@
 </div>
 
 
-<!-- Bootstrap JS & jQuery -->
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
-
-<script>
-
-  function deleteCompany(company_id, group_name, entity_count) {
-    if (entity_count !== 0) {
-        // Alert with only a Cancel button when there are entities
-        Swal.fire({
-            title: 'Deletion not allowed',
-            html: `The group "<span style="color: red;">${group_name}</span>" contains <span style="color: red;">${entity_count}</span> entities so it can't be deleted.`,
-            icon: 'warning',
-            showCancelButton: true,
-            showConfirmButton: false, // Disable the confirm button
-            cancelButtonColor: '#3085d6',
-            cancelButtonText: 'Okay'
-        });
-    } else {
-        // Proceed with the normal deletion flow if no entities are present
-        Swal.fire({
-            title: 'Are you sure?',
-            html: `Do you really want to delete the group "<span style="color: red;">${group_name}</span>"?`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                performDeletion(company_id);
+@push('scripts')
+<script defer>
+    queueScript(function($){
+        window.deleteCompany = function(company_id, group_name, entity_count){
+            if (entity_count !== 0) {
+                Swal.fire({
+                    title: 'Deletion not allowed',
+                    html: `The group "<span style="color: red;">${group_name}</span>" contains <span style="color: red;">${entity_count}</span> entities so it can't be deleted.`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    showConfirmButton: false,
+                    cancelButtonColor: '#3085d6',
+                    cancelButtonText: 'Okay'
+                });
+            } else {
+                Swal.fire({
+                    title: 'Are you sure?',
+                    html: `Do you really want to delete the group "<span style=\"color: red;\">${group_name}</span>?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Yes, delete it!',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        performDeletion(company_id);
+                    }
+                });
             }
-        });
-    }
-}
+        };
 
-function performDeletion(company_id) {
-    // AJAX request to delete the company
-    $.ajax({
-        url: '/delete-companies/' + company_id, // Adjust the URL according to your route
-        type: 'GET',
-        dataType: 'json',
-        success: function (data) {
-            Swal.fire({
-                title: 'Success',
-                text: 'The company has been deleted.',
-                icon: 'success'
-            }).then(() => {
-                // Redirect after success
-                window.location.href = '/companies'; // Redirect to the index function of CompanyController
-            });
-        },
-        error: function () {
-            Swal.fire({
-                title: 'Error',
-                text: 'An error occurred while deleting the company.',
-                icon: 'error'
+        function performDeletion(company_id){
+            $.ajax({
+                url: '/delete-companies/' + company_id,
+                type: 'GET',
+                dataType: 'json',
+                success: function(){
+                    Swal.fire({ title:'Success', text:'The company has been deleted.', icon:'success'}).then(()=>{ window.location.href='/companies'; });
+                },
+                error: function(){
+                    Swal.fire({ title:'Error', text:'An error occurred while deleting the company.', icon:'error'});
+                }
             });
         }
+
+        const datatablesSimple = document.getElementById('companyTable');
+        if (datatablesSimple && window.simpleDatatables){
+            new simpleDatatables.DataTable(datatablesSimple);
+        }
     });
-}
-
 </script>
-
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>window.addEventListener('DOMContentLoaded', event => {
-
-    const datatablesSimple = document.getElementById('companyTable');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
+@endpush

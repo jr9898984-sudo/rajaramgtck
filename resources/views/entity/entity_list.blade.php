@@ -154,90 +154,62 @@
 
 
 <script src="{{ asset('assets/js/block-code.js') }}"></script>
-<!-- Bootstrap JS & jQuery -->
+@push('scripts')
+<script defer>
+queueScript(function($){
+    window.deleteCompanyEntity = function(company_entity_id, entity_name, branches_count){
+        if (branches_count !== 0) {
+            Swal.fire({
+                title: 'Deletion not allowed',
+                html: `The group "<span style=\"color: red;\">${entity_name}</span>" contains <span style=\"color: red;\">${branches_count}</span> branches so it can't be deleted.`,
+                icon: 'warning',
+                showCancelButton: true,
+                showConfirmButton: false,
+                cancelButtonColor: '#3085d6',
+                cancelButtonText: 'Okay'
+            });
+        } else {
+            Swal.fire({
+                title: 'Are you sure?',
+                html: `Do you really want to delete the entity "<span style=\"color: red;\">${entity_name}</span>?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Yes, delete it!',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    performDeletion(company_entity_id);
+                }
+            });
+        }
+    };
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
-
-
-<script>
-function deleteCompanyEntity(company_entity_id, entity_name, branches_count) {
-    if (branches_count !== 0) {
-        // Alert with only a Cancel button when there are entities
-        Swal.fire({
-            title: 'Deletion not allowed',
-            html: `The group "<span style="color: red;">${entity_name}</span>" contains <span style="color: red;">${branches_count}</span> branches so it can't be deleted.`,
-            icon: 'warning',
-            showCancelButton: true,
-            showConfirmButton: false, // Disable the confirm button
-            cancelButtonColor: '#3085d6',
-            cancelButtonText: 'Okay'
-        });
-    } else {
-        // Proceed with the normal deletion flow if no entities are present
-        Swal.fire({
-            title: 'Are you sure?',
-            html: `Do you really want to delete the entity "<span style="color: red;">${entity_name}</span>"?`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                performDeletion(company_entity_id);
+    function performDeletion(company_entity_id){
+        $.ajax({
+            url: '/delete-companyEntity/' + company_entity_id,
+            type: 'GET',
+            dataType: 'json',
+            success: function(){
+                Swal.fire({ title:'Success', text:'The entity has been deleted.', icon:'success'}).then(()=>{ window.location.reload(); });
+            },
+            error: function(){
+                Swal.fire({ title:'Error', text:'An error occurred while deleting the entity.', icon:'error'});
             }
         });
     }
-}
 
-function performDeletion(company_entity_id) {
-    // AJAX request to delete the company entity
-    $.ajax({
-        url: '/delete-companyEntity/' + company_entity_id, // Ensure this matches the correct route
-        type: 'GET',
-        dataType: 'json',
-        success: function (data) {
-            Swal.fire({
-                title: 'Success',
-                text: 'The entity has been deleted.',
-                icon: 'success'
-            }).then(() => {
-                // Redirect after success
-                window.location.reload();
-            });
-        },
-        error: function () {
-            Swal.fire({
-                title: 'Error',
-                text: 'An error occurred while deleting the entity.',
-                icon: 'error'
-            });
-        }
-    });
-}
-    // Handle "View Directors" button click
-
-    $(document).on('click', '#viewDirectorsBtn', function () {
+    $(document).on('click', '#viewDirectorsBtn', function(){
         var company_entity_id = $(this).data('company_entity_id');
         var entity_name = $(this).data('entity_name');
-        // Try to get the managing person title from the table cell
         var personTitle = $(this).data('person_title');
-        // Set the modal title dynamically based on the managing person title and entity_name
         $('#editDirectorModal .modal-title').text('Edit ' + personTitle + ' for ' + entity_name);
-
-        // Show the modal
         $('#editDirectorModal').modal('show');
-
-        if (company_entity_id) {
-            $('#popAddDirector').attr('href', '/directors/' + company_entity_id);
-        }
-
-        // Fetch directors via AJAX
+        if (company_entity_id) { $('#popAddDirector').attr('href', '/directors/' + company_entity_id); }
         fetchDirectors(company_entity_id);
     });
 
-    // Function to fetch directors list
     function fetchDirectors(company_entity_id) {
         $.ajax({
             url: '/get-directors/' + company_entity_id,
@@ -419,14 +391,10 @@ function performDeletion(company_entity_id) {
         $row.find('.saveDirectorBtn').replaceWith('<button class="btn btn-primary btn-sm editDirectorBtn">Edit</button>');
         $row.find('.cancelEditBtn').remove();
     }
+    const datatablesSimple = document.getElementById('entityTable');
+    if (datatablesSimple && window.simpleDatatables){
+        new simpleDatatables.DataTable(datatablesSimple);
+    }
+});
 </script>
-
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-<script>
-    window.addEventListener('DOMContentLoaded', event => {
-        const datatablesSimple = document.getElementById('entityTable');
-        if (datatablesSimple) {
-            new simpleDatatables.DataTable(datatablesSimple);
-        }
-    });
-</script>
+@endpush

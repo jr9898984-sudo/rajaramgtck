@@ -21,7 +21,7 @@
                             <select class="form-control @error('state_id') is-invalid @enderror" id="state_id" name="state_id" required>
                                 <option value="">Select State</option>
                                 @foreach ($stateData as $state)
-                                    <option value="{{ $state->id }}" 
+                                    <option value="{{ $state->id }}"
                                         {{ old('state_id') == $state->id ? 'selected' : '' }}>
                                         {{ $state->state_name }}
                                     </option>
@@ -50,10 +50,10 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                    
+
 
                     <!-- Holiday Type and Date in the Same Row -->
-                    
+
                         <!-- Holiday Type -->
                         <div class="form-floating col-md-6 mb-md-3">
                             <select class="form-control @error('holiday_type') is-invalid @enderror" id="holiday_type" name="holiday_type" required>
@@ -68,10 +68,10 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                        
+
                     </div>
 
-                  
+
 
                     <!-- Submit Button -->
                     <button type="submit" id = "saveButton" class="btn btn-primary">Save</button>
@@ -94,9 +94,9 @@
 </style>
 <script src="{{ asset('assets/js/block-code.js') }}"></script>
 
-<link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+<!-- Bootstrap CSS removed (centralized) -->
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<!-- Bootstrap JS removed (centralized) -->
 <script>
     // Simple form validation to ensure fields are validated before submission
     document.getElementById('addNewForm').addEventListener('submit', function(event) {
@@ -108,5 +108,5 @@
         }
     });
 
-     
+
 </script>

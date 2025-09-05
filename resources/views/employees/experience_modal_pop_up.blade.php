@@ -29,7 +29,7 @@
                         <x-company_hierarchy_dropdown
                             label="Entity Names"
                             name="entityName"
-                            :options="[]"  
+                            :options="[]"
                             valueKey="company_entity_id"
                             displayKey="entity_name"
                             defaultOption="Select Entity Name"
@@ -44,7 +44,7 @@
                         <x-company_hierarchy_dropdown
                             label="Branch Names"
                             name="branchName"
-                            :options="[]" 
+                            :options="[]"
                             valueKey="branch_entity_id"
                             displayKey="branch_name"
                             defaultOption="Select Branch Name"
@@ -83,8 +83,8 @@
 </div>
 
 <!-- Bootstrap CSS -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Bootstrap CSS removed (centralized) -->
 
 <!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Bootstrap JS removed (centralized) -->
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>

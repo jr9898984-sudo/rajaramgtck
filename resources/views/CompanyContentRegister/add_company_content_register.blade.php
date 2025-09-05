@@ -31,11 +31,11 @@
                     <div class="card-body">
                     <form id="contentForm" action="{{ isset($companycontent) ? route('company-content-register.storeOrUpdate', $companycontent->id) : route('company-content-register.storeOrUpdate') }}" method="POST" novalidate>
                             @csrf
-                            
+
                             <meta name="csrf-token" content="{{ csrf_token() }}">
                             <div class="row">
-                           
-                         
+
+
 
                             <!-- Company Dropdown -->
                             <div class="col-md-4 mb-3">
@@ -43,7 +43,7 @@
                                 <select class="form-control" id="company_id" name="company_id" required>
                                         <option value="">Select Company</option>
                                         @foreach($companies as $company)
-                                            <option value="{{ $company->company_id }}" 
+                                            <option value="{{ $company->company_id }}"
                                                 {{ old('company_id', $companycontent->company_id ?? '') == $company->company_id ? 'selected' : '' }}>
                                                 {{ $company->company_name }}
                                             </option>
@@ -80,7 +80,7 @@
                             <!-- Branch Dropdown -->
                             <div class="col-md-4 mb-3">
                                 <div class="form-floating">
-                            
+
                                 <select class="form-control" id="branch_id" name="branch_id" required>
                                 <option value="">Select Branch</option>
                                 @if(isset($companycontent))
@@ -100,7 +100,7 @@
                                 <select class="form-control" id="page_id" name="page_id" required>
                                     <option value="">Select Page</option>
                                     @foreach($pages as $page)
-                                        <option value="{{ $page->id }}" 
+                                        <option value="{{ $page->id }}"
                                             {{ old('page_id', $companycontent->page_id ?? '') == $page->id ? 'selected' : '' }}>
                                             {{ $page->page_name }}
                                         </option>
@@ -120,9 +120,9 @@
 
                             </div>
                             <br>
-                            
+
                          <!-- Dynamic Headers Section -->
-                       
+
                             <br>
                             <!-- Submit and Cancel Buttons -->
                             <div class="form-group col-md-12 text-center">
@@ -151,15 +151,15 @@
                     success: function (response) {
                         $('#entity_id').html('<option value="">Select Entity</option>');
                         $.each(response.entities, function (key, entity) {
-                            $('#entity_id').append('<option value="' + entity.company_entity_id + '"' + 
-                                (entity.company_entity_id == selectedEntityId ? ' selected' : '') + 
+                            $('#entity_id').append('<option value="' + entity.company_entity_id + '"' +
+                                (entity.company_entity_id == selectedEntityId ? ' selected' : '') +
                                 '>' + entity.entity_name + '</option>');
                         });
 
                         $('#branch_id').html('<option value="">Select Branch</option>');
                         $.each(response.branches, function (key, branch) {
-                            $('#branch_id').append('<option value="' + branch.branch_entity_id + '"' + 
-                                (branch.branch_entity_id == selectedBranchId ? ' selected' : '') + 
+                            $('#branch_id').append('<option value="' + branch.branch_entity_id + '"' +
+                                (branch.branch_entity_id == selectedBranchId ? ' selected' : '') +
                                 '>' + branch.branch_name + '</option>');
                         });
                     }
@@ -215,7 +215,7 @@
 });
 
     </script>
- 
+
 <script>
     $(document).ready(function () {
         const pages = @json($pages->keyBy('id'));
@@ -289,6 +289,6 @@
         background-color: transparent !important; /* Removes white overlay */
     }
     </style>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Bootstrap CSS removed (centralized) -->
 
 

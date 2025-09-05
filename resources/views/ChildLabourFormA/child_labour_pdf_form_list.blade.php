@@ -213,7 +213,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 <!-- Bootstrap JS & jQuery -->
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
+
 
 <script>
     var deleteChildLabourUrl = "{{ url('/child-labour') }}";
@@ -308,7 +308,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 
 <!-- Bootstrap JS & jQuery -->
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
+
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
         <script>
@@ -326,7 +326,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 
     {{-- Scripts and DataTable --}}
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
+
     <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
 
     <script>

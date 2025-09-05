@@ -57,7 +57,30 @@
     <!-- Flatpickr CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <link rel="stylesheet" href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css">
-        @livewireStyles
+    @livewireStyles
+    @stack('styles')
+    <!-- Early jQuery load to satisfy legacy scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // jQuery guard + helper queue (moved early so other scripts depending on $ won't break)
+        (function(){
+            if(!window.$ && window.jQuery){ window.$ = window.jQuery; }
+            if(!window.scriptQueue){ window.scriptQueue = []; }
+            window.runQueuedScripts = function(){ if(!window.$) return; while(window.scriptQueue.length){ try{ window.scriptQueue.shift()(window.$); }catch(e){ console.error(e);} } };
+            window.queueScript = function(fn){ if(window.$){ fn(window.$); } else { window.scriptQueue.push(fn); } };
+            // Fallback loader if CDN failed (rare)
+            window.addEventListener('load', function(){
+                if(!window.$){
+                    var s=document.createElement('script');
+                    s.src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js';
+                    s.onload=function(){ if(!window.$ && window.jQuery) window.$=window.jQuery; window.runQueuedScripts(); };
+                    document.head.appendChild(s);
+                } else {
+                    window.runQueuedScripts();
+                }
+            });
+        })();
+    </script>
 </head>
 
 <body class="sb-nav-fixed">
@@ -77,17 +100,7 @@
             </div>
         </div>
     </div>
-    <script>
-        // Sidebar toggle logic: add/remove sidebar-collapsed class
-        $(document).ready(function () {
-            // Assume you have a button with id #sidebarToggle for toggling
-            $('#sidebarToggle').on('click', function () {
-                $('#layoutSidenav_content').toggleClass('sidebar-collapsed');
-                $('#fixed-footer').toggleClass('sidebar-collapsed');
-            });
-        });
-
-    </script>
+    <!-- Sidebar toggle moved to stacked scripts after jQuery load -->
 
 
 
@@ -115,33 +128,49 @@
     <!-- SweetAlert2 JS centralized -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.12.4/dist/sweetalert2.min.js"></script>
 
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <!-- Only one jQuery include is needed -->
+    <!-- jQuery already loaded early in <head> -->
     <!-- DataTables CSS -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
     <!-- DataTables JS -->
     <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
     <!-- simple-datatables -->
     <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-    <!-- Bootstrap CSS -->
-    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap JS -->
-
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <!-- Bootstrap 5.3.x (centralized upgrade) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
     <!-- Flatpickr JS -->
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <!-- Font Awesome JS (optional, for icons) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 
 
-    <script>
+    <!-- jQuery guard already initialized in head -->
+    @stack('scripts')
+    <script defer>
+        queueScript(function($){
+            // jQuery modal shim for Bootstrap 5 (maintain legacy $(...).modal('show') calls)
+            if ($ && !$.fn.modal && window.bootstrap && bootstrap.Modal) {
+                (function($){
+                    $.fn.modal = function(action){
+                        return this.each(function(){
+                            var inst = bootstrap.Modal.getInstance(this) || new bootstrap.Modal(this);
+                            if(action === 'show') inst.show();
+                            else if(action === 'hide') inst.hide();
+                        });
+                    };
+                })(jQuery);
+            }
 
-
-
-        function setCityData() {
-            if ($('#branch_city') != undefined)
-                $('#branch_city').val({{old('branch_city')}})
-        }
+            // Sidebar toggle logic
+            $('#sidebarToggle').on('click', function(){
+                $('#layoutSidenav_content, #fixed-footer').toggleClass('sidebar-collapsed');
+            });
+            function setCityData() {
+                if ($('#branch_city') !== undefined)
+                    $('#branch_city').val({{old('branch_city')}})
+            }
+            setCityData();
+        });
     </script>
  @livewireScripts
 </body>

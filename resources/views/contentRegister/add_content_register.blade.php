@@ -30,9 +30,9 @@
                                <!-- Page Name Input -->
                             <div class="col-md-4 mb-3">
                                 <div class="form-floating">
-                                    <input type="text" class="form-control @error('page_name') is-invalid @enderror" 
-                                        id="page_name" name="page_name" 
-                                        value="{{ old('page_name', $content->page_name ?? '') }}" 
+                                    <input type="text" class="form-control @error('page_name') is-invalid @enderror"
+                                        id="page_name" name="page_name"
+                                        value="{{ old('page_name', $content->page_name ?? '') }}"
                                         required placeholder="Enter Page Name">
                                     <label for="page_name">Page Name<span class="requiredClass">*</span></label>
                                 </div>
@@ -44,17 +44,17 @@
 
                             </div>
                             <br>
-                            
+
                          <!-- Dynamic Headers Section -->
                         <div id="headerContainer">
                             @if(isset($headerDetails) && count($headerDetails) > 0)
                                 @foreach($headerDetails as $headerName => $headerValue)
                                     <div class="row header-row">
-                                      
+
                                         <div class="form-floating col-md-4 mb-3">
-                                            <input type="text" class="form-control header-name" id="header_name_{{ $loop->index }}" 
-                                                name="header_names[]" 
-                                                value="{{ old('header_names.'.$loop->index, $headerName) }}" 
+                                            <input type="text" class="form-control header-name" id="header_name_{{ $loop->index }}"
+                                                name="header_names[]"
+                                                value="{{ old('header_names.'.$loop->index, $headerName) }}"
                                                 placeholder="Enter Header Name" required>
                                             <label for="header_name_{{ $loop->index }}" class="ps-4">Header Name<span class="requiredClass">*</span></label>
                                         </div>
@@ -64,12 +64,12 @@
                                         <div class="col-md-4 mb-3">
                                             <label class="d-block"><span class="requiredClass">*</span></label>
                                             <div class="form-check form-check-inline">
-                                                <input class="form-check-input" type="radio" name="header_details[{{ $loop->index }}]" value="Yes" 
+                                                <input class="form-check-input" type="radio" name="header_details[{{ $loop->index }}]" value="Yes"
                                                     {{ old("header_details.$loop->index", $headerValue) === "required" ? 'checked' : '' }} required>
                                                 <label class="form-check-label">Yes</label>
                                             </div>
                                             <div class="form-check form-check-inline">
-                                                <input class="form-check-input" type="radio" name="header_details[{{ $loop->index }}]" value="No" 
+                                                <input class="form-check-input" type="radio" name="header_details[{{ $loop->index }}]" value="No"
                                                     {{ old("header_details.$loop->index", $headerValue) === "" ? 'checked' : '' }} required>
                                                 <label class="form-check-label">No</label>
                                             </div>
@@ -113,8 +113,8 @@
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     let headerCount = document.querySelectorAll(".header-row").length;
-    
-  
+
+
     function addHeaderField(headerName = '', headerValue = '') {
     let container = document.getElementById("headerContainer");
 
@@ -123,8 +123,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     newRow.innerHTML = `
         <div class="form-floating col-md-4 mb-3">
-            <input type="text" class="form-control header-name" id="header_name_${headerCount}" 
-                   name="header_names[]" value="${headerName}" 
+            <input type="text" class="form-control header-name" id="header_name_${headerCount}"
+                   name="header_names[]" value="${headerName}"
                    placeholder="Enter Header Name" required>
             <label for="header_name_${headerCount}" class="ps-4">Header Name<span class="requiredClass">*</span></label>
         </div>
@@ -132,12 +132,12 @@ document.addEventListener("DOMContentLoaded", function () {
         <div class="col-md-4 mb-3">
             <label class="d-block"><span class="requiredClass">*</span></label>
             <div class="form-check form-check-inline">
-                <input class="form-check-input" type="radio" name="header_details[${headerCount}]" 
+                <input class="form-check-input" type="radio" name="header_details[${headerCount}]"
                        value="Yes" ${headerValue === 'Yes' ? 'checked' : ''} required>
                 <label class="form-check-label">Yes</label>
             </div>
             <div class="form-check form-check-inline">
-                <input class="form-check-input" type="radio" name="header_details[${headerCount}]" 
+                <input class="form-check-input" type="radio" name="header_details[${headerCount}]"
                        value="No" ${headerValue === 'No' ? 'checked' : ''} required>
                 <label class="form-check-label">No</label>
             </div>
@@ -188,6 +188,6 @@ document.addEventListener("click", function (event) {
         background-color: transparent !important; /* Removes white overlay */
     }
     </style>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Bootstrap CSS removed (centralized) -->
 
 

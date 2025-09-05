@@ -23,11 +23,11 @@
     <link href="vendor/bladewind/css/bladewind-ui.min.css" rel="stylesheet" />
     <link href="assets/img/css/style.css?v=2" rel="stylesheet"/>
     <script src="vendor/bladewind/js/helpers.js"></script>
-    
+
     <script src="//unpkg.com/alpinejs" defer></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
-    @vite(['resources/lib/owlcarousel/assets/owl.carousel.min.css', 'resources/css/bootstrap.min.css', 'resources/css/bootstrap.min.css'])
+    @vite(['resources/lib/owlcarousel/assets/owl.carousel.min.css', 'resources/css/bootstrap.min.css'])
     <!-- Libraries Stylesheet -->
 
 @livewireStyles
@@ -54,7 +54,7 @@
         <?php } ?>
         <x-footer-view/>
 <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+
     @vite(['resources/lib/easing/easing.min.js','resources/lib/waypoints/waypoints.min.js','resources/lib/owlcarousel/owl.carousel.min.js','resources/js/main.js'])
 @livewireScripts
 </body>
