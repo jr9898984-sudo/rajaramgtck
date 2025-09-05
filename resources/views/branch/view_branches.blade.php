@@ -24,7 +24,7 @@
                     </ul>
                 </div>
             @endif
-      
+
             <!-- Card Container -->
             <div class="row justify-content-center">
                 <div class="col-sm-12">
@@ -45,11 +45,11 @@
 
                                 <div class="row">
                                     <!-- Company List -->
-                                    
-                        
+
+
 
                             <div class="row">
-                                                
+
                                 <!-- Company List -->
                                     <div class="form-floating col-md-4 mb-3">
                                     <input type="text"
@@ -103,9 +103,9 @@
                                         <label for="branch_manager" class="ps-4">Name of Branch Manager :</label>
 
                                 </div>
-                        
-                            
-                            
+
+
+
 
                                 <!-- State -->
                                     <div class="form-floating col-md-4 mb-3">
@@ -163,8 +163,8 @@
 
                                 </div>
 
-                                
-                                                
+
+
 
                                 <!-- Mobile Number (mobile_number) -->
                                     <div class="form-floating col-md-4 mb-3">
@@ -180,7 +180,7 @@
                                 <div class="form-floating col-md-4 mb-3">
                                 <input type="email" class="form-control" id="	Emp_mail"  value="{{ $branchData->	Emp_mail ?? 'N/A' }}" readonly>
                                 <label for="Emp_mail" class="ps-4">Employer Email:</label>
-                
+
                             </div>
 
                                 @php
@@ -245,7 +245,7 @@
 
                                         <div class="col-md-1 text-center">
                                             <!-- Edit Button -->
-                                            <button type="button" class="btn btn-dark edit-btn" 
+                                            <button type="button" class="btn btn-dark edit-btn"
                                                 onclick="toggleEditMode('{{ $field['field'] }}')">
                                                 Edit
                                             </button>
@@ -255,8 +255,8 @@
                                                 <button type="button" class="btn btn-success update-btn"
                                                     onclick="updateField('{{ $field['field'] }}', '{{ $fileKey }}', '{{ $branchData->branch_entity_id ?? 0 }}',  '{{ $branchData->company_id ?? 0 }}',  '{{ $branchData->company_entity_id ?? 0 }}')">
                                                     Update
-                                                </button>    
-                                                    <button type="button" class="btn btn-danger cancel-btn" 
+                                                </button>
+                                                    <button type="button" class="btn btn-danger cancel-btn"
                                                         onclick="cancelEdit('{{ $field['field'] }}')">
                                                         Cancel
                                                     </button>
@@ -269,14 +269,14 @@
                                 @endforeach
 
 
-                            </div>       
+                            </div>
 
                     </div>
                 </div>
                 <div class="form-group text-center">
                 <button type="button" class="btn btn-danger mt-2 mx-4" onclick="window.location='{{ url('/branch') }}'">Back</button>
              </div>
-                              
+
 
           </form>
         </div>
@@ -286,7 +286,7 @@
   </div>
   </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 
 <script>
    function openSecureFile(filePath) {
@@ -374,7 +374,7 @@ function toggleEditMode(field) {
     if (dateField) dateField.disabled = false;
     fileUpload.classList.remove('d-none');
     previewDiv.classList.add('d-none');
-    
+
     // Ensure fields update correctly
     toggleFields(field);
 }
@@ -428,7 +428,7 @@ function updateField(field, fileKey, branchId,companyId, companyEntityId) {
     method: 'POST',
     body: formData,
     headers: {
-        'X-CSRF-TOKEN': csrfToken, 
+        'X-CSRF-TOKEN': csrfToken,
         'Accept': 'application/json'
     }
 })

@@ -1,8 +1,8 @@
 <!-- Wrapper Start -->
 <div class="wrapper">
-   
+
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">Group of Companies</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Group of Companies</li>
@@ -15,7 +15,7 @@
                     </div>
                 @endif
 
-                
+
             @if($errors->any())
                     <div class="alert alert-danger">
                         <ul>
@@ -36,9 +36,9 @@
                         </div>
                     <div class = "card-body">
                         <div class="row justify-content-between">
-                                
-                                <div class="mt-4 mb-2 text-end">
-                                    <div ><a class="btn btn-primary btn-block" href="{{ '/companies/create' }}"> Add New Group</a></div>
+
+                                <div class="d-flex justify-content-end w-100 mb-4">
+                                    <a class="btn btn-primary" href="{{ '/companies/create' }}"> Add New Group</a>
                                 </div>
                             </div>
 
@@ -80,12 +80,12 @@
                                                         <a class="btn btn-primary btn-sm" href="{{ url('/companies/' . (isset($company['company_id']) ? $company['company_id'] : '')) }}" aria-label="Edit Company">
                                                             <i class="ri-pencil-line"></i> Edit Group
                                                         </a>
-                                                        <button type="submit" class="btn btn-danger btn-sm" 
+                                                        <button type="submit" class="btn btn-danger btn-sm"
                                                             onclick="deleteCompany(
                                                                 {{ isset($company['company_id']) ? $company['company_id'] : 'null' }},
                                                                 '{{ isset($company['company_name']) ? $company['company_name'] : '' }}',
                                                                 {{ isset($company['entities_count']) ? $company['entities_count'] : '0' }}
-                                                            )" 
+                                                            )"
                                                             aria-label="Delete Company">
                                                             Delete
                                                         </button>
@@ -104,15 +104,14 @@
         </div>
     </div>
 </div>
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
 
 <!-- Bootstrap JS & jQuery -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
-  
+
   function deleteCompany(company_id, group_name, entity_count) {
     if (entity_count !== 0) {
         // Alert with only a Cancel button when there are entities
@@ -174,7 +173,7 @@ function performDeletion(company_id) {
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
         <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('companyTable');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);

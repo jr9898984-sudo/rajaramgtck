@@ -8,7 +8,7 @@
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Maternity </li>
             </ol>
-            
+
             @if (session('error'))
                     <div class="col-12 col-md-6 mb-2">
                         <div class="alert alert-danger">
@@ -22,11 +22,11 @@
                     <div class="col-12 col-md-12 mb-2">
                         <div class="alert alert-success">
                             {{ session('success') }}
-                            
+
                             @if(session('danger'))
                                 <b class="alert alert-danger">{{ session('danger') }}</b>
                             @endif
-                            
+
                             @if(session()->has('exportData') && session('danger'))
                                 <br><a href="{{ route('download.mismatchedEmployees') }}" class="btn btn-success mt-2">Download Excel</a>
                             @endif
@@ -46,7 +46,7 @@
                         </div>
                     </div>
                 @endif
-            
+
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -55,7 +55,7 @@
                                 <h4 class="card-title">Maternity List</h4>
                             </div>
                         </div>
-                        
+
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                             <a href="{{ route('maternity-form.create') }}" class="btn btn-primary">Add Maternity</a>
@@ -72,7 +72,7 @@
                             <form action="{{ url('maternity-form') }}" method="GET">
                             @include('states.state_wise_format')
                             </form>
-                         
+
 
                             <div class="table-responsive">
                             <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
@@ -98,7 +98,7 @@
                                             <td>{{ $maternary->branch_prefix }}</td>
                                             <td>{{ $maternary->branch_name }}</td>
                                         <td>{{ $maternary->employee_id }}</td>
-                                        
+
                                             <td>
                                                 @php
                                                     $statuses = [];
@@ -134,9 +134,9 @@
                                                     : 'N/A' }}
                                             </td>
 
-                                        
+
                                             <td>
-                                                <div class="d-flex justify-content-around"> 
+                                                <div class="d-flex justify-content-around">
                                                     <a href="{{ route('maternity-form.create', ['maternity_id' => $maternary->maternity_id]) }}" class="btn btn-warning btn-sm">Edit</a>
                                                     <button type="button" class="btn btn-danger btn-sm" onclick="deletematernity({{ $maternary->maternity_id }}, '{{ $maternary->employee_id }}')">
                                                         Delete
@@ -148,7 +148,7 @@
                                             </td>
                                         </tr>
                                     @endforeach
-                                </tbody>                           
+                                </tbody>
                             </table>
                          </div>
                     </div>
@@ -180,15 +180,14 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
         <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('datatablesSimple');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);
     }
 });
 </script>
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
 
 <script>
     var deletematernityUrl = "{{ url('/delete-maternity')}}";

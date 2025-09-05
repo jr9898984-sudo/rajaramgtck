@@ -2,7 +2,7 @@
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">Content Register</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Content Register </li>
@@ -46,12 +46,12 @@
                                 <tbody>
                                     @foreach($contentRegisters as $index => $content)
                                         <tr>
-                                            <td>{{ $index + 1 }}</td> 
-                                            <td>{{ $content->page_name }}</td> 
+                                            <td>{{ $index + 1 }}</td>
+                                            <td>{{ $content->page_name }}</td>
                                             <td>
                                                 <!-- View Details Button -->
-                                                <button class="btn btn-info btn-sm view-details" 
-                                                    data-page="{{ $content->page_name }}" 
+                                                <button class="btn btn-info btn-sm view-details"
+                                                    data-page="{{ $content->page_name }}"
                                                     data-headers='@json($content->header_details)'>
                                                     View Details
                                                 </button>
@@ -60,7 +60,7 @@
                                                 <a href="{{ route('content-register.create', ['id' => $content->id]) }}" class="btn btn-warning btn-sm">
                                                     Edit
                                                 </a>
-                                                <button type="button" class="btn btn-danger btn-sm" 
+                                                <button type="button" class="btn btn-danger btn-sm"
                                                     onclick="deleteContentSalary({{ $content->id }}, '{{ $content->page_name }}')">
                                                     Delete
                                                 </button>
@@ -70,7 +70,7 @@
                                 </tbody>
 
                             </table>
-                        </div> 
+                        </div>
                     </div>
                 </div>
             </div>
@@ -98,7 +98,7 @@
     }
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 
 
 
@@ -112,7 +112,7 @@
             </div>
             <div class="modal-body">
                 <h5 id="modalPageName"></h5>
-                <div id="modalHeaderDetails" class="text-left p-3 border rounded" 
+                <div id="modalHeaderDetails" class="text-left p-3 border rounded"
                      style="max-height: 500px; overflow-y: auto; white-space: pre-wrap;">
                 </div>
             </div>
@@ -222,11 +222,11 @@ document.addEventListener("DOMContentLoaded", function () {
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 <!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script> 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
 
 
 <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('datatablesSimple');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);

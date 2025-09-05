@@ -7,7 +7,7 @@
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Employee Status </li>
             </ol>
-            
+
             <!-- Success and Error Messages -->
             @if (session('success'))
                 <div class="alert alert-success">
@@ -29,7 +29,7 @@
                                 <h4 class="card-title">Employee Status List</h4>
                             </div>
                         </div>
-                        
+
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                             <a href="{{ route('employee-status.create') }}" class="btn btn-primary">Add Employee Status</a>
@@ -69,13 +69,13 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>                  </div>
-                           
+
                             <div class="form-group mb-4">
                                 <button class="btn btn-primary" type="submit">Search</button>
                                 {!! request()->has('branch') ? '<a href="'.url('employee-status').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
                                 </div>
                             </form>
-                         
+
 
                             <div class="table-responsive">
                                 <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
@@ -87,7 +87,7 @@
                                             <th scope="col">Employee ID</th>
                                             <th scope="col">Employee Name</th>
                                             <th>Employee Status</th>
-                                           
+
                                             <th scope="col" class="text-center">Actions</th>
                                         </tr>
                                     </thead>
@@ -111,15 +111,15 @@
                                                         <button type="button" class="btn btn-danger btn-sm" onclick="deleteEmployeeStatus({{ $employeeStatus->employee_status_id }}, '{{ $employeeStatus->branch_entity_id }}', '{{ $employeeStatus->employee_id }}')">
                                                         Delete
                                                          </button>
-                    
+
                                                     </td>
                                                 </tr>
                                             @endforeach
-                                    
-                                        
+
+
                                           </tbody>
-      
-                                   
+
+
                                 </table>
                             </div>
 
@@ -152,15 +152,14 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
         <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('datatablesSimple');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);
     }
 });
 </script>
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
 
 <script>
     var deleteStatusUrl = "{{ url('/delete-employee-status')}}";

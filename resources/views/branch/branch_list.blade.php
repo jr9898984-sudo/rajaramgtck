@@ -1,6 +1,6 @@
 <div class="wrapper">
     <div class="container-fluid px-4">
-        <!-- Welcome Section -->  
+        <!-- Welcome Section -->
         <h1 class="mt-4">Branch</h1>
         <ol class="breadcrumb mb-4">
             <li class="breadcrumb-item active">Dashboard / Branch</li>
@@ -90,7 +90,7 @@
     <!-- DataTable -->
                                 <div class="table-responsive">
                                 <table id="branchTable" class="table table-striped table-bordered mt-4"
-                                    role="grid" aria-describedby="user-list-page-info">    
+                                    role="grid" aria-describedby="user-list-page-info">
                                            <thead>
                                             <tr>
                                                 <th scope="col">S.No</th>
@@ -123,7 +123,7 @@
                                                             </a>
                                                             <button type="button" class="btn btn-danger btn-sm" onclick="deleteBranch({{ $branch['branch_entity_id'] }}, '{{ $branch['branch_name'] }}')">
                                                                 Delete
-                                                            </button>   
+                                                            </button>
                                                         </div>
                                                     </td>
                                                 </tr>
@@ -187,7 +187,7 @@ let selectedBranchId = @json(old('branch', isset($branchData) ? $branchData->bra
                                 text: 'The branch has been successfully deleted.',
                                 icon: 'success'
                             }).then(() => {
-                                window.location.href = '/branch'; 
+                                window.location.href = '/branch';
                             });
                         },
                         error: function () {
@@ -206,8 +206,7 @@ let selectedBranchId = @json(old('branch', isset($branchData) ? $branchData->bra
 
 
 <!-- Wrapper End -->
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
 
 
 
@@ -218,7 +217,7 @@ let selectedBranchId = @json(old('branch', isset($branchData) ? $branchData->bra
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
         <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('branchTable');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);

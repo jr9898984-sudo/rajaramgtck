@@ -5,12 +5,12 @@
 <div class="wrapper">
     <div class="content-page">
     <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">Advance Amount</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Advance Amount </li>
             </ol>
-            
+
             <!-- Success and Error Messages -->
             @if (session('success'))
                 <div class="alert alert-success">
@@ -32,7 +32,7 @@
                                 <h4 class="card-title">Advance Amount List</h4>
                             </div>
                         </div>
-                        
+
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                                 <a href="{{ route('advance-amount.create') }}" class="btn btn-primary">Add Advance Amount</a>
@@ -122,11 +122,11 @@
                                                         <button type="button" class="btn btn-danger btn-sm" onclick="deleteAdvanceSalary({{ $amount->advance_amount_id }}, '{{ $amount->employee_id }}')">
                                                         Delete
                                                          </button>
-                    
+
                                                     </td>
                                                 </tr>
                                             @endforeach
-                                        
+
                                     </tbody>
                                 </table>
                             </div>
@@ -156,7 +156,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 </script>
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
 
 <!-- Bootstrap JS & jQuery (if using Bootstrap 4 or below) -->
@@ -164,7 +164,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
         <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('datatablesSimple');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);
@@ -190,7 +190,7 @@ var deleteAvanceUrl = "{{ url('/delete-advance-amount')}}";
             if (result.isConfirmed) {
                 window.location.href = `${deleteAvanceUrl}/${advanceId}`;
 
-                
+
             }
         });
     }
@@ -224,8 +224,8 @@ var deleteAvanceUrl = "{{ url('/delete-advance-amount')}}";
             $('#branch_name').text(response.branch_entity.branch_name);      // Branch Name
             $('#employee_id').text(response.employee_id);                   // Employee ID
             $('#employee_name').text(
-                response.first_name + ' ' + 
-                (response.middle_name ? response.middle_name + ' ' : '') + 
+                response.first_name + ' ' +
+                (response.middle_name ? response.middle_name + ' ' : '') +
                 response.last_name
             ); // Employee Full Name
             $('#month').text(month);
@@ -236,7 +236,7 @@ var deleteAvanceUrl = "{{ url('/delete-advance-amount')}}";
             $('#date_of_total_amount_repaid').text(totalDate);
             $('#remarks').text(response.remarks);
 
-            
+
             $('#advanceModal').modal('show');
         },
         error: function () {

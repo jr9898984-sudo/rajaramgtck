@@ -18,7 +18,7 @@
 
             @if (session('error'))
                 <div class="alert alert-danger">
-                    {{ session('error') }} 
+                    {{ session('error') }}
                 </div>
             @endif
 
@@ -28,7 +28,7 @@
                 </div>
             @endif
 
-         
+
             @if ($errors->any())
                 <div class="alert alert-danger">
                     <ul>
@@ -86,7 +86,7 @@
                                             <td>{{ $regAttendance->branch_prefix }}</td>
                                             <td>{{ \Carbon\Carbon::parse($regAttendance->monthly_start_date)->format('M Y') }}</td>
                                             <td>
-                                               
+
                                                 <form class="bulkForm" action="{{ route('store.s3-and-database-bulk-data') }}" method="POST">
                                                     @csrf
                                                     <!-- hidden inputs -->
@@ -130,7 +130,7 @@
         }
     });
 
-   
+
 
 </script>
 
@@ -141,7 +141,5 @@
 <!-- Bootstrap JS -->
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 
-<!-- Include SweetAlert2 CSS and JS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <link href="assets/css/loader.css" rel="stylesheet">

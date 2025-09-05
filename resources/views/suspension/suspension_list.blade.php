@@ -5,12 +5,12 @@
 <div class="wrapper">
     <div class="content-page">
     <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">Suspension </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Suspension  </li>
             </ol>
-            
+
             <!-- Success and Error Messages -->
             @if (session('success'))
                 <div class="alert alert-success">
@@ -36,7 +36,7 @@
                                 <h4 class="card-title">Suspension List</h4>
                             </div>
                         </div>
-                        
+
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                                 <a href="{{ route('suspension.create') }}" class="btn btn-primary">Add Suspensions</a>
@@ -46,7 +46,7 @@
                             </div>
                             <form action="{{'/suspension'}}" method="GET">
                                   @include('states.state_wise_format')
-                                  
+
                             </form>
                             <div class="table-responsive">
                                 <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
@@ -98,7 +98,7 @@
                                     </tr>
                                 @endif
 
-                                        
+
                                     </tbody>
                                 </table>
                             </div>
@@ -132,12 +132,12 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
 
 <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('datatablesSimple');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);
@@ -163,7 +163,7 @@ var deleteSuspensionUrl = "{{ url('/delete-suspension')}}";
             if (result.isConfirmed) {
                 window.location.href = `${deleteSuspensionUrl}/${suspensionId}`;
 
-                
+
             }
         });
     }
@@ -206,7 +206,7 @@ var deleteSuspensionUrl = "{{ url('/delete-suspension')}}";
             $('#result_of_enquiry').text(response.result_of_enquiry);      // Result of Enquiry
             $('#commencement_start_date').text(formattedStartDate); // Commencement Start Date
             $('#commencement_end_date').text(formattedEndDate); // Commencement End Date
-            
+
             // Show the modal
             $('#suspensionModal').modal('show');
         },

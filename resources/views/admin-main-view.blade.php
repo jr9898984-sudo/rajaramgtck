@@ -45,6 +45,8 @@
 
     <!-- Favicon -->
     <link rel="shortcut icon" href="/assets/img/logo.ico" />
+    <!-- SweetAlert2 (centralized include) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.12.4/dist/sweetalert2.min.css" />
     <!-- <link rel="stylesheet" href="../assets/css/backend-plugin.min.css?v=1"> -->
     <link href="../assets/css/sb-admin-2.min.css?v=1.5" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
@@ -110,7 +112,8 @@
 
 
 
-    <!-- <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> -->
+    <!-- SweetAlert2 JS centralized -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.12.4/dist/sweetalert2.min.js"></script>
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <!-- Only one jQuery include is needed -->

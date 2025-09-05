@@ -10,7 +10,7 @@
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Holiday Master</li>
             </ol>
-            
+
         @if (session('error'))
                 <div class="alert alert-danger">
                     {{ session('error') }}
@@ -52,7 +52,7 @@
                                     <!-- Button for Add New with spacing on the left -->
                                     <button class="btn bg-success" id="AddNewButton">
                                         Add New
-                                    </button>      
+                                    </button>
                                   </div>
                                 <!-- Action Buttons -->
                                 <div class="col-sm-12">
@@ -77,14 +77,14 @@
 
                                     {{-- National Holidays - Displayed only once with "All" --}}
                                     @if(isset($insertedData['National']))
-                                    
+
                                         <tr>
                                             <td>{{ $sno++ }}</td>
                                             <td>National</td>
                                             <td>All</td>
                                             <td>
-                                                <button type="button" class="btn btn-dark btn-sm viewHolidayBtn" 
-                                                    data-state_id="0"  
+                                                <button type="button" class="btn btn-dark btn-sm viewHolidayBtn"
+                                                    data-state_id="0"
                                                     data-holiday-type="National">
                                                     <i class="ri-eye-line"></i> {{ $insertedData['National']['All']['count'] }}
                                                 </button>
@@ -94,9 +94,9 @@
 
                                     {{-- Regional & Optional Holidays --}}
                                     @foreach($insertedData as $holiday_type => $states)
-                                        @if($holiday_type !== 'National') 
+                                        @if($holiday_type !== 'National')
                                             @foreach($states as $stateId => $details)
-                                                @php 
+                                                @php
                                                     $count = $details['count'] ?? 0; // Extract count correctly
                                                 @endphp
                                                 <tr>
@@ -104,8 +104,8 @@
                                                     <td>{{ $holiday_type }}</td>
                                                     <td>{{ $details['state_name'] ?? 'All' }}</td>
                                                     <td>
-                                                        <button type="button" class="btn btn-dark btn-sm viewHolidayBtn" 
-                                                            data-state_id="{{ $details['state_id'] ?? 0 }}"  
+                                                        <button type="button" class="btn btn-dark btn-sm viewHolidayBtn"
+                                                            data-state_id="{{ $details['state_id'] ?? 0 }}"
                                                             data-holiday-type="{{ $holiday_type }}">
                                                             <i class="ri-eye-line"></i> {{ $details['count'] }}
                                                         </button>
@@ -132,8 +132,7 @@
 <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
 
 <script>
 
@@ -149,7 +148,7 @@
         $('#AddNewButton').on('click', function () {
             $('#addNewModal').modal('show');
         });
-        
+
     });
 
 function deleteMasterHolidays(holiday_id, holiday_name) {
@@ -245,7 +244,7 @@ $(document).on('click', '#AddNewButton, .EditButton', function () {
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
 
 <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('datatablesSimple');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);

@@ -7,7 +7,7 @@
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/State Wise  Forms List </li>
             </ol>
-            
+
             <!-- Success and Error Messages -->
             @if (session('success'))
                 <div class="alert alert-success">
@@ -29,16 +29,16 @@
                                 <h4 class="card-title">State wise  All Forms List</h4>
                             </div>
                         </div>
-                        
+
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                             <a href="{{ route('statewise-form.create') }}" class="btn btn-primary">Add State Wise Forms</a>
-                           
+
                             </div>
 
 
                             <div class="card-body">
-                       
+
                             @includeWhen(isset($includeFiles), $includeFiles)
 
 
@@ -58,8 +58,8 @@
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $statewiseForm->state_name }}</td>
                                                 <td>
-                                                    <a href="javascript:void(0)" class="view-forms" 
-                                                    data-state-id="{{ $statewiseForm->id }}" 
+                                                    <a href="javascript:void(0)" class="view-forms"
+                                                    data-state-id="{{ $statewiseForm->id }}"
                                                     data-state-name="{{ $statewiseForm->state_name }}">
                                                         <span class="badge bg-primary">{{ $statewiseForm->form_count ?? 0 }}</span>
                                                     </a>
@@ -70,7 +70,7 @@
                                     </tbody>
 
 
-                                   
+
                                 </table>
                             </div>
 
@@ -103,15 +103,14 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
         <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('datatablesSimple');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);
     }
 });
 </script>
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
 
 
         </div>

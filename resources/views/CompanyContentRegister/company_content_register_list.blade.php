@@ -1,9 +1,9 @@
 <!-- Wrapper Start -->
 <div class="wrapper">
     <div class="content-page">
-        
+
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">Company Content Register</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/ Company Content Register </li>
@@ -56,10 +56,10 @@
                                 <i class="ri-arrow-left-line"></i> Back
                             </button>
 
-                           
+
                         </div>
 
-                          
+
                             <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
@@ -91,7 +91,7 @@
                                             <a href="{{ route('company-content-register.create', ['id' => $content->id]) }}" class="btn btn-warning btn-sm">
                                                 Edit
                                             </a>
-                                            <button type="button" class="btn btn-danger btn-sm" 
+                                            <button type="button" class="btn btn-danger btn-sm"
                                                     onclick="deleteContentSalary({{ $content->id }}, '{{ $content->page_name  }}')">
                                                     Delete
                                                 </button>
@@ -102,7 +102,7 @@
 
 
                             </table>
-                        </div> 
+                        </div>
                     </div>
                 </div>
             </div>
@@ -132,7 +132,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
 
 <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('datatablesSimple');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);
@@ -161,7 +161,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
     }
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 
 
 
@@ -175,7 +175,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
             </div>
             <div class="modal-body">
                 <h5 id="modalPageName"></h5>
-                <div id="modalHeaderDetails" class="text-left p-3 border rounded" 
+                <div id="modalHeaderDetails" class="text-left p-3 border rounded"
                      style="max-height: 500px; overflow-y: auto; white-space: pre-wrap;">
                 </div>
             </div>
@@ -285,11 +285,11 @@ document.addEventListener("DOMContentLoaded", function () {
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 <!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script> 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
 
 
 <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('datatablesSimple');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);

@@ -10,7 +10,7 @@
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Mail Deatils List</li>
             </ol>
-            
+
         @if (session('error'))
                 <div class="alert alert-danger">
                     {{ session('error') }}
@@ -46,10 +46,10 @@
                             <div class="row justify-content-between">
                             <div class="mt-4 mb-2 text-end">
                             <button class="btn bg-primary me-2" id="uploadFileButton">
-                                  Add New 
+                                  Add New
 
                             </button>
-                                      
+
                                   </div>
                                 <!-- Action Buttons -->
                                 <div class="col-sm-12">
@@ -85,7 +85,7 @@
                                             </tr>
                                         @endforeach
                                             <tbody>
-                                          
+
                                         </tbody>
 
                                         </table>
@@ -106,8 +106,7 @@
 <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
 
 <script>
 
@@ -118,21 +117,21 @@
         $('body').removeClass('modal-open'); // Remove body class that prevents scrolling
     });
 
-    
+
     $(document).ready(function () {
         $('#uploadFileButton').on('click', function () {
             $('#uploadModalmail').modal('show');
         });
-        
+
     });
 
     $(document).ready(function () {
         $('#AddNewButton').on('click', function () {
             $('#addNewModal').modal('show');
         });
-        
+
     });
-    
+
 </script>
 
 @include('states.select_state_wise_company_details')
@@ -141,7 +140,7 @@
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
 
 <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('datatablesSimple');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);

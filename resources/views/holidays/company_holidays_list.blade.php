@@ -25,12 +25,12 @@
                             <div class="row justify-content-between">
                                 <div class="col-sm-8 col-md-12">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
-                                        
+
                                         <div class="mt-4 mb-2 text-end">
                                             <div ><a class="btn btn-primary btn-block" href="{{ route('company-holidays.create') }}">Add/Update company Holiday</a></div>
                                         </div>
                                         <form action="{{'/company-holidays'}}" method="GET">
-                                          
+
                                             <div class="row">
 
                                             <div class="form-floating col-md-4 mb-3">
@@ -64,7 +64,7 @@
                                         @error('branch')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
-                                    </div>    
+                                    </div>
 
                                         </div>
                                         <div class="form-group mb-0">
@@ -73,7 +73,7 @@
                                         </div>
 
                                         </form>
-                         
+
                                             <div class="table-responsive" id="other-table">
                                                 <table id="datatablesSimple" class="table table-striped table-bordered mt-4"
                                                     >
@@ -96,8 +96,8 @@
                                                                 <td>{{ isset($companyholidays->entity_name) ? $companyholidays->entity_name : '-' }}</td>
                                                                 <td>{{ isset($companyholidays->branch_name) ? $companyholidays->branch_name : '-' }}</td>
                                                                 <td>
-                                                                    <button type="button" class="btn btn-dark btn-sm viewcompanyHolidayBtn" 
-                                                                        data-branch_id="{{ isset($companyholidays->branch_id) ? $companyholidays->branch_id : '' }}"  
+                                                                    <button type="button" class="btn btn-dark btn-sm viewcompanyHolidayBtn"
+                                                                        data-branch_id="{{ isset($companyholidays->branch_id) ? $companyholidays->branch_id : '' }}"
                                                                         data-branch_name="{{ isset($companyholidays->branch_name) ? $companyholidays->branch_name : '' }}">
                                                                         <i class="ri-eye-line"></i> {{ isset($companyholidays->holiday_count) ? $companyholidays->holiday_count : '0' }}
                                                                     </button>
@@ -108,7 +108,7 @@
 
                                                 </table>
                                             </div>
-                                       
+
                                     </div>
                                 </div>
 
@@ -129,8 +129,7 @@
 <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
 
 
 
@@ -243,7 +242,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
 
 <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('datatablesSimple');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);

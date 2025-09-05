@@ -4,9 +4,9 @@
 @include('company.select_company_details')
 
 <div class="wrapper">
-   
+
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">Child Labour </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Child Labour </li>
@@ -19,10 +19,10 @@
                     </div>
                 @endif
 
-                
+
                 @if (session('error'))
                 <div class="alert alert-danger">
-                    {{ session('error') }} 
+                    {{ session('error') }}
                 </div>
             @endif
             <!-- Success and Error Messages -->
@@ -44,12 +44,12 @@
 
                             </div>
                         </div>
-                        
+
                         <div class="card-body">
-                           
+
 
                               <div class="d-flex justify-content-end w-100 mb-4">
-                                 
+
                                     <button class="btn btn-primary bg-dark" data-bs-toggle="modal" data-bs-target="#childLabourModalUpload" style="margin-right: 10px;">
                                         Upload File
                                     </button>
@@ -78,7 +78,7 @@
                                     </tr>
                                     </thead>
                                     <tbody>
-                                     
+
                                     @foreach($ChildLabour as $index => $ChildLabourdetails)
                                         <tr>
                                             <td>{{ $index + 1 }}</td>
@@ -173,7 +173,7 @@
             </div>
         </div>
     </div>
-</div>  
+</div>
 
 
 <!-- Pass PHP variables to JavaScript -->
@@ -198,8 +198,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 
 
 
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
 
 
 
@@ -286,7 +285,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
         <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('childLabourTable');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);
