@@ -101,6 +101,7 @@ use App\Http\Controllers\BulkReportMailController;
 use App\Http\Controllers\UnpaidAccumulationController;
 use App\Http\Controllers\UploadFileController;
 use App\Http\Controllers\FileUploadSaveDataS3Controller;
+use App\Http\Controllers\NilRegisterController;
 
 
 
@@ -669,6 +670,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
 
+
     Route::get('/attendence-record/create', [AttendanceRecordController::class, 'create'])->name('attendence-record.create');
     Route::post('/attendence-record/store-or-update/{emp_attendance_record_id?}', [AttendanceRecordController::class, 'storeOrUpdate'])->name('attendence-record.storeOrUpdate');
     Route::get('/attendence-record', [AttendanceRecordController::class, 'index'])->name('attendence-record.index');
@@ -906,6 +908,20 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/delete-companyEntity/{company_entity_id}', [Entity_controller::class, 'deleteCompanyEntity']);
 
 
+
+    Route::get('/attendance-nil-pdf', function () {
+    return view('NilReg.attdence_nil_reg_pdf'); // Use dot notation
+})->name('attendance.nil.pdf');
+
+
+  Route::get('/pay-nil-pdf', function () {
+    return view('NilReg.pay_nil_reg_pdf'); // Use dot notation
+})->name('pay.nil.pdf');
+
+
+
+
+
     Route::resource('company-types', CompanyTypeController::class);
     Route::resource('service-types', ServiceTypeController::class);
     Route::resource('business-category', BusinessCategoryController::class);
@@ -984,3 +1000,9 @@ Route::get('/reset-password/{token}', [\App\Http\Controllers\AuthController::cla
 Route::post('/reset-password', [\App\Http\Controllers\AuthController::class, 'reset'])->name('password.update');
 
 Route::get('/s3-test-upload', [App\Http\Controllers\S3TestUploadController::class, 'uploadDummyFile'])->name('s3.test.upload');
+
+Route::get('/nil-generation/{stateId}/{branchId}/{month}/{year}', [NilRegisterController::class, 'Processdfgeneratenil'])->name('nilGeneration.generate');
+
+Route::post('/download-pdfs-zip', [NilRegisterController::class, 'downloadPdfsAsZip']) ->name('nil.downloadZip');
+
+Route::get('/nil-generation-pdflist', [NilRegisterController::class, 'index'])->name('nil-generation-pdflist');

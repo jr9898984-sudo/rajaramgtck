@@ -49,6 +49,7 @@ class FileUploadSaveDataS3Controller extends Controller
             'AccidentController',
             'WorkmenForm1Controller',
             'LeaveRegisterController',
+            'NilRegisterController',
         ];
 
         if (!in_array($controllerShort, $allowedControllers)) {
@@ -85,7 +86,7 @@ class FileUploadSaveDataS3Controller extends Controller
         // For debugging, you can log the response instead of dd()
         // logger()->info('PDF generation response', ['response' => $response]);
 
-    
+
         CommonS3FileUploadJob::dispatch(
             $controllerClass,
             $method,

@@ -69,7 +69,7 @@
                                                     to
                                                     {{ \Carbon\Carbon::parse($register['end_date'])->format('d M Y') }}
                                                 </td>
-                                                <!-- <td>
+                                                <td>
 
 
 
@@ -83,7 +83,7 @@
                                                                         ]) }}">
                                                                         View PDF
                                                                         </a>
-                                                                    </td> -->
+                                                                    </td> 
                                                 <td>
 
                                                     @if (!empty($register['registered_url']))
