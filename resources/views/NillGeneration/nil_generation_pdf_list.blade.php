@@ -51,7 +51,7 @@
                                                     <td>{{ $branch['branch_prefix'] ?? 'N/A' }}</td>
                                                     <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
                                                     <td>{{ $branch['display_month'] ?? 'N/A' }}</td>
-                                                   
+
                                                         <td>
                                                             @if(!empty($branch['registered_urls']))
                                                                 <form method="POST" action="{{ route('nil.downloadZip') }}" style="display:inline-block;">
@@ -65,7 +65,7 @@
                                                                     <button type="submit" class="btn btn-success btn-sm">Download</button>
                                                                 </form>
 
-                                                                <a class="btn btn-primary btn-sm" 
+                                                                <a class="btn btn-primary btn-sm"
                                                                     href="{{ route('nilGeneration.generate', [
                                                                         $branch['state_id'],
                                                                         $branch['branch_entity_id'],
@@ -75,7 +75,7 @@
                                                                     Generate Update
                                                                     </a>
                                                                 @else
-                                                                <a class="btn btn-primary btn-sm" 
+                                                                <a class="btn btn-primary btn-sm"
                                                                 href="{{ route('nilGeneration.generate', [
                                                                     $branch['state_id'],
                                                                     $branch['branch_entity_id'],
@@ -105,7 +105,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 @include('states.select_state_wise_company_details')

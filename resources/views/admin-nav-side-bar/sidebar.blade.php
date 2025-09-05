@@ -267,7 +267,7 @@
                                                     Form D
                                                 </a>
 
-                                                <a class="nav-link submenu-item {{ Request::is('nil-generation-pdflist') ? 'active parent-open' : '' }}" 
+                                                <a class="nav-link submenu-item {{ Request::is('nil-generation-pdflist') ? 'active parent-open' : '' }}"
                                                     href="{{ url('/nil-generation-pdflist') }}">
                                                         <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
                                                         Nil Generation
@@ -275,7 +275,7 @@
 
 
 
-                                                
+
                                             </div>
 
                                             <!-- SECTION: Content Management -->
@@ -307,7 +307,7 @@
                         <!-- CSS & JS Links -->
                         <link href="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css" rel="stylesheet" />
                         <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
-                        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
                         <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
                         <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
                         <!-- Company Entity -->
@@ -395,7 +395,7 @@
 <!-- CSS & JS Links -->
 <link href="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css" rel="stylesheet" />
 <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
 <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>

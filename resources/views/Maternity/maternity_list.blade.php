@@ -1,6 +1,6 @@
 
 <div class="wrapper">
-   
+
 
 
  {{-- Overlay for PDF Preview --}}
@@ -13,7 +13,7 @@
 
 
             <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4"> PDF Genration </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/ PDF Genration </li>
@@ -26,7 +26,7 @@
                     </div>
                 @endif
 
-                
+
                 @if ($errors->any())
                 <div class="alert alert-danger">
                     <ul>
@@ -48,7 +48,7 @@
                         </div>
 
                         <div class="card-body">
-                            
+
                             <form action="{{ url('/maternity-list') }}" method="GET">
                             @include('states.state_wise_format')
                             </form>
@@ -97,7 +97,7 @@
                                                             <input type="hidden" name="controller" value="AllPdfGenrationForms">
                                                             <input type="hidden" name="method" value="Processdfgeneratematernity ">
                                                             <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] ?? '' }}">
-                                                            <input type="hidden" name="year" 
+                                                            <input type="hidden" name="year"
                                                                 value="{{ !empty($branch['monthly_start_date']) ? \Carbon\Carbon::parse($branch['monthly_start_date'])->format('Y') : '' }}">
                                                             <input type="hidden" name="employee_id" value="{{ $branch['employee_id'] ?? '' }}">
                                                             <button type="submit" class="btn btn-primary btn-sm">
@@ -108,11 +108,11 @@
                                                         @endif
                                                     </td>
 
-                                                      
+
                                                 @endforeach
                                             @endforeach
                                         @endforeach
-                                    </tbody>     
+                                    </tbody>
                                 </table>
                             </div>
 
@@ -147,7 +147,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
         <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('menternityListTable');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);
@@ -160,7 +160,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 
 
     {{-- Scripts and DataTable --}}
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
 

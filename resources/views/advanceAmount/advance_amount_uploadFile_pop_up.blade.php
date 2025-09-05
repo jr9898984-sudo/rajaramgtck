@@ -14,7 +14,7 @@
                     <div class="row">
 
                         <input type="hidden" name="controller" value="AdvanceAmountController">
-                        <input type="hidden" name="method" value="processUpload">   
+                        <input type="hidden" name="method" value="processUpload">
 
                     <div class="form-floating col-md-4 mb-3">
                         <!-- Company Dropdown -->
@@ -88,7 +88,7 @@
 </div>
 
 <!-- Include jQuery, Bootstrap JS, Flatpickr, and Font Awesome -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>

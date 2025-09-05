@@ -9,14 +9,14 @@
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">Pay Register </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Pay Register </li>
             </ol>
            @if (session('error'))
                 <div class="alert alert-danger">
-                    {{ session('error') }} 
+                    {{ session('error') }}
                 </div>
             @endif
             <!-- Success and Error Messages -->
@@ -40,7 +40,7 @@
                             </div>
                         </div>
 
-                        
+
                         <div class="card-body">
 
                             <div class="row justify-content-between">
@@ -56,16 +56,16 @@
                                 <form action="{{ url('monthly-pay-register') }}" method="GET">
                                    @include('states.state_wise_format')
                                 </form>
-                                </div>                          
+                                </div>
                             </div><br>
-                          
+
 
                             <!-- DataTable -->
                             <div class="table-responsive">
                                 <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
                                 <thead>
                                         <tr>
-                                            <th>Sno</th> 
+                                            <th>Sno</th>
                                             <th>Group Name</th>
                                             <th>Entity Name</th>
                                             <th>Branch Name</th>
@@ -93,7 +93,7 @@
                                                 <td colspan="5">No payroll records found.</td>
                                             </tr>
                                         @endif
-                                    </tbody>                               
+                                    </tbody>
                                 </table>
                             </div>
                         </div>
@@ -111,12 +111,12 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 
 <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
         <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('datatablesSimple');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);

@@ -185,7 +185,7 @@
     </div>
 
     <!-- Include jQuery and Bootstrap JS -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
     <script>
         $(document).ready(function () {
@@ -213,7 +213,7 @@
 
 
 <script>
-    
+
 document.addEventListener('DOMContentLoaded', function () {
     const copyAddressCheckbox = document.getElementById('copyAddress');
     const currentPincode = document.getElementById('pincode');
@@ -232,9 +232,9 @@ document.addEventListener('DOMContentLoaded', function () {
         // Copying street address and country
         permanentStreetAddress.value = currentStreetAddress.value;
         permanentCountrySelect.value = currentCountrySelect.value;
-        
+
         permanentPincode.value = currentPincode.value;
-        
+
         // Call AJAX to get state and city based on pincode
         $.ajax({
             url: `https://api.postalpincode.in/pincode/${currentPincode.value}`,

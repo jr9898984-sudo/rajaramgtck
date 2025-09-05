@@ -23,7 +23,7 @@
     </div>
 </div>
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -61,7 +61,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <th>From</th>
                             <th>To</th>
                             <th>Subject</th>
-                            <th>Action</th>  
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody id="mailDetailsTableBody"></tbody>
