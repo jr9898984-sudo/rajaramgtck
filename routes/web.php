@@ -1001,9 +1001,8 @@ Route::post('/reset-password', [\App\Http\Controllers\AuthController::class, 're
 
 Route::get('/s3-test-upload', [App\Http\Controllers\S3TestUploadController::class, 'uploadDummyFile'])->name('s3.test.upload');
 
+Route::get('/nil-generation/{stateId}/{branchId}/{month}/{year}', [NilRegisterController::class, 'Processdfgeneratenil'])->name('nilGeneration.generate');
 
-Route::get('/nilregister/pdf/{stateId?}/{branch_id?}', [NilRegisterController::class, 'generatelwfmonthly'])
-    ->name('nilregister.generatePdf');
-
+Route::post('/download-pdfs-zip', [NilRegisterController::class, 'downloadPdfsAsZip']) ->name('nil.downloadZip');
 
 Route::get('/nil-generation-pdflist', [NilRegisterController::class, 'index'])->name('nil-generation-pdflist');
