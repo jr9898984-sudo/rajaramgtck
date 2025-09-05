@@ -234,8 +234,8 @@
                                     'Content-Type': 'application/json',
                                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                                 },
-                                body: JSON.stringify({ 
-                                    branch_state_id: branchStateId, 
+                                body: JSON.stringify({
+                                    branch_state_id: branchStateId,
                                     branch_entity_id: branchEntityId // Send branch_entity_id
                                 }),
                             });
@@ -290,13 +290,6 @@
     });
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-
-<script>window.addEventListener('DOMContentLoaded', event => {
-
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
+@push('scripts')
+<!-- add_company_holidays: datatable now declarative -->
+@endpush

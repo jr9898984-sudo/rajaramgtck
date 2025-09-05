@@ -75,7 +75,7 @@
                                         </form>
 
                                             <div class="table-responsive" id="other-table">
-                                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4"
+                                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4"
                                                     >
                                                     <thead>
                                                         <tr>
@@ -239,15 +239,8 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
                     }
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-
-<script>window.addEventListener('DOMContentLoaded', event => {
-
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
+@push('scripts')
+<script>queueScript(function(){ /* auto-init handled globally */ });</script>
+@endpush
 
 

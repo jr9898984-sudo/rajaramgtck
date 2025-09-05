@@ -44,7 +44,7 @@
 
 
                             <div class="table-responsive">
-                                <table id="companyTable" class="table table-striped table-bordered mt-4"
+                                <table id="companyTable" data-datatable class="table table-striped table-bordered mt-4"
                                     role="grid" aria-describedby="user-list-page-info">
                                     <thead>
                                         <tr>
@@ -152,10 +152,7 @@
             });
         }
 
-        const datatablesSimple = document.getElementById('companyTable');
-        if (datatablesSimple && window.simpleDatatables){
-            new simpleDatatables.DataTable(datatablesSimple);
-        }
+    // DataTable auto-initialized (data-datatable)
     });
 </script>
 @endpush

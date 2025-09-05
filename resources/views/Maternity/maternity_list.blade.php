@@ -55,7 +55,7 @@
 
                             <!-- Existing Table -->
                             <div class="table-responsive">
-                            <table id="menternityListTable" class="table table-striped table-bordered mt-4">
+                            <table id="menternityListTable" data-datatable class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
@@ -145,15 +145,9 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>window.addEventListener('DOMContentLoaded', event => {
-
-    const datatablesSimple = document.getElementById('menternityListTable');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
+@push('scripts')
+<script>queueScript(function(){ /* auto-init */ });</script>
+@endpush
 @include('states.select_state_wise_company_details')
 
 

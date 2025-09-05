@@ -64,7 +64,7 @@
 
                             <!-- DataTable -->
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4">
                                 <thead>
                                         <tr>
                                             <th>Sno</th>
@@ -108,14 +108,9 @@
 </div>
 <!-- Wrapper End -->
 
-        <script>window.addEventListener('DOMContentLoaded', event => {
-
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
+@push('scripts')
+<!-- unpaid_accumulation_list: datatable now declarative -->
+@endpush
 <script>
 $(document).ready(function () {
     $(document).on('click', '#ViewAllButton', function () {

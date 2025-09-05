@@ -2,7 +2,7 @@
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
-            
+
             <!-- Success and Error Messages -->
             @if (session('success'))
                 <div class="alert alert-success">
@@ -32,44 +32,44 @@
                             <div class="row justify-content-between">
                                 <div class="col-sm-8 col-md-12">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
-                                        
+
 
                                     <form action="{{ '/leave-policies' }}" method="GET">
                                         <div class="form-row">
-                                            <x-company_hierarchy_dropdown 
-                                                    label="Group Names" 
-                                                    name="companySelect" 
-                                                    :options="$companies" 
-                                                    valueKey="company_id" 
-                                                    displayKey="company_name" 
-                                                    defaultOption="Select Group Name" 
-                                                    colSize="4" 
-                                                    :oldName="old('company_id', $leavePolicy->company_id ?? '')" 
-                                                    :preselect="old('company_id', $_GET['companySelect'] ?? $leavePolicy->company_id ?? '')" 
+                                            <x-company_hierarchy_dropdown
+                                                    label="Group Names"
+                                                    name="companySelect"
+                                                    :options="$companies"
+                                                    valueKey="company_id"
+                                                    displayKey="company_name"
+                                                    defaultOption="Select Group Name"
+                                                    colSize="4"
+                                                    :oldName="old('company_id', $leavePolicy->company_id ?? '')"
+                                                    :preselect="old('company_id', $_GET['companySelect'] ?? $leavePolicy->company_id ?? '')"
                                                 />
 
-                                                <x-company_hierarchy_dropdown 
-                                                    label="Entity Names" 
-                                                    name="entitySelect" 
-                                                    :options="[]" 
-                                                    valueKey="company_entity_id" 
-                                                    displayKey="entity_name" 
-                                                    defaultOption="Select Entity Name" 
-                                                    :disabled="true" 
-                                                    :oldName="old('company_entity_id', $leavePolicy->company_entity_id ?? '')" 
-                                                    :preselect="old('company_entity_id', $_GET['entitySelect'] ?? $leavePolicy->company_entity_id ?? '')" 
+                                                <x-company_hierarchy_dropdown
+                                                    label="Entity Names"
+                                                    name="entitySelect"
+                                                    :options="[]"
+                                                    valueKey="company_entity_id"
+                                                    displayKey="entity_name"
+                                                    defaultOption="Select Entity Name"
+                                                    :disabled="true"
+                                                    :oldName="old('company_entity_id', $leavePolicy->company_entity_id ?? '')"
+                                                    :preselect="old('company_entity_id', $_GET['entitySelect'] ?? $leavePolicy->company_entity_id ?? '')"
                                                 />
 
-                                                <x-company_hierarchy_dropdown 
-                                                    label="Branch Names" 
-                                                    name="branchSelect" 
-                                                    :options="[]" 
-                                                    valueKey="company_branch_id" 
-                                                    displayKey="branch_name" 
-                                                    defaultOption="Select Branch Name" 
-                                                    :disabled="true" 
-                                                    :oldName="old('company_branch_id', $leavePolicy->branch_entity_id ?? '')" 
-                                                    :preselect="old('company_branch_id', $_GET['branchSelect'] ?? $leavePolicy->branch_entity_id ?? '')" 
+                                                <x-company_hierarchy_dropdown
+                                                    label="Branch Names"
+                                                    name="branchSelect"
+                                                    :options="[]"
+                                                    valueKey="company_branch_id"
+                                                    displayKey="branch_name"
+                                                    defaultOption="Select Branch Name"
+                                                    :disabled="true"
+                                                    :oldName="old('company_branch_id', $leavePolicy->branch_entity_id ?? '')"
+                                                    :preselect="old('company_branch_id', $_GET['branchSelect'] ?? $leavePolicy->branch_entity_id ?? '')"
                                                 />
 
                                             <!-- Button container with flexbox to align buttons side by side -->
@@ -89,12 +89,12 @@
                                     </div>
                                 </div>
                             </div><br>
-                       
+
 
                         <div class="card-body">
                             <!-- DataTable -->
                             <div class="table-responsive">
-                                <table id="user-list-table" class="table table-striped table-bordered mt-4">
+                                <table id="user-list-table" data-datatable class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                             <th>Branch Name</th>
@@ -119,7 +119,7 @@
                                                         <a href="{{ route('leave-policies.create', ['policy_id' => $policy->policy_id]) }}" class="btn btn-warning btn-sm">Edit</a>
 
                                                         <!-- Delete button -->
-                                                         
+
                                                         <button type="button" class="btn btn-danger btn-sm" onclick="deletePolicy({{ $policy->policy_id }}, '{{ $policy->leave_type }}', '{{ $policy->company ? $policy->company->company_name : '' }}')">
                                                         Delete
                                                          </button>
@@ -145,17 +145,9 @@
 </div>
 
 
+@push('scripts')
 <script>
-
-$(document).ready(function() {
-        $('#user-list-table').DataTable({
-            // Optional: You can customize the DataTable options here
-            "paging": true,
-            "ordering": true,
-            "info": true,
-            "lengthChange": true,
-            "pageLength": 10,
-        });
-    });
-    var deletePolicyUrl = "{{ url('/delete-leave-policies') }}";
-   </script>
+    // jQuery DataTable removed; simple-datatables auto initializes via data-datatable attr
+    var deletePolicyUrl = "{{ url('/delete-leave-policies') }}";
+</script>
+@endpush

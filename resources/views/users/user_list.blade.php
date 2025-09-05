@@ -28,7 +28,7 @@
 
                             </div>
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4"
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4"
                                     role="grid" aria-describedby="user-list-page-info">
                                     <thead>
                                         <tr>
@@ -72,11 +72,8 @@
 </div>
 
 
-<script>window.addEventListener('DOMContentLoaded', event => {
-
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
+@push('scripts')
+<script>
+    // DataTable auto-initialized (data-datatable)
 </script>
+@endpush

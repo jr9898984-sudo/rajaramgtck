@@ -100,7 +100,7 @@
                         <div class="card-body">
                             <!-- DataTable -->
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                         <th>SI No</th>
@@ -139,42 +139,21 @@
 </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>window.addEventListener('DOMContentLoaded', event => {
-
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
-
-
-
-
-
+@push('scripts')
 <script>
-   var deletePayrollUrl = "{{ url('/delete-payroll')}}";
-   $(document).ready(function() {
-    $('#user-list-table').DataTable({
-        "paging": true,
-        "searching": true,
-        "ordering": true,
-        "info": true,
-        "lengthChange": false,
-        "pageLength": 10 // Default number of rows per page
+    // Explicit init removed (attribute-based auto init used)
+    var deletePayrollUrl = "{{ url('/delete-payroll')}}";
+    queueScript(function($){
+        $(document).on('click', '#uploadFileButton', function(){
+            var modalEl = document.getElementById('uploadModal');
+            if (modalEl) new bootstrap.Modal(modalEl).show();
+        });
     });
-});
-
-$(document).ready(function () {
-    // When the "Upload File" button is clicked
-    $(document).on('click', '#uploadFileButton', function () {
-        // Create the modal instance using Bootstrap 5's native JavaScript
-        var myModal = new bootstrap.Modal(document.getElementById('uploadModal'));
-
-        // Show the modal
-        myModal.show();
-    });
-});
-
 </script>
+@endpush
+
+
+
+
+
+

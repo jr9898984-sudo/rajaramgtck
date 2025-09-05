@@ -49,7 +49,7 @@
 
                             <!-- Existing Table -->
                             <div class="table-responsive mt-4"> <!-- Added margin-top class for spacing -->
-                                <table id="datatablesSimple" class="table table-striped table-bordered">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
@@ -142,14 +142,9 @@
 </div>
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
 
-        <script>window.addEventListener('DOMContentLoaded', event => {
-
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
+@push('scripts')
+<!-- tn_national_holidays_pdf_form: datatable now declarative -->
+@endpush
 
 <!-- Pass PHP variables to JavaScript -->
 @if(isset($companies) && !empty($companies))

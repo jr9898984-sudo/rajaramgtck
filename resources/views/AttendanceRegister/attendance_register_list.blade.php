@@ -66,7 +66,7 @@
                             </div>
 
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
@@ -120,24 +120,9 @@
 
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-<script>
-window.addEventListener('DOMContentLoaded', event => {
-
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-
-$(document).ready(function () {
-    $('#uploadFileButton').on('click', function () {
-        $('#uploadModal').modal('show');
-    });
-});
-
-
-</script>
+@push('scripts')
+<script>queueScript(function(){ /* auto-init */ });</script>
+@endpush
 
 <!-- Bootstrap CSS -->
 <!-- Bootstrap CSS removed (centralized) -->

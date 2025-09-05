@@ -54,7 +54,7 @@
 
                                 </form>
                             <div class="table-responsive">
-                            <table id="childLabourPdf" class="table table-striped table-bordered mt-4">
+                            <table id="childLabourPdf" data-datatable class="table table-striped table-bordered mt-4">
                             <thead>
                                     <tr>
                                         <th>SI No.</th>
@@ -218,15 +218,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 <script>
     var deleteChildLabourUrl = "{{ url('/child-labour') }}";
 
-    $(document).ready(function() {
-        $('#user-list-table').DataTable({
-            "paging": true,
-            "ordering": true,
-            "info": true,
-            "lengthChange": true,
-            "pageLength": 10,
-        });
-    });
+    // Removed legacy jQuery DataTable init; handled globally by simple-datatables
     function deleteChildLabour(id, child_name, branch_name) {
     Swal.fire({
         title: 'Are you sure?',
@@ -310,24 +302,16 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 
 
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>
-        window.addEventListener('DOMContentLoaded', event => {
-    const datatablesSimple = document.getElementById('childLabourPdf'); // Correct ID
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-
-</script>@include('states.select_state_wise_company_details')
+@push('scripts')
+<script>queueScript(function(){ /* datatable auto-init */ });</script>
+@endpush
+@include('states.select_state_wise_company_details')
 
 
 
 
     {{-- Scripts and DataTable --}}
 
-
-    <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
 
     <script>
       function getS3FileUrl(filePath) {

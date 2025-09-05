@@ -93,7 +93,7 @@
 
 
                             <!-- PDF Generation Table -->
-                            <table id="statewiseformsPdf" class="table table-striped table-bordered mt-4">
+                            <table id="statewiseformsPdf" data-datatable class="table table-striped table-bordered mt-4">
                                 <thead>
                                     <tr>
                                         <th>SI No.</th>
@@ -145,13 +145,6 @@
 
 
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js"></script>
-
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const datatableElement = document.getElementById('statewiseformsPdf');
-        if (datatableElement) {
-            new simpleDatatables.DataTable(datatableElement);
-        }
-    });
-</script>
+@push('scripts')
+<script>queueScript(function(){ /* auto-init */ });</script>
+@endpush

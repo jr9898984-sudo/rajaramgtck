@@ -84,7 +84,7 @@
 
                             <!-- DataTable -->
                             <div class="table-responsive mt-4">
-                                <table id="datatablesSimple" class="table table-striped table-bordered">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered">
                                     <thead>
                                         <tr>
                                             <th>Sno</th>
@@ -133,15 +133,9 @@
 
 <!-- Third-party includes removed; handled in main layout. -->
 
-<!-- DataTable Initialization -->
-<script>
-    window.addEventListener('DOMContentLoaded', event => {
-        const datatablesSimple = document.getElementById('datatablesSimple');
-        if (datatablesSimple) {
-            new simpleDatatables.DataTable(datatablesSimple);
-        }
-    });
-</script>
+@push('scripts')
+<!-- unpaid_accmulation_employee_list: datatable now declarative -->
+@endpush
 <script>
 $(document).ready(function () {
     function formatKey(key) {

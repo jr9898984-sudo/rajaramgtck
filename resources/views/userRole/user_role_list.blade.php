@@ -29,7 +29,7 @@
 
                             </div>
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4" role="grid"
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4" role="grid"
                                     aria-describedby="user-list-page-info">
                                     <thead>
                                         <tr>
@@ -74,12 +74,6 @@
     </div>
 </div>
 
-
-<script>window.addEventListener('DOMContentLoaded', event => {
-
-        const datatablesSimple = document.getElementById('datatablesSimple');
-        if (datatablesSimple) {
-            new simpleDatatables.DataTable(datatablesSimple);
-        }
-    });
-</script>
+@push('scripts')
+<!-- user_role_list: datatable now declarative -->
+@endpush

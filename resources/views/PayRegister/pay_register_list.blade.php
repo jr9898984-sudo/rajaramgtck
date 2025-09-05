@@ -84,7 +84,7 @@
 
                             <!-- DataTable -->
                             <div class="table-responsive mt-4">
-                                <table id="datatablesSimple" class="table table-striped table-bordered">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered">
                                     <thead>
                                         <tr>
                                             <th class="text-center" >Sno</th>
@@ -143,14 +143,9 @@
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 
 <!-- DataTable Initialization -->
-<script>
-    window.addEventListener('DOMContentLoaded', event => {
-        const datatablesSimple = document.getElementById('datatablesSimple');
-        if (datatablesSimple) {
-            new simpleDatatables.DataTable(datatablesSimple);
-        }
-    });
-</script>
+@push('scripts')
+<script>queueScript(function(){ /* auto-init */ });</script>
+@endpush
 
 
 <script>

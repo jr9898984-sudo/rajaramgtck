@@ -45,7 +45,7 @@
                             </form>
 
                             <div class="table-responsive mt-4">
-                                <table id="datatablesSimple" class="table table-striped table-bordered">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
@@ -185,15 +185,9 @@
 
 {{-- Scripts --}}
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-<script>
-    window.addEventListener('DOMContentLoaded', event => {
-        const datatablesSimple = document.getElementById('datatablesSimple');
-        if (datatablesSimple) {
-            new simpleDatatables.DataTable(datatablesSimple);
-        }
-    });
-</script>
+@push('scripts')
+<!-- lwf_monthly_pdf_list: datatable now declarative -->
+@endpush
 
 @if(isset($companies) && !empty($companies))
 <script>

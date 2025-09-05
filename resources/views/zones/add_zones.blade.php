@@ -43,7 +43,6 @@
                                             <div class="col-md-12 ">
                                                 <button type="submit" class="btn btn-primary">{{ isset($edit) ? "Update" : "Save" }}</button>
                                                 <button type="button" onclick="window.history.go(-1); return false;" class="btn btn-danger">Cancel</button>
-            // Removed third-party includes
                                         </div>
                                     </div>
                                 </form>
@@ -60,13 +59,6 @@
     color: red;
 }
 </style>
-
-
-<script>window.addEventListener('DOMContentLoaded', event => {
-
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
+@push('scripts')
+<!-- add_zones: no datatable, removed legacy init script -->
+@endpush

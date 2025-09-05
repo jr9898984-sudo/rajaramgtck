@@ -49,7 +49,7 @@
                                         </form>
                                         <div id="user_list_datatable_info" class="dataTables_filter">
                                             <div class="table-responsive" id="other-table">
-                                                <table id="Att_PAYTable"
+                                                <table id="Att_PAYTable" data-datatable
                                                     class="table table-striped table-bordered mt-4">
                                                     <thead>
                                                         <tr>
@@ -141,16 +141,9 @@
 
 
 
-    <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js"
-        crossorigin="anonymous"></script>
-    <script>
-        window.addEventListener('DOMContentLoaded', event => {
-            const datatablesSimple = document.getElementById('Att_PAYTable'); // Correct ID
-            if (datatablesSimple) {
-                new simpleDatatables.DataTable(datatablesSimple);
-            }
-        });
-    </script>
+@push('scripts')
+<script>queueScript(function(){ /* auto-init */ });</script>
+@endpush
 
 
 

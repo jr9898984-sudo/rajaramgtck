@@ -30,7 +30,7 @@
 
                             {{-- PDF Table --}}
                             <div class="table-responsive mt-3">
-                                <table id="easeComplieance" class="table table-striped table-bordered">
+                                <table id="easeComplieance" data-datatable class="table table-striped table-bordered">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
@@ -111,15 +111,6 @@
 @include('states.select_state_wise_company_details')
 
 {{-- DataTables --}}
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const table = document.getElementById('easeComplieance');
-        if(table) new simpleDatatables.DataTable(table);
-    });
-
-    const companyData = @json($companies ?? []);
-    let selectedCompanyId = @json(old('company', ''));
-    let selectedEntityId  = @json(old('entity', ''));
-    let selectedBranchId  = @json(old('branch', ''));
-</script>
+@push('scripts')
+<script>queueScript(function(){ /* auto-init */ });</script>
+@endpush

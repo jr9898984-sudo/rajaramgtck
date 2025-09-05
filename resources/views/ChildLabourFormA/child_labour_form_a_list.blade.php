@@ -65,7 +65,7 @@
 
                                 </form>
                             <div class="table-responsive">
-                                <table   id="childLabourTable"   id="user-list-table" class="table table-striped table-bordered mt-4">
+                                <table id="childLabourTable" data-datatable class="table table-striped table-bordered mt-4">
                                     <thead>
                                     <tr>
                                         <th>SI No.</th>
@@ -283,12 +283,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
     });
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>window.addEventListener('DOMContentLoaded', event => {
-
-    const datatablesSimple = document.getElementById('childLabourTable');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>@include('states.select_state_wise_company_details')
+@push('scripts')
+<script>queueScript(function(){ /* datatable auto-init */ });</script>
+@endpush
+@include('states.select_state_wise_company_details')

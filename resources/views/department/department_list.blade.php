@@ -25,10 +25,10 @@
                                 <div class="mt-4 mb-2 text-end">
                                     <div ><a class="btn btn-primary btn-block" href="{{ route('departments.create') }}">Add Department</a></div>
                                 </div>
-                                
+
                             </div>
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4"
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4"
                                     role="grid" aria-describedby="user-list-page-info">
                                     <thead>
                                         <tr>
@@ -50,7 +50,7 @@
                                                 <td>{{ $depart->branch_name }}</td>
                                                 <td>{{ $depart->department_name }}</td>
                                                 <td>
-                                                <div> 
+                                                <div>
                                                     <a class="btn btn-primary btn-sm me-2"  href="{{'departments/'.$depart['department_id'].''}}">
                                                             <i class="ri-pencil-line"></i>Edit
                                                         </a>
@@ -75,13 +75,6 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-
-<script>window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
+@push('scripts')
+<!-- department_list: datatable now declarative -->
+@endpush

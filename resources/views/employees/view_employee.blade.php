@@ -69,7 +69,7 @@
                                 <div class="row justify-content-between">
 
                                     <div class="table-responsive">
-                                        <table id="datatablesSimple" class="table table-striped table-bordered mt-4"
+                                        <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4"
                                             role="grid" aria-describedby="user-list-page-info">
                                             <thead>
                                                 <tr>
@@ -130,15 +130,9 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>window.addEventListener('DOMContentLoaded', event => {
-
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
+@push('scripts')
+<!-- view_employee: datatable now declarative -->
+@endpush
 <script>
       function deleteEmployee(emp_per_id, first_name) {
                 Swal.fire({

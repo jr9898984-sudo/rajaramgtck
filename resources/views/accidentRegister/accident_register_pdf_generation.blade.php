@@ -57,7 +57,7 @@
 
 
                                     <div class="table-responsive">
-                                    <table id="advanceReg" class="table table-striped table-bordered mt-4">
+                                    <table id="advanceReg" data-datatable class="table table-striped table-bordered mt-4">
                                 <thead>
                                     <tr>
                                         <th>SI No</th>
@@ -163,15 +163,9 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 <!-- <script src="../assets/js/pdf-generate-datepicker.js"></script> -->
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>window.addEventListener('DOMContentLoaded', event => {
-
-    const datatablesSimple = document.getElementById('advanceReg');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
+@push('scripts')
+<!-- accident_register_pdf_generation: datatable now declarative -->
+@endpush
 @include('states.select_state_wise_company_details')
 
 

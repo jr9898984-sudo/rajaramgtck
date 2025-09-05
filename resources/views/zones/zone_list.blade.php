@@ -3,7 +3,7 @@
 
     <div class="content-page">
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">Zone</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Zone</li>
@@ -23,13 +23,13 @@
                         </div>
                         <div class="card-body">
                             <div class="row justify-content-between">
-                                
+
                                 <div class="mt-4 mb-2 text-end">
                                     <div ><a class="btn btn-primary btn-block" href="{{ route('zones.create') }}">Add New Zone</a></div>
                                 </div>
                             </div>
                             <div class="table-responsive">
-                            <table id="datatablesSimple" class="table table-striped table-bordered mt-4"
+                            <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4"
                                 role="grid" aria-describedby="user-list-page-info">
                                 <thead>
                                     <tr class="align-middle">
@@ -71,13 +71,6 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-
-<script>window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
+@push('scripts')
+<!-- zone_list: datatable now declarative via data-datatable -->
+@endpush

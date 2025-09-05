@@ -585,7 +585,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/new-skills/store-or-update/{new_notification_id?}', [NewNotificationSkilledController::class, 'storeOrUpdate'])->name('new-skills.storeOrUpdate');
     Route::get('/new-skills-list', [NewNotificationSkilledController::class, 'index'])->name('new-skills.index');
     Route::get('/delete-new-skills/{skillswages}', [NewNotificationSkilledController::class, 'destroy'])->name('new-skills.destroy');
-    Route::get('/get-suspension-details', [SuspensionController::class, 'getSuspensionDetails'])->name('getSuspensionDetails');
+    
     Route::get('/download-skill-wages', [NewNotificationSkilledController::class, 'downloadSkillsSample'])->name('downloadSkillsSample');
     Route::post('/skill-wages-upload-file', [NewNotificationSkilledController::class, 'uploadSkillsFile'])->name('file.upload');
 

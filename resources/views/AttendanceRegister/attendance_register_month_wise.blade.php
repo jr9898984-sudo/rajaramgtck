@@ -59,7 +59,7 @@
                                 </div>
                             </div><br>
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
@@ -105,17 +105,11 @@
 <!-- Wrapper End -->
 
 <!-- DataTables, Bootstrap, and jQuery are included in the main layout. Only keep initialization here. -->
+@push('scripts')
+<!-- attendance_register_month_wise: datatable now declarative -->
 <script>
-window.addEventListener('DOMContentLoaded', event => {
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple && typeof simpleDatatables !== 'undefined') {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-
-$(document).ready(function () {
-    $('#uploadFileButton').on('click', function () {
-        $('#uploadModal').modal('show');
-    });
+$(function(){
+    $('#uploadFileButton').on('click', function(){ $('#uploadModal').modal('show'); });
 });
 </script>
+@endpush

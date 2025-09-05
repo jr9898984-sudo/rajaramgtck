@@ -77,7 +77,7 @@
 
                             <!-- DataTable -->
                             <div class="table-responsive">
-                                <table id="entityTable" class="table table-striped table-bordered mt-4"
+                                <table id="entityTable" data-datatable class="table table-striped table-bordered mt-4"
                                     role="grid" aria-describedby="user-list-page-info">
                                        <thead>
                                         <tr>
@@ -391,10 +391,7 @@ queueScript(function($){
         $row.find('.saveDirectorBtn').replaceWith('<button class="btn btn-primary btn-sm editDirectorBtn">Edit</button>');
         $row.find('.cancelEditBtn').remove();
     }
-    const datatablesSimple = document.getElementById('entityTable');
-    if (datatablesSimple && window.simpleDatatables){
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
+    // DataTable auto-initialized via data-datatable attribute
 });
 </script>
 @endpush

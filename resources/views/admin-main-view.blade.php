@@ -129,11 +129,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.12.4/dist/sweetalert2.min.js"></script>
 
     <!-- jQuery already loaded early in <head> -->
-    <!-- DataTables CSS -->
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
-    <!-- DataTables JS -->
-    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
-    <!-- simple-datatables -->
+    <!-- simple-datatables (kept; jQuery DataTables removed) -->
     <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
     <!-- Bootstrap 5.3.x (centralized upgrade) -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -146,6 +142,36 @@
 
     <!-- jQuery guard already initialized in head -->
     @stack('scripts')
+    <!-- Global simple-datatables auto initializer: any <table data-datatable> will be enhanced -->
+    <script>
+        (function(){
+            function initTable(table){
+                if (table._dt) return; // prevent double init
+                try { table._dt = new simpleDatatables.DataTable(table); } catch(e){ console.warn('DataTable init failed', e); }
+            }
+            function scan(){ document.querySelectorAll('table[data-datatable]')?.forEach(initTable); }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', scan);
+            } else {
+                scan();
+            }
+            // Optional: support dynamic inserts (Livewire / AJAX) using a lightweight observer
+            if (window.MutationObserver){
+                new MutationObserver(function(muts){
+                    for (const m of muts){
+                        for (const node of m.addedNodes||[]) {
+                            if (node.nodeType === 1){ // element
+                                if (node.matches && node.matches('table[data-datatable]')) initTable(node);
+                                node.querySelectorAll && node.querySelectorAll('table[data-datatable]')?.forEach(initTable);
+                            }
+                        }
+                    }
+                }).observe(document.body, {childList:true, subtree:true});
+            }
+            // Expose helper in case custom pages want manual re-scan
+            window.refreshAutoDatatables = scan;
+        })();
+    </script>
     <script defer>
         queueScript(function($){
             // jQuery modal shim for Bootstrap 5 (maintain legacy $(...).modal('show') calls)

@@ -57,7 +57,7 @@
                             </div><br>
 
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4">
                                     <thead class="text-center">
                                         <tr>
                                             <th class="text-center">Sno</th>
@@ -163,14 +163,9 @@
 
 
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-
-<script>window.addEventListener('DOMContentLoaded', event => {
-
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
+@push('scripts')
+<script>
+queueScript(function(){ /* table auto-inits */ });
 </script>
+@endpush
 

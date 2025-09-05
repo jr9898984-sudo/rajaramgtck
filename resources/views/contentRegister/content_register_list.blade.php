@@ -35,7 +35,7 @@
                                 <a href="{{ route('content-register.create') }}" class="btn btn-primary">Add Content Register</a>
                             </div>
 
-                            <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                            <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4">
                             <thead>
                                     <tr>
                                         <th>SI No</th>
@@ -225,12 +225,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 
-<script>window.addEventListener('DOMContentLoaded', event => {
-
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
+@push('scripts')
+<script>queueScript(function(){ /* datatable auto-init */ });</script>
+@endpush
 

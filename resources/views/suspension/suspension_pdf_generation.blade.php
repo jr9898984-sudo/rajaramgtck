@@ -54,7 +54,7 @@
                                     </form>
 
                                     <div class="table-responsive">
-                                    <table id="suspensionpdf" class="table table-striped table-bordered mt-4">
+                                    <table id="suspensionpdf" data-datatable class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
@@ -146,16 +146,7 @@
 
 
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>
-        window.addEventListener('DOMContentLoaded', event => {
-    const datatablesSimple = document.getElementById('suspensionpdf'); // Correct ID
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-
-</script><script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
+<script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
 
 <!-- Pass PHP variables to JavaScript -->
 @if(isset($companies) && !empty($companies))
@@ -179,8 +170,6 @@ let selectedBranchId = @json(old('branch', isset($suspension) ? $childLabour->br
 
     {{-- Scripts and DataTable --}}
 
-
-    <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
 
     <script>
       function getS3FileUrl(filePath) {
