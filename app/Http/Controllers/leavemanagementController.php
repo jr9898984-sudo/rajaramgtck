@@ -38,7 +38,7 @@ class leavemanagementController extends Controller
                 'emp_company_table.employee_id',
                 'emp_company_table.company_branch_id'  // Include company_branch_id from emp_company_table
             )
-            ->leftJoin('emp_company_table', 'leave_management.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+            ->leftJoin('emp_company_table', 'leave_management.employee_id', '=', 'emp_company_table.employee_personal_id')
             ->where('leave_management.is_active', 1);
     
         // Apply branch filter if provided
@@ -65,7 +65,7 @@ class leavemanagementController extends Controller
         // Fetch employees based on branch_id
         $employees = DB::table('emp_company_table')
             ->where('company_branch_id', $branchId)
-            ->get(['emp_comapny_job_id', 'employee_id']);
+            ->get(['employee_personal_id', 'employee_id']);
     
         if ($employees->isEmpty()) {
             return response()->json(['error' => 'No employees found for the given branch'], 404);
@@ -85,7 +85,7 @@ class leavemanagementController extends Controller
                 'leave_management.*',
                 'emp_company_table.*'
             )
-            ->leftJoin('emp_company_table', 'leave_management.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+            ->leftJoin('emp_company_table', 'leave_management.employee_id', '=', 'emp_company_table.employee_personal_id')
             ->where('leave_management.leave_id', $leave_id);
     
             $data['leavemanagement'] = $query->first(); // Fetch a single record

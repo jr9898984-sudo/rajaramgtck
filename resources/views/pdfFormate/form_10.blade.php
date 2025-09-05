@@ -4,6 +4,7 @@
 
 @endphp
 
+@foreach ($details as $detail)
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
@@ -30,10 +31,11 @@
                                         <tr>
                                             <td colspan="2" style="font-weight: bold; text-align: left;">Name and Address of Establishment</td>
                                             <td colspan="4" style="text-align: left;">
-                                                <h2>{{ $details['branch_name'] ?? 'NIL' }}</h2>
-                                                {{ $details['branch_address'] ?? 'NIL' }} - 
-                                                {{ $details['location_code'] ?? 'NIL' }},
-                                                {{ $details['state'] ?? 'NIL' }}
+                                       
+                                            <h2>{{ $detail['branch_name'] ?? 'NIL' }}</h2>
+                                                {{ $detail['branch_address'] ?? 'NIL' }} -
+                                                {{ $detail['location_code'] ?? 'NIL' }},
+                                                {{ $detail['state'] ?? 'NIL' }}
                                             </td>
                                         </tr>
 
@@ -41,7 +43,14 @@
                                             <td>1</td>
                                             <td colspan="2">Serial Number</td>
                                             <td colspan="3">
-                                                {{ $details['employee_id'] ?? 'NIL' }}
+                                                {{ $detail['emp_company_id'] ?? 'NIL' }}
+                                            </td>
+                                        </tr>
+                                         <tr>
+                                            <td>1</td>
+                                            <td colspan="2">Month</td>
+                                            <td colspan="3">
+                                                {{ $month_name.", ".$year }}
                                             </td>
                                         </tr>
 
@@ -49,8 +58,8 @@
                                             <td>2</td>
                                             <td colspan="2">Name of woman and her father's (or if married, husband's) name</td>
                                             <td colspan="3">
-                                                {{ $details['fullname'] ?? 'NIL' }}  <br>
-                                                {{ !empty($details['father_name']) ? $details['father_name'] : (!empty($details['spouse_name']) ? $details['spouse_name'] : 'NIL') }}
+                                                {{ $detail['fullname'] ?? 'NIL' }}  <br>
+                                                {{ !empty($detail['father_name']) ? $detail['father_name'] : (!empty($detail['spouse_name']) ? $detail['spouse_name'] : 'NIL') }}
                                             </td>
                                         </tr>
 
@@ -58,7 +67,7 @@
                                             <td>3</td>
                                             <td colspan="2">Date of appointment</td>
                                             <td colspan="3">
-                                                {{ !empty($details['group_date_of_joining']) ? Carbon::parse($details['group_date_of_joining'])->format('d-M-Y') : 'NIL' }}
+                                                {{ !empty($detail['group_date_of_joining']) ? Carbon::parse($detail['group_date_of_joining'])->format('d-M-Y') : 'NIL' }}
                                             </td>
                                         </tr>
 
@@ -66,7 +75,7 @@
                                             <td>4</td>
                                             <td colspan="2">Nature of work</td>
                                             <td colspan="3">
-                                                {{ $details['nature_of_work'] ?? 'NIL' }}
+                                                {{ $detail['nature_of_work'] ?? 'NIL' }}
                                             </td>
                                         </tr>
 
@@ -83,12 +92,34 @@
                                             <td>No. of days not employed</td>
                                             <td>Remarks</td>
                                         </tr>
+                                    @if(isset($detail['monthly_attendance']) && is_array($detail['monthly_attendance']))
 
-                                       @foreach($details['monthly_attendance'] as $key => $data)
+                                       @foreach($detail['monthly_attendance'] as $key => $data)
                                             <tr style="text-align: center;">
                                                 <td></td>
                                                 <td>{{ $key }}</td> {{-- Key, e.g. month number or custom label --}}
-                                                 <td>{{ $data['no_of_payable_days'] ?? 0 }}</td>
+                                                 <td>
+                                                     @if(isset($data['no_of_payable_days']) && $data['no_of_payable_days'] !== null && $data['no_of_payable_days'] !== 0)
+                                                         {{ $data['no_of_payable_days'] }}
+                                                     @else
+                                                         @php
+                                                             // $key is the month label, $data['month_year'] should be in 'F Y' or 'Y-m' format
+                                                             $monthYear = $data['month_year'] ?? null;
+                                                             if ($monthYear) {
+                                                                 // Try to parse month and year
+                                                                 try {
+                                                                     $carbon = \Carbon\Carbon::parse($monthYear);
+                                                                     $daysInMonth = $carbon->daysInMonth;
+                                                                 } catch (Exception $e) {
+                                                                     $daysInMonth = '';
+                                                                 }
+                                                             } else {
+                                                                 $daysInMonth = '';
+                                                             }
+                                                         @endphp
+                                                         {{ $daysInMonth }}
+                                                     @endif
+                                                 </td>
 
                                                 <td>{{ $data['mlDays'] ?? 0 }}</td>
                                                 <td>
@@ -101,18 +132,27 @@
                                                     @else
                                                         -
                                                     @endif
-                                                </td>                                               
+                                                </td>
                                               <td>{{ $data['remarks'] ?? 'Nil' }}</td>
                                             </tr>
                                         @endforeach
 
+                                        @else
+                                          <tr style="text-align: center;">
+                                            <td></td>
+                                        @for ($i = 0; $i < 5 ; $i++)
+                                            <td>NIL</td>
+                                        @endfor
+                                    </tr>
+
+                                        @endif
 
 
                                            <tr>
                                             <td>6</td>
                                             <td colspan="4">Date on which the woman gives notice under section 6</td>
                                             <td>
-                                                {{ !empty($details['women_notice_date']) ? Carbon::parse($details['women_notice_date'])->format('d-M-Y') : 'NIL' }}
+                                                {{ !empty($detail['women_notice_date']) ? Carbon::parse($detail['women_notice_date'])->format('d-M-Y') : 'NIL' }}
                                             </td>
                                         </tr>
 
@@ -120,7 +160,7 @@
                                             <td>7</td>
                                             <td colspan="4">Date of discharge/ dismissal, if any</td>
                                             <td>
-                                                {{ !empty($details['discharge_date']) ? Carbon::parse($details['discharge_date'])->format('d-M-Y') : 'NIL' }}
+                                                {{ !empty($detail['discharge_date']) ? Carbon::parse($detail['discharge_date'])->format('d-M-Y') : 'NIL' }}
                                             </td>
                                         </tr>
 
@@ -128,7 +168,7 @@
                                             <td>8</td>
                                             <td colspan="4">Date of production of proof of pregnancy under section 6</td>
                                             <td>
-                                                {{ !empty($details['pregnancy_proof_date']) ? Carbon::parse($details['pregnancy_proof_date'])->format('d-M-Y') : 'NIL' }}
+                                                {{ !empty($detail['pregnancy_proof_date']) ? Carbon::parse($detail['pregnancy_proof_date'])->format('d-M-Y') : 'NIL' }}
                                             </td>
                                         </tr>
 
@@ -136,7 +176,7 @@
                                             <td>9</td>
                                             <td colspan="4">Date of birth of child</td>
                                             <td>
-                                                {{ !empty($details['child_birth_date']) ? Carbon::parse($details['child_birth_date'])->format('d-M-Y') : 'NIL' }}
+                                                {{ !empty($detail['child_birth_date']) ? Carbon::parse($detail['child_birth_date'])->format('d-M-Y') : 'NIL' }}
                                             </td>
                                         </tr>
 
@@ -144,7 +184,7 @@
                                             <td>10</td>
                                             <td colspan="4">Date of production of proof of delivery/ miscarriage/ death</td>
                                             <td>
-                                                {{ !empty($details['proof_of_delivery_date']) ? Carbon::parse($details['proof_of_delivery_date'])->format('d-M-Y') : 'NIL' }}
+                                                {{ !empty($detail['proof_of_delivery_date']) ? Carbon::parse($detail['proof_of_delivery_date'])->format('d-M-Y') : 'NIL' }}
                                             </td>
                                         </tr>
 
@@ -152,7 +192,7 @@
                                             <td>11</td>
                                             <td colspan="4">Date of production of proof of illness referred to in section 10</td>
                                             <td>
-                                                {{ !empty($details['proof_illness_date']) ? Carbon::parse($details['proof_illness_date'])->format('d-M-Y') : 'NIL' }}
+                                                {{ !empty($detail['proof_illness_date']) ? Carbon::parse($detail['proof_illness_date'])->format('d-M-Y') : 'NIL' }}
                                             </td>
                                         </tr>
 
@@ -160,8 +200,8 @@
                                             <td>12</td>
                                             <td colspan="4">Date with amount of maternity benefit paid in advance of expected delivery</td>
                                             <td>
-                                                {{ !empty($details['maternit_benefit_paid_date']) ? Carbon::parse($details['maternit_benefit_paid_date'])->format('d-M-Y') : 'NIL' }}<br>
-                                                {{ isset($details['benefit_amount_paid']) ? number_format($details['benefit_amount_paid'], 2) : 'NIL' }}
+                                                {{ !empty($detail['maternit_benefit_paid_date']) ? Carbon::parse($detail['maternit_benefit_paid_date'])->format('d-M-Y') : 'NIL' }}<br>
+                                                {{ isset($detail['benefit_amount_paid']) ? number_format($detail['benefit_amount_paid'], 2) : 'NIL' }}
                                             </td>
                                         </tr>
 
@@ -169,8 +209,8 @@
                                             <td>13</td>
                                             <td colspan="4">Date with the amount of subsequent payment of maternity benefit</td>
                                             <td>
-                                                {{ !empty($details['subsequent_payment_date']) ? Carbon::parse($details['subsequent_payment_date'])->format('d-M-Y') : 'NIL' }}<br>
-                                                {{ isset($details['subsequent_amount_paid']) ? number_format($details['subsequent_amount_paid'], 2) : 'NIL' }}
+                                                {{ !empty($detail['subsequent_payment_date']) ? Carbon::parse($detail['subsequent_payment_date'])->format('d-M-Y') : 'NIL' }}<br>
+                                                {{ isset($detail['subsequent_amount_paid']) ? number_format($detail['subsequent_amount_paid'], 2) : 'NIL' }}
                                             </td>
                                         </tr>
 
@@ -178,8 +218,8 @@
                                             <td>14</td>
                                             <td colspan="4">Date with the amount of bonus, if paid under section 8</td>
                                             <td>
-                                                    {{ !empty($details['bonus_date']) ? Carbon::parse($details['bonus_date'])->format('d-M-Y') : 'NIL' }}<br>
-                                                {{ isset($details['bonus_paid']) ? number_format($details['bonus_paid'], 2) : 'NIL' }}
+                                                    {{ !empty($detail['bonus_date']) ? Carbon::parse($detail['bonus_date'])->format('d-M-Y') : 'NIL' }}<br>
+                                                {{ isset($detail['bonus_paid']) ? number_format($detail['bonus_paid'], 2) : 'NIL' }}
                                             </td>
                                         </tr>
 
@@ -187,37 +227,37 @@
                                     <td>15</td>
                                     <td colspan="4">Date with the amount of wages paid on account of leave under section 9</td>
                                     <td>
-                                        {{ !empty($details['wages_paid_date']) ? Carbon::parse($details['wages_paid_date'])->format('d-M-Y') : 'NIL' }}
+                                        {{ !empty($detail['wages_paid_date']) ? Carbon::parse($detail['wages_paid_date'])->format('d-M-Y') : 'NIL' }}
                                         <br>
-                                        {{ isset($details['wages_paid_sec_9']) ? number_format($details['wages_paid_sec_9'], 2) : 'NIL' }}
+                                        {{ isset($detail['wages_paid_sec_9']) ? number_format($detail['wages_paid_sec_9'], 2) : 'NIL' }}
                                     </td>
                                 </tr>
                                    <tr>
                                         <td>16</td>
                                         <td colspan="4">Date with the amount of wages paid on account of leave under section 10 and period of leave granted</td>
                                         <td>
-                                            {{ !empty($details['leave_granted_date']) ? Carbon::parse($details['leave_granted_date'])->format('d-M-Y') : 'NIL' }}
+                                            {{ !empty($detail['leave_granted_date']) ? Carbon::parse($detail['leave_granted_date'])->format('d-M-Y') : 'NIL' }}
                                             <br>
-                                            {{ isset($details['wages_paid_sec_10']) ? number_format($details['wages_paid_sec_10'], 2) : 'NIL' }}
+                                            {{ isset($detail['wages_paid_sec_10']) ? number_format($detail['wages_paid_sec_10'], 2) : 'NIL' }}
                                         </td>
                                     </tr>
 
                                     <tr>
                                         <td>17</td>
                                         <td colspan="4">Name of the person nominated by the woman under section 6</td>
-                                        <td>{{ !empty($details['nominated_person_name']) ? $details['nominated_person_name'] : 'NIL' }}</td>
+                                        <td>{{ !empty($detail['nominated_person_name']) ? $detail['nominated_person_name'] : 'NIL' }}</td>
                                     </tr>
 
                                     <tr>
                                         <td>18</td>
                                         <td colspan="4">If the woman dies, the date of her death, the name of the person to whom maternity benefit and/or other amount was paid, the amount thereof, and the date of payment</td>
-                                        <td>{{ !empty($details['join_benefit_one_name']) ? $details['join_benefit_one_name'] : 'NIL' }}</td>
+                                        <td>{{ !empty($detail['join_benefit_one_name']) ? $detail['join_benefit_one_name'] : 'NIL' }}</td>
                                     </tr>
 
                                     <tr>
                                         <td>19</td>
                                         <td colspan="4">If the woman dies and the child survives, the name of the person to whom the amount of maternity benefit was paid on behalf of the child and the period for which it was paid</td>
-                                        <td>{{ !empty($details['join_benefit_two_name']) ? $details['join_benefit_two_name'] : 'NIL' }}</td>
+                                        <td>{{ !empty($detail['join_benefit_two_name']) ? $detail['join_benefit_two_name'] : 'NIL' }}</td>
                                     </tr>
 
                                     <tr>
@@ -229,7 +269,7 @@
                                   <tr>
                                     <td>21</td>
                                     <td colspan="4">Remarks column for the use of the Inspector</td>
-                                    <td>{{ !empty($details['maternity_remarks']) ? $details['maternity_remarks'] : 'NIL' }}</td>
+                                    <td>{{ !empty($detail['maternity_remarks']) ? $detail['maternity_remarks'] : 'NIL' }}</td>
                                 </tr>
 
 
@@ -250,15 +290,15 @@
 
 
 
-                                    
-                                   
+
+
 
 
                                     </tbody>
                                 </table>
                             </div>
-                
-                           
+
+
                         </div>
                     </div>
                 </div>
@@ -266,3 +306,22 @@
         </div>
     </div>
 </div>
+<div class="page-break"></div>
+@endforeach
+
+<style>
+
+.center-align {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.text-left {
+    text-align: left;
+}
+    .page-break {
+    page-break-after: always;
+}
+</style>
+
+

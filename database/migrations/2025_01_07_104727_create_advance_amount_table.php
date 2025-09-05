@@ -24,7 +24,7 @@ return new class extends Migration
             $table->integer('is_active')->default(1);
 
             $table->foreign('employee_id') // Foreign key on employee_id
-            ->references('emp_comapny_job_id') // References the id column in the all_employees table
+            ->references('employee_personal_id') // References the id column in the all_employees table
             ->on('emp_company_table') // The related table
             ->onDelete('cascade');
         });

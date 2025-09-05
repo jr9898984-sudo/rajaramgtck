@@ -69,7 +69,7 @@
                                                     <td>{{ $register->formd_name }}</td>
 
                                                       <td>
-                                                    
+
                                                             @if (!empty($register['registered_url']))
                                                                 <button type="button" class="btn btn-outline-primary btn-sm"
                                                                     onclick="getS3FileUrl('{{ $register['registered_url']}}')">
@@ -85,10 +85,12 @@
                                                                     <input type="hidden" name="branch_entity_id" value="{{ $register['branch_entity_id'] }}">
                                                                     <input type="hidden" name="start_date" value="{{ $register['monthly_start_date'] }}">
                                                                     <input type="hidden" name="end_date" value="{{ $register['monthly_end_date'] }}">
-                                                                    <button type="submit" class="btn btn-primary btn-sm">View PDF</button>
+                                                            <input type="hidden" name="formtype" value="regformd">
+                                                            <input type="hidden" name="fromDateCheck" value="{{ $register['monthly_start_date'] }}">
+                                                                    <button type="submit" class="btn btn-primary btn-sm">Generate PDF</button>
                                                                 </form>
                                                             @endif
-                                                        </td> 
+                                                        </td>
 
                                                     <!-- <td>
                                                         @php

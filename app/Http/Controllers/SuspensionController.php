@@ -42,7 +42,7 @@ class SuspensionController extends Controller
         $query = SuspensionModel::with(['company', 'companyEntity', 'branchEntity'])
         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'suspension.branch_entity_id') // Correct join with company_branch
         ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
-        ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'suspension.employee_id') // Join emp_company_table
+        ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'suspension.employee_id') // Join emp_company_table
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Join employee_personal_details
         ->where('suspension.is_active', 1)
         ->select('suspension.*', 
@@ -72,7 +72,7 @@ class SuspensionController extends Controller
         $suspension_id = $request->query('suspension_id');
         if ($suspension_id) {
             $query = SuspensionModel::with(['company', 'companyEntity', 'branchEntity'])
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'suspension.employee_id') // Join emp_company_table
+            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'suspension.employee_id') // Join emp_company_table
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Join employee_personal_details
             ->where('suspension.suspension_id', $suspension_id)
             ->where('suspension.is_active', 1)
@@ -81,7 +81,7 @@ class SuspensionController extends Controller
                 'employee_personal_details.middle_name',
                 'employee_personal_details.last_name',
                 'emp_company_table.employee_id',
-                'emp_company_table.emp_comapny_job_id',
+                'emp_company_table.employee_personal_id',
             );
             $data['suspension'] = $query->first();
             $data['edit'] = true; 
@@ -103,7 +103,7 @@ class SuspensionController extends Controller
             'company_entity_id' => $request->input('entity'),
             'branch_entity_id' => $request->input('branch'),
         ])->validate([
-            'employee_id' => 'required|exists:emp_company_table,emp_comapny_job_id',
+            'employee_id' => 'required|exists:emp_company_table,employee_personal_id',
             'company_id' => 'required',
             'company_entity_id' => 'required',
             'branch_entity_id' => 'required',
@@ -169,7 +169,7 @@ public function getSuspensionDetails(Request $request)
 
     // Retrieve the suspension by ID
     $suspension = SuspensionModel::with(['company', 'companyEntity', 'branchEntity'])
-    ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'suspension.employee_id') // Join emp_company_table
+    ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'suspension.employee_id') // Join emp_company_table
     ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Join employee_personal_details
     ->where('suspension.suspension_id', $suspension_id)
     ->where('suspension.is_active', 1)
@@ -178,7 +178,7 @@ public function getSuspensionDetails(Request $request)
         'employee_personal_details.middle_name',
         'employee_personal_details.last_name',
         'emp_company_table.employee_id',
-        'emp_company_table.emp_comapny_job_id',
+        'emp_company_table.employee_personal_id',
     )->first();
 
     if (!$suspension) {
@@ -253,7 +253,7 @@ public function getSuspensionDetails(Request $request)
                 ['ec.company_entity_id', $entityId],
                 ['ec.company_branch_id', $branchId],
             ])
-            ->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
+            ->select('ec.employee_personal_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
             ->get()
             ->keyBy('employee_id');
         if ($employees->isEmpty()) {
@@ -284,7 +284,7 @@ public function getSuspensionDetails(Request $request)
             if ($employeeId && isset($employees[$employeeId])) {
                 $employee = $employees[$employeeId];
                 $status = 'EmployeeFound';
-                $comparisonResults[] = array_merge($rowData, ['emp_company_job_id' => $employee->emp_comapny_job_id, 'status' => $status]);
+                $comparisonResults[] = array_merge($rowData, ['emp_company_job_id' => $employee->employee_personal_id, 'status' => $status]);
             } else {
                 $comparisonResults[] = array_merge($rowData, ['status' => 'EmployeeNotFound']);
                 $notFoundEmployees[] = $employeeId ?? 'Unknown';
@@ -311,7 +311,7 @@ public function getSuspensionDetails(Request $request)
 
             $suspension_details = [
                 'branch_code' => $rowData['BRANCH_CODE'],
-                'employee_id' => $employees[$employeeId]->emp_comapny_job_id,
+                'employee_id' => $employees[$employeeId]->employee_personal_id,
                 'company_id' => $companyId,
                 'company_entity_id' => $entityId,
                 'branch_entity_id' => $branchId,
@@ -412,7 +412,7 @@ public function getSuspensionDetails(Request $request)
                     ['ec.company_entity_id', $entityId],
                     ['ec.company_branch_id', $branchId],
                 ])
-                ->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
+                ->select('ec.employee_personal_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
                 ->get()
                 ->keyBy('employee_id');
 
@@ -449,7 +449,7 @@ public function getSuspensionDetails(Request $request)
                     if (isset($employees[$employeeId])) {
                         $employee = $employees[$employeeId];
                         $comparisonResults[] = array_merge($rowData, [
-                            'emp_company_job_id' => $employee->emp_comapny_job_id,
+                            'emp_company_job_id' => $employee->employee_personal_id,
                             'status' => 'EmployeeFound'
                         ]);
                     } else {
@@ -475,7 +475,7 @@ public function getSuspensionDetails(Request $request)
 
                 $suspension_details = [
                     'branch_code' => $rowData['BRANCH_CODE'],
-                    'employee_id' => $employee->emp_comapny_job_id,
+                    'employee_id' => $employee->employee_personal_id,
                     'company_id' => $companyId,
                     'company_entity_id' => $entityId,
                     'branch_entity_id' => $branchId,
@@ -591,7 +591,7 @@ public function processUploadold($filePath, $formData, $userId)
             ['ec.company_entity_id', $entityId],
             ['ec.company_branch_id', $branchId],
         ])
-        ->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
+        ->select('ec.employee_personal_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
         ->get()
         ->keyBy('employee_id');
 
@@ -636,7 +636,7 @@ public function processUploadold($filePath, $formData, $userId)
 
         $suspensionDetails = [
             'branch_code' => $rowData['BRANCH_CODE'] ?? null,
-            'employee_id' => $employee->emp_comapny_job_id,
+            'employee_id' => $employee->employee_personal_id,
             'company_id' => $companyId,
             'company_entity_id' => $entityId,
             'branch_entity_id' => $branchId,

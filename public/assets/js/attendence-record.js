@@ -29,8 +29,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     // Populate the dropdown with employee data
                     data.forEach(employee => {
-                        if (employee.emp_comapny_job_id && employee.employee_id) {
-                            employeeDropdown.innerHTML += `<option value="${employee.emp_comapny_job_id}">${employee.employee_id}</option>`;
+                        if (employee.employee_personal_id && employee.employee_id) {
+                            employeeDropdown.innerHTML += `<option value="${employee.employee_personal_id}">${employee.employee_id}</option>`;
                         }
                     });
 
@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 employeeDropdown.disabled = true; // Disable the dropdown
             }
         });
-    } 
+    }
 });
 
 
@@ -65,7 +65,7 @@ function deleteAttendence(attendenceId, employeeId) {
                 window.location.href = `/delete-attendence-record/${attendenceId}`;
 
 
-                
+
             }
         });
     }

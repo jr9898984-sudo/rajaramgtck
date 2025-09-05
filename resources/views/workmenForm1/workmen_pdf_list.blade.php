@@ -99,6 +99,8 @@
                                                                 <input type="hidden" name="state_id" value="{{ $detail['state_id'] }}">
                                                                 <input type="hidden" name="controller" value="WorkmenForm1Controller">
                                                                 <input type="hidden" name="method" value="Processdfgenerateworkmen">
+                                                                <input type="hidden" name="formtype" value="workmen">
+                                                            <input type="hidden" name="fromDateCheck" value="{{ $branch['month']. '-00' }}">
                                                                 <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] }}">
                                                                 <input type="hidden" name="start_date" value="{{ $branch['month'] }}">
                                                                 <button type="submit" class="btn btn-primary btn-sm">View PDF</button>
@@ -162,8 +164,10 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 
 
 
-<script>window.addEventListener('DOMContentLoaded', event => {
-    const datatablesSimple = document.getElementById('suspensionpdf');
+<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+        <script>window.addEventListener('DOMContentLoaded', event => {
+
+const datatablesSimple = document.getElementById('suspensionpdf');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);
     }

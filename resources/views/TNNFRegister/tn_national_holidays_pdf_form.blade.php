@@ -96,7 +96,9 @@
                                                                 <input type="hidden" name="method" value="Processdfgeneratenfform">
                                                                 <input type="hidden" name="branch_entity_id" value="{{ $nf['branch_entity_id'] }}">
                                                                 <input type="hidden" name="start_date" value="{{ $nf['monthly_start_date'] }}">
-                                                                <button type="submit" class="btn btn-primary btn-sm">View PDF</button>
+                                                            <input type="hidden" name="formtype" value="nfform">
+                                                            <input type="hidden" name="fromDateCheck" value="{{ $nf['monthly_start_date'] }}">
+                                                            <button type="submit" class="btn btn-primary btn-sm">View PDF</button>
                                                             </form>
                                                         @endif
                                                     </td>

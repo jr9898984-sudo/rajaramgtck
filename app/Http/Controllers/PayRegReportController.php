@@ -122,8 +122,11 @@ class PayRegReportController extends Controller
             // Step 3: Get employees
             $employees = $this->getEmployeesByBranch($request);
 
+
             // Step 4: Compare uploaded data
             $result = $this->compareEmployees($formattedData['data'], $employees);
+
+
             if ($result['error']) {
                 return back()->with('error', $result['message']);
             }
@@ -157,10 +160,10 @@ class PayRegReportController extends Controller
                 $insertSubPayRegRecords = [];
 
                 foreach ($validEmployees as $emp) {
-                    $employeeId = $emp['emp_company_job_id'] ?? null;
+                    $employeeId = $emp['employee_personal_id'] ?? null;
                     $checkedStatus = $emp['checkedstatus'];
 
-                    unset($emp['checkedstatus'], $emp['status'], $emp['emp_company_job_id']);
+                    unset($emp['checkedstatus'], $emp['status'], $emp['employee_personal_id']);
                     $subPayRegColumns = (new SubPayReg())->getFillable();
                     $subPayRegData = Arr::only($emp, $subPayRegColumns);
 
@@ -301,11 +304,11 @@ class PayRegReportController extends Controller
     //         $insertSubPayRegRecords = [];
         
     //         foreach ($validEmployees as $emp) {
-    //             $employeeId = $emp['emp_company_job_id'] ?? null;
+    //             $employeeId = $emp['employee_personal_id'] ?? null;
     //             $checkedStatus = $emp['checkedstatus'];
         
     //             // Remove unnecessary fields
-    //             unset($emp['checkedstatus'], $emp['status'], $emp['emp_company_job_id']);
+    //             unset($emp['checkedstatus'], $emp['status'], $emp['employee_personal_id']);
         
     //             // Filter fields that match SubPayReg fillable columns
     //             $subPayRegColumns = (new SubPayReg())->getFillable();
@@ -495,7 +498,7 @@ class PayRegReportController extends Controller
                     ['ec.company_branch_id', '=', $request['branchSelect']],
                 ])
                 ->select(
-                    'ec.emp_comapny_job_id',
+                    'ec.employee_personal_id',
                     'ec.employee_id',
                     'ec.company_branch_id',
                     'cb.branch_name',
@@ -529,7 +532,7 @@ class PayRegReportController extends Controller
                 }
 
                 // Clean and normalize EMPLOYEE_ID
-                $employeeIdRaw = $row['EMPLOYEE_ID'] ?? '';
+                $employeeIdRaw = $row['EMPLOYEE_ID'] ?? $row['E_CODE'] ?? '';
                 $employeeId = trim(preg_replace('/\s+/', ' ', $employeeIdRaw));
 
                 // If EMPLOYEE_ID is missing after cleanup
@@ -591,7 +594,7 @@ class PayRegReportController extends Controller
                     $comparisonResults[] = array_merge(
                         $row,
                         [
-                            'emp_company_job_id' => $employee->emp_comapny_job_id ?? null,
+                            'employee_personal_id' => $employee->employee_personal_id ?? null,
                             'status' => 'EmployeeFound'
                         ]
                     );
@@ -609,7 +612,7 @@ class PayRegReportController extends Controller
                     return ['status' => false, 'message' => 'Missing required data.'];
                 }
 
-                $employeeIds = collect($matchedResults)->pluck('emp_company_job_id')->toArray();
+                $employeeIds = collect($matchedResults)->pluck('employee_personal_id')->toArray();
 
                 // Fetch employee IDs with attendance
                 $attendedEmployeeIds = DB::table('monthly_attendance_records')
@@ -642,7 +645,7 @@ class PayRegReportController extends Controller
 
                 // Mark each matched result with proper status
                 $updatedMatchedResults = collect($matchedResults)->map(function ($item) use ($attendedEmployeeIds, $conflictingEmployees) {
-                    $empId = $item['emp_company_job_id'];
+                    $empId = $item['employee_personal_id'];
 
                     if (!in_array($empId, $attendedEmployeeIds)) {
                         $status = 3; // No attendance

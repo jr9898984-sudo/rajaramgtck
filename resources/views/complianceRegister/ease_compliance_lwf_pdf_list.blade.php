@@ -1,7 +1,7 @@
 
 
 <div class="wrapper">
-   
+
 
  {{-- Overlay for PDF Preview --}}
     <div class="overlay" id="overlay" style="display: none;">
@@ -13,7 +13,7 @@
 
 
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4"> PDF Generation  </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/ PDF Generation  </li>
@@ -26,7 +26,7 @@
                     </div>
                 @endif
 
-                
+
             @if($errors->any())
                     <div class="alert alert-danger">
                         <ul>
@@ -49,7 +49,7 @@
                         </div>
                         <div class="card-body">
                              <form action="{{ url('/ease-compliance-form') }}" method="GET">
-                             @include('states.state_wise_format') 
+                             @include('states.state_wise_format')
                             </form>
                                     <div class="table-responsive">
                                 <table id="easeComplieance" class="table table-striped table-bordered mt-4">
@@ -91,6 +91,9 @@
                                                                 <input type="hidden" name="state_id" value="{{ $branch['state_id'] ?? '' }}">
                                                                 <input type="hidden" name="controller" value="EaseCompliancePdfController">
                                                                 <input type="hidden" name="method" value="Processdfgenerateeasecompliance">
+                                                               <input type="hidden" name="formtype" value="ease_compliance">
+
+                                                            <input type="hidden" name="fromDateCheck" value="{{ $branch['month_year'] }}">
                                                                 <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] ?? '' }}">
                                                                 <input type="hidden" name="month_year" value="{{  $branch['month_year']  ?? '' }}">
                                                                 <button type="submit" class="btn btn-primary btn-sm">
@@ -100,10 +103,10 @@
 
                                                             @endif
                                                         </td>
-                                                        
+
                                                         <!-- <td>
                                                             @if(isset($branch['form_prefix']) && !empty($branch['form_prefix']))
-                                                                <a class="btn btn-primary btn-sm" 
+                                                                <a class="btn btn-primary btn-sm"
                                                                 href="{{ url('ease-compliance-form-generate/' . $branch['branch_entity_id'] . '/' . \Carbon\Carbon::parse($branch['month_year'])->year . '/' . \Carbon\Carbon::parse($branch['month_year'])->month . '/' . $branch['form_prefix'] . '/' . $state['state_id']) }}">
                                                                     Download
                                                                 </a>
@@ -134,7 +137,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
         <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
 const datatablesSimple = document.getElementById('easeComplieance');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);

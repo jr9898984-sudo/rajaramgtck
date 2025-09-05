@@ -72,8 +72,8 @@
                                                 <div class="form-group col-md-4">
                                         <label for="employee_id">Employee ID:</label>
                                         <select id="employee_id" class="form-control" name="employee_id" >
-                                        <option value="{{ old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($leavemanagement->emp_comapny_job_id) ? $leavemanagement->emp_comapny_job_id : '')) }}"
-                                            {{ (old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($leavemanagement->emp_comapny_job_id) ? $leavemanagement->emp_comapny_job_id : '')) == (isset($leavemanagement->emp_comapny_job_id) ? $leavemanagement->emp_comapny_job_id : '')) ? 'selected' : '' }}>
+                                        <option value="{{ old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($leavemanagement->employee_personal_id) ? $leavemanagement->employee_personal_id : '')) }}"
+                                            {{ (old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($leavemanagement->employee_personal_id) ? $leavemanagement->employee_personal_id : '')) == (isset($leavemanagement->employee_personal_id) ? $leavemanagement->employee_personal_id : '')) ? 'selected' : '' }}>
                                             {{ isset($leavemanagement->employee_id) ? $leavemanagement->employee_id : 'Select Employee' }}
                                         </option>
 
@@ -175,7 +175,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 // Populate the dropdown with the employee data
                 data.forEach(employee => {
-                    employeeDropdown.innerHTML += '<option value="' + employee.emp_comapny_job_id + '">' + employee.employee_id + '</option>';
+                    employeeDropdown.innerHTML += '<option value="' + employee.employee_personal_id + '">' + employee.employee_id + '</option>';
                 });
 
                 employeeDropdown.disabled = false;  // Enable the dropdown if data is returned
