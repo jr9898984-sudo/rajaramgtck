@@ -127,8 +127,9 @@
                                                 // SL/CL (Sick Leave/Casual Leave) carry-forward balance
                                                 $remainingSLCL = 0;
 
-                                                $groupCount = count($detaill['attendance_records']) + 1;
+                                                $groupCount = isset($detaill['attendance_records']) ? count($detaill['attendance_records']) + 1 : 0;
                                             @endphp
+                                            @if(isset($attendanceRecords) && count($attendanceRecords) > 0)
 
                                             @foreach ($detaill['attendance_records'] as $index => $detail)
                                                 @php
@@ -303,6 +304,14 @@
                                                 <td>{{ max(0, $remainingSLCL) }}</td>
                                                 <td>-</td>
                                             </tr>
+                                              @else
+                                                <!-- NIL Row when no records exist -->
+                                                <tr style="text-align: center;">
+                                                    @for($i = 0; $i < 16; $i++)
+                                                        <td>NIL</td>
+                                                    @endfor
+                                                </tr>
+                                                @endif
                                         </tbody>
 
                                     </table>
