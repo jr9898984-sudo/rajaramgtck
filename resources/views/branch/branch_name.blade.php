@@ -11,16 +11,16 @@
                                 <form>
                                     <div class="row">
 
-                                        <div class="form-group col-md-6">
+                                        <div class="col-md-6 mb-3">
                                             <label for="branch_name">Branch Name:</label>
                                             <input type="text" class="form-control" id="branch_name" placeholder="Branch Name">
                                         </div>
                                       <br>
-                                        
+
                                     </div>
 
                                     <button type="submit" class="btn btn-primary">Submit</button>
-                                </form>   
+                                </form>
                             </div>
 </div>
 </body>

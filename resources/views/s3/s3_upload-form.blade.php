@@ -13,7 +13,8 @@
                 <!-- File upload form -->
                 <form action="{{ url('/upload-s3') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
                     @csrf
-                    <div class="form-group">
+                    <div class="mb-3">
+                        <label for="fileInput" class="form-label">Choose file</label>
                         <input type="file" name="file" class="form-control @error('file') is-invalid @enderror" id="fileInput">
                         @error('file')
                             <div class="invalid-feedback">{{ $message }}</div>

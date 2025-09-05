@@ -26,11 +26,11 @@
                                 <meta name="csrf-token" content="{{ csrf_token() }}">
                                 @if(isset($edit))
                                     <input type="hidden" name="suspension_id" value="{{isset($suspension) ? $suspension->suspension_id : '' }}">
-                                @endif 
-                              
+                                @endif
+
 
                                 <div class="row">
-                              
+
                                 <div class="form-floating col-md-4 mb-3">
                                         <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
                                             <option value="" >Select Group</option>
@@ -62,7 +62,7 @@
                                         @error('branch')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
-                                    </div>    
+                                    </div>
                                     <div class="form-floating col-md-4 mt-3">
                                         <select id="branch_code" name="branch_code" class="form-control @error('branch_code') is-invalid @enderror">
 
@@ -77,7 +77,7 @@
                                         @error('branch_code')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
-                                    </div>                       
+                                    </div>
                                      <div class="form-floating col-md-4 mt-3">
                                         <select id="employee_id" class="form-control" name="employee_id">
                                         <option value="{{ old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($suspension->employee_personal_id) ? $suspension->employee_personal_id : '')) }}"
@@ -108,7 +108,7 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                             
+
                                     <div class="form-floating col-md-4 mt-3">
                                         <input type="date" class="form-control @error('date_of_suspension') is-invalid @enderror" id="date_of_suspension" name="date_of_suspension" value="{{ old('date_of_suspension', $suspension->date_of_suspension ?? '') }}" placeholder="Date of Suspension" required>
                                         <label for="date_of_suspension" class="ps-4">Date of Suspension<span class="requiredClass">*</span></label>
@@ -182,15 +182,15 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                    
+
 
                                 </div>
 
                                 <br>
 
                                 <!-- Submit and Cancel buttons -->
-                                
-                                <div class="form-group col-md-12 text-center ">
+
+                                <div class="col-md-12 text-center mb-3">
                                         <button class="btn btn-primary bg-dark" type="submit">{{ isset($edit) && $edit ? "Update" : "Save" }}</button>
                                         <a href="{{ route('suspension.index') }}"> <button type="button" class="btn btn-danger">Cancel</button></a>
                                     </div>
@@ -216,7 +216,7 @@ let selectedBranchId = @json(old('branch', isset($suspension) ? $suspension->bra
 
 </script>
     <script src="{{ asset('assets/js/payroll.js') }}"></script>
-    
+
     @include('company.select_company_details')
 
     <script src="{{ asset('assets/js/branch-code.js') }}"></script>
