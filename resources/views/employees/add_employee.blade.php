@@ -21,7 +21,7 @@
                                     @csrf
 
                                     <div class="row">
-                                        <div class="form-group col-md-4">
+                                        <div class="col-md-4 mb-3">
                                             <label class="required" for="employee_id">Employee ID:</label>
                                             <input type="text"
                                                 class="form-control @error('employee_id') is-invalid @enderror"
@@ -29,7 +29,7 @@
                                         </div>
 
                                         <!-- First Name -->
-                                        <div class="form-group col-md-4">
+                                        <div class="col-md-4 mb-3">
                                             <label class="required" for="first_name">First Name:</label>
 
                                             <input type="text"
@@ -38,7 +38,7 @@
                                         </div>
 
                                         <!-- Middle Name -->
-                                        <div class="form-group col-md-4">
+                                        <div class="col-md-4 mb-3">
                                             <label for="middle_name">Middle Name:</label>
                                             <input type="text"
                                                 class="form-control @error('middle_name') is-invalid @enderror"
@@ -46,7 +46,7 @@
                                         </div>
 
                                         <!-- Last Name -->
-                                        <div class="form-group col-md-4">
+                                        <div class="col-md-4 mb-3">
                                             <label class="required" for="last_name">Last Name:</label>
                                             <input type="text"
                                                 class="form-control @error('last_name') is-invalid @enderror"
@@ -54,7 +54,7 @@
                                         </div>
 
                                         <!-- Gender -->
-                                        <div class="form-group col-md-4">
+                                        <div class="col-md-4 mb-3">
                                             <label for="gender">Gender:</label>
                                             <select class="form-control @error('gender') is-invalid @enderror"
                                                 id="gender" name="gender">
@@ -66,34 +66,34 @@
                                         </div>
 
                                         <!-- Father Name -->
-                                        <div class="form-group col-md-4">
+                                        <div class="col-md-4 mb-3">
                                             <label for="father_name">Father Name:</label>
                                             <input type="text" class="form-control" id="father_name"
                                                 name="father_name" placeholder="Enter Father's Name">
                                         </div>
 
                                         <!-- Mother Name -->
-                                        <div class="form-group col-md-4">
+                                        <div class="col-md-4 mb-3">
                                             <label for="mother_name">Mother Name:</label>
                                             <input type="text" class="form-control" id="mother_name"
                                                 name="mother_name" placeholder="Enter Mother's Name">
                                         </div>
 
                                         <!-- Date of Birth -->
-                                        <div class="form-group col-md-4">
+                                        <div class="col-md-4 mb-3">
                                             <label for="dob">Date of Birth:</label>
                                             <input type="date" class="form-control" id="dob" name="dob">
                                         </div>
 
                                         <!-- Place of Birth -->
-                                        <div class="form-group col-md-4">
+                                        <div class="col-md-4 mb-3">
                                             <label for="place_of_birth">Place of Birth:</label>
                                             <input type="text" class="form-control" id="place_of_birth"
                                                 name="place_of_birth" placeholder="Enter Place of Birth">
                                         </div>
 
                                         <!-- Marital Status -->
-                                        <div class="form-group col-md-4">
+                                        <div class="col-md-4 mb-3">
                                             <label for="marital_status">Marital Status:</label>
                                             <select class="form-control @error('marital_status') is-invalid @enderror"
                                                 id="marital_status" name="marital_status">
@@ -106,7 +106,7 @@
                                         </div>
 
                                         <!-- Blood Group -->
-                                        <div class="form-group col-md-4">
+                                        <div class="col-md-4 mb-3">
                                             <label for="blood_group">Blood Group:</label>
                                             <select class="form-control @error('blood_group') is-invalid @enderror"
                                                 id="blood_group" name="blood_group">
@@ -123,7 +123,7 @@
                                         </div>
 
                                         <!-- Physically Handicapped -->
-                                        <div class="form-group col-md-4">
+                                        <div class="col-md-4 mb-3">
                                             <label for="handicapped">Physically Handicapped:</label>
                                             <select class="form-control @error('handicapped') is-invalid @enderror"
                                                 id="handicapped" name="handicapped">
@@ -134,7 +134,7 @@
                                         </div>
 
                                         <!-- Nationality -->
-                                        <div class="form-group col-md-4">
+                                        <div class="col-md-4 mb-3">
                                             <label for="nationality">Nationality:</label>
                                             <input type="text"
                                                 class="form-control @error('nationality') is-invalid @enderror"
@@ -143,7 +143,7 @@
                                     </div>
 
                                     <!-- Button Group for Primary Details -->
-                                    <div class="form-group text-center">
+                                    <div class="text-center mb-3">
                                         <button type="submit" class="btn btn-dark mt-2 mx-4" id="saveNextBtn">Save &
                                             Next</button>
                                         <button type="button" class="btn btn-danger mt-2 mx-4"
@@ -180,34 +180,34 @@
                             <div class="address-info">
                                 <div class="row">
                                     <!-- Current Address Section -->
-                                    <div class="form-group col-md-12">
+                                    <div class="col-md-12 mb-3">
                                         <h5 class="text-white">Current Address</h5>
                                     </div>
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="current_city">City:</label>
                                         <input type="text"
                                             class="form-control @error('current_city') is-invalid @enderror"
                                             id="current_city" name="current_city" placeholder="City">
                                     </div>
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="current_state">State:</label>
                                         <input type="text"
                                             class="form-control @error('current_state') is-invalid @enderror"
                                             id="current_state" name="current_state" placeholder="State">
                                     </div>
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="current_zip_code">Zip Code:</label>
                                         <input type="text"
                                             class="form-control @error('current_zip_code') is-invalid @enderror"
                                             id="current_zip_code" name="current_zip_code" placeholder="Zip Code">
                                     </div>
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="current_country">Country:</label>
                                         <input type="text"
                                             class="form-control @error('current_country') is-invalid @enderror"
                                             id="current_country" name="current_country" placeholder="Country">
                                     </div>
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="current_address_line1">Address Line 1:</label>
                                         <textarea class="form-control @error('current_address_line1') is-invalid @enderror" id="current_address_line1"
                                             name="current_address_line1" placeholder="Enter Address Line 1"></textarea>
@@ -215,7 +215,7 @@
 
                                 </div>
 
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <!-- Checkbox to Copy Current Address to Permanent Address -->
                                     <input type="checkbox" id="copyAddress" name="copyAddress">
                                     <label for="copyAddress" class="text-white">Same as Current Address</label>
@@ -223,35 +223,35 @@
 
                                 <!-- Permanent Address Section -->
                                 <div class="row" id="permanentAddressSection">
-                                    <div class="form-group col-md-12">
+                                    <div class="col-md-12 mb-3">
                                         <h5 class="text-white">Permanent Address</h5>
                                     </div>
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="permanent_city">City:</label>
                                         <input type="text"
                                             class="form-control @error('permanent_city') is-invalid @enderror"
                                             id="permanent_city" name="permanent_city" placeholder="City">
                                     </div>
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="permanent_state">State:</label>
                                         <input type="text"
                                             class="form-control @error('cpermanent_state') is-invalid @enderror"
                                             id="permanent_state" name="permanent_state" placeholder="State">
                                     </div>
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="permanent_zip_code">Zip Code:</label>
                                         <input type="text"
                                             class="form-control @error('permanent_zip_code') is-invalid @enderror"
                                             id="permanent_zip_code" name="permanent_zip_code" placeholder="Zip Code">
                                     </div>
 
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="permanent_country">Country:</label>
                                         <input type="text"
                                             class="form-control @error('permanent_country') is-invalid @enderror"
                                             id="permanent_country" name="permanent_country" placeholder="Country">
                                     </div>
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="permanent_address_line1">Address Line 1:</label>
                                         <textarea class="form-control @error('permanent_address_line1') is-invalid @enderror" id="permanent_address_line1"
                                             name="permanent_address_line1" placeholder="Enter Permanent Address Line 1"></textarea>
@@ -260,7 +260,7 @@
                                 </div>
 
                                 <!-- Button Group for Address Details -->
-                                <div class="form-group text-center">
+                                <div class="text-center mb-3">
                                     <button type="button" class="btn btn-dark mt-2 mx-4"
                                         id="contactBackBtn">Back</button>
                                     <button type="button" class="btn btn-success mt-2 mx-4"
@@ -304,25 +304,25 @@
                         <div class="card-body bg-primary">
                             <div class="contact-info">
                                 <div class="row">
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="mobile_number">Mobile Number:</label>
                                         <input type="text" class="form-control" id="mobile_number"
                                             name="mobile_number" placeholder="Enter Mobile Number" required>
                                     </div>
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label for="alternate_mobile_number">Alternate Mobile Number:</label>
                                         <input type="text" class="form-control" id="alternate_mobile_number"
                                             name="alternate_mobile_number"
                                             placeholder="Enter Alternate Mobile Number">
                                     </div>
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="official_email">Official Email ID:</label>
                                         <input type="email" class="form-control" id="official_email"
                                             name="official_email" placeholder="Enter Official Email ID" required>
                                     </div>
 
                                     <!-- Button Group for Contact Details -->
-                                    <div class="form-group text-center">
+                                    <div class="text-center mb-3">
                                         <button type="button" class="btn btn-dark mt-2 mx-4"
                                             id="contactBackBtn">Back</button>
                                         <button type="button" class="btn btn-success mt-2 mx-4"
@@ -372,13 +372,13 @@
 
                                         <div class="row">
                                             <!-- Phone Number -->
-                                            <div class="form-group col-md-4">
+                                            <div class="col-md-4 mb-3">
                                                 <label class="required" for="phone_number">AADHAAR Number:</label>
                                                 <input type="text" class="form-control" id="aadhar_number"
                                                     name="aadhar_number" placeholder="Aadhar Number" required>
                                             </div>
 
-                                            <div class="form-group col-md-4">
+                                            <div class="col-md-4 mb-3">
                                                 <label for="emergency_contact_name">PAN NUMBER:</label>
                                                 <input type="text" class="form-control" id="pan_number"
                                                     name="pan_number" placeholder="Pan Number">
@@ -387,7 +387,7 @@
 
 
                                             <!-- Button Group for Contact Details -->
-                                            <div class="form-group text-center">
+                                            <div class="text-center mb-3">
                                                 <button type="button" class="btn btn-dark mt-2 mx-4"
                                                     id="contactBackBtn">Back</button>
                                                 <button type="submit" class="btn btn-success mt-2 mx-4"
@@ -429,97 +429,97 @@
 
                                         <div class="row">
                                             <!-- Phone Number -->
-                                            <div class="form-group col-md-4">
+                                            <div class="col-md-4 mb-3">
                                                 <label class="required" for="entity_name">Entity/Company Name:</label>
                                                 <input type="text" class="form-control" id="entity_anme"
                                                     name="entity_name" placeholder="Entity Name" required>
                                             </div>
 
                                             <!-- Email -->
-                                            <div class="form-group col-md-4">
+                                            <div class="col-md-4 mb-3">
                                                 <label class="business_unit" for="email">Bussiness Unit:</label>
                                                 <input type="email" class="form-control" id="business_unit"
                                                     name="business_unit" placeholder="Bussiness Unit" required>
                                             </div>
 
                                             <!-- Emergency Contact Name -->
-                                            <div class="form-group col-md-4">
+                                            <div class="col-md-4 mb-3">
                                                 <label for="department">Department:</label>
                                                 <input type="text" class="form-control" id="department"
                                                     name="department" placeholder="Department">
                                             </div>
 
                                             <!-- Emergency Contact Phone -->
-                                            <div class="form-group col-md-4">
+                                            <div class="col-md-4 mb-3">
                                                 <label for="sub_department">Sub Department:</label>
                                                 <input type="text" class="form-control" id="sub_department"
                                                     name="sub_department" placeholder="Sub Department">
                                             </div>
 
                                             <!-- Relationship -->
-                                            <div class="form-group col-md-4">
+                                            <div class="col-md-4 mb-3">
                                                 <label for="function">Function:</label>
                                                 <input type="text" class="form-control" id="function"
                                                     name="function" placeholder="Function">
                                             </div>
-                                            <div class="form-group col-md-4">
+                                            <div class="col-md-4 mb-3">
                                                 <label for="sub_function"> Sub Function:</label>
                                                 <input type="text" class="form-control" id="sub_function"
                                                     name="relationship" placeholder="Relationship">
                                             </div>
-                                            <div class="form-group col-md-4">
+                                            <div class="col-md-4 mb-3">
                                                 <label for="zone">Zone:</label>
                                                 <input type="text" class="form-control" id="zone"
                                                     name="zone" placeholder="Zone">
                                             </div>
-                                            <div class="form-group col-md-4">
+                                            <div class="col-md-4 mb-3">
                                                 <label for="grade">Grade:</label>
                                                 <input type="text" class="form-control" id="grade"
                                                     name="grade" placeholder="Grade">
                                             </div>
-                                            <div class="form-group col-md-4">
+                                            <div class="col-md-4 mb-3">
                                                 <label for="band">Band:</label>
                                                 <input type="text" class="form-control" id="band"
                                                     name="band" placeholder="Band">
                                             </div>
-                                            <div class="form-group col-md-4">
+                                            <div class="col-md-4 mb-3">
                                                 <label for="designation">Designation:</label>
                                                 <input type="text" class="form-control" id="designation"
                                                     name="designation" placeholder="designation">
                                             </div>
-                                            <div class="form-group col-md-4">
+                                            <div class="col-md-4 mb-3">
                                                 <label for="reporting_mngr">Reporting Manager:</label>
                                                 <input type="text" class="form-control" id="reporting_mngr"
                                                     name="reporting_mngr" placeholder="Reporting Manager">
                                             </div>
-                                            <div class="form-group col-md-4">
+                                            <div class="col-md-4 mb-3">
                                                 <label for="work_location">Work Location:</label>
                                                 <input type="text" class="form-control" id="work_location"
                                                     name="work_location" placeholder="Work Location">
                                             </div>
-                                            <div class="form-group col-md-4">
+                                            <div class="col-md-4 mb-3">
                                                 <label for="statutory_city">Statutory City:</label>
                                                 <input type="text" class="form-control" id="statutory_city"
                                                     name="statutory_city" placeholder="Statutory City">
                                             </div>
-                                            <div class="form-group col-md-4">
+                                            <div class="col-md-4 mb-3">
                                                 <label for="statutory_location_code">Statutory Location Code:</label>
                                                 <input type="text" class="form-control"
                                                     id="statutory_location_code" name="statutory_location_code"
                                                     placeholder="Statutory Location Code">
                                             </div>
-                                            <div class="form-group col-md-4">
+                                            <div class="col-md-4 mb-3">
                                                 <label for="statutory_location_name">Statutory Location Name:</label>
                                                 <input type="text" class="form-control"
                                                     id="statutory_location_name" name="statutory_location_name"
                                                     placeholder="Statutory Location Name">
                                             </div>
-                                            <div class="form-group col-md-4">
+                                            <div class="col-md-4 mb-3">
                                                 <label for="Employee_status">Employee Status:</label>
                                                 <input type="text" class="form-control" id="relationship"
                                                     name="Employee_status" placeholder="Employee Status">
                                             </div>
-                                            <div class="form-group col-md-4">
+                                            <div class="col-md-4 mb-3">
                                                 <label for="Employee_Type">Employee Type:</label>
                                                 <input type="text" class="form-control" id="Employee_Type"
                                                     name="Employee_Type" placeholder="Employee Type">
@@ -528,7 +528,7 @@
                                         </div>
 
                                         <!-- Button Group for Contact Details -->
-                                        <div class="form-group text-center">
+                                        <div class="text-center mb-3">
                                             <button type="button" class="btn btn-dark mt-2 mx-4"
                                                 id="contactBackBtn">Back</button>
                                             <button type="submit" class="btn btn-success mt-2 mx-4">Save</button>

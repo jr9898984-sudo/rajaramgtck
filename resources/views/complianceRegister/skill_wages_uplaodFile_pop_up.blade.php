@@ -16,12 +16,12 @@
                         <input type="hidden" name="method" value="processUpload">
 
                         <!-- File Input -->
-                        <div class="form-group col-md-6">
-                            <label for="fileInput">Upload File:</label>
-                        <input type="file" name="file" class="form-control @error('file') is-invalid @enderror" id="fileInput">
-                        @error('file')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                        <div class="col-md-6 mb-3">
+                            <label for="fileInput" class="form-label">Upload File:</label>
+                            <input type="file" name="file" class="form-control @error('file') is-invalid @enderror" id="fileInput">
+                            @error('file')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
                     </div>
 

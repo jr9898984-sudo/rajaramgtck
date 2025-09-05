@@ -155,7 +155,7 @@
     </script>
 @endif
 
-<!-- Include JavaScript File for Dropdown Logic -->
+
 <script>
 // Pre-selected values
 let selectedCompanyId = @json(old('company', isset($suspension) ? $childLabour->company_id : ''));

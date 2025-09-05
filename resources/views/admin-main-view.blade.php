@@ -37,6 +37,7 @@
                 width: 100%;
             }
         }
+          /* Bootstrap 5 in use: legacy .form-group shim removed after full migration */
     </style>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -170,6 +171,7 @@
             }
             // Expose helper in case custom pages want manual re-scan
             window.refreshAutoDatatables = scan;
+            // Legacy .form-group normalization removed (fully migrated)
         })();
     </script>
     <script defer>

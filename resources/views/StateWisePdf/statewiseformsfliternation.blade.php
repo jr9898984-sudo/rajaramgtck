@@ -15,7 +15,7 @@
     </div>
 
     <!-- Submit & Reset Buttons -->
-    <div class="form-group mb-4">
+    <div class="mb-4">
         <button class="btn btn-primary" type="submit">Search</button>
         @if(request()->has('FormName'))
             <a href="{{ url('/statewise-form') }}" class="btn btn-dark ms-2">List All</a>

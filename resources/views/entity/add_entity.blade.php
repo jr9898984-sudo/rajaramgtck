@@ -433,7 +433,7 @@
                                                 </div>
                                     <!-- Submit Button -->
                                                  <br>
-                                                <div class="form-group col-md-12 text-center ">
+                                                <div class="col-md-12 text-center mb-3 ">
                                                     <button class="btn btn-primary bg-secondary" type="submit">Submit</button>
                                                    <a href="/company-entity"> <button type="button" class="btn btn-danger">Cancel</button></a>
                                                 </div>
@@ -469,7 +469,7 @@
         const companyData = @json($companies);
     </script>
 @endif
- <!-- Include JavaScript File for Dropdown Logic -->
+
 <script>
 // Pre-selected values
 let selectedCompanyId = @json(old('company', isset($companyData) ? $companyData->company_id : ''));

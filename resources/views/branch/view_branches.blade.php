@@ -273,7 +273,7 @@
 
                     </div>
                 </div>
-                <div class="form-group text-center">
+                <div class="text-center mb-3">
                 <button type="button" class="btn btn-danger mt-2 mx-4" onclick="window.location='{{ url('/branch') }}'">Back</button>
              </div>
 

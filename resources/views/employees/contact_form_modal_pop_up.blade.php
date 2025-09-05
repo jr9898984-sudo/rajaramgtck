@@ -40,14 +40,14 @@
                         </div>
 
                         <div class="form-floating col-md-6 mb-3">
-                            <input type="tel" class="form-control @error('work_phone_number') is-invalid @enderror" id="work_phone_number" name="work_phone_number" minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="Enter Work Phone Number" required value="{{ old('work_phone_number', $contact_info->work_phone_number ?? '') }}" oninput="this.value = this.value.replace(/[^0-9]/g, '')">          
+                            <input type="tel" class="form-control @error('work_phone_number') is-invalid @enderror" id="work_phone_number" name="work_phone_number" minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="Enter Work Phone Number" required value="{{ old('work_phone_number', $contact_info->work_phone_number ?? '') }}" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
                             <div class="invalid-feedback">Please provide a valid 10-digit work phone number.</div>
                             <label for="work_phone_number" class="ps-4">Work Phone Number:</label>
 
                         </div>
                     </div>
 
-                    <div class="form-group text-center">
+                    <div class="text-center mb-3">
                         <button type="submit" class="btn btn-dark mt-2 mx-4" id="updateContactBtn">Submit</button>
                         <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
                     </div>

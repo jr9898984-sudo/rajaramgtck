@@ -245,7 +245,7 @@
                                         @endforeach
                                             <br>
                                                 <!-- Submit Button -->
-                                                <div class="form-group text-center">
+                                                <div class="text-center mb-3">
 
                                                     <button type="button" class="btn btn-danger mt-2 mx-4" onclick="window.location='{{ url('/company-entity') }}'">Back</button>
                                                 </div>
@@ -274,7 +274,7 @@
 const companyData = @json($companies);
 </script>
 @endif
-<!-- Include JavaScript File for Dropdown Logic -->
+
 <script>
 // Pre-selected values
 let selectedCompanyId = @json(old('company', isset($companyData) ? $companyData->company_id : ''));

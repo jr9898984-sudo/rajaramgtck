@@ -72,7 +72,7 @@
 
                     </div>
 
-                    <div class="form-group text-center">
+                    <div class="text-center mb-3">
                         <button type="submit" class="btn btn-dark mt-2 mx-4">Submit</button>
                         <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
                     </div>

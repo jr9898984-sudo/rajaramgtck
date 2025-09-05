@@ -29,46 +29,46 @@
 
                                 <div class="row">
                                     <!-- Group Names Dropdown -->
-                                    <x-company_hierarchy_dropdown 
-                                                    label="Group Names" 
-                                                    name="companySelect" 
-                                                    :options="$companies" 
-                                                    valueKey="company_id" 
-                                                    displayKey="company_name" 
-                                                    defaultOption="Select Group Name" 
-                                                    colSize="4" 
-                                                    :oldName="old('company_id', $leavePolicy->company_id ?? '')" 
-                                                    :preselect="old('company_id', $_GET['companySelect'] ?? $leavePolicy->company_id ?? '')" 
+                                    <x-company_hierarchy_dropdown
+                                                    label="Group Names"
+                                                    name="companySelect"
+                                                    :options="$companies"
+                                                    valueKey="company_id"
+                                                    displayKey="company_name"
+                                                    defaultOption="Select Group Name"
+                                                    colSize="4"
+                                                    :oldName="old('company_id', $leavePolicy->company_id ?? '')"
+                                                    :preselect="old('company_id', $_GET['companySelect'] ?? $leavePolicy->company_id ?? '')"
                                                 />
 
-                                                <x-company_hierarchy_dropdown 
-                                                    label="Entity Names" 
-                                                    name="entitySelect" 
-                                                    :options="[]" 
-                                                    valueKey="company_entity_id" 
-                                                    displayKey="entity_name" 
-                                                    defaultOption="Select Entity Name" 
-                                                    :disabled="true" 
-                                                    :oldName="old('company_entity_id', $leavePolicy->company_entity_id ?? '')" 
-                                                    :preselect="old('company_entity_id', $_GET['entitySelect'] ?? $leavePolicy->company_entity_id ?? '')" 
+                                                <x-company_hierarchy_dropdown
+                                                    label="Entity Names"
+                                                    name="entitySelect"
+                                                    :options="[]"
+                                                    valueKey="company_entity_id"
+                                                    displayKey="entity_name"
+                                                    defaultOption="Select Entity Name"
+                                                    :disabled="true"
+                                                    :oldName="old('company_entity_id', $leavePolicy->company_entity_id ?? '')"
+                                                    :preselect="old('company_entity_id', $_GET['entitySelect'] ?? $leavePolicy->company_entity_id ?? '')"
                                                 />
 
-                                                <x-company_hierarchy_dropdown 
-                                                    label="Branch Names" 
-                                                    name="branchSelect" 
-                                                    :options="[]" 
-                                                    valueKey="company_branch_id" 
-                                                    displayKey="branch_name" 
-                                                    defaultOption="Select Branch Name" 
-                                                    :disabled="true" 
-                                                    :oldName="old('company_branch_id', $leavePolicy->branch_entity_id ?? '')" 
-                                                    :preselect="old('company_branch_id', $_GET['branchSelect'] ?? $leavePolicy->branch_entity_id ?? '')" 
+                                                <x-company_hierarchy_dropdown
+                                                    label="Branch Names"
+                                                    name="branchSelect"
+                                                    :options="[]"
+                                                    valueKey="company_branch_id"
+                                                    displayKey="branch_name"
+                                                    defaultOption="Select Branch Name"
+                                                    :disabled="true"
+                                                    :oldName="old('company_branch_id', $leavePolicy->branch_entity_id ?? '')"
+                                                    :preselect="old('company_branch_id', $_GET['branchSelect'] ?? $leavePolicy->branch_entity_id ?? '')"
                                                 />
 
 
- 
+
                                     <!-- Leave Type -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="leave_type">Leave Type<span class="requiredClass">*</span>:</label>
                                         <select class="form-control @error('leave_type') is-invalid @enderror" id="leave_type" name="leave_type" aria-required="true" required>
                                             <option value="">Select Leave Type</option>
@@ -76,17 +76,17 @@
                                             <option value="{{ $type }} Leave" {{ old('leave_type', $leavePolicy->leave_type ?? '') == "$type Leave" ? 'selected' : '' }}>
                                                     {{ $type }} Leave
                                                 </option>
-                                                
+
                                             @endforeach
                                         </select>
                                         @error('leave_type')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                    
+
 
                                     <!-- Days Allowed -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label for="allowed_days_per_year">Days Allowed<span class="requiredClass">*</span>:</label>
                                         <input type="number" class="form-control @error('allowed_days_per_year') is-invalid @enderror" id="allowed_days_per_year" name="allowed_days_per_year" value="{{ old('allowed_days_per_year', $leavePolicy->allowed_days_per_year ?? '') }}" placeholder="Enter days allowed" min="0" aria-required="true" required>
                                         @error('allowed_days_per_year')
@@ -95,7 +95,7 @@
                                     </div>
 
                                     <!-- Carry Over Days -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label for="carry_over_days">Carry Over Days:</label>
                                         <input type="number" class="form-control @error('carry_over_days') is-invalid @enderror" id="carry_over_days" name="carry_over_days" value="{{ old('carry_over_days', $leavePolicy->carry_over_days ?? '') }}" placeholder="Enter carry over days" min="0">
                                         @error('carry_over_days')

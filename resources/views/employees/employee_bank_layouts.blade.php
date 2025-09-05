@@ -160,7 +160,7 @@
                     </div>
 
                     @if(isset($payment_data['bank_id']))
-                                <div class="form-group col-md-6" style="height: 200px; bottom: 20px;">
+                                <div class="col-md-6 mb-3" style="height: 200px; bottom: 20px;">
                                     <div class="card-body image-thumb">
                                         <label class="text-center" class="ps-4" style="margin-left: 60px;">
                                             Bank Document Uploaded
@@ -215,7 +215,7 @@
                 </div>
 
 
-                <div class="form-group text-center">
+                <div class="text-center mb-3">
                     <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitPaymentBtn">
                         {{ isset($payment_data['bank_id']) ? 'Update' : 'Submit' }}
                     </button>

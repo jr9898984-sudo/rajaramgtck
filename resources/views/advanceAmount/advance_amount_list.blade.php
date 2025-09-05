@@ -36,7 +36,7 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                                 <a href="{{ route('advance-amount.create') }}" class="btn btn-primary">Add Advance Amount</a>
-                                <button class="btn bg-success text-white" id="uploadFileAdvance" data-toggle="modal" data-target="#uploadAdvanceButton">
+                                <button class="btn bg-success text-white" id="uploadFileAdvance" data-bs-toggle="modal" data-bs-target="#uploadAdvanceButton">
                                 Upload Advance Amount File
                             </button>
                             </div>
@@ -75,7 +75,7 @@
                                         @error('branch')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
-                                    </div>                            <div class="form-group mb-4">
+                                    </div>                            <div class="mb-4">
                                 <button class="btn btn-primary" type="submit">Search</button>
                                 {!! request()->has('branchSelectFilter') ? '<a href="'.route('advance-amount.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
                                 </div>
@@ -145,7 +145,7 @@
     </script>
 @endif
 
-<!-- Include JavaScript File for Dropdown Logic -->
+
 <script>
 // Pre-selected values
 let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));

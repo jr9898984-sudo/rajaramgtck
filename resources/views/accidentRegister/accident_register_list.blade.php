@@ -109,7 +109,7 @@
     </script>
 @endif
 
-<!-- Include JavaScript File for Dropdown Logic -->
+
 <script>
 // Pre-selected values
 let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));

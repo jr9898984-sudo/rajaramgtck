@@ -21,7 +21,7 @@
                                 <div class="col-sm-6 col-md-6">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
                                         <form class="mr-3 position-relative">
-                                            <div class="form-group mb-0">
+                                            <div class="mb-0">
                                                 <input type="search" class="form-control" id="exampleInputSearch"
                                                     placeholder="Search" aria-controls="user-list-table">
                                             </div>
@@ -61,7 +61,7 @@
                                                 <td>{{ $employ->employee_name }}</td>
                                                 <td>{{ $employ->company->company_name }}</td> <!-- Assuming relationship exists -->
                                                 <td>
-                                                   
+
                                                 </td>
                                             </tr>
                                         @endforeach

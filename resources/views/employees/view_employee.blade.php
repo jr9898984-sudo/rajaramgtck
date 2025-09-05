@@ -26,7 +26,7 @@
                                 <div class="col-sm-6 col-md-6">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
                                         <form class="mr-3 position-relative">
-                                            <div class="form-group mb-0">
+                                            <div class="mb-0">
 
                                             </div>
                                         </form>
@@ -60,7 +60,7 @@
 
                         </div>
 
-                        <div class="form-group">
+                        <div class="mb-3">
                             <button type="button" class="btn btn-danger shadow-sm mt-2" onclick="window.location='{{ url('/company-wise-employee') }}'">
                                 <i class="ri-arrow-left-line"></i> Back
                             </button>

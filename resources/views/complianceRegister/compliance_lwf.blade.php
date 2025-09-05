@@ -90,7 +90,7 @@
                                   </div>
 
 
-                                    <div class="form-group mb-4">
+                                    <div class="mb-4">
                                         <button class="btn btn-primary" type="submit">Search</button>
                                         <!-- Display List All button only if branchSelectFilter is present in the query -->
                                         {!! request()->has('branchSelectFilter') ? '<a href="'.route('compliance-lwf.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
@@ -144,7 +144,7 @@
     </script>
 @endif
 
-<!-- Include JavaScript File for Dropdown Logic -->
+
 <script>
 // Pre-selected values
 let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));

@@ -76,7 +76,7 @@
                                 </div>
                             </div>
 
-                            <div class="form-group">
+                            <div class="mb-3">
                                 <button type="button" class="btn btn-danger shadow-sm mt-2" onclick="window.location='{{ url('/unpaid-accumulations') }}'">
                                     <i class="ri-arrow-left-line"></i> Back
                                 </button>

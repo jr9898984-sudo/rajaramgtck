@@ -125,7 +125,7 @@
 
                             <br>
                             <!-- Submit and Cancel Buttons -->
-                            <div class="form-group col-md-12 text-center">
+                            <div class="col-md-12 text-center mb-3">
                             <button class="btn btn-primary bg-dark" type="submit">
                                         {{ isset($companycontent) ? "Update" : "Save" }}
                                     </button>

@@ -73,7 +73,7 @@
                                         @enderror
                                     </div>                  </div>
 
-                            <div class="form-group mb-4">
+                            <div class="mb-4">
                                 <button class="btn btn-primary" type="submit">Search</button>
                                 {!! request()->has('branch') ? '<a href="'.url('contract-labour').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
                                 </div>
@@ -143,7 +143,7 @@
     </script>
 @endif
 
-<!-- Include JavaScript File for Dropdown Logic -->
+
 <script>
 // Pre-selected values
 let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));

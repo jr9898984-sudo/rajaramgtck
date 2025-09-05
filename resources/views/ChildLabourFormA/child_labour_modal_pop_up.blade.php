@@ -55,7 +55,7 @@
                 </table>
 
                 <!-- Button Group for Contact Details -->
-                <div class="form-group text-center">
+                <div class="text-center mb-3">
                 <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
                 </div>
 

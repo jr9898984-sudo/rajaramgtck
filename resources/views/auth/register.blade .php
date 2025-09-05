@@ -56,27 +56,27 @@
                                 @csrf
                                 <div class="row">
                                     <div class="col-lg-12">
-                                        <div class="floating-label form-group">
-                                            <input class="floating-input form-control" type="text" name="username" placeholder=" ">
-                                            <label>User Name</label>
+                                        <div class="form-floating mb-3">
+                                            <input class="form-control" id="reg_username" type="text" name="username" placeholder="User Name">
+                                            <label for="reg_username">User Name</label>
                                         </div>
                                     </div>
                                     <div class="col-lg-12">
-                                        <div class="floating-label form-group">
-                                            <input class="floating-input form-control" type="email" name="email" placeholder=" ">
-                                            <label>Email</label>
+                                        <div class="form-floating mb-3">
+                                            <input class="form-control" id="reg_email" type="email" name="email" placeholder="Email">
+                                            <label for="reg_email">Email</label>
                                         </div>
                                     </div>
                                     <div class="col-lg-12">
-                                        <div class="floating-label form-group">
-                                            <input class="floating-input form-control" type="password" name="password" placeholder=" ">
-                                            <label>Password</label>
+                                        <div class="form-floating mb-3">
+                                            <input class="form-control" id="reg_password" type="password" name="password" placeholder="Password">
+                                            <label for="reg_password">Password</label>
                                         </div>
                                     </div>
                                     <div class="col-lg-12">
-                                        <div class="floating-label form-group">
-                                            <input class="floating-input form-control" type="password" name="confirm_password" placeholder=" ">
-                                            <label>Confirm Password</label>
+                                        <div class="form-floating mb-3">
+                                            <input class="form-control" id="reg_password_confirm" type="password" name="confirm_password" placeholder="Confirm Password">
+                                            <label for="reg_password_confirm">Confirm Password</label>
                                         </div>
                                     </div>
                                 </div>

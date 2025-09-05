@@ -19,7 +19,7 @@
                                 {{ isset($edit) ? 'Edit Branch File' : 'Add Branch File' }}
                             </h4>
                         </div>
-                    <div class="card-body">                        
+                    <div class="card-body">
                         <div class="new-user-info">
                         <form action="{{ route('file.upload') }}" method="post" enctype="multipart/form-data">
                         <!-- CSRF Token -->
@@ -79,7 +79,7 @@
         const companyData = @json($companies);
     </script>
 @endif
- <!-- Include JavaScript File for Dropdown Logic -->
+
 <script>
 // Pre-selected values
 let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));

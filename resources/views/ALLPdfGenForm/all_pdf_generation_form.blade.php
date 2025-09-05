@@ -1,14 +1,14 @@
 @include('payrolls.payroll_uploadFile_pop_up')
 
 <div class="wrapper">
-   
+
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4"> PDF Generation  </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/ PDF Generation  </li>
             </ol>
- 
+
             <div class="content-page">
                 @if (session('success'))
                     <div class="alert alert-success">
@@ -16,7 +16,7 @@
                     </div>
                 @endif
 
-                
+
             @if($errors->any())
                     <div class="alert alert-danger">
                         <ul>
@@ -35,7 +35,7 @@
                                 <h4 class="card-title"> Attendance & Payroll  PDF Generation </h4>
                             </div>
                         </div>
-                        <div class="card-body"> 
+                        <div class="card-body">
                             <div class="row justify-content-between">
                                 <div class="col-sm-8 col-md-12">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
@@ -86,11 +86,11 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                           
+
                                     <div class="col-md-3 d-flex align-items-center">
                                         <button type="submit" class="btn btn-primary">Search</button>
                                     </div>
-                                            
+
                                         </div>
                                     </form>
                                     </div>
@@ -124,7 +124,7 @@
     </script>
 @endif
 
-<!-- Include JavaScript File for Dropdown Logic -->
+
 <script>
 // Pre-selected values
 let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));

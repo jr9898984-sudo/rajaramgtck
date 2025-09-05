@@ -73,7 +73,7 @@
                                     </div>
 
 
-                                    <div class="form-group mb-4">
+                                    <div class="mb-4">
                                     <button class="btn btn-primary" type="submit">Search</button>
                                     {!! request()->has('entity') ? '<a href="branch" class="btn btn-dark ms-2">List All</a>' : '' !!}
                                 </div>
@@ -149,7 +149,7 @@
         const companyData = @json($companies);
     </script>
 @endif
- <!-- Include JavaScript File for Dropdown Logic -->
+
 <script>
 // Pre-selected values
 let selectedCompanyId = @json(old('company', isset($branchQuery) ? $branchQuery->company_id : ''));

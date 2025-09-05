@@ -17,10 +17,10 @@
                     <!-- State Selection and Holiday Name in the Same Row -->
                     <div class="form-row">
                         <!-- State Selection -->
-                      
+
 
                         <!-- Holiday Name -->
-                        <div class="form-group col-md-6">
+                        <div class="col-md-6 mb-3">
                             <label for="holiday_name">Holiday Name<span class="requiredClass">*</span>:</label>
                             <input type="text" class="form-control @error('holiday_name') is-invalid @enderror"
                                    id="holiday_name" name="holiday_name" placeholder="Holiday Name" value="{{ old('holiday_name') }}" required>
@@ -33,7 +33,7 @@
                     <!-- Holiday Type and Date in the Same Row -->
                     <div class="form-row">
                         <!-- Holiday Type -->
-                        <div class="form-group col-md-6">
+                        <div class="col-md-6 mb-3">
                             <label for="holiday_type">Holiday Type<span class="requiredClass">*</span>:</label>
                             <select class="form-control @error('holiday_type') is-invalid @enderror" id="holiday_type" name="holiday_type" required>
                                 <option value="">Select Holiday Type</option>
@@ -46,7 +46,7 @@
                             @enderror
                         </div>
                         <!-- Date -->
-                        <div class="form-group col-md-6">
+                        <div class="col-md-6 mb-3">
                             <label for="date">Date<span class="requiredClass">*</span>:</label>
                             <input type="date" class="form-control @error('date') is-invalid @enderror"
                                    id="date" name="date" value="{{ old('date') }}" required>
@@ -56,7 +56,7 @@
                         </div>
                     </div>
 
-                  
+
 
                     <!-- Submit Button -->
                     <button type="submit" id = "saveButton" class="btn btn-primary">Save</button>

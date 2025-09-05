@@ -13,11 +13,11 @@
                 </button>
             </div>
             <div class="modal-body">
-                
+
             <form action="{{ isset($exp_data['exp_id']) ? route('storeExperienceInfo', $exp_data['exp_id']) : route('storeExperienceInfo') }}" method="post" id="ExperienceForm" enctype="multipart/form-data" novalidate>
 
                     @csrf
-                    @method('POST') 
+                    @method('POST')
                     <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
                     <input type="hidden" name="employee_personal_id" value="{{ $personal_data['emp_per_id'] ?? '' }}">
                     <input type="hidden" name="exp_id" id="exp_id" value="{{ isset($exp_data['exp_id']) ? $exp_data['exp_id'] : '' }}">
@@ -70,7 +70,7 @@
                     </div>
 
                     </div>
-                    <div class="form-group text-center">
+                    <div class="text-center mb-3">
                     <button type="submit" class="btn btn-dark mt-2 mx-4" id="updateExperienceBtn">
                         {{ isset($exp_data['exp_id']) ? 'Update' : 'Submit' }}
                     </button>
@@ -80,7 +80,7 @@
                 </div>
 
                 <!-- Button Group for Contact Details -->
-                
+
             </form>
         </div>
     </div>

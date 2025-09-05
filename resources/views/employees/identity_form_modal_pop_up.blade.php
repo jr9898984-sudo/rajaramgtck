@@ -112,7 +112,7 @@
                                 @endforeach
 
 
-                            <div class="form-group text-center">
+                            <div class="text-center mb-3">
                                 <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitPaymentBtn">
                                     {{ isset($identity_data['idef_id']) ? 'Update' : 'Submit' }}
                                 </button>

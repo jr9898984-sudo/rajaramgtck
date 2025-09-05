@@ -132,7 +132,7 @@
 
 
                         <!-- Checkbox for Same Address -->
-                        <div class="form-group">
+                        <div class="mb-3">
                             <input type="checkbox" id="copyAddress" name="copyAddress">
                             <label for="copyAddress">Same as Current Address</label>
                         </div>
@@ -173,7 +173,7 @@
                     </div>
 
 
-                    <div class="form-group text-center">
+                    <div class="text-center mb-3">
                         <button type="submit" class="btn btn-dark mt-2 mx-4" id="updateContactBtn">Submit</button>
                         <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
                     </div>
