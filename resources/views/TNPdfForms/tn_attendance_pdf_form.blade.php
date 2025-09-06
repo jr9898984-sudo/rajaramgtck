@@ -154,7 +154,7 @@
                                     <th style="border: 1px solid black; text-align: left;" colspan="4">Registration Certificate No:</th>
                                     <td style="border: 1px solid black; text-align: left;" colspan="{{ $colspan - 4 }}">
                                         @if (isset($details) && count($details))
-                                            {{ isset($details[0]->registration_date) ? \Carbon\Carbon::parse($details[0]->registration_date)->format('d-m-Y') : 'No registration date available' }}
+                                            {{ isset($details[0]->reg_no) ? $details[0]->reg_no : 'No registration Number available' }}
                                         @else
                                             Nil
                                         @endif
