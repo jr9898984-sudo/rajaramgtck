@@ -40,7 +40,7 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                                 <a href="{{ route('suspension.create') }}" class="btn btn-primary">Add Suspensions</a>
-                                <button class="btn bg-success text-white" id="uploadFileSuspension" data-toggle="modal" data-target="#uploadSuspensionButton">
+                                <button class="btn bg-success text-white" id="uploadFileSuspension" data-bs-toggle="modal" data-bs-target="#uploadSuspensionButton">
                                 Upload Suspension File
                             </button>
                             </div>
@@ -118,14 +118,12 @@
 @endif
 
 
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
-let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
-
-
-</script>
+@php
+    $selectedCompanyId = old('company', isset($suspension) ? $suspension->company_id : '');
+    $selectedEntityId  = old('entity', isset($suspension) ? $suspension->company_entity_id : '');
+    $selectedBranchId  = old('branch', isset($suspension) ? $suspension->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 <!-- Bootstrap removed (centralized in admin-main-view) -->
@@ -197,7 +195,7 @@ var deleteSuspensionUrl = "{{ url('/delete-suspension')}}";
             $('#commencement_end_date').text(formattedEndDate); // Commencement End Date
 
             // Show the modal
-            $('#suspensionModal').modal('show');
+            showBsModal('#suspensionModal');
         },
         error: function () {
             alert('Error loading suspension details');

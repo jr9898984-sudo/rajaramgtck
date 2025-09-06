@@ -38,7 +38,7 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                                 <a href="{{ route('new-skills.create') }}" class="btn btn-primary">Add Skills Wages</a>
-                                <button class="btn bg-success text-white" id="uploadFileButton" data-toggle="modal" data-target="#uploadSkillsButton">
+                                <button class="btn bg-success text-white" id="uploadFileButton" data-bs-toggle="modal" data-bs-target="#uploadSkillsButton">
                                         Upload File
                                     </button>
 

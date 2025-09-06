@@ -121,14 +121,14 @@
 
     $(document).ready(function () {
         $('#uploadFileButton').on('click', function () {
-            $('#uploadModalcalender').modal('show');
+            showBsModal('#uploadModalcalender');
         });
 
     });
 
     $(document).ready(function () {
         $('#AddNewButton').on('click', function () {
-            $('#addNewModal').modal('show');
+            showBsModal('#addNewModal');
         });
 
     });

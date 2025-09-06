@@ -49,7 +49,7 @@
 
                                 <div class="mt-4 mb-2 text-end">
                                     <!-- Button to Trigger Upload File Modal -->
-                                    <button class="btn bg-primary" id="uploadFileButton" data-toggle="modal" data-target="#uploadModal">
+                                    <button class="btn bg-primary" id="uploadFileButton" data-bs-toggle="modal" data-bs-target="#uploadModal">
                                         Upload File
                                     </button>
                                 </div>
@@ -173,7 +173,7 @@ $(document).ready(function () {
                 }
 
                 // Show the modal
-                modal.modal('show');
+                showBsModal('#'+modal.attr('id'));
             },
             error: function () {
                 alert('Failed to fetch details. Please try again.');

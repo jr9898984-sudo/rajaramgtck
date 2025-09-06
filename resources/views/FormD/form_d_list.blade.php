@@ -93,11 +93,12 @@
     </script>
 @endif
 
-<script>
-    let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
-    let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
-    let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
-</script>
+@php
+    $selectedCompanyId = old('company', isset($childLabour) ? $childLabour->company_id : '');
+    $selectedEntityId = old('entity', isset($childLabour) ? $childLabour->company_entity_id : '');
+    $selectedBranchId = old('branch', isset($childLabour) ? $childLabour->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 @include('states.select_state_wise_company_details')

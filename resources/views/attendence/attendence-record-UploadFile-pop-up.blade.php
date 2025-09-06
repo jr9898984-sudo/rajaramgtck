@@ -4,7 +4,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="uploadModalLabel">Attendance Record Upload File</h5>
-                <button type="button" class="btn btn-dark" data-dismiss="modal">
+                <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -26,7 +26,7 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-dark btn-sm" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-dark btn-sm" data-bs-dismiss="modal">Cancel</button>
             </div>
         </div>
     </div>

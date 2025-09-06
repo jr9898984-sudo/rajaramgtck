@@ -160,7 +160,7 @@ $(document).ready(function () {
                 }
 
                 // Show the modal
-                modal.modal('show');
+                showBsModal('#'+modal.attr('id'));
             },
             error: function () {
                 alert('Failed to fetch details. Please try again.');

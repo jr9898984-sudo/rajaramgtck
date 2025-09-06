@@ -135,9 +135,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="ChildLabourModalLabel">Child Labour Details</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <table class="table table-striped">
@@ -201,14 +199,12 @@
 @endif
 
 
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
-let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
-
-
-</script>
+@php
+    $selectedCompanyId = old('company', isset($childLabour) ? $childLabour->company_id : '');
+    $selectedEntityId = old('entity', isset($childLabour) ? $childLabour->company_entity_id : '');
+    $selectedBranchId = old('branch', isset($childLabour) ? $childLabour->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 <!-- Bootstrap JS & jQuery -->
@@ -285,7 +281,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
                 $('#intervals_of_rest').text(response.intervals_of_rest);
                 $('#wages_paid').text(response.wages_paid);
                 $('#remarks').text(response.remarks);
-                $('#ChildLabourModal').modal('show');
+                showBsModal('#ChildLabourModal');
             },
             error: function () {
                 alert('Error loading child labour details');

@@ -146,7 +146,7 @@
 
     $(document).ready(function () {
         $('#AddNewButton').on('click', function () {
-            $('#addNewModal').modal('show');
+            showBsModal('#addNewModal');
         });
 
     });

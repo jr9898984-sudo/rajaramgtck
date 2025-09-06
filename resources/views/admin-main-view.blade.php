@@ -52,7 +52,7 @@
     <link href="../assets/css/sb-admin-2.min.css?v=1.5" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
 
-    <link rel="stylesheet"
+    <!-- (Removed stray broken link tag) -->
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <!-- Flatpickr CSS -->
@@ -132,9 +132,11 @@
     <!-- jQuery already loaded early in <head> -->
     <!-- simple-datatables (kept; jQuery DataTables removed) -->
     <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-    <!-- Bootstrap 5.3.x (centralized upgrade) -->
+    <!-- Bootstrap 5.3.x -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Modal helpers (extracted) -->
+    <script src="/assets/js/modal-helpers.js"></script>
     <!-- Flatpickr JS -->
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <!-- Font Awesome JS (optional, for icons) -->
@@ -176,20 +178,7 @@
     </script>
     <script defer>
         queueScript(function($){
-            // jQuery modal shim for Bootstrap 5 (maintain legacy $(...).modal('show') calls)
-            if ($ && !$.fn.modal && window.bootstrap && bootstrap.Modal) {
-                (function($){
-                    $.fn.modal = function(action){
-                        return this.each(function(){
-                            var inst = bootstrap.Modal.getInstance(this) || new bootstrap.Modal(this);
-                            if(action === 'show') inst.show();
-                            else if(action === 'hide') inst.hide();
-                        });
-                    };
-                })(jQuery);
-            }
-
-            // Sidebar toggle logic
+            // Sidebar toggle logic (modal shim removed after full migration)
             $('#sidebarToggle').on('click', function(){
                 $('#layoutSidenav_content, #fixed-footer').toggleClass('sidebar-collapsed');
             });
@@ -201,6 +190,7 @@
         });
     </script>
  @livewireScripts
+ @stack('modals')
 </body>
 
 <style>

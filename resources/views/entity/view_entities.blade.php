@@ -275,13 +275,11 @@ const companyData = @json($companies);
 </script>
 @endif
 
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company', isset($companyData) ? $companyData->company_id : ''));
-let selectedEntityId = @json(old('entity', isset($branchData) ? $branchData->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($branchData) ? $branchData->branch_entity_id : ''));
-
-
-</script>
+@php
+    $selectedCompanyId = old('company', isset($companyData) ? $companyData->company_id : '');
+    $selectedEntityId  = old('entity', isset($branchData) ? $branchData->company_entity_id : '');
+    $selectedBranchId  = old('branch', isset($branchData) ? $branchData->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
  <script src="{{ asset('assets\js\view-entity.js') }}"></script>

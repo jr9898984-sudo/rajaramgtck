@@ -44,7 +44,7 @@
                                 <div class="col-sm-12">
                                 <div class="mt-4 mb-2 text-end">
                                     <!-- Button to Trigger Upload File Modal with spacing on the right -->
-                                    <button class="btn bg-primary me-2" id="uploadFileButton" data-toggle="modal" data-target="#uploadModal">
+                                    <button class="btn bg-primary me-2" id="uploadFileButton" data-bs-toggle="modal" data-bs-target="#uploadModal">
                                         Upload File
                                     </button>
 
@@ -109,7 +109,7 @@
 <!-- attendance_register_month_wise: datatable now declarative -->
 <script>
 $(function(){
-    $('#uploadFileButton').on('click', function(){ $('#uploadModal').modal('show'); });
+    $('#uploadFileButton').on('click', function(){ showBsModal('#uploadModal'); });
 });
 </script>
 @endpush

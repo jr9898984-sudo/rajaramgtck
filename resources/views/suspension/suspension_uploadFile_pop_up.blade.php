@@ -99,7 +99,7 @@
     // jQuery to open modal on button click
     $(document).ready(function() {
         $('#uploadFileSuspension').click(function() {
-            $('#uploadSuspensionButton').modal('show');
+            showBsModal('#uploadSuspensionButton');
         });
     });
 </script>

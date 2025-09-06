@@ -51,7 +51,7 @@
     // jQuery to open modal on button click
     $(document).ready(function() {
         $('#uploadFileButton').click(function() {
-            $('#uploadSkillsButton').modal('show');
+            showBsModal('#uploadSkillsButton');
         });
     });
 </script>

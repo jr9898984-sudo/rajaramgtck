@@ -12,7 +12,7 @@ $(document).on('click', '#viewDirectorsBtn', function() {
     $('#editDirectorModal .modal-title').text('Edit Directors for ' + entity_name);
 
     // Show the modal
-    $('#editDirectorModal').modal('show');
+    if(window.showBsModal){ showBsModal('#editDirectorModal'); } else { bootstrap.Modal.getOrCreateInstance(document.getElementById('editDirectorModal')).show(); }
 
     // Make AJAX request to get the directors list
     $.ajax({

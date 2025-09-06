@@ -13,8 +13,8 @@
                 <strong >   <h2 >Bank Details</h2></strong>
 
                 <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
-                    data-toggle="modal"
-                    data-target="#editBankModal">
+                    data-bs-toggle="modal"
+                    data-bs-target="#editBankModal">
                     {{ isset($payment_data) && !empty($payment_data) ? 'Edit' : 'Add' }}
                 </a>
             </div>
@@ -110,7 +110,7 @@
     <img src="{{ asset('path_to_loader_image.gif') }}" alt="Loading..." />
 </div>
     <!-- Modal for Editing Bank Information -->
-<div class="modal fade" id="editBankModal" tabindex="-1" role="dialog" aria-labelledby="editBankModalLabel" aria-hidden="true">
+<div class="modal fade" id="editBankModal" tabindex="-1" aria-labelledby="editBankModalLabel" aria-hidden="true">
 
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
@@ -118,9 +118,7 @@
                 <h5 class="modal-title" id="editBankModalLabel">
                     {{ isset($payment_data['bank_id']) ? 'Edit Bank Information' : 'Add Bank Information' }}
                 </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form id="paymentForm" method="POST" action="{{ isset($payment_data['bank_id']) ? route('storeBankInfo', $payment_data['bank_id']) : route('storeBankInfo') }}" enctype="multipart/form-data" novalidate>
                 @csrf
@@ -219,7 +217,7 @@
                     <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitPaymentBtn">
                         {{ isset($payment_data['bank_id']) ? 'Update' : 'Submit' }}
                     </button>
-                    <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger mt-2" data-bs-dismiss="modal">Cancel</button>
                 </div>
                 </div>
 

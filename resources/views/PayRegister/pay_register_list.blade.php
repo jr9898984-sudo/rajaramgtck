@@ -177,7 +177,7 @@ $(document).ready(function () {
                 `);
             }
 
-            $('#viewAllModal').modal('show');
+            showBsModal('#viewAllModal');
         });
     });
 });

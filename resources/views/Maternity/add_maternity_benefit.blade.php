@@ -330,14 +330,12 @@
 <script src="{{ asset('assets/js/branch-code.js') }}"></script>
 
 
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company',isset($maternity) ? $maternity->company_id : '',));
-let selectedEntityId = @json(old('entity', isset($maternity) ? $maternity->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($maternity) ? $maternity->branch_entity_id : ''));
-
-
-</script>
+@php
+    $selectedCompanyId = old('company', isset($maternity) ? $maternity->company_id : '');
+    $selectedEntityId  = old('entity', isset($maternity) ? $maternity->company_entity_id : '');
+    $selectedBranchId  = old('branch', isset($maternity) ? $maternity->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 
     @include('company.select_company_details')

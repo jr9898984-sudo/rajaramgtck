@@ -1,15 +1,13 @@
 
 <!-- Modal for Editing Bank Information -->
-<div class="modal fade" id="editPaymentModal" tabindex="-1" role="dialog" aria-labelledby="editPaymentModalLabel" aria-hidden="true">
+<div class="modal fade" id="editPaymentModal" tabindex="-1" aria-labelledby="editPaymentModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="editPaymentModalLabel">
                     {{ isset($payment_data['bank_id']) ? 'Edit Bank Information' : 'Add Bank Information' }}
                 </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form id="paymentForm" method="POST" action="{{ isset($payment_data['bank_id']) ? route('storeBankInfo', $payment_data['bank_id']) : route('storeBankInfo') }}" enctype="multipart/form-data" novalidate>
                 @csrf
@@ -74,7 +72,7 @@
                     <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitPaymentBtn">
                         {{ isset($payment_data['bank_id']) ? 'Update' : 'Submit' }}
                     </button>
-                    <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger mt-2" data-bs-dismiss="modal">Cancel</button>
                 </div>
             </form>
         </div>

@@ -4,7 +4,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="childLabourModalUploadLabel">Child Labour Upload Form</h5>
-                <button type="button" class="btn btn-dark" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="btn btn-dark" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -13,7 +13,7 @@
                     @csrf
                     <div class="row">
                           <input type="hidden" name="controller" value="ChildLabourController">
-                        <input type="hidden" name="method" value="processUpload"> 
+                        <input type="hidden" name="method" value="processUpload">
                     <div class="form-floating col-md-4 mb-3">
                         <!-- Company Dropdown -->
                         <x-company_hierarchy_dropdown

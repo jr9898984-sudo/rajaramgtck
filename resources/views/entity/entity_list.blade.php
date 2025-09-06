@@ -205,7 +205,7 @@ queueScript(function($){
         var entity_name = $(this).data('entity_name');
         var personTitle = $(this).data('person_title');
         $('#editDirectorModal .modal-title').text('Edit ' + personTitle + ' for ' + entity_name);
-        $('#editDirectorModal').modal('show');
+    showBsModal('#editDirectorModal');
         if (company_entity_id) { $('#popAddDirector').attr('href', '/directors/' + company_entity_id); }
         fetchDirectors(company_entity_id);
     });

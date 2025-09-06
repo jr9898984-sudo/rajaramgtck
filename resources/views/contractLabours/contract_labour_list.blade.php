@@ -33,7 +33,7 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                             <a href="{{ route('contract-labour.create') }}" class="btn btn-primary">Add Contract Labours</a>
-                            <button class="btn bg-success text-white" id="uploadFileButton" data-toggle="modal" data-target="#uploadContractButton">
+                            <button class="btn bg-success text-white" id="uploadFileButton" data-bs-toggle="modal" data-bs-target="#uploadContractButton">
                                         Upload File
                                     </button>
                             </div>
@@ -144,14 +144,12 @@
 @endif
 
 
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
-let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
-
-
-</script>
+@php
+    $selectedCompanyId = old('company', isset($childLabour) ? $childLabour->company_id : '');
+    $selectedEntityId  = old('entity', isset($childLabour) ? $childLabour->company_entity_id : '');
+    $selectedBranchId  = old('branch', isset($childLabour) ? $childLabour->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>

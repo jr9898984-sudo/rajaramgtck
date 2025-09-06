@@ -299,9 +299,12 @@
 
 <script>
 // Pre-selected values
-let selectedCompanyId = @json(old('company',isset($maternity) ? $maternity->company_id : '',));
-let selectedEntityId = @json(old('entity', isset($maternity) ? $maternity->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($maternity) ? $maternity->branch_entity_id : ''));
+@php
+    $selectedCompanyId = old('company', isset($maternity) ? $maternity->company_id : '');
+    $selectedEntityId  = old('entity', isset($maternity) ? $maternity->company_entity_id : '');
+    $selectedBranchId  = old('branch', isset($maternity) ? $maternity->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 
 </script>

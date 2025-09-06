@@ -156,14 +156,12 @@
 @endif
 
 
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company', isset($suspension) ? $childLabour->company_id : ''));
-let selectedEntityId = @json(old('entity', isset($suspension) ? $childLabour->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($suspension) ? $childLabour->branch_entity_id : ''));
-
-
-</script>
+@php
+    $selectedCompanyId = old('company', isset($suspension) ? $suspension->company_id : '');
+    $selectedEntityId  = old('entity', isset($suspension) ? $suspension->company_entity_id : '');
+    $selectedBranchId  = old('branch', isset($suspension) ? $suspension->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 
 

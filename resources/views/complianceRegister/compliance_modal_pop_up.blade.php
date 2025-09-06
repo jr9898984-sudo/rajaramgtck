@@ -96,7 +96,7 @@
     $(document).ready(function() {
         // Open the modal when the 'Upload File' button is clicked
         $('#uploadFileButton').on('click', function() {
-            $('#uploadModal').modal('show');
+            showBsModal('#uploadModal');
         });
     });
 </script>

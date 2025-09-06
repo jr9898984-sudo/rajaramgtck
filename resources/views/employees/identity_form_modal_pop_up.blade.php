@@ -1,15 +1,13 @@
 
    <!-- Modal for Editing Identity Information -->
-   <div class="modal fade" id="editIdentityModal" tabindex="-1" role="dialog" aria-labelledby="editIdentityModalLabel" aria-hidden="true">
+    <div class="modal fade" id="editIdentityModal" tabindex="-1" aria-labelledby="editIdentityModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="editIdentityModalLabel">
                         {{ isset($identity_data['idef_id']) ? 'Edit Identity Information' : 'Add Identity Information' }}
                     </h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <form id="identityForm" method="POST" action="{{ isset($identity_data['idef_id']) ? route('storeIdentityInfo', $identity_data['idef_id']) : route('storeIdentityInfo') }}" enctype="multipart/form-data" novalidate>
                         @csrf
@@ -116,7 +114,7 @@
                                 <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitPaymentBtn">
                                     {{ isset($identity_data['idef_id']) ? 'Update' : 'Submit' }}
                                 </button>
-                            <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-danger mt-2" data-bs-dismiss="modal">Cancel</button>
                             </div>
                         </div>
                     </form>

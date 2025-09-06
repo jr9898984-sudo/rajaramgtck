@@ -153,7 +153,7 @@
 
     $(document).ready(function () {
         $('#uploadFileButton').on('click', function () {
-            $('#uploadModals3').modal('show');
+            showBsModal('#uploadModals3');
         });
 
     });

@@ -134,7 +134,7 @@
         $('#type').val(calData.type);
         $('#remarks').val(calData.remarks);
 
-        $('#CalenderviewModal').modal('show');
+    showBsModal('#CalenderviewModal');
     } else {
         alert('No data found.');
     }

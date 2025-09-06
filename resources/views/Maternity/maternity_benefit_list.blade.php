@@ -59,13 +59,13 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                             <a href="{{ route('maternity-form.create') }}" class="btn btn-primary">Add Maternity</a>
-                            <button class="btn bg-success text-white" id="uploadFileButton" data-toggle="modal" data-target="#uploadMaternityButton">
+                            <button class="btn bg-success text-white" id="uploadFileButton" data-bs-toggle="modal" data-bs-target="#uploadMaternityButton">
                                         Upload Maternity File
                              </button>
                             </div>
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                             <a href="{{ route('maternity-form.maternitypaid') }}" class="btn btn-primary">Add Maternity Benefit Paid</a>
-                            <button class="btn bg-success text-white" id="uploadFileMaternity" data-toggle="modal" data-target="#uploadMaternityPaidButton">
+                            <button class="btn bg-success text-white" id="uploadFileMaternity" data-bs-toggle="modal" data-bs-target="#uploadMaternityPaidButton">
                                         Upload Maternity Paid File
                              </button>
                             </div>
@@ -166,14 +166,12 @@
 @endif
 
 
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
-let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
-
-
-</script>
+@php
+    $selectedCompanyId = old('company', isset($childLabour) ? $childLabour->company_id : '');
+    $selectedEntityId  = old('entity', isset($childLabour) ? $childLabour->company_entity_id : '');
+    $selectedBranchId  = old('branch', isset($childLabour) ? $childLabour->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>

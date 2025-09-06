@@ -101,7 +101,7 @@
     // jQuery to open modal on button click
     $(document).ready(function() {
         $('#uploadFileAdvance').click(function() {
-            $('#uploadAdvanceButton').modal('show');
+            showBsModal('#uploadAdvanceButton');
         });
     });
 </script>

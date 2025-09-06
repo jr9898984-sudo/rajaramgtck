@@ -100,7 +100,7 @@
     // jQuery to open modal on button click
     $(document).ready(function() {
         $('#uploadFileMaternity').click(function() {
-            $('#uploadMaternityPaidButton').modal('show');
+            showBsModal('#uploadMaternityPaidButton');
         });
     });
 </script>

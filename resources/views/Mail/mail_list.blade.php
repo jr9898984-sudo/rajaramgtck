@@ -120,14 +120,14 @@
 
     $(document).ready(function () {
         $('#uploadFileButton').on('click', function () {
-            $('#uploadModalmail').modal('show');
+            showBsModal('#uploadModalmail');
         });
 
     });
 
     $(document).ready(function () {
         $('#AddNewButton').on('click', function () {
-            $('#addNewModal').modal('show');
+            showBsModal('#addNewModal');
         });
 
     });

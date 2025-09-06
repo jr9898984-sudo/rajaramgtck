@@ -99,7 +99,7 @@
     // jQuery to open modal on button click
     $(document).ready(function() {
         $('#uploadFileButton').click(function() {
-            $('#uploadContractButton').modal('show');
+            showBsModal('#uploadContractButton');
         });
     });
 </script>

@@ -1,11 +1,9 @@
-<div class="modal fade" id="editContactModal" tabindex="-1" role="dialog" aria-labelledby="editContactModalLabel" aria-hidden="true">
+<div class="modal fade" id="editContactModal" tabindex="-1" aria-labelledby="editContactModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="editContactModalLabel">Add Contact Information</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <form action="/store-contact-info" method="post" id="contactForm" novalidate>
@@ -49,7 +47,7 @@
 
                     <div class="text-center mb-3">
                         <button type="submit" class="btn btn-dark mt-2 mx-4" id="updateContactBtn">Submit</button>
-                        <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-danger mt-2" data-bs-dismiss="modal">Cancel</button>
                     </div>
                 </form>
             </div>

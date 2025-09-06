@@ -1,14 +1,12 @@
 
 
         <!-- Edit Modal -->
-        <div class="modal fade" id="editPersonalDetailsModal" tabindex="-1" aria-labelledby="editPersonalDetailsLabel" aria-hidden="true">
+    <div class="modal fade" id="editPersonalDetailsModal" tabindex="-1" aria-labelledby="editPersonalDetailsModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="editPersonalDetailsModalLabel">Edit Personal Details</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" style="height: 550px; overflow-y: auto;">
                     <form id="personalForm" method="POST" action="{{ isset($personal_data['emp_per_id']) ? route('storePersonalInfo', $personal_data['emp_per_id']) : route('storePersonalInfo') }}"  enctype="multipart/form-data" >
@@ -265,7 +263,7 @@
 
                                 <div class="text-center mb-3 modal-footer d-flex justify-content-center align-items-center">
                                     <button type="submit" class="btn btn-dark mt-2 mx-4" id="updatepersonalBtn">Update</button>
-                                    <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+                                    <button type="button" class="btn btn-danger mt-2" data-bs-dismiss="modal">Cancel</button>
                                 </div>
 
                     </form>
