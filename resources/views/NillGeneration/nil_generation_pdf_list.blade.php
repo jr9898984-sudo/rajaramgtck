@@ -102,8 +102,8 @@
 </div> {{-- /wrapper --}}
 
 {{-- CSS & JS --}}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+{{-- Flatpickr CSS globally included; removed duplicate --}}
+{{-- Flatpickr globally loaded; removed duplicate script --}}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>

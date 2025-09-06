@@ -49,14 +49,16 @@
     <!-- SweetAlert2 (centralized include) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.12.4/dist/sweetalert2.min.css" />
     <!-- <link rel="stylesheet" href="../assets/css/backend-plugin.min.css?v=1"> -->
-    <link href="../assets/css/sb-admin-2.min.css?v=1.5" rel="stylesheet">
+    <link href="../assets/css/sb-admin-2.min.css?v=1.7" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
 
     <!-- (Removed stray broken link tag) -->
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <!-- Flatpickr CSS -->
+    <!-- Flatpickr CSS (core) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <!-- Flatpickr Month Select plugin CSS (global) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/style.css">
     <link rel="stylesheet" href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css">
     @livewireStyles
     @stack('styles')
@@ -138,8 +140,9 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- Modal helpers (extracted) -->
     <script src="/assets/js/modal-helpers.js"></script>
-    <!-- Flatpickr JS -->
+    <!-- Flatpickr JS + Month Select plugin (global) -->
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/index.js"></script>
     <!-- Font Awesome JS (optional, for icons) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 

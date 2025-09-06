@@ -290,8 +290,8 @@
 }
 </style>
 <script src="{{ asset('assets/js/maternity.js') }}"></script>
-<link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+{{-- Flatpickr CSS globally included; removed duplicate --}}
+{{-- Flatpickr globally loaded; removed duplicate script --}}
 <!-- Other HTML code -->
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
 <script src="{{ asset('assets/js/payroll.js') }}"></script>

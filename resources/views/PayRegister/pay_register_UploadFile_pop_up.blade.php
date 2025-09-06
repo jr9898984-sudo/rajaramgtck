@@ -111,9 +111,9 @@
 <!-- Include jQuery, Bootstrap JS, Flatpickr, and Font Awesome -->
 
 
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+{{-- Flatpickr globally loaded; removed duplicate script --}}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+{{-- Flatpickr CSS globally included; removed duplicate --}}
 <script src="../assets/js/datepicker.js?v1"></script>
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
 @include('company.select_company_details')

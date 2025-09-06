@@ -104,6 +104,9 @@ use App\Http\Controllers\FileUploadSaveDataS3Controller;
 use App\Http\Controllers\NilRegisterController;
 use App\Http\Controllers\StateWiseRegisterOptionController;
 use App\Http\Controllers\BranchAttendanceByMonthController;
+use App\Http\Controllers\AttendanceByEmployeeController;
+use App\Http\Controllers\PayrollByEmployeeController;
+use App\Http\Controllers\PayrollByMonthController;
 
 
 
@@ -129,8 +132,8 @@ Route::get('/test-s3-upload', function () {
     $uploaded = Storage::disk('s3')->put('test-folder/test.txt', $testContent);
 
     if ($uploaded) {
-        $url = Storage::disk('s3')->url('test-folder/test.txt');
-        return '✅ Uploaded successfully: <a href="' . $url . '" target="_blank">' . $url . '</a>';
+        // Some S3 drivers may not support url(); provide object key confirmation instead.
+        return '✅ Uploaded successfully to test-folder/test.txt';
     }
 
     return '❌ Upload failed';
@@ -299,6 +302,10 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/pay-register-store', [PayRegisterController::class, 'storeHolidays'])->name('storePayRegister');
 
     Route::get('/download-payreg-sample', [FileUploadController::class, 'downloadPayregSample']);
+
+    // Payroll analytical views
+    Route::get('/payroll-by-employee', [PayrollByEmployeeController::class,'index'])->name('payroll-by-employee.index');
+    Route::get('/payroll-by-month', [PayrollByMonthController::class,'index'])->name('payroll-by-month.index');
     Route::get('/download-attendancereg-sample', [FileUploadController::class, 'downloadAttendanceregSample']);
 
     Route::get('/salary/edit', [PayRegisterController::class, 'edit'])->name('salary.edit');
@@ -736,6 +743,8 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/get-forms-by-state', [StateWiseFormsController::class, 'getFormsByState'])->name('getFormsByState');
     // Branch monthly attendance view
     Route::get('/branch-month-attendance', [BranchAttendanceByMonthController::class, 'index'])->name('branch-month-attendance.index');
+    // Employee monthly attendance view
+    Route::get('/employee-month-attendance', [AttendanceByEmployeeController::class, 'index'])->name('employee-month-attendance.index');
 
     // State wise register option CRUD
     Route::get('/statewise-register-option', [StateWiseRegisterOptionController::class, 'index'])->name('statewise-register-option.index');
