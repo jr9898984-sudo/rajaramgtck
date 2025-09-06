@@ -50,7 +50,7 @@ class ProcessUploader implements ShouldQueue
             ];
 
             foreach ($validEmployees as $employee) {
-                $employeeId = $employee['emp_company_job_id'] ?? null;
+                $employeeId = $employee['employee_personal_id'] ?? null;
                 if (!$employeeId) continue;
 
                 $normalized = collect($employee)->mapWithKeys(fn($v, $k) => [strtolower($k) => $v])->toArray();
@@ -83,7 +83,7 @@ class ProcessUploader implements ShouldQueue
             }
 
             foreach ($validEmployees as $employee) {
-                $employeeId = $employee['emp_company_job_id'] ?? null;
+                $employeeId = $employee['employee_personal_id'] ?? null;
                 if (!$employeeId) continue;
 
                 foreach ($employee as $key => $value) {

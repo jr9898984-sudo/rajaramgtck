@@ -231,8 +231,8 @@ class UnpaidAccumulationController extends Controller
                             // Employee found, get employee details
                             $employee = $employees->get($employeeId);
 
-                            // Add emp_company_job_id to row if needed
-                            $row['emp_company_job_id'] = $employee->employee_personal_id ?? null;
+                            // Add 'employee_personal_id' to row if needed
+                            $row['employee_personal_id'] = $employee->employee_personal_id ?? null;
 
                             $status = 'EmployeeFound';
                         } else {
@@ -260,7 +260,7 @@ class UnpaidAccumulationController extends Controller
 
                     // Find existing record or create new instance by keys
                     $record = UnpaidAccumulation::firstOrNew([
-                        'employee_id' => $r['emp_company_job_id'] ?? null,
+                        'employee_id' => $r['employee_personal_id'] ?? null,
                         'unpaid_monthly_start_date' => $starting_date ?? null,
                         'unpaid_monthly_end_date' => $ending_date ?? null,
                         'branch_entity_id' => $branchEntityId ?? null,
@@ -477,8 +477,8 @@ class UnpaidAccumulationController extends Controller
             //                 // Employee found, get employee details
             //                 $employee = $employees->get($employeeId);
 
-            //                 // Add emp_company_job_id to row if needed
-            //                 $row['emp_company_job_id'] = $employee->employee_personal_id ?? null;
+            //                 // Add 'employee_personal_id' to row if needed
+            //                 $row['employee_personal_id'] = $employee->employee_personal_id ?? null;
 
             //                 $status = 'EmployeeFound';
             //             } else {
@@ -506,7 +506,7 @@ class UnpaidAccumulationController extends Controller
 
             //         // Find existing record or create new instance by keys
             //         $record = UnpaidAccumulation::firstOrNew([
-            //             'employee_id' => $r['emp_company_job_id'] ?? null,
+            //             'employee_id' => $r['employee_personal_id'] ?? null,
             //             'unpaid_monthly_start_date' => $starting_date ?? null,
             //             'unpaid_monthly_end_date' => $ending_date ?? null,
             //             'branch_entity_id' => $branchEntityId ?? null,
@@ -663,7 +663,7 @@ class UnpaidAccumulationController extends Controller
                 unset($unpaid['unpaid_accumulation_id']);
 
                 $decodedDetails = json_decode($unpaid['unpaid_emp_details'] ?? '{}', true) ?: [];
-                unset($decodedDetails['emp_company_job_id']);
+                unset($decodedDetails['employee_personal_id']);
                 unset($decodedDetails['EMPLOYEE_ID']);
                 unset($unpaid['unpaid_emp_details']);
 

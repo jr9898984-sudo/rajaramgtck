@@ -121,7 +121,7 @@ public function processUpload($filePath, $formData, $userId)
     $updateCount = 0;
 
     foreach ($validEmployees as $result) {
-        $employeeId = $result['emp_company_job_id'] ?? null;
+        $employeeId = $result['employee_personal_id'] ?? null;
         $branchEntityId = $request->branchSelect ?? null;
 
         if (!$employeeId || !$startingDate || !$endingDate || !$branchEntityId) {
@@ -162,7 +162,7 @@ public function processUpload($filePath, $formData, $userId)
 
 
     foreach ($validEmployees as $employee) {
-        $employeeId = isset($employee['emp_company_job_id']) ? (int)$employee['emp_company_job_id'] : null;
+        $employeeId = isset($employee['employee_personal_id']) ? (int)$employee['employee_personal_id'] : null;
         if (!$employeeId) continue;
 
         foreach ($employee as $key => $value) {
@@ -322,7 +322,7 @@ public function processUpload($filePath, $formData, $userId)
 
             //         // Step 5: Insert or update monthly attendance
             //         foreach ($validEmployees as $result) {
-            //             $employeeId = $result['emp_company_job_id'] ?? null;
+            //             $employeeId = $result['employee_personal_id'] ?? null;
             //             $branchEntityId = $request->branchSelect ?? null;
 
             //             if (!$employeeId || !$startingDate || !$endingDate || !$branchEntityId) {
@@ -363,7 +363,7 @@ public function processUpload($filePath, $formData, $userId)
 
             //         // Step 6: Insert or update daily attendance
             //         foreach ($validEmployees as $employee) {
-            //             $employeeId = isset($employee['emp_company_job_id']) ? (int)$employee['emp_company_job_id'] : null;
+            //             $employeeId = isset($employee['employee_personal_id']) ? (int)$employee['employee_personal_id'] : null;
             //             if (!$employeeId) continue;
 
             //             foreach ($employee as $key => $value) {
@@ -813,7 +813,7 @@ public function processUpload($filePath, $formData, $userId)
             $comparisonResults[] = array_merge(
                 $row,
                 [
-                    'emp_company_job_id' => $employee->employee_personal_id,
+                    'employee_personal_id' => $employee->employee_personal_id,
                     'status' => $status
                 ]
             );
@@ -833,7 +833,7 @@ public function processUpload($filePath, $formData, $userId)
                 }
 
                 // Extract employee IDs from matched results
-                $employeeIds = collect($matchedResults)->pluck('emp_company_job_id');
+                $employeeIds = collect($matchedResults)->pluck('employee_personal_id');
                 // Find conflicting employees in AttendanceRegister
                 $conflictingEmployees = MonthlyAttendanceRecord::whereIn('employee_id', $employeeIds)
                 ->where(function ($query) use ($formattedData) {
@@ -856,7 +856,7 @@ public function processUpload($filePath, $formData, $userId)
                 // Already has attendance -> 1, Can proceed with upload -> 2
                 $updatedMatchedResults = collect($matchedResults)->map(function ($item) use ($conflictingEmployees) {
                     return array_merge($item, [
-                        'checkedstatus' => in_array($item['emp_company_job_id'], $conflictingEmployees->toArray()) ? 1 : 2
+                        'checkedstatus' => in_array($item['employee_personal_id'], $conflictingEmployees->toArray()) ? 1 : 2
                     ]);
                 });
 
