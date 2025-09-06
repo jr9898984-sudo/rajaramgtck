@@ -102,6 +102,8 @@ use App\Http\Controllers\UnpaidAccumulationController;
 use App\Http\Controllers\UploadFileController;
 use App\Http\Controllers\FileUploadSaveDataS3Controller;
 use App\Http\Controllers\NilRegisterController;
+use App\Http\Controllers\StateWiseRegisterOptionController;
+use App\Http\Controllers\BranchAttendanceByMonthController;
 
 
 
@@ -585,7 +587,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/new-skills/store-or-update/{new_notification_id?}', [NewNotificationSkilledController::class, 'storeOrUpdate'])->name('new-skills.storeOrUpdate');
     Route::get('/new-skills-list', [NewNotificationSkilledController::class, 'index'])->name('new-skills.index');
     Route::get('/delete-new-skills/{skillswages}', [NewNotificationSkilledController::class, 'destroy'])->name('new-skills.destroy');
-    
+
     Route::get('/download-skill-wages', [NewNotificationSkilledController::class, 'downloadSkillsSample'])->name('downloadSkillsSample');
     Route::post('/skill-wages-upload-file', [NewNotificationSkilledController::class, 'uploadSkillsFile'])->name('file.upload');
 
@@ -732,6 +734,15 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/statewise-form', [StateWiseFormsController::class, 'index'])->name('statewise-form.index');
     Route::get('/delete-statewise/{statewise}', [StateWiseFormsController::class, 'destroy'])->name('statewise-form.destroy');
     Route::get('/get-forms-by-state', [StateWiseFormsController::class, 'getFormsByState'])->name('getFormsByState');
+    // Branch monthly attendance view
+    Route::get('/branch-month-attendance', [BranchAttendanceByMonthController::class, 'index'])->name('branch-month-attendance.index');
+
+    // State wise register option CRUD
+    Route::get('/statewise-register-option', [StateWiseRegisterOptionController::class, 'index'])->name('statewise-register-option.index');
+    Route::get('/statewise-register-option/create', [StateWiseRegisterOptionController::class, 'create'])->name('statewise-register-option.create');
+    Route::post('/statewise-register-option/store-or-update', [StateWiseRegisterOptionController::class, 'storeOrUpdate'])->name('statewise-register-option.storeOrUpdate');
+    Route::get('/statewise-register-option/delete/{id}', [StateWiseRegisterOptionController::class, 'destroy'])->name('statewise-register-option.destroy');
+    Route::get('/statewise-register-option/list', [StateWiseRegisterOptionController::class, 'listByState'])->name('statewise-register-option.list');
 
 
 

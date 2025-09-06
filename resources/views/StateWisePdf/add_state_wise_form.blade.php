@@ -127,6 +127,21 @@
                                             @enderror
                                         </div>
 
+                                        <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                            <select class="form-control @error('occurrence') is-invalid @enderror" id="occurrence" name="occurrence">
+                                                <option value="">Select Occurrence</option>
+                                                @php $occ = old('occurrence', $statewise->occurrence ?? ''); @endphp
+                                                <option value="monthly" {{ $occ==='monthly' ? 'selected' : '' }}>Monthly</option>
+                                                <option value="quarterly" {{ $occ==='quarterly' ? 'selected' : '' }}>Quarterly</option>
+                                                <option value="half_yearly" {{ $occ==='half_yearly' ? 'selected' : '' }}>Half Yearly</option>
+                                                <option value="yearly" {{ $occ==='yearly' ? 'selected' : '' }}>Yearly</option>
+                                            </select>
+                                            <label for="occurrence" class="ps-4">Occurrence</label>
+                                            @error('occurrence')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+
 
 
 

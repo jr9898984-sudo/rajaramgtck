@@ -295,6 +295,10 @@
                                                 <div class="sb-nav-link-icon"><i class="las la-file-alt"></i></div>
                                                 State Wise Forms
                                             </a>
+                                            <a class="nav-link {{ Request::is('statewise-register-option') ? 'active parent-open' : '' }}" href="{{ url('/statewise-register-option') }}">
+                                                <div class="sb-nav-link-icon"><i class="las la-clipboard-list"></i></div>
+                                                State Wise Register Options
+                                            </a>
                                         </div>
                                     </div>
                                     <div class="sb-sidenav-footer">

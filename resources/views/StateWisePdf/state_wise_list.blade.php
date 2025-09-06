@@ -137,30 +137,23 @@ $(document).ready(function () {
 
                     $.each(response, function (index, form) {
                         var formId = form.id || form.form_id || form.ID;
-                        if (!formId) {
-                            console.error("⚠️ Form ID is missing! Check backend response:", form);
-                            return;
-                        }
-
-                        // ✅ Render Plain Text Instead of Inputs Initially
+                        if (!formId) { console.error("⚠️ Form ID missing", form); return; }
                         var row = `<tr data-state-id="${form.state_id}" data-form-id="${formId}" data-form-prefix="${form.form_prefix}">
                             <td>${index + 1}</td>
-                            <td><span class="editable-text" data-field="form_name">${form.form_name ? form.form_name : ""}</span></td>
-                            <td><span class="editable-text form_prefix" data-field="form_prefix">${form.form_prefix ? form.form_prefix : ""}</span></td>
-                            <td><span class="editable-text" data-field="html_form_name">${form.html_form_name ? form.html_form_name : ""}</span></td>
-                            <td><span class="editable-text" data-field="directory_name">${form.directory_name ? form.directory_name : ""}</span></td>
-                            <td><span class="editable-text" data-field="view_file_name">${form.view_file_name ? form.view_file_name : ""}</span></td>
-                            <td><span class="editable-text" data-field="function_url_name">${form.function_url_name ? form.function_url_name : ""}</span></td>
-                            <td><span class="editable-text" data-field="bulkss3pdfsave_functions">${form.bulkss3pdfsave_functions ? form.bulkss3pdfsave_functions : ""}</span></td>
-
+                            <td><span class="editable-text" data-field="form_name">${form.form_name || ""}</span></td>
+                            <td><span class="editable-text form_prefix" data-field="form_prefix">${form.form_prefix || ""}</span></td>
+                            <td><span class="editable-text" data-field="html_form_name">${form.html_form_name || ""}</span></td>
+                            <td><span class="editable-text" data-field="directory_name">${form.directory_name || ""}</span></td>
+                            <td><span class="editable-text" data-field="view_file_name">${form.view_file_name || ""}</span></td>
+                            <td><span class="editable-text" data-field="function_url_name">${form.function_url_name || ""}</span></td>
+                            <td><span class="editable-text" data-field="bulkss3pdfsave_functions">${form.bulkss3pdfsave_functions || ""}</span></td>
+                            <td><span class="editable-text" data-field="occurrence">${form.occurrence || ""}</span></td>
                             <td>
                                 <button class="btn btn-success btn-sm edit-form" data-form-id="${formId}">Edit</button>
                                 <button class="btn btn-primary btn-sm save-form d-none" data-form-id="${formId}">Save</button>
-                                <button class="btn btn-danger btn-sm delete-form" data-form-id="${formId}" data-form-name="${form.form_name ? form.form_name : ""}">Delete</button>
+                                <button class="btn btn-danger btn-sm delete-form" data-form-id="${formId}" data-form-name="${form.form_name || ""}">Delete</button>
                             </td>
                         </tr>`;
-
-
                         $("#formsList").append(row);
                     });
 
@@ -195,6 +188,13 @@ $(document).ready(function () {
             return; // Skip form_prefix
         }
 
+        if(field === 'occurrence'){
+            const opts = ['', 'monthly','quarterly','half_yearly','yearly'];
+            const select = `<select class="form-control edit-input" data-field="occurrence">${opts.map(o=>`<option value="${o}" ${o===value? 'selected':''}>${o? o.replace('_',' ') : 'Select'}</option>`).join('')}</select>`;
+            $(this).replaceWith(select);
+            return;
+        }
+
         $(this).replaceWith(`<input type="text" class="form-control edit-input" data-field="${field}" value="${value}">`);
     });
 
@@ -217,7 +217,8 @@ $(document).on("click", ".save-form", function () {
         directory_name: row.find(".edit-input[data-field='directory_name']").val().trim(),
         view_file_name: row.find(".edit-input[data-field='view_file_name']").val().trim(),
         function_url_name: row.find(".edit-input[data-field='function_url_name']").val().trim(),
-        bulkss3pdfsave_functions: row.find(".edit-input[data-field='bulkss3pdfsave_functions']").val().trim(),
+    bulkss3pdfsave_functions: row.find(".edit-input[data-field='bulkss3pdfsave_functions']").val().trim(),
+    occurrence: row.find(".edit-input[data-field='occurrence']").val(),
         _token: "{{ csrf_token() }}",
     };
 
