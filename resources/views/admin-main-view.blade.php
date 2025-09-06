@@ -128,10 +128,11 @@
 
     <!-- SweetAlert2 JS centralized -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.12.4/dist/sweetalert2.min.js"></script>
+    <!-- SweetAlert helpers (confirm/toast/ajax wrappers) -->
+    <script src="/assets/js/swal-helpers.js"></script>
 
     <!-- jQuery already loaded early in <head> -->
-    <!-- simple-datatables (kept; jQuery DataTables removed) -->
-    <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+    <!-- simple-datatables removed from static load; now lazy-loaded when needed -->
     <!-- Bootstrap 5.3.x -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -145,50 +146,77 @@
 
     <!-- jQuery guard already initialized in head -->
     @stack('scripts')
-    <!-- Global simple-datatables auto initializer: any <table data-datatable> will be enhanced -->
+    <!-- Lazy loader for simple-datatables: loads only if a table[data-datatable] is present or added -->
     <script>
-        (function(){
-            function initTable(table){
-                if (table._dt) return; // prevent double init
-                try { table._dt = new simpleDatatables.DataTable(table); } catch(e){ console.warn('DataTable init failed', e); }
+    (function(){
+        const SELECTOR = 'table[data-datatable]';
+        let loading = false;
+
+        function hasTables(){ return document.querySelector(SELECTOR); }
+
+        function ensureCss(){
+            if(!document.querySelector('link[data-simple-datatables-css]')){
+                const l=document.createElement('link');
+                l.rel='stylesheet';
+                l.href='https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css';
+                l.setAttribute('data-simple-datatables-css','1');
+                document.head.appendChild(l);
             }
-            function scan(){ document.querySelectorAll('table[data-datatable]')?.forEach(initTable); }
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', scan);
-            } else {
-                scan();
+        }
+
+        function loadLibrary(cb){
+            if(window.simpleDatatables){ cb && cb(); return; }
+            if(loading){
+                document.addEventListener('simple-datatables-ready', () => cb && cb(), { once:true });
+                return;
             }
-            // Optional: support dynamic inserts (Livewire / AJAX) using a lightweight observer
-            if (window.MutationObserver){
-                new MutationObserver(function(muts){
-                    for (const m of muts){
-                        for (const node of m.addedNodes||[]) {
-                            if (node.nodeType === 1){ // element
-                                if (node.matches && node.matches('table[data-datatable]')) initTable(node);
-                                node.querySelectorAll && node.querySelectorAll('table[data-datatable]')?.forEach(initTable);
-                            }
-                        }
+            loading = true;
+            ensureCss();
+            const s=document.createElement('script');
+            s.src='https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js';
+            s.onload=function(){
+                loading = false;
+                document.dispatchEvent(new Event('simple-datatables-ready'));
+                autoInit();
+                cb && cb();
+            };
+            s.onerror=function(){ loading=false; console.warn('Failed to load simple-datatables'); };
+            document.head.appendChild(s);
+        }
+
+        function initTable(table){
+            if(table._dt || !window.simpleDatatables) return;
+            try { table._dt = new simpleDatatables.DataTable(table); } catch(e){ console.warn('DataTable init failed', e); }
+        }
+
+        function autoInit(){ document.querySelectorAll(SELECTOR).forEach(initTable); }
+
+        // Observe dynamic DOM changes (Livewire/AJAX)
+        if(window.MutationObserver){
+            new MutationObserver(muts => {
+                let need=false;
+                muts.forEach(m => m.addedNodes.forEach(node => {
+                    if(node.nodeType===1){
+                        if(node.matches && node.matches(SELECTOR)) need=true;
+                        else if(node.querySelector && node.querySelector(SELECTOR)) need=true;
                     }
-                }).observe(document.body, {childList:true, subtree:true});
-            }
-            // Expose helper in case custom pages want manual re-scan
-            window.refreshAutoDatatables = scan;
-            // Legacy .form-group normalization removed (fully migrated)
-        })();
+                }));
+                if(need){
+                    if(window.simpleDatatables) autoInit(); else loadLibrary();
+                }
+            }).observe(document.body, {childList:true, subtree:true});
+        }
+
+        // Initial detection
+        if(hasTables()) loadLibrary(autoInit);
+
+        // Expose manual refresh
+        window.refreshAutoDatatables = function(){
+            if(window.simpleDatatables) autoInit(); else if(hasTables()) loadLibrary(autoInit);
+        };
+    })();
     </script>
-    <script defer>
-        queueScript(function($){
-            // Sidebar toggle logic (modal shim removed after full migration)
-            $('#sidebarToggle').on('click', function(){
-                $('#layoutSidenav_content, #fixed-footer').toggleClass('sidebar-collapsed');
-            });
-            function setCityData() {
-                if ($('#branch_city') !== undefined)
-                    $('#branch_city').val({{old('branch_city')}})
-            }
-            setCityData();
-        });
-    </script>
+    <script src="/assets/js/legacy-inline-handlers.js"></script>
  @livewireScripts
  @stack('modals')
 </body>

@@ -136,23 +136,15 @@ var deleteSuspensionUrl = "{{ url('/delete-suspension')}}";
 
 
     function deleteSuspension(suspensionId, employeeId) {
-    // Check if the policy has restrictions (optional - add logic if needed)
-    Swal.fire({
-            title: 'Are you sure?',
-            html: `Do you really want to deactivate the suspension for "<span style="color: red;">${employeeId}</span>"?`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.location.href = `${deleteSuspensionUrl}/${suspensionId}`;
-
-
-            }
-        });
+        if(window.SwalHelpers){
+            SwalHelpers.deleteWithConfirm({
+                url: `${deleteSuspensionUrl}/${suspensionId}`,
+                itemLabel: 'suspension',
+                itemName: employeeId,
+                successMessage: 'Suspension deactivated.',
+                redirect: window.location.href.split('?')[0]
+            });
+        }
     }
 
     $(document).on('click', '#ViewSuspension', function () {

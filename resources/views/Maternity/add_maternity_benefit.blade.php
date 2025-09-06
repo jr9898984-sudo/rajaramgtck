@@ -316,12 +316,7 @@
 </style>
 <script src="{{ asset('assets/js/maternity.js') }}"></script>
 <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
-<!-- jQuery & jQuery UI -->
-
-<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
-
-<!-- jQuery UI CSS -->
-<link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+<!-- Removed jQuery UI (not used; Flatpickr provides date pickers) -->
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <!-- Other HTML code -->

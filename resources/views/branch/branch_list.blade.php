@@ -121,9 +121,7 @@
                                                             <a class="btn btn-primary btn-sm" href="{{ url('branch/' . $branch['branch_entity_id']) }}">
                                                                 <i class="ri-pencil-line"></i> Edit Branch
                                                             </a>
-                                                            <button type="button" class="btn btn-danger btn-sm" onclick="deleteBranch({{ $branch['branch_entity_id'] }}, '{{ $branch['branch_name'] }}')">
-                                                                Delete
-                                                            </button>
+                                                            <button type="button" class="btn btn-danger btn-sm" data-delete-url="/delete-branches/{{ $branch['branch_entity_id'] }}" data-item-label="Branch" data-item-name="{{ $branch['branch_name'] }}" data-redirect="/branch">Delete</button>
                                                         </div>
                                                     </td>
                                                 </tr>
@@ -159,63 +157,15 @@
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 <script>
-
-        function deleteBranch(branch_entity_id, branch_name) {
-            Swal.fire({
-                title: 'Are you sure?',
-                html: `Do you really want to delete the Branch "<span style="color: red;">${branch_name}</span>"?`,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#3085d6',
-                confirmButtonText: 'Yes, delete it!',
-                cancelButtonText: 'Cancel'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: '/delete-branches/' + branch_entity_id,
-                        type: 'GET',
-                        dataType: 'json',
-                        headers: {
-                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                        },
-                        success: function () {
-                            Swal.fire({
-                                title: 'Deleted!',
-                                text: 'The branch has been successfully deleted.',
-                                icon: 'success'
-                            }).then(() => {
-                                window.location.href = '/branch';
-                            });
-                        },
-                        error: function () {
-                            Swal.fire({
-                                title: 'Error',
-                                text: 'An error occurred while deleting the branch.',
-                                icon: 'error'
-                            });
-                        }
-                    });
-                }
-            });
-        }
-    </script>
+    // Legacy inline function no longer needed; using SwalHelpers progressive enhancement.
+    // Optional: manual hook example if needed elsewhere
+    // function deleteBranch(id, name){
+    //     SwalHelpers.deleteWithConfirm({ url: '/delete-branches/' + id, itemLabel:'Branch', itemName:name, redirect:'/branch' });
+    // }
+</script>
 </div>
 
 
-<!-- Wrapper End -->
 
-
-
-
-<!-- Bootstrap JS & jQuery -->
-
-
-
-
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>window.addEventListener('DOMContentLoaded', event => {
-
-    // DataTable auto-initialized (data-datatable)
-});
+        <script>window.addEventListener('DOMContentLoaded', event => {});
 </script>

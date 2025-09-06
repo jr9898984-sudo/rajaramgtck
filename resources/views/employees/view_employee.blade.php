@@ -135,44 +135,14 @@
 @endpush
 <script>
       function deleteEmployee(emp_per_id, first_name) {
-                Swal.fire({
-                    title: 'Are you sure?',
-                    text: `The employee"${first_name}" contains data. Do you really want to delete it?`,
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#d33',
-                    cancelButtonColor: '#3085d6',
-                    confirmButtonText: 'Yes, delete it!',
-                    cancelButtonText: 'Cancel'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // AJAX call to delete the company entity
-                        $.ajax({
-                            url: '/delete-viewEmployee/' + emp_per_id, // Assuming this matches your delete route
-                            type: 'GET',
-                            dataType: 'json',
-                            headers: {
-                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') // Include CSRF token if using Laravel
-                            },
-                            success: function () {
-                                Swal.fire({
-                                    title: 'Deleted!',
-                                    text: 'The Employee has been successfully deleted.',
-                                    icon: 'success'
-                                }).then(() => {
-                                    // Redirect to the list page
-                                    window.location.href = '/view-employee'; // Redirect to CompanyController's index
-                                });
-                            },
-                            error: function () {
-                                Swal.fire({
-                                    title: 'Error',
-                                    text: 'An error occurred while deleting the Employee.',
-                                    icon: 'error'
-                                });
-                            }
-                        });
-                    }
-                });
-            }
+          if(window.SwalHelpers){
+              SwalHelpers.deleteWithConfirm({
+                  url: '/delete-viewEmployee/' + emp_per_id,
+                  itemLabel: 'employee',
+                  itemName: first_name,
+                  successMessage: 'The employee has been successfully deleted.',
+                  redirect: '/view-employee'
+              });
+          }
+      }
     </script>

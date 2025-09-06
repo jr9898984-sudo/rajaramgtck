@@ -193,10 +193,10 @@ function formatDate(dateString) {
 </style>
 
 
-<!-- DataTables JS and CSS -->
-<!-- Bootstrap CSS removed (centralized) -->
-<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-<!-- Bootstrap JS removed (centralized) -->
+
+
+
+
 
 
 
@@ -215,47 +215,16 @@ function formatDate(dateString) {
 
 
 function deletestatewiseforms(sId, nameOfAct, activityType, stateName) {
-    Swal.fire({
-        title: 'Are you sure?',
-        html: `Do you really want to deactivate "<span style="color:red;">${nameOfAct}</span>" in <b>${stateName}</b> for activity <b>${activityType}</b>?`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Yes, deactivate it!',
-        cancelButtonText: 'Cancel'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            $.ajax({
-                url: `${deleteStatewiseFormsUrl}/${sId}`, // Laravel route
-                type: "GET",  // Change from GET to POST
-                success: function(response) {
-                            Swal.fire({
-                                title: 'Deactivated!',
-                                text: 'The state-wise form has been successfully deactivated.',
-                                icon: 'success',
-                                timer: 2000,
-                                showConfirmButton: false
-                            }).then(() => {
-                                location.reload(); // Reload the page
-                            });
-                            // ✅ Remove the row smoothly
-                            $(`tr[data-form-id="${sId}"]`).fadeOut("slow", function() {
-                                $(this).remove();
-                            });
-                        },
-                        error: function(xhr) {
-                            Swal.fire({
-                                title: 'Error!',
-                                text: 'Something went wrong. Please try again later.',
-                                icon: 'error'
-                            });
-                            console.error("Delete Error:", xhr.responseText);
-                        }
-                    });
-                }
-            });
-        }
+    if(window.SwalHelpers){
+        SwalHelpers.deleteWithConfirm({
+            url: `${deleteStatewiseFormsUrl}/${sId}`,
+            itemLabel: 'state-wise form',
+            itemName: nameOfAct,
+            successMessage: 'The state-wise form has been successfully deactivated.',
+            redirect: window.location.href.split('?')[0]
+        });
+    }
+}
 
 </script>
 

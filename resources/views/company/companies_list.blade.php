@@ -80,15 +80,13 @@
                                                         <a class="btn btn-primary btn-sm" href="{{ url('/companies/' . (isset($company['company_id']) ? $company['company_id'] : '')) }}" aria-label="Edit Company">
                                                             <i class="ri-pencil-line"></i> Edit Group
                                                         </a>
-                                                        <button type="submit" class="btn btn-danger btn-sm"
-                                                            onclick="deleteCompany(
-                                                                {{ isset($company['company_id']) ? $company['company_id'] : 'null' }},
-                                                                '{{ isset($company['company_name']) ? $company['company_name'] : '' }}',
-                                                                {{ isset($company['entities_count']) ? $company['entities_count'] : '0' }}
-                                                            )"
-                                                            aria-label="Delete Company">
-                                                            Delete
-                                                        </button>
+                                                        <button type="button" class="btn btn-danger btn-sm"
+                                                            data-delete-url="/delete-companies/{{ $company['company_id'] ?? '' }}"
+                                                            data-item-label="Group"
+                                                            data-item-name="{{ $company['company_name'] ?? '' }}"
+                                                            data-entity-count="{{ $company['entities_count'] ?? 0 }}"
+                                                            data-redirect="/companies"
+                                                            aria-label="Delete Company">Delete</button>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -107,52 +105,28 @@
 
 
 @push('scripts')
-<script defer>
-    queueScript(function($){
-        window.deleteCompany = function(company_id, group_name, entity_count){
-            if (entity_count !== 0) {
-                Swal.fire({
-                    title: 'Deletion not allowed',
-                    html: `The group "<span style="color: red;">${group_name}</span>" contains <span style="color: red;">${entity_count}</span> entities so it can't be deleted.`,
-                    icon: 'warning',
-                    showCancelButton: true,
-                    showConfirmButton: false,
-                    cancelButtonColor: '#3085d6',
-                    cancelButtonText: 'Okay'
-                });
-            } else {
-                Swal.fire({
-                    title: 'Are you sure?',
-                    html: `Do you really want to delete the group "<span style=\"color: red;\">${group_name}</span>?`,
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#d33',
-                    cancelButtonColor: '#3085d6',
-                    confirmButtonText: 'Yes, delete it!',
-                    cancelButtonText: 'Cancel'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        performDeletion(company_id);
-                    }
-                });
-            }
-        };
-
-        function performDeletion(company_id){
-            $.ajax({
-                url: '/delete-companies/' + company_id,
-                type: 'GET',
-                dataType: 'json',
-                success: function(){
-                    Swal.fire({ title:'Success', text:'The company has been deleted.', icon:'success'}).then(()=>{ window.location.href='/companies'; });
-                },
-                error: function(){
-                    Swal.fire({ title:'Error', text:'An error occurred while deleting the company.', icon:'error'});
-                }
+<script>
+// Enhance company delete buttons to block deletion when entities exist
+document.addEventListener('click', function(e){
+    const btn = e.target.closest('[data-delete-url][data-entity-count]');
+    if(!btn) return;
+    const count = parseInt(btn.getAttribute('data-entity-count')||'0',10);
+    if(count>0){
+        e.preventDefault();
+        if(window.Swal){
+            Swal.fire({
+                title:'Deletion not allowed',
+                html:`The group "<span style=\"color:red;\">${btn.getAttribute('data-item-name')||''}</span>" contains <span style=\"color:red;\">${count}</span> entities so it can't be deleted.`,
+                icon:'warning',
+                showCancelButton:true,
+                showConfirmButton:false,
+                cancelButtonColor:'#3085d6',
+                cancelButtonText:'Okay'
             });
         }
-
-    // DataTable auto-initialized (data-datatable)
-    });
+        return;
+    }
+    // Let swal-helpers.js handle the normal delete flow (progressive enhancement)
+});
 </script>
 @endpush

@@ -83,8 +83,8 @@
 </div>
 
 <!-- Bootstrap CSS -->
-<!-- Bootstrap CSS removed (centralized) -->
+
 
 <!-- Bootstrap JS -->
-<!-- Bootstrap JS removed (centralized) -->
+
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>

@@ -116,7 +116,7 @@
 </div>
 <!-- Wrapper End -->
 
-<!-- DataTables JS and CSS -->
+
 <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
 
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
@@ -126,11 +126,11 @@
 @endpush
 
 <!-- Bootstrap CSS -->
-<!-- Bootstrap CSS removed (centralized) -->
+
 <!-- jQuery -->
 
 <!-- Bootstrap JS -->
-<!-- Bootstrap JS removed (centralized) -->
+
 
 
 <link href="assets/css/loader.css" rel="stylesheet">

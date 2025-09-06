@@ -101,10 +101,10 @@
 </div>
 
 
-<!-- DataTables JS and CSS -->
-<!-- Bootstrap CSS removed (centralized) -->
-<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-<!-- Bootstrap JS removed (centralized) -->
+
+
+
+
 
 
 
@@ -134,7 +134,7 @@
 
 </script>
 
-@include('states.select_state_wise_company_details')
+
 
 
 @push('scripts')

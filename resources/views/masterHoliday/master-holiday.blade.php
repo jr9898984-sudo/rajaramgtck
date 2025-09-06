@@ -127,10 +127,10 @@
 </div>
 
 
-<!-- DataTables JS and CSS -->
-<!-- Bootstrap CSS removed (centralized) -->
-<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-<!-- Bootstrap JS removed (centralized) -->
+
+
+
+
 
 
 
@@ -151,92 +151,40 @@
 
     });
 
+// Deactivate holiday helper now handled via data attributes + SwalHelpers
 function deleteMasterHolidays(holiday_id, holiday_name) {
-    console.log('Triggered delete for:', holiday_id, holiday_name); // Debugging
-
-    if (typeof Swal === 'undefined') {
-        console.error('SweetAlert2 is not loaded.');
-        return;
+    // Deprecated path, kept for any legacy calls; forward to helper
+    if(window.SwalHelpers){
+        SwalHelpers.deleteWithConfirm({
+            url: `/delete-master-holiday/${holiday_id}`,
+            itemLabel: 'holiday',
+            itemName: holiday_name,
+            successMessage: 'The holiday has been marked as inactive.',
+            redirect: '/master-holidays'
+        });
     }
-
-    Swal.fire({
-        title: 'Are you sure?',
-        html: `Do you really want to deactivate the holiday <br>"<span style="color: red;">${holiday_name}</span>"?`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Yes, deactivate it!',
-        cancelButtonText: 'Cancel',
-    }).then((result) => {
-        if (result.isConfirmed) {
-            console.log('Confirmed deactivation for:', holiday_id); // Debugging
-
-            // Send an AJAX DELETE request to deactivate the holiday
-            $.ajax({
-                url: `/delete-master-holiday/${holiday_id}`,  // Ensure this matches your delete route
-                method: 'GET', // Use DELETE for deactivating
-                success: function(response) {
-                    Swal.fire({
-                        title: 'Success',
-                        text: 'The holiday has been marked as inactive.',
-                        icon: 'success'
-                    }).then(() => {
-                        // Redirect to the holiday list page after success
-                        window.location.href = '/master-holidays'; // Change this to the relevant route
-                    });
-                },
-                error: function(xhr, status, error) {
-                    Swal.fire({
-                        title: 'Error',
-                        text: 'An error occurred while marking the holiday as inactive.',
-                        icon: 'error'
-                    });
-                }
-            });
-        }
-    });
 }
-$(document).on('click', '#AddNewButton, .EditButton', function () {
-        // Create a new modal instance
-        var myModal = new bootstrap.Modal(document.getElementById('addNewModal'));
-
-        if ($(this).attr('id') === 'AddNewButton') {
-            // Title for Add New
+    // Unified handler using existing helper to manage instances
+    $(document).on('click', '#AddNewButton, .EditButton', function () {
+        const isAdd = $(this).attr('id') === 'AddNewButton';
+        if (isAdd) {
             $('#addNewModalLabel').text('Add New Master Holiday');
-
-            // Clear all input fields
             $('#state_id').val('').change();
             $('#holiday_name').val('');
             $('#holiday_type').val('');
             $('#date').val('');
-            $('#holiday_id').val('');  // Clear the hidden holiday ID field
-
-            // Change the button text to "Add"
+            $('#holiday_id').val('');
             $('#saveButton').text('Add');
         } else if ($(this).hasClass('EditButton')) {
-            // Title for Edit
             $('#addNewModalLabel').text('Edit Master Holiday');
-
-            // Populate input fields with data from the clicked button
-            let holidayId = $(this).data('holiday-id'); // Get the holiday ID
-            let stateId = $(this).data('holiday-state-id');
-            let holidayName = $(this).data('holiday-name');
-            let holiday_type = $(this).data('holiday-type');
-            let holidayDate = $(this).data('holiday-date');
-
-            $('#holiday_id').val(holidayId); // Set the holiday ID
-            $('#state_id').val(stateId).change(); // Set the state
-            $('#holiday_name').val(holidayName); // Set holiday name
-            $('#holiday_type').val(holiday_type); // Set holiday type
-            $('#date').val(holidayDate); // Set holiday date (in YYYY-MM-DD format)
-
-            // Change the button text to "Update"
+            $('#holiday_id').val($(this).data('holiday-id'));
+            $('#state_id').val($(this).data('holiday-state-id')).change();
+            $('#holiday_name').val($(this).data('holiday-name'));
+            $('#holiday_type').val($(this).data('holiday-type'));
+            $('#date').val($(this).data('holiday-date'));
             $('#saveButton').text('Update');
         }
-
-        // Show the modal
-        myModal.show();
+        showBsModal('#addNewModal');
     });
 
 

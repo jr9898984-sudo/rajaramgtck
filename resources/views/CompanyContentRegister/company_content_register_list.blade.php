@@ -136,20 +136,15 @@
     var deletecontenteUrl = "{{ url('/delete-company-content-register')}}";
 
     function deleteContentSalary(contentId, pagename) {
-        Swal.fire({
-            title: 'Are you sure?',
-            html: `Do you really want to deactivate the content register for "<span style="color: red;">${pagename}</span>"?`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.location.href = `${deletecontenteUrl}/${contentId}`;
-            }
-        });
+        if(window.SwalHelpers){
+            SwalHelpers.deleteWithConfirm({
+                url: `${deletecontenteUrl}/${contentId}`,
+                itemLabel: 'company content register',
+                itemName: pagename,
+                successMessage: 'Company content register deactivated.',
+                redirect: window.location.href.split('?')[0]
+            });
+        }
     }
 </script>
 

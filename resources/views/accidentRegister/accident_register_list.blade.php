@@ -132,23 +132,15 @@ var deleteAccidentUrl = "{{ url('/delete-accident-report')}}";
 
 
     function deleteAccident(accidentId, employeeId) {
-    // Check if the policy has restrictions (optional - add logic if needed)
-    Swal.fire({
-            title: 'Are you sure?',
-            html: `Do you really want to deactivate the Accident Register for "<span style="color: red;">${employeeId}</span>"?`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.location.href = `${deleteAccidentUrl}/${accidentId}`;
-
-
-            }
-        });
+        if(window.SwalHelpers){
+            SwalHelpers.deleteWithConfirm({
+                url: `${deleteAccidentUrl}/${accidentId}`,
+                itemLabel: 'Accident Register entry',
+                itemName: employeeId,
+                successMessage: 'Accident register entry deactivated.',
+                redirect: window.location.href.split('?')[0]
+            });
+        }
     }
 
 

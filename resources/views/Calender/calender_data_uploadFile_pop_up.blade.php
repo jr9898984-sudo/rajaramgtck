@@ -35,6 +35,6 @@
 </div>
 
 
-<!-- Bootstrap CSS removed (centralized) -->
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<!-- Bootstrap JS removed (centralized) -->
+
+<!-- Removed legacy jQuery 3.5.1 (global jQuery already loaded) -->
+

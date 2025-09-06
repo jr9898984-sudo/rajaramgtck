@@ -25,8 +25,8 @@
 
 
 
-<!-- Bootstrap CSS removed (centralized) -->
-<!-- Bootstrap JS removed (centralized) -->
+
+
 
 <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.js"></script>
@@ -196,48 +196,16 @@ document.addEventListener("DOMContentLoaded", function () {
         let mailId = event.target.getAttribute("data-mail-id");
         let mailSubject = event.target.getAttribute("data-mail-subject");
 
-        Swal.fire({
-            title: 'Are you sure?',
-            html: `Do you really want to deactivate this mail "<span style="color:red;">${mailSubject}</span>"?`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, deactivate it!',
-            cancelButtonText: 'Cancel'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                $.ajax({
-                    url: `${deleteMailUrl}/${mailId}`,
-                    type: "POST", // Keep POST for security
-                    data: {
-                        _token: $('meta[name="csrf-token"]').attr('content') // ✅ Pass CSRF token
-                    },
-                    success: function(response) {
-                        Swal.fire({
-                            title: 'Deactivated!',
-                            text: 'The mail has been deactivated.',
-                            icon: 'success',
-                            timer: 2000,
-                            showConfirmButton: false
-                        });
-
-                        // ✅ Delay page reload to allow success message display
-                        setTimeout(() => {
-                            location.reload();
-                        }, 1000);
-                    },
-                    error: function(xhr) {
-                        Swal.fire({
-                            title: 'Error!',
-                            text: 'Something went wrong. Please try again.',
-                            icon: 'error'
-                        });
-                        console.error("Delete Error:", xhr.responseText);
-                    }
-                });
-            }
-        });
+        if(window.SwalHelpers){
+            SwalHelpers.deleteWithConfirm({
+                url: `${deleteMailUrl}/${mailId}`,
+                itemLabel: 'mail',
+                itemName: mailSubject,
+                successMessage: 'The mail has been deactivated.',
+                redirect: window.location.href.split('?')[0],
+                method: 'POST'
+            });
+        }
     }
 });
 

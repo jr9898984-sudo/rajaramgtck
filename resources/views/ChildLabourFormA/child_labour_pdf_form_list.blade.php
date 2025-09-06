@@ -216,34 +216,16 @@
 
     // Removed legacy jQuery DataTable init; handled globally by simple-datatables
     function deleteChildLabour(id, child_name, branch_name) {
-    Swal.fire({
-        title: 'Are you sure?',
-        html: `Do you really want to deactivate the Child Labour for "<span style="color: red;">${child_name}</span>" in this branch: <strong>${branch_name}</strong>?`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Yes, delete it!',
-        cancelButtonText: 'Cancel'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            $.ajax({
+        if(window.SwalHelpers){
+            SwalHelpers.deleteWithConfirm({
                 url: `${deleteChildLabourUrl}/${id}`,
-                type: 'GET',
-                success: function(response) {
-                    Swal.fire('Deleted!', `The child labour "<span style="color: red;">${child_name}</span>" Deactivated has been successfully.`, 'success').then(() => {
-                        // Redirect to the desired URL after success
-                        window.location.href = '/child-labour'; // Replace with your desired URL
-                    });
-
-                },
-                error: function() {
-                    Swal.fire('Error!', 'There was a problem deactivating the record.', 'error');
-                }
+                itemLabel: 'Child Labour record',
+                itemName: child_name,
+                successMessage: `The child labour "${child_name}" has been deactivated successfully.`,
+                redirect: '/child-labour'
             });
         }
-    });
-}
+    }
 
 
     $(document).on('click', '#ViewChildLabour', function () {

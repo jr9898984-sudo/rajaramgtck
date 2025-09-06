@@ -173,23 +173,15 @@ var deleteAvanceUrl = "{{ url('/delete-advance-amount')}}";
 
 
     function deleteAdvanceSalary(advanceId, employeeId) {
-    // Check if the policy has restrictions (optional - add logic if needed)
-    Swal.fire({
-            title: 'Are you sure?',
-            html: `Do you really want to deactivate the advance amount for "<span style="color: red;">${employeeId}</span>"?`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.location.href = `${deleteAvanceUrl}/${advanceId}`;
-
-
-            }
-        });
+        if(window.SwalHelpers){
+            SwalHelpers.deleteWithConfirm({
+                url: `${deleteAvanceUrl}/${advanceId}`,
+                itemLabel: 'advance amount',
+                itemName: employeeId,
+                successMessage: 'Advance amount record deactivated.',
+                redirect: window.location.href.split('?')[0]
+            });
+        }
     }
 
     $(document).on('click', '#ViewAdvance', function () {

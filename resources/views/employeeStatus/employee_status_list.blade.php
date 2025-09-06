@@ -157,22 +157,15 @@
     var deleteStatusUrl = "{{ url('/delete-employee-status')}}";
 
 function deleteEmployeeStatus(statusId,branchId,employeeId) {
-    // Check if the policy has restrictions (optional - add logic if needed)
-    Swal.fire({
-        title: 'Are you sure?',
-        html: `Do you really want to deactivate the Employee Status for this Branch "<span style="color:red;">${employeeId}</span>"?`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Yes, delete it!',
-        cancelButtonText: 'Cancel'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            // Correct URL construction using string interpolation
-            window.location.href = `${deleteStatusUrl}/${statusId}`;
-        }
-    });
+    if(window.SwalHelpers){
+        SwalHelpers.deleteWithConfirm({
+            url: `${deleteStatusUrl}/${statusId}`,
+            itemLabel: 'employee status',
+            itemName: employeeId,
+            successMessage: 'Employee status deactivated.',
+            redirect: window.location.href.split('?')[0]
+        });
+    }
 }
 
 

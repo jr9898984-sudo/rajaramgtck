@@ -96,9 +96,9 @@
 </div>
 <!-- Wrapper End -->
 
-<!-- DataTables JS and CSS -->
-<!-- Bootstrap CSS removed (centralized) -->
-<!-- Bootstrap JS removed (centralized) -->
+
+
+
 
 <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
 

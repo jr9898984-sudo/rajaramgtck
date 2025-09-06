@@ -102,22 +102,14 @@
     var deleteSkillsUrl = "{{ url('/delete-new-skills')}}";
 
     function deleteSkillWages(skillId) {
-    // Check if the policy has restrictions (optional - add logic if needed)
-    Swal.fire({
-            title: 'Are you sure?',
-            html: `Do you really want to deactivate the Skills Wages?`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.location.href = `${deleteSkillsUrl}/${skillId}`;
-
-
-            }
-        });
+        if(window.SwalHelpers){
+            SwalHelpers.deleteWithConfirm({
+                url: `${deleteSkillsUrl}/${skillId}`,
+                itemLabel: 'skills wages record',
+                itemName: '',
+                successMessage: 'Skills wages record deactivated.',
+                redirect: window.location.href.split('?')[0]
+            });
+        }
     }
 </script>

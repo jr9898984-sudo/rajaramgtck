@@ -436,18 +436,12 @@ function updateField(field, fileKey, branchId,companyId, companyEntityId) {
 .then(data => {
 
     if (data.success) {
-    Swal.fire({
-        icon: 'success',
-        title: 'Success!',
-        text: 'Updated Successfully!',
-    }).then(() => location.reload());
-} else {
-    Swal.fire({
-        icon: 'error',
-        title: 'Update Failed',
-        text: data.error || 'Unknown error',
-    });
-}
+        if(window.SwalHelpers){ SwalHelpers.success('Updated Successfully!').then(()=>location.reload()); }
+        else { Swal.fire({ icon:'success', title:'Success!', text:'Updated Successfully!' }).then(()=>location.reload()); }
+    } else {
+        if(window.SwalHelpers){ SwalHelpers.error(data.error || 'Unknown error'); }
+        else { Swal.fire({ icon:'error', title:'Update Failed', text: data.error || 'Unknown error'}); }
+    }
 
 })
 .catch(error => {

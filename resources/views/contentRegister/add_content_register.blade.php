@@ -188,6 +188,6 @@ document.addEventListener("click", function (event) {
         background-color: transparent !important; /* Removes white overlay */
     }
     </style>
-<!-- Bootstrap CSS removed (centralized) -->
+
 
 

@@ -123,8 +123,7 @@
     {{-- Scripts and DataTable --}}
 
 
-    <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js"
-        crossorigin="anonymous"></script>
+    <!-- simple-datatables loaded globally in layout; removed local script -->
 
     <script>
         function getS3FileUrl(filePath) {

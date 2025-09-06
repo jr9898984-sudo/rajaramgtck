@@ -163,22 +163,15 @@
     var deleteContractorUrl = "{{ url('/delete-contract-labour')}}";
 
 function deleteContractLabour(contractorId,branchId) {
-    // Check if the policy has restrictions (optional - add logic if needed)
-    Swal.fire({
-        title: 'Are you sure?',
-        html: `Do you really want to deactivate the contract Labour for this Branch "<span style="color:red;">${branchId}</span>"?`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Yes, delete it!',
-        cancelButtonText: 'Cancel'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            // Correct URL construction using string interpolation
-            window.location.href = `${deleteContractorUrl}/${contractorId}`;
-        }
-    });
+    if(window.SwalHelpers){
+        SwalHelpers.deleteWithConfirm({
+            url: `${deleteContractorUrl}/${contractorId}`,
+            itemLabel: 'contract labour record',
+            itemName: branchId,
+            successMessage: 'Contract labour record deactivated.',
+            redirect: window.location.href.split('?')[0]
+        });
+    }
 }
 
 

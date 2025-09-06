@@ -148,61 +148,16 @@
 
 
         function deleteHoliday(company_holidays_id, branch_name) {
-        Swal.fire({
-            title: 'Are you sure?',
-            html: `Do you really want to delete the Holiday under this branch "<span style="color: red;">${branch_name}</span>"?`, // Insert the branch_name dynamically
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                // AJAX call to delete the company holiday
-                $.ajax({
-                    url: '/delete-company-holiday/' + company_holidays_id, // Ensure this matches your route
-                    type: 'GET',
-                    dataType: 'json',
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') // Include CSRF token
-                    },
-                    success: function(response) {
-                        if (response.success) {
-                            Swal.fire({
-                                title: 'Deleted!',
-                                text: 'The holiday has been successfully marked as inactive.',
-                                icon: 'success'
-                            }).then(() => {
-                                // Uncheck the checkbox for the deleted holiday
-                                $('input[type="checkbox"][data-holiday-id="' + company_holidays_id + '"]').prop('checked', false);
-
-                                // Optionally, you can update the row to reflect the holiday is now inactive
-                                $('tr[data-holiday-id="' + company_holidays_id + '"]')
-                                    .find('.holiday-status')  // Assuming you have a status column or similar
-                                    .text('Inactive')
-                                    .css('color', 'gray');
-                            });
-                        } else {
-                            Swal.fire({
-                                title: 'Error',
-                                text: response.message,  // Show error message from the backend
-                                icon: 'error'
-                            });
-                        }
-                    },
-                    error: function(xhr, status, error) {
-                        // Handle any unexpected errors from the AJAX request itself
-                        Swal.fire({
-                            title: 'Error',
-                            text: 'An unexpected error occurred: ' + error,
-                            icon: 'error'
-                        });
-                    }
+            if(window.SwalHelpers){
+                SwalHelpers.deleteWithConfirm({
+                    url: '/delete-company-holiday/' + company_holidays_id,
+                    itemLabel: 'holiday for branch',
+                    itemName: branch_name,
+                    successMessage: 'The holiday has been successfully marked as inactive.',
+                    redirect: window.location.href.split('?')[0]
                 });
             }
-        });
-    }
+        }
     document.addEventListener('DOMContentLoaded', function () {
         const branchDropdown = document.getElementById('branch');
         if (branchDropdown) {

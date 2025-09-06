@@ -229,7 +229,7 @@ $(document).on("click", ".save-form", function () {
         data: updatedData,
         success: function (response) {
             console.log("✅ Update Success!", response);
-            Swal.fire("Updated!", response.message, "success");
+            if(window.SwalHelpers){ SwalHelpers.success(response.message); } else { Swal.fire("Updated!", response.message, "success"); }
 
             // Convert inputs back to text
             row.find(".edit-input").each(function () {
@@ -243,7 +243,7 @@ $(document).on("click", ".save-form", function () {
         },
         error: function (xhr) {
             console.error("❌ Update Error:", xhr.responseText);
-            Swal.fire("Error!", xhr.responseText, "error");
+            if(window.SwalHelpers){ SwalHelpers.error(xhr.responseText); } else { Swal.fire("Error!", xhr.responseText, "error"); }
         },
     });
 });

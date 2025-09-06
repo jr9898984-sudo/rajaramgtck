@@ -53,7 +53,7 @@
 
         <?php } ?>
         <x-footer-view/>
-<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+<!-- Removed legacy jQuery 3.4.1 (global jQuery already loaded) -->
 
     @vite(['resources/lib/easing/easing.min.js','resources/lib/waypoints/waypoints.min.js','resources/lib/owlcarousel/owl.carousel.min.js','resources/js/main.js'])
 @livewireScripts

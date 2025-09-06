@@ -4,9 +4,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="addNewModalLabel">Master Holidays Add New</h5>
-                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <!-- Add New Form -->
@@ -80,9 +78,7 @@
 
             <!-- Modal Footer with Cancel Button -->
             <div class="modal-footer">
-            <a href="{{ url('master-holidays') }}">
-                <button type="button" class="btn btn-danger">Cancel</button>
-            </a>
+            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancel</button>
             </div>
         </div>
     </div>
@@ -94,19 +90,29 @@
 </style>
 <script src="{{ asset('assets/js/block-code.js') }}"></script>
 
-<!-- Bootstrap CSS removed (centralized) -->
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<!-- Bootstrap JS removed (centralized) -->
+
+<!-- Removed legacy jQuery 3.5.1 (global jQuery already loaded) -->
+
 <script>
-    // Simple form validation to ensure fields are validated before submission
-    document.getElementById('addNewForm').addEventListener('submit', function(event) {
-        var form = this;
-        if (!form.checkValidity()) {
-            event.preventDefault();
-            event.stopPropagation();
-            form.classList.add('was-validated');
-        }
-    });
+// Simple form validation & ensure backdrop cleanup
+document.getElementById('addNewForm').addEventListener('submit', function(event) {
+    const form = this;
+    if (!form.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
+        form.classList.add('was-validated');
+    }
+});
 
-
+document.addEventListener('DOMContentLoaded', () => {
+    const modalEl = document.getElementById('addNewModal');
+    if (modalEl) {
+        modalEl.addEventListener('hidden.bs.modal', () => {
+            // Defensive cleanup in case multiple backdrops linger
+            document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+            document.body.classList.remove('modal-open');
+            document.body.style.removeProperty('padding-right');
+        });
+    }
+});
 </script>
