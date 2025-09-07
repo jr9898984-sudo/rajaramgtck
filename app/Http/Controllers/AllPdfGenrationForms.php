@@ -517,6 +517,7 @@ class AllPdfGenrationForms extends Controller
                     'calculateTotalOvertime' => $calculateTotalOvertime,
                 ];
 
+
                 // Get active form
                 $form = $this->getFirstActiveAttendanceForm($stateId,'AR');
 
