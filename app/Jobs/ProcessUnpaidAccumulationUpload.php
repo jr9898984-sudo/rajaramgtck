@@ -70,7 +70,7 @@ class ProcessUnpaidAccumulationUpload implements ShouldQueue
             $status = 'EmployeeNotFound';
 
             if ($employeeId && $employees->has($employeeId)) {
-                $row['emp_company_job_id'] = $employees[$employeeId]->employee_personal_id ?? null;
+                $row['employee_personal_id'] = $employees[$employeeId]->employee_personal_id ?? null;
                 $status = 'EmployeeFound';
             } elseif (!$employeeId) {
                 $status = 'InvalidEmployeeID';
@@ -85,7 +85,7 @@ class ProcessUnpaidAccumulationUpload implements ShouldQueue
         foreach ($matchedResults as $r) {
             $empDetailsData = array_diff_key($r, ['status' => '']);
             $record = UnpaidAccumulation::firstOrNew([
-                'employee_id' => $r['emp_company_job_id'] ?? null,
+                'employee_id' => $r['employee_personal_id'] ?? null,
                 'unpaid_monthly_start_date' => $this->startDate,
                 'unpaid_monthly_end_date' => $this->endDate,
                 'branch_entity_id' => $branchEntityId,

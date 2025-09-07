@@ -57,7 +57,7 @@ class ProcessAttendanceData implements ShouldQueue
 
         // Step 1: Process Monthly Attendance
         foreach ($validEmployees as $result) {
-            $employeeId = $result['emp_company_job_id'] ?? null;
+            $employeeId = $result['employee_personal_id'] ?? null;
             if (!$employeeId) {
                 logger("Skipped: Missing employee ID");
                 continue;
@@ -95,7 +95,7 @@ class ProcessAttendanceData implements ShouldQueue
 
         // Step 2: Process Daily Attendance
         foreach ($validEmployees as $employee) {
-            $employeeId = $employee['emp_company_job_id'] ?? null;
+            $employeeId = $employee['employee_personal_id'] ?? null;
             if (!$employeeId) continue;
 
             foreach ($employee as $key => $value) {

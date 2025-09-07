@@ -440,7 +440,7 @@ class MaternitybenefitController extends Controller
             if ($employeeId && isset($employees[$employeeId])) {
                 $employee = $employees[$employeeId];
                 $status = 'EmployeeFound';
-                $comparisonResults[] = array_merge($rowData, ['emp_company_job_id' => $employee->employee_personal_id, 'status' => $status]);
+                $comparisonResults[] = array_merge($rowData, ['employee_personal_id' => $employee->employee_personal_id, 'status' => $status]);
             } else {
                 $comparisonResults[] = array_merge($rowData, ['status' => $status]);
                 $notFoundEmployees[] = $employeeId ?? 'Unknown';
@@ -620,7 +620,7 @@ public function processUpload($filePath, $formData, $userId)
 
             if (isset($employees[$employeeId])) {
                 $comparisonResults[] = array_merge($row, [
-                    'emp_company_job_id' => $employees[$employeeId]->employee_personal_id,
+                    'employee_personal_id' => $employees[$employeeId]->employee_personal_id,
                     'status' => 'EmployeeFound',
                 ]);
             } else {
@@ -911,7 +911,7 @@ public function processUpload($filePath, $formData, $userId)
 
         // Append the status and employee data for comparison results
         $comparisonResults[] = array_merge($rowData, [
-            'emp_company_job_id' => $employees[$employeeId]->employee_personal_id ?? null,
+            'employee_personal_id' => $employees[$employeeId]->employee_personal_id ?? null,
             'status' => $status,
         ]);
     }
@@ -1097,7 +1097,7 @@ public function processUpload($filePath, $formData, $userId)
 
                 // Add to comparisonResults
                 $comparisonResults[] = array_merge($rowData, [
-                    'emp_company_job_id' => $employees[$employeeId]->employee_personal_id ?? null,
+                    'employee_personal_id' => $employees[$employeeId]->employee_personal_id ?? null,
                     'status' => $status,
                 ]);
             }

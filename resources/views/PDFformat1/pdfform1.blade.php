@@ -104,7 +104,8 @@
 
                                     @forelse($details as $detail)
                                         @php
-                                            $empId = $detail->emp_comapny_job_id ?? null;
+                                            $empId = $detail->employee_personal_id ?? null;
+                                            
                                         @endphp
 
                                         @if($empId && !empty($dailyAttendance[$empId]))

@@ -179,7 +179,7 @@ $(document).ready(function () {
                 ? JSON.parse(response.unpaid_emp_details)
                 : response.unpaid_emp_details;
 
-            const skipKeys = ['BRANCH_CODE', 'EMPLOYEE_ID', 'emp_company_job_id'];
+            const skipKeys = ['BRANCH_CODE', 'EMPLOYEE_ID', 'employee_personal_id'];
 
             const entries = Object.entries(unpaidDetails).filter(([key]) => !skipKeys.includes(key));
 

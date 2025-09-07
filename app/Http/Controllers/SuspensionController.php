@@ -284,7 +284,7 @@ public function getSuspensionDetails(Request $request)
             if ($employeeId && isset($employees[$employeeId])) {
                 $employee = $employees[$employeeId];
                 $status = 'EmployeeFound';
-                $comparisonResults[] = array_merge($rowData, ['emp_company_job_id' => $employee->employee_personal_id, 'status' => $status]);
+                $comparisonResults[] = array_merge($rowData, ['employee_personal_id' => $employee->employee_personal_id, 'status' => $status]);
             } else {
                 $comparisonResults[] = array_merge($rowData, ['status' => 'EmployeeNotFound']);
                 $notFoundEmployees[] = $employeeId ?? 'Unknown';
@@ -449,7 +449,7 @@ public function getSuspensionDetails(Request $request)
                     if (isset($employees[$employeeId])) {
                         $employee = $employees[$employeeId];
                         $comparisonResults[] = array_merge($rowData, [
-                            'emp_company_job_id' => $employee->employee_personal_id,
+                            'employee_personal_id' => $employee->employee_personal_id,
                             'status' => 'EmployeeFound'
                         ]);
                     } else {
