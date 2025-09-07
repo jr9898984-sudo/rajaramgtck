@@ -105,6 +105,7 @@
                                     @forelse($details as $detail)
                                         @php
                                             $empId = $detail->employee_personal_id ?? null;
+                                            
                                         @endphp
 
                                         @if($empId && !empty($dailyAttendance[$empId]))
