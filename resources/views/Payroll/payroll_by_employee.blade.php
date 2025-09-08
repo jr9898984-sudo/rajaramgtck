@@ -6,7 +6,7 @@
     <form method="GET" action="{{ route('payroll-by-employee.index') }}" class="row g-3 align-items-end mb-3">
       <input type="hidden" name="branch_id" value="{{ $branchId }}" />
       <input type="hidden" name="employee_id" id="employeeIdHidden" value="{{ $hasEmployee ? $employee->employee_id : '' }}" />
-      <div class="col-md-4">
+      <div class="col-md-6">
         <label class="form-label">Select Employee</label>
         <select id="employeeSelect" class="form-select">
           <option value="">-- Choose Employee --</option>
@@ -15,18 +15,15 @@
           @endforeach
         </select>
       </div>
-      <div class="col-md-3" @if(!$hasEmployee) style="display:none" @endif>
-        <label class="form-label">Month / Year</label>
-        <input type="number" min="1" max="12" name="month" class="form-control" value="{{ $month }}" />
-      </div>
-      <div class="col-md-3" @if(!$hasEmployee) style="display:none" @endif>
-        <label class="form-label">Year</label>
-        <input type="number" min="2000" name="year" class="form-control" value="{{ $year }}" />
-      </div>
       <div class="col-md-2">
         <label class="form-label d-block">&nbsp;</label>
-        <button class="btn btn-primary w-100">Filter</button>
+        <button class="btn btn-primary w-100">Show Payroll</button>
       </div>
+      <div class="col-md-4">
+        <label class="form-label d-block">&nbsp;</label>
+       
+      </div>
+      
     </form>
     <script>document.getElementById('employeeSelect')?.addEventListener('change',e=>{document.getElementById('employeeIdHidden').value=e.target.value;});</script>
 
@@ -34,41 +31,11 @@
       <div class="alert alert-info">Select an employee to view payroll.</div>
     @endif
 
-    @if($hasEmployee && $showAll)
-      <div class="card">
-        <div class="card-header d-flex justify-content-between"><span>All Past Payroll Months</span><small>{{ count($monthsData) }} record(s)</small></div>
-        <div class="card-body table-responsive">
-          <table class="table table-striped table-bordered table-sm" data-datatable id="employeeAllPayrollTable" style="font-size:12px; min-width:900px;">
-            <thead class="table-light">
-              <tr>
-                <th class="text-center">Sno</th>
-                <th>Month</th>
-                <th class="text-center">Pay Reg ID</th>
-                <th>Start Date</th>
-                <th>End Date</th>
-              </tr>
-            </thead>
-            <tbody>
-              @foreach($monthsData as $i => $m)
-                <tr>
-                  <td class="text-center">{{ $i+1 }}</td>
-                  <td>{{ $m['label'] }}</td>
-                  <td class="text-center">{{ $m['pay_reg_id'] }}</td>
-                  <td>{{ $m['monthly_start_date'] }}</td>
-                  <td>{{ $m['monthly_end_date'] }}</td>
-                </tr>
-              @endforeach
-            </tbody>
-          </table>
-        </div>
-      </div>
-    @endif
-
-    @if($hasEmployee && !$showAll)
+    @if($hasEmployee)
       <div class="card mb-3">
-        <div class="card-header">Payroll Details ({{ sprintf('%02d',$month) }}/{{ $year }})</div>
+        <div class="card-header">Payroll Details</div>
         <div class="card-body table-responsive">
-          <table class="table table-striped table-bordered table-sm" data-datatable id="employeeMonthPayrollTable" style="font-size:12px; min-width:1000px;">
+          <table class="table table-striped table-bordered table-sm" data-datatable id="employeePayrollTable" style="font-size:12px; min-width:1000px;">
             <thead class="table-light">
               <tr>
                 <th class="text-center">Sno</th>
@@ -95,7 +62,7 @@
                   <td class="text-center">{{ $r->monthly_end_date }}</td>
                 </tr>
               @empty
-                <tr><td colspan="8" class="text-center">No payroll records for this month.</td></tr>
+                <tr><td colspan="8" class="text-center">No payroll records found for this employee.</td></tr>
               @endforelse
             </tbody>
           </table>

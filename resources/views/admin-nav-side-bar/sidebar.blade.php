@@ -129,6 +129,14 @@
                                                 <div class="sb-nav-link-icon"><i class="las la-sitemap"></i></div>
                                                 Department
                                             </a>
+                                            <a class="nav-link {{ Request::is('company_wise_register*') ? 'active parent-open' : '' }}" href="{{ route('company_wise_register.index') }}">
+                                                <div class="sb-nav-link-icon"><i class="las la-book"></i></div>
+                                                Company Wise Register
+                                            </a>
+                                            <a class="nav-link {{ Request::is('company_wise_form*') ? 'active parent-open' : '' }}" href="{{ route('company_wise_form.index') }}">
+                                                <div class="sb-nav-link-icon"><i class="las la-file-alt"></i></div>
+                                                Company Wise Form
+                                            </a>
 
                                             <!-- SECTION: Registers -->
                                             <div class="sidebar-section-title">Registers</div>
@@ -262,20 +270,11 @@
                                                     <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
                                                     Employee Payment Register List
                                                 </a>
+
                                                 <a class="nav-link submenu-item {{ Request::is('formD-register-list') ? 'active parent-open' : '' }}" href="{{ url('/formD-register-list') }}">
                                                     <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
                                                     Form D
                                                 </a>
-
-                                                <a class="nav-link submenu-item {{ Request::is('nil-generation-pdflist') ? 'active parent-open' : '' }}"
-                                                    href="{{ url('/nil-generation-pdflist') }}">
-                                                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                                                        Nil Generation
-                                                    </a>
-
-
-
-
                                             </div>
 
                                             <!-- SECTION: Content Management -->
