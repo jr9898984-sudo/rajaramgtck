@@ -1,19 +1,17 @@
-    
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HR Solutions</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.min.js"></script>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Bootstrap, Bootstrap Icons, and other third-party includes are loaded in the main layout. -->
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&family=Quicksand:wght@300;400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/website.css?v=1.0.1">
 
 </head>
 <body>
-    
+
 @include('website.header_page')
 
     <!-- Hero Section -->
@@ -48,7 +46,7 @@
                      </ul>
                      <p class="text-muted">We also do a comprehensive health assessment of different areas of your HR processes.</p>
                 </div>
-                
+
                 <!-- About Image -->
                 <div class="about-image col-md-6 text-center">
                     <img src="/assets/img/MaskGroup5.png" alt="About Us" class="img-fluid rounded">

@@ -1,6 +1,6 @@
 @props(['id', 'name', 'label', 'options' => [], 'placeholder' => '', 'selected' => ''])
 
-<div class="form-group col-md-3">
+<div class="col-md-3 mb-3">
     <label for="{{ $id }}">{{ $label }}</label>
     <select class="form-control @error($name) is-invalid @enderror" id="{{ $id }}" name="{{ $name }}" {{ $attributes }}>
         <option value="">{{ $placeholder }}</option>

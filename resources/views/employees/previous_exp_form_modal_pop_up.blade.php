@@ -1,6 +1,5 @@
 <!-- Modal for adding/editing contact information -->
-<div class="modal fade" id="editexperienceModal" tabindex="-1" role="dialog"
-    aria-labelledby="editexperienceModalLabel" aria-hidden="true">
+<div class="modal fade" id="editexperienceModal" tabindex="-1" aria-labelledby="editexperienceModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document"> <!-- Added 'modal-lg' here -->
         <div class="modal-content">
             <div class="modal-header">
@@ -8,16 +7,14 @@
             <!-- <h5 class="modal-title" id="editEducationModalLabel">
                 Add Education Information
                 </h5> -->
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                
+
             <form action="{{ isset($exp_data['exp_id']) ? route('storeExperienceInfo', $exp_data['exp_id']) : route('storeExperienceInfo') }}" method="post" id="ExperienceForm" enctype="multipart/form-data" novalidate>
 
                     @csrf
-                    @method('POST') 
+                    @method('POST')
                     <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
                     <input type="hidden" name="employee_personal_id" value="{{ $personal_data['emp_per_id'] ?? '' }}">
                     <input type="hidden" name="exp_id" id="exp_id" value="{{ isset($exp_data['exp_id']) ? $exp_data['exp_id'] : '' }}">
@@ -70,17 +67,17 @@
                     </div>
 
                     </div>
-                    <div class="form-group text-center">
+                    <div class="text-center mb-3">
                     <button type="submit" class="btn btn-dark mt-2 mx-4" id="updateExperienceBtn">
                         {{ isset($exp_data['exp_id']) ? 'Update' : 'Submit' }}
                     </button>
 
-                    <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger mt-2" data-bs-dismiss="modal">Cancel</button>
                 </div>
                 </div>
 
                 <!-- Button Group for Contact Details -->
-                
+
             </form>
         </div>
     </div>

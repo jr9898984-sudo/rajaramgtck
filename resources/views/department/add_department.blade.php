@@ -27,10 +27,10 @@
                                 <form action="{{ route('departments.store') }}" method="POST">
                                 <meta name="csrf-token" content="{{ csrf_token() }}">
                                     @csrf
-                                    <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}"> 
+                                    <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                                     <input type="hidden" name="department_id" value="{{ isset($department) ? $department->department_id : '0' }}">
                                     <div class="row">
-                                        
+
                                     <div class="form-floating col-md-4 mb-3">
                                         <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
                                             <option value="" >Select Group</option>
@@ -68,13 +68,13 @@
                                                     placeholder="Department Name" value="{{ isset($department) ? $department->department_name : old('department_name') }}">
                                                     <label for="department_name" class="ps-4"> Department Name<span class="requiredClass">*</span></label>
                                             </div>
-                                        
-                                            
+
+
                                             <div class="col-md-12 ">
                                                 <button type="submit" class="btn btn-primary">{{ isset($edit) ? "Update" : "Save" }}</button>
                                                 <button type="button" onclick="window.history.go(-1); return false;" class="btn btn-secondary">Cancel</button>
                                             </div>
-                                       
+
                                     </div>
                                 </form>
                             </div>
@@ -94,14 +94,12 @@
 <script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
 
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company',isset($department) ? $department->company_id : '',));
-let selectedEntityId = @json(old('entity', isset($department) ? $department->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($department) ? $department->company_branch_id : ''));
+@php
+    $selectedCompanyId = old('company', isset($department) ? $department->company_id : '');
+    $selectedEntityId = old('entity', isset($department) ? $department->company_entity_id : '');
+    $selectedBranchId = old('branch', isset($department) ? $department->company_branch_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 
-</script>
-    
-    
     @include('company.select_company_details')

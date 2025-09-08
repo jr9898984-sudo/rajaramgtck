@@ -4,9 +4,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="addNewModalLabel">Master Holidays Add New</h5>
-                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <!-- Add New Form -->
@@ -21,7 +19,7 @@
                             <select class="form-control @error('state_id') is-invalid @enderror" id="state_id" name="state_id" required>
                                 <option value="">Select State</option>
                                 @foreach ($stateData as $state)
-                                    <option value="{{ $state->id }}" 
+                                    <option value="{{ $state->id }}"
                                         {{ old('state_id') == $state->id ? 'selected' : '' }}>
                                         {{ $state->state_name }}
                                     </option>
@@ -50,10 +48,10 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                    
+
 
                     <!-- Holiday Type and Date in the Same Row -->
-                    
+
                         <!-- Holiday Type -->
                         <div class="form-floating col-md-6 mb-md-3">
                             <select class="form-control @error('holiday_type') is-invalid @enderror" id="holiday_type" name="holiday_type" required>
@@ -68,10 +66,10 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                        
+
                     </div>
 
-                  
+
 
                     <!-- Submit Button -->
                     <button type="submit" id = "saveButton" class="btn btn-primary">Save</button>
@@ -80,9 +78,7 @@
 
             <!-- Modal Footer with Cancel Button -->
             <div class="modal-footer">
-            <a href="{{ url('master-holidays') }}">
-                <button type="button" class="btn btn-danger">Cancel</button>
-            </a>
+            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancel</button>
             </div>
         </div>
     </div>
@@ -94,19 +90,29 @@
 </style>
 <script src="{{ asset('assets/js/block-code.js') }}"></script>
 
-<link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-<script>
-    // Simple form validation to ensure fields are validated before submission
-    document.getElementById('addNewForm').addEventListener('submit', function(event) {
-        var form = this;
-        if (!form.checkValidity()) {
-            event.preventDefault();
-            event.stopPropagation();
-            form.classList.add('was-validated');
-        }
-    });
 
-     
+<!-- Removed legacy jQuery 3.5.1 (global jQuery already loaded) -->
+
+<script>
+// Simple form validation & ensure backdrop cleanup
+document.getElementById('addNewForm').addEventListener('submit', function(event) {
+    const form = this;
+    if (!form.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
+        form.classList.add('was-validated');
+    }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const modalEl = document.getElementById('addNewModal');
+    if (modalEl) {
+        modalEl.addEventListener('hidden.bs.modal', () => {
+            // Defensive cleanup in case multiple backdrops linger
+            document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+            document.body.classList.remove('modal-open');
+            document.body.style.removeProperty('padding-right');
+        });
+    }
+});
 </script>

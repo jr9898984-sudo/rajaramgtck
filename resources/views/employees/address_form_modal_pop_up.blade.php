@@ -1,14 +1,12 @@
 <!-- Modal for Adding/Editing Address -->
-<div class="modal fade" id="editAddressModal" tabindex="-1" role="dialog" aria-labelledby="editAddressModalLabel" aria-hidden="true">
-   
+<div class="modal fade" id="editAddressModal" tabindex="-1" aria-labelledby="editAddressModalLabel" aria-hidden="true">
+
 
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title modal-lg" id="editAddressModalLabel">{{ isset($address_data['address_id']) ? 'Edit Address' : 'Add Address' }}</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form id="addressForm" method="POST" action="{{ isset($address_data['address_id']) ? route('storeAddress', $address_data['address_id']) : route('storeAddress') }}" novalidate>
                 @csrf
@@ -20,20 +18,20 @@
                     <h5>Current Address</h5>
                     <div class="form-row">
                         <!-- Street Address -->
-                                                
+
                         <div class="form-row">
                             <!-- City Dropdown -->
-                        
+
 
                             <!-- Street Address -->
                             <div class="form-floating col-md-6 mb-3">
-                                <input 
-                                    type="text" 
-                                    class="form-control @error('current_address.line1') is-invalid @enderror" 
-                                    id="current_address_line1" 
-                                    name="current_address_line1" 
-                                    placeholder="Enter Street Address" 
-                                    value="{{ old('current_address.line1', $address_data->current_address_line1 ?? '') }}" 
+                                <input
+                                    type="text"
+                                    class="form-control @error('current_address.line1') is-invalid @enderror"
+                                    id="current_address_line1"
+                                    name="current_address_line1"
+                                    placeholder="Enter Street Address"
+                                    value="{{ old('current_address.line1', $address_data->current_address_line1 ?? '') }}"
                                     required
                                 />
                                 <label for="current_address_line1" class="ps-4">Street Address<span class="requiredClass">*</span>:</label>
@@ -46,10 +44,10 @@
 
                             <!-- Country Dropdown -->
                             <div class="form-floating col-md-6 mb-3">
-                                <select 
-                                    class="form-control @error('current_address.country') is-invalid @enderror" 
-                                    id="current_country" 
-                                    name="current_country" 
+                                <select
+                                    class="form-control @error('current_address.country') is-invalid @enderror"
+                                    id="current_country"
+                                    name="current_country"
                                     required
                                 >
                                     <option value="">Select Country</option>
@@ -76,7 +74,7 @@
 
 
                         <!-- Checkbox for Same Address -->
-                        <div class="form-group">
+                        <div class="mb-3">
                             <input type="checkbox" id="copyAddress" name="copyAddress">
                             <label for="copyAddress">Same as Current Address</label>
                         </div>
@@ -88,14 +86,14 @@
                             <div class="form-row">
                             <!-- Permanent Street Address -->
                             <div class="form-floating col-md-6 mb-3">
-                                <input 
-                                    type="text" 
-                                    class="form-control @error('permanent_address.line1') is-invalid @enderror" 
-                                    id="permanent_address_line1" 
-                                    name="permanent_address_line1" 
-                                    placeholder="Enter Street Address" 
-                                    value="{{ old('permanent_address.line1', $address_data->permanent_address_line1 ?? '') }}" 
-                                    required 
+                                <input
+                                    type="text"
+                                    class="form-control @error('permanent_address.line1') is-invalid @enderror"
+                                    id="permanent_address_line1"
+                                    name="permanent_address_line1"
+                                    placeholder="Enter Street Address"
+                                    value="{{ old('permanent_address.line1', $address_data->permanent_address_line1 ?? '') }}"
+                                    required
                                 />
                                 <label for="permanent_address_line1" class="ps-4">Street Address<span class="requiredClass">*</span>:</label>
                                 @error('permanent_address.line1')
@@ -105,10 +103,10 @@
 
                             <!-- Permanent Country -->
                             <div class="form-floating col-md-6 mb-3">
-                                <select 
-                                    class="form-control @error('permanent_address.country') is-invalid @enderror" 
-                                    id="permanent_country" 
-                                    name="permanent_country" 
+                                <select
+                                    class="form-control @error('permanent_address.country') is-invalid @enderror"
+                                    id="permanent_country"
+                                    name="permanent_country"
                                     required
                                 >
                                     <option value="">Select Country</option>
@@ -134,9 +132,9 @@
 
                         </div>
 
-                <div class="form-group text-center">
+                <div class="text-center mb-3">
                     <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitBtn">{{ isset($address_data['address_id']) ? 'Update Address' : 'Add Address' }}</button>
-                    <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger mt-2" data-bs-dismiss="modal">Cancel</button>
                 </div>
             </form>
         </div>
@@ -150,11 +148,11 @@
 }
 </style>
 <!-- Trigger Modal Button -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
+
+
 
 <script>
-    
+
 document.addEventListener('DOMContentLoaded', function () {
     const copyAddressCheckbox = document.getElementById('copyAddress');
     const currentPincode = document.getElementById('pincode');
@@ -173,9 +171,9 @@ document.addEventListener('DOMContentLoaded', function () {
         // Copying street address and country
         permanentStreetAddress.value = currentStreetAddress.value;
         permanentCountrySelect.value = currentCountrySelect.value;
-        
+
         permanentPincode.value = currentPincode.value;
-        
+
         // Call AJAX to get state and city based on pincode
         $.ajax({
             url: `https://api.postalpincode.in/pincode/${currentPincode.value}`,

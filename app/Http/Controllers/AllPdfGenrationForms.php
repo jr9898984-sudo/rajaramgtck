@@ -8106,6 +8106,7 @@ class AllPdfGenrationForms extends Controller
                         'branch_entity_id' => $form->branch_entity_id,
                         'branch_state_id' => $form->branch_state_id,
                         'state_name' => $form->state_name,
+                        'occurrence' => $form->occurrence,
                     ];
                 });
             })->values();

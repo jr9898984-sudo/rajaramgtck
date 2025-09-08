@@ -51,15 +51,15 @@
                                 @csrf <!-- CSRF token for security -->
                                 <div class="row">
                                     <div class="col-lg-12">
-                                        <div class="floating-label form-group">
-                                            <input class="floating-input form-control" name="email" type="email" placeholder=" " required>
-                                            <label>Email</label>
+                                        <div class="form-floating mb-3">
+                                            <input class="form-control" id="login_email" name="email" type="email" placeholder="Email" required>
+                                            <label for="login_email">Email</label>
                                         </div>
                                     </div>
                                     <div class="col-lg-12">
-                                        <div class="floating-label form-group">
-                                            <input class="floating-input form-control" name="password" type="password" placeholder=" " required>
-                                            <label>Password</label>
+                                        <div class="form-floating mb-3">
+                                            <input class="form-control" id="login_password" name="password" type="password" placeholder="Password" required>
+                                            <label for="login_password">Password</label>
                                         </div>
                                     </div>
                                 </div>

@@ -9,12 +9,12 @@
                 </button>
             </div>
             <div class="modal-body">
-                
+
                 <form action="{{ route('upload.file.job') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
                     @csrf
                     <div class="row">
                         <input type="hidden" name="controller" value="MaternitybenefitController">
-                        <input type="hidden" name="method" value="processUploadPaid"> 
+                        <input type="hidden" name="method" value="processUploadPaid">
 
                     <div class="form-floating col-md-4 mb-3">
                         <!-- Company Dropdown -->
@@ -35,7 +35,7 @@
                         <x-company_hierarchy_dropdown
                             label="Entity Names"
                             name="entityNames"
-                            :options="[]"  
+                            :options="[]"
                             valueKey="company_entity_id"
                             displayKey="entity_name"
                             defaultOption="Select Entity Name"
@@ -50,7 +50,7 @@
                         <x-company_hierarchy_dropdown
                             label="Branch Names"
                             name="branchNames"
-                            :options="[]" 
+                            :options="[]"
                             valueKey="branch_entity_id"
                             displayKey="branch_name"
                             defaultOption="Select Branch Name"
@@ -87,11 +87,11 @@
 </div>
 
 <!-- Include jQuery, Bootstrap JS, Flatpickr, and Font Awesome -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+
+{{-- Flatpickr globally loaded; removed duplicate script --}}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+{{-- Flatpickr CSS globally included; removed duplicate --}}
 <script src="../assets/js/datepicker.js?v1"></script>
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
 
@@ -100,7 +100,7 @@
     // jQuery to open modal on button click
     $(document).ready(function() {
         $('#uploadFileMaternity').click(function() {
-            $('#uploadMaternityPaidButton').modal('show');
+            showBsModal('#uploadMaternityPaidButton');
         });
     });
 </script>

@@ -4,7 +4,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="childLabourModalUploadLabel">Child Labour Upload Form</h5>
-                <button type="button" class="btn btn-dark" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="btn btn-dark" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -13,7 +13,7 @@
                     @csrf
                     <div class="row">
                           <input type="hidden" name="controller" value="ChildLabourController">
-                        <input type="hidden" name="method" value="processUpload"> 
+                        <input type="hidden" name="method" value="processUpload">
                     <div class="form-floating col-md-4 mb-3">
                         <!-- Company Dropdown -->
                         <x-company_hierarchy_dropdown
@@ -103,8 +103,8 @@
 
 
 <!-- Include Flatpickr and Font Awesome -->
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+{{-- Flatpickr globally loaded; removed duplicate script --}}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+{{-- Flatpickr CSS globally included; removed duplicate --}}
 <script src="../assets/js/datepicker.js?v1"></script>
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>

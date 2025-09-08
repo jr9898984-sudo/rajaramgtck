@@ -76,7 +76,7 @@
                                 </div>
                             </div>
 
-                            <div class="form-group">
+                            <div class="mb-3">
                                 <button type="button" class="btn btn-danger shadow-sm mt-2" onclick="window.location='{{ url('/unpaid-accumulations') }}'">
                                     <i class="ri-arrow-left-line"></i> Back
                                 </button>
@@ -84,7 +84,7 @@
 
                             <!-- DataTable -->
                             <div class="table-responsive mt-4">
-                                <table id="datatablesSimple" class="table table-striped table-bordered">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered">
                                     <thead>
                                         <tr>
                                             <th>Sno</th>
@@ -131,22 +131,11 @@
     </div>
 </div>
 
-<!-- Required CSS & JS -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
-<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<!-- Third-party includes removed; handled in main layout. -->
 
-<!-- DataTable Initialization -->
-<script>
-    window.addEventListener('DOMContentLoaded', event => {
-        const datatablesSimple = document.getElementById('datatablesSimple');
-        if (datatablesSimple) {
-            new simpleDatatables.DataTable(datatablesSimple);
-        }
-    });
-</script>
+@push('scripts')
+<!-- unpaid_accmulation_employee_list: datatable now declarative -->
+@endpush
 <script>
 $(document).ready(function () {
     function formatKey(key) {
@@ -193,7 +182,7 @@ $(document).ready(function () {
                 `);
             }
 
-            $('#viewAllModal').modal('show');
+            showBsModal('#viewAllModal');
         });
     });
 });

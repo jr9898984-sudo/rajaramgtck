@@ -26,7 +26,7 @@
                     </ul>
                 </div>
             @endif
-      
+
             <!-- Card Container -->
             <div class="row justify-content-center">
                 <div class="col-sm-12">
@@ -54,7 +54,7 @@
                                         <!-- Group Name -->
                                         <div class="row">
                                         <div class="form-floating col-md-4 mb-3">
-                                                <input type="text" class="form-control" id="company_id" 
+                                                <input type="text" class="form-control" id="company_id"
                                                     value="{{ $companyData->company_name ?? 'N/A' }}" readonly>
                                                     <input type="hidden" name="company" value="{{ $companyData->company_id ?? '' }}">
 
@@ -67,7 +67,7 @@
                                         </div>
 
                                         <div class="form-floating col-md-4 mb-3">
-                                            <input type="text" id="entity_type_id" class="form-control" 
+                                            <input type="text" id="entity_type_id" class="form-control"
                                                 value="{{ isset($companyData) ? $companyData->company_type_name : old('entity_type_id') }}" readonly>
                                             <label for="entity_type_id" class="ps-4">Entity Type <span class="requiredClass">*</span></label>
                                             <input type="hidden" name="entity_type_id" value="{{ $companyData->entity_type_id ?? '' }}">
@@ -245,11 +245,11 @@
                                         @endforeach
                                             <br>
                                                 <!-- Submit Button -->
-                                                <div class="form-group text-center">
+                                                <div class="text-center mb-3">
 
                                                     <button type="button" class="btn btn-danger mt-2 mx-4" onclick="window.location='{{ url('/company-entity') }}'">Back</button>
                                                 </div>
-                                            
+
                                             </form>
                                         </div>
                                     </div>
@@ -259,13 +259,12 @@
                     </div>
                 </div>
 
-                
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
+
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/5.0.6/jquery.inputmask.min.js"></script>
 
 <script src="{{ asset('assets/js/pincode-apicall.js') }}"></script>
@@ -274,15 +273,13 @@
 <script>
 const companyData = @json($companies);
 </script>
-@endif 
-<!-- Include JavaScript File for Dropdown Logic -->
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company', isset($companyData) ? $companyData->company_id : ''));
-let selectedEntityId = @json(old('entity', isset($branchData) ? $branchData->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($branchData) ? $branchData->branch_entity_id : ''));
+@endif
 
-
-</script>
+@php
+    $selectedCompanyId = old('company', isset($companyData) ? $companyData->company_id : '');
+    $selectedEntityId  = old('entity', isset($branchData) ? $branchData->company_entity_id : '');
+    $selectedBranchId  = old('branch', isset($branchData) ? $branchData->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
  <script src="{{ asset('assets\js\view-entity.js') }}"></script>

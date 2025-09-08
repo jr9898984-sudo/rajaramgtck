@@ -295,7 +295,7 @@
                                 <br>
 
                                 <!-- Submit and Cancel buttons -->
-                                <div class="form-group col-md-12 text-center">
+                                <div class="col-md-12 text-center mb-3">
                                     <button class="btn btn-primary bg-dark" type="submit">{{ isset($edit) && $edit ? "Update" : "Save" }}</button>
                                     <a href="{{ route('maternity-form.index') }}" class="btn btn-danger mx-2">Cancel</a>
                                 </div>
@@ -315,29 +315,22 @@
 }
 </style>
 <script src="{{ asset('assets/js/maternity.js') }}"></script>
-<link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
-<!-- jQuery & jQuery UI -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+{{-- Flatpickr CSS globally included; removed duplicate --}}
+<!-- Removed jQuery UI (not used; Flatpickr provides date pickers) -->
 
-<!-- jQuery UI CSS -->
-<link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
-
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+{{-- Flatpickr globally loaded; removed duplicate script --}}
 <!-- Other HTML code -->
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
 <script src="{{ asset('assets/js/payroll.js') }}"></script>
 <script src="{{ asset('assets/js/branch-code.js') }}"></script>
 
 
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company',isset($maternity) ? $maternity->company_id : '',));
-let selectedEntityId = @json(old('entity', isset($maternity) ? $maternity->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($maternity) ? $maternity->branch_entity_id : ''));
-
-
-</script>
+@php
+    $selectedCompanyId = old('company', isset($maternity) ? $maternity->company_id : '');
+    $selectedEntityId  = old('entity', isset($maternity) ? $maternity->company_entity_id : '');
+    $selectedBranchId  = old('branch', isset($maternity) ? $maternity->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 
     @include('company.select_company_details')

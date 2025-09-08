@@ -1,7 +1,7 @@
 <div class="wrapper">
-   
+
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4"> PDF Generation  </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/ PDF Generation  </li>
@@ -14,7 +14,7 @@
                     </div>
                 @endif
 
-                
+
             @if($errors->any())
                     <div class="alert alert-danger">
                         <ul>
@@ -30,26 +30,26 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                          
+
                             <h4 class="card-title">
                             @if(!empty($state))
                             @foreach($state as $state_value)
                             <td>{{ $state_value->state_name }}</td> PDF Generation List
                             @endforeach
                             @endif
-                           </h4> 
+                           </h4>
 
-                         
+
                             </div>
                         </div>
                         <div class="card-body">
                             <div class="row justify-content-between">
                                 <div class="col-sm-8 col-md-12">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
-                                        
-                                        
+
+
                                             <div class="table-responsive" id="other-table">
-                                            <table id="Att_PAYTable" class="table table-striped table-bordered mt-4">
+                                            <table id="Att_PAYTable" data-datatable class="table table-striped table-bordered mt-4">
                                                     <thead>
                                                                     <th scope="col">S.No</th>
                                                             <th scope="col">Branch Name</th>
@@ -92,7 +92,7 @@
                                                                             </td>
                                                                         </tr>
                                                                     @endforeach
-                                                                @endif  
+                                                                @endif
 
                                                                 @if(!empty($suspensionRegister))
                                                                 @foreach($suspensionRegister as $suspension)
@@ -168,7 +168,7 @@
                                                     </tbody>
                                                 </table>
                                             </div>
-                                       
+
                                     </div>
                                 </div>
 
@@ -183,22 +183,14 @@
 
 
 
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
 
 
 
 <!-- Bootstrap JS & jQuery -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>
-        window.addEventListener('DOMContentLoaded', event => {
-    const datatablesSimple = document.getElementById('Att_PAYTable'); // Correct ID
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
 
-</script>
+
+@push('scripts')
+<script>queueScript(function(){ /* auto-init */ });</script>
+@endpush

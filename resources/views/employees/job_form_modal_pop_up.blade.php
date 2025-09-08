@@ -1,12 +1,10 @@
 
-<div class="modal fade bd-example-modal-xl show" id="editJobModal" tabindex="-1" role="dialog" aria-labelledby="editJobModalLabel" aria-hidden="true">
+<div class="modal fade bd-example-modal-xl show" id="editJobModal" tabindex="-1" aria-labelledby="editJobModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="editJobModalLabel">{{ isset($job_data['employee_personal_id']) ? 'Edit Job Details' : 'Add Job Details' }}</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
              </div>
              <div class="modal-body">
                     <form id="jobForm" method="POST" action="{{ isset($job_data['employee_personal_id']) ? route('storeJobInfo', $job_data['employee_personal_id']) : route('storeJobInfo') }}" enctype="multipart/form-data" novalidate>
@@ -51,7 +49,7 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                    
+
                                     <div class="form-floating col-md-4 mb-3">
                                         <select id="branch_code" name="branch_code" class="form-control @error('branch_code') is-invalid @enderror">
 
@@ -66,7 +64,7 @@
                                         @error('branch_code')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
-                                    </div>   
+                                    </div>
                                         <div class="form-floating col-md-4 mb-3">
                                                 <input type="text" class="form-control @error('employee_id') is-invalid @enderror" id="employee_id" name="employee_id" value="{{ old('employee_id', $job_data->employee_id ?? '') }}"  placeholder="Enter Employee ID"  required>
                                                 <label for="employee_id" class="ps-4">Employee ID : <span class="requiredClass">*</span></label>
@@ -294,8 +292,8 @@
                                                             @error('workingCitySelect')
                                                                 <div class="invalid-feedback">{{ $message }}</div>
                                                             @enderror
-                                                        </div>      
-                                                       
+                                                        </div>
+
 
                                                         <div class="form-floating col-md-4 mb-3">
                                                             <input type="text"
@@ -322,7 +320,7 @@
                                                             @enderror
                                                         </div>
                                                         <div class="form-floating col-md-4 mb-3">
-                                                        
+
 
                                                         <select id="StatutoryZoneSelect" name="StatutoryZoneSelect" class="form-control @error('StatutoryZoneSelect') is-invalid @enderror" onchange="updateStatutoryStateDropdown()">
                                                             <option value="" >Statutory Select Zone</option>
@@ -354,7 +352,7 @@
                                                         @error('workingCitySelect')
                                                             <div class="invalid-feedback">{{ $message }}</div>
                                                         @enderror
-                                                    </div> 
+                                                    </div>
                                                     <div class="form-floating col-md-4 mb-3">
                                                         <input type="time"
                                                             class="form-control @error('shift_start_time') is-invalid @enderror"
@@ -394,7 +392,7 @@
                                                             <!-- Submit Button -->
                                                             <div class="modal-footer">
                                                                 <button type="submit" id = "submitformJoBBtn" class="btn btn-primary">{{ isset($job_data['employee_personal_id']) ? 'Update Job' : 'Add Job' }}</button>
-                                                                <button type="button" class="btn btn-danger" data-dismiss="modal">Cancel</button>
+                                                                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancel</button>
                                                             </div>
                                                         </form>
                                                     </div>
@@ -415,16 +413,15 @@
 
 
 
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company',isset($job_data) ? $job_data->company_id : '',));
-let selectedEntityId = @json(old('entity', isset($job_data) ? $job_data->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($job_data) ? $job_data->company_branch_id : ''));
+<script>/* legacy scripts remain above */</script>
+@php
+    $selectedCompanyId = old('company', isset($job_data) ? $job_data->company_id : '');
+    $selectedEntityId = old('entity', isset($job_data) ? $job_data->company_entity_id : '');
+    $selectedBranchId = old('branch', isset($job_data) ? $job_data->company_branch_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 
-</script>
-    
-    
     @include('company.select_company_details')
 <!-- Link to the custom JS for the maternity date picker -->
 <script>

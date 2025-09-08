@@ -3,7 +3,7 @@
 
     <div class="content-page">
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">Employee</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/View Employee </li>
@@ -26,17 +26,17 @@
                                 <div class="col-sm-6 col-md-6">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
                                         <form class="mr-3 position-relative">
-                                            <div class="form-group mb-0">
-                                               
+                                            <div class="mb-0">
+
                                             </div>
                                         </form>
                                     </div>
                                 </div>
-                               
-                               
+
+
                                 </div>
                             </div>
-                            
+
                             <div class="card-body">
                         <div class="d-flex flex-wrap gap-3 mb-3">
                             <div class="card shadow-sm p-3 flex-fill">
@@ -51,7 +51,7 @@
                                 <h6 class="text-muted">Branch Name</h6>
                                 <h5 class="fw-bold">{{ $emp_personal_details->first()->branch_name ?? 'N/A' }}</h5>
                             </div>
-                         
+
                             <div class="card shadow-sm p-3 flex-fill">
                                 <h6 class="text-muted">Total Employees</h6>
                                 <h5 class="fw-bold">{{ $employee_count ?? 'N/A' }}</h5>
@@ -60,7 +60,7 @@
 
                         </div>
 
-                        <div class="form-group">
+                        <div class="mb-3">
                             <button type="button" class="btn btn-danger shadow-sm mt-2" onclick="window.location='{{ url('/company-wise-employee') }}'">
                                 <i class="ri-arrow-left-line"></i> Back
                             </button>
@@ -69,7 +69,7 @@
                                 <div class="row justify-content-between">
 
                                     <div class="table-responsive">
-                                        <table id="datatablesSimple" class="table table-striped table-bordered mt-4"
+                                        <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4"
                                             role="grid" aria-describedby="user-list-page-info">
                                             <thead>
                                                 <tr>
@@ -85,7 +85,7 @@
                                                 <th scope="col" class="text-center" >Action</th>
 
                                                 </tr>
-                                                <tbody> 
+                                                <tbody>
                                                 @php $i = 1; @endphp
                                                 @foreach($emp_personal_details as $emp_per_details)
                                                 <tr>
@@ -129,57 +129,20 @@
         </div>
     </div>
 </div>
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
+
+@push('scripts')
+<!-- view_employee: datatable now declarative -->
+@endpush
 <script>
       function deleteEmployee(emp_per_id, first_name) {
-                Swal.fire({
-                    title: 'Are you sure?',
-                    text: `The employee"${first_name}" contains data. Do you really want to delete it?`,
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#d33',
-                    cancelButtonColor: '#3085d6',
-                    confirmButtonText: 'Yes, delete it!',
-                    cancelButtonText: 'Cancel'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // AJAX call to delete the company entity
-                        $.ajax({
-                            url: '/delete-viewEmployee/' + emp_per_id, // Assuming this matches your delete route
-                            type: 'GET',
-                            dataType: 'json', 
-                            headers: {
-                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') // Include CSRF token if using Laravel
-                            },
-                            success: function () {
-                                Swal.fire({
-                                    title: 'Deleted!',
-                                    text: 'The Employee has been successfully deleted.',
-                                    icon: 'success'
-                                }).then(() => {
-                                    // Redirect to the list page
-                                    window.location.href = '/view-employee'; // Redirect to CompanyController's index
-                                });
-                            },
-                            error: function () {
-                                Swal.fire({
-                                    title: 'Error',
-                                    text: 'An error occurred while deleting the Employee.',
-                                    icon: 'error'
-                                });
-                            }
-                        });
-                    }
-                });
-            }
+          if(window.SwalHelpers){
+              SwalHelpers.deleteWithConfirm({
+                  url: '/delete-viewEmployee/' + emp_per_id,
+                  itemLabel: 'employee',
+                  itemName: first_name,
+                  successMessage: 'The employee has been successfully deleted.',
+                  redirect: '/view-employee'
+              });
+          }
+      }
     </script>

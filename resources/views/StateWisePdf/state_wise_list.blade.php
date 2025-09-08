@@ -7,7 +7,7 @@
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/State Wise  Forms List </li>
             </ol>
-            
+
             <!-- Success and Error Messages -->
             @if (session('success'))
                 <div class="alert alert-success">
@@ -29,21 +29,21 @@
                                 <h4 class="card-title">State wise  All Forms List</h4>
                             </div>
                         </div>
-                        
+
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                             <a href="{{ route('statewise-form.create') }}" class="btn btn-primary">Add State Wise Forms</a>
-                           
+
                             </div>
 
 
                             <div class="card-body">
-                       
+
                             @includeWhen(isset($includeFiles), $includeFiles)
 
 
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4">
                                 <thead>
                                         <tr>
                                             <th scope="col">S.No</th>
@@ -58,8 +58,8 @@
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $statewiseForm->state_name }}</td>
                                                 <td>
-                                                    <a href="javascript:void(0)" class="view-forms" 
-                                                    data-state-id="{{ $statewiseForm->id }}" 
+                                                    <a href="javascript:void(0)" class="view-forms"
+                                                    data-state-id="{{ $statewiseForm->id }}"
                                                     data-state-name="{{ $statewiseForm->state_name }}">
                                                         <span class="badge bg-primary">{{ $statewiseForm->form_count ?? 0 }}</span>
                                                     </a>
@@ -70,7 +70,7 @@
                                     </tbody>
 
 
-                                   
+
                                 </table>
                             </div>
 
@@ -88,30 +88,23 @@
     </script>
 @endif
 
-<!-- Include JavaScript File for Dropdown Logic -->
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
-let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
 
-
-</script>
+@php
+    $selectedCompanyId = old('company', isset($childLabour) ? $childLabour->company_id : '');
+    $selectedEntityId  = old('entity', isset($childLabour) ? $childLabour->company_entity_id : '');
+    $selectedBranchId  = old('branch', isset($childLabour) ? $childLabour->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
+@push('scripts')
+<script>
+queueScript(function(){ /* datatable auto-inits via global script */ });
 </script>
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+@endpush
+
 
 
         </div>
@@ -119,8 +112,8 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 </div>
 
 <!-- Load jQuery First -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
 
 
 <script>
@@ -144,30 +137,23 @@ $(document).ready(function () {
 
                     $.each(response, function (index, form) {
                         var formId = form.id || form.form_id || form.ID;
-                        if (!formId) {
-                            console.error("⚠️ Form ID is missing! Check backend response:", form);
-                            return;
-                        }
-
-                        // ✅ Render Plain Text Instead of Inputs Initially
+                        if (!formId) { console.error("⚠️ Form ID missing", form); return; }
                         var row = `<tr data-state-id="${form.state_id}" data-form-id="${formId}" data-form-prefix="${form.form_prefix}">
                             <td>${index + 1}</td>
-                            <td><span class="editable-text" data-field="form_name">${form.form_name ? form.form_name : ""}</span></td>
-                            <td><span class="editable-text form_prefix" data-field="form_prefix">${form.form_prefix ? form.form_prefix : ""}</span></td>
-                            <td><span class="editable-text" data-field="html_form_name">${form.html_form_name ? form.html_form_name : ""}</span></td>
-                            <td><span class="editable-text" data-field="directory_name">${form.directory_name ? form.directory_name : ""}</span></td>
-                            <td><span class="editable-text" data-field="view_file_name">${form.view_file_name ? form.view_file_name : ""}</span></td>
-                            <td><span class="editable-text" data-field="function_url_name">${form.function_url_name ? form.function_url_name : ""}</span></td>
-                            <td><span class="editable-text" data-field="bulkss3pdfsave_functions">${form.bulkss3pdfsave_functions ? form.bulkss3pdfsave_functions : ""}</span></td>
-
+                            <td><span class="editable-text" data-field="form_name">${form.form_name || ""}</span></td>
+                            <td><span class="editable-text form_prefix" data-field="form_prefix">${form.form_prefix || ""}</span></td>
+                            <td><span class="editable-text" data-field="html_form_name">${form.html_form_name || ""}</span></td>
+                            <td><span class="editable-text" data-field="directory_name">${form.directory_name || ""}</span></td>
+                            <td><span class="editable-text" data-field="view_file_name">${form.view_file_name || ""}</span></td>
+                            <td><span class="editable-text" data-field="function_url_name">${form.function_url_name || ""}</span></td>
+                            <td><span class="editable-text" data-field="bulkss3pdfsave_functions">${form.bulkss3pdfsave_functions || ""}</span></td>
+                            <td><span class="editable-text" data-field="occurrence">${form.occurrence || ""}</span></td>
                             <td>
                                 <button class="btn btn-success btn-sm edit-form" data-form-id="${formId}">Edit</button>
                                 <button class="btn btn-primary btn-sm save-form d-none" data-form-id="${formId}">Save</button>
-                                <button class="btn btn-danger btn-sm delete-form" data-form-id="${formId}" data-form-name="${form.form_name ? form.form_name : ""}">Delete</button>
+                                <button class="btn btn-danger btn-sm delete-form" data-form-id="${formId}" data-form-name="${form.form_name || ""}">Delete</button>
                             </td>
                         </tr>`;
-
-
                         $("#formsList").append(row);
                     });
 
@@ -202,6 +188,13 @@ $(document).ready(function () {
             return; // Skip form_prefix
         }
 
+        if(field === 'occurrence'){
+            const opts = ['', 'monthly','quarterly','half_yearly','yearly'];
+            const select = `<select class="form-control edit-input" data-field="occurrence">${opts.map(o=>`<option value="${o}" ${o===value? 'selected':''}>${o? o.replace('_',' ') : 'Select'}</option>`).join('')}</select>`;
+            $(this).replaceWith(select);
+            return;
+        }
+
         $(this).replaceWith(`<input type="text" class="form-control edit-input" data-field="${field}" value="${value}">`);
     });
 
@@ -224,7 +217,8 @@ $(document).on("click", ".save-form", function () {
         directory_name: row.find(".edit-input[data-field='directory_name']").val().trim(),
         view_file_name: row.find(".edit-input[data-field='view_file_name']").val().trim(),
         function_url_name: row.find(".edit-input[data-field='function_url_name']").val().trim(),
-        bulkss3pdfsave_functions: row.find(".edit-input[data-field='bulkss3pdfsave_functions']").val().trim(),
+    bulkss3pdfsave_functions: row.find(".edit-input[data-field='bulkss3pdfsave_functions']").val().trim(),
+    occurrence: row.find(".edit-input[data-field='occurrence']").val(),
         _token: "{{ csrf_token() }}",
     };
 
@@ -236,7 +230,7 @@ $(document).on("click", ".save-form", function () {
         data: updatedData,
         success: function (response) {
             console.log("✅ Update Success!", response);
-            Swal.fire("Updated!", response.message, "success");
+            if(window.SwalHelpers){ SwalHelpers.success(response.message); } else { Swal.fire("Updated!", response.message, "success"); }
 
             // Convert inputs back to text
             row.find(".edit-input").each(function () {
@@ -250,7 +244,7 @@ $(document).on("click", ".save-form", function () {
         },
         error: function (xhr) {
             console.error("❌ Update Error:", xhr.responseText);
-            Swal.fire("Error!", xhr.responseText, "error");
+            if(window.SwalHelpers){ SwalHelpers.error(xhr.responseText); } else { Swal.fire("Error!", xhr.responseText, "error"); }
         },
     });
 });

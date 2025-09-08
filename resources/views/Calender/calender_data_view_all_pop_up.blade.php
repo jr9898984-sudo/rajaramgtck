@@ -36,12 +36,12 @@
                             </div>
                         </div>
                         <div class="card-body">
-                          
+
                             <br>
 
                             <!-- DataTable -->
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4">
                                     <thead class="text-center">
                                         <tr>
                                             <th>SI No</th>
@@ -63,7 +63,7 @@
                                     </thead>
                                     <tbody id="calenderformList">
                                         @foreach ($calendarData as $index => $cal)
-                                      
+
                                             <tr>
                                                 <td>{{ $index + 1 }}</td>
                                                 <td>{{ $cal->name_of_act }}</td>
@@ -73,7 +73,7 @@
                                                 <td>{{ $state_name }}</td>
                                                 <td>{{ $cal->activity_type }}</td>
                                                 <td>{{ $cal->frequency }}</td>
-                                                <td>{{ strpos($cal->period, ' to ') !== false ? implode(' to ', array_map(fn($date) => \Carbon\Carbon::parse(trim($date))->format('d M Y'), explode(' to ', $cal->period))) : (\Carbon\Carbon::hasFormat($cal->period, 'Y-m-d') ? \Carbon\Carbon::parse($cal->period)->format('d M Y') : $cal->period) }}</td>  
+                                                <td>{{ strpos($cal->period, ' to ') !== false ? implode(' to ', array_map(fn($date) => \Carbon\Carbon::parse(trim($date))->format('d M Y'), explode(' to ', $cal->period))) : (\Carbon\Carbon::hasFormat($cal->period, 'Y-m-d') ? \Carbon\Carbon::parse($cal->period)->format('d M Y') : $cal->period) }}</td>
                                                 <td>{{ \Carbon\Carbon::parse($cal->due_date)->format('d M Y') }}</td>
                                                 <td>{{ $cal->applicability }}</td>
                                                 <td>{{ $cal->payment_mode }}</td>
@@ -88,7 +88,7 @@
                                                     </button>
 
 
-                                                        <button class="btn btn-danger btn-sm" 
+                                                        <button class="btn btn-danger btn-sm"
                                                             onclick="deletestatewiseforms({{ $cal->id }}, '{{ $cal->name_of_act }}', '{{ $cal->activity_type }}', '{{ $state_name }}')">
                                                             <i class="ri-delete-bin-line"></i> Delete
                                                         </button>
@@ -111,8 +111,8 @@
 
 <script>
     $(document).on('click', '.edit-btn', function() {
-    let calData = $(this).data('info'); 
-    let stateId = $(this).data('state_id'); 
+    let calData = $(this).data('info');
+    let stateId = $(this).data('state_id');
     if (calData) {
         $('#calendar_id').val(calData.id);
         $('#name_of_act').val(calData.name_of_act);
@@ -120,7 +120,7 @@
         $('#description').val(calData.description);
         $('#form_name_number').val(calData.form_name_number);
         $('#stateId').val(stateId).trigger('change'); // Ensure state dropdown updates
-        let dates = calData.period.split(" to "); 
+        let dates = calData.period.split(" to ");
         let startDate = dates[0]; // "2027-03-02"
         let endDate = dates[1];   // "2027-03-03"
         $('#start_period').val(startDate);
@@ -134,7 +134,7 @@
         $('#type').val(calData.type);
         $('#remarks').val(calData.remarks);
 
-        $('#CalenderviewModal').modal('show');
+    showBsModal('#CalenderviewModal');
     } else {
         alert('No data found.');
     }
@@ -145,7 +145,7 @@ function extractPeriodDates(periodString) {
     if (!periodString) return ['', '']; // Return empty if invalid
 
     let parts = periodString.split(' to '); // Split by "to"
-    
+
     let startPeriod = formatCustomDate(parts[0]); // Convert to YYYY-MM-DD
     let endPeriod = parts[1] ? formatCustomDate(parts[1]) : ''; // Convert if exists
 
@@ -188,31 +188,23 @@ function formatDate(dateString) {
     table {
         border: 2px solid black; /* Bold outer border */
     }
-    
-   
+
+
 </style>
 
 
-<!-- DataTables JS and CSS -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
-
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
 
 
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
 
-<script>window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
+
+
+
+
+
+@push('scripts')
+<script>queueScript(function(){ /* datatable auto-init */ });</script>
+@endpush
 
 
 <script>
@@ -223,47 +215,16 @@ function formatDate(dateString) {
 
 
 function deletestatewiseforms(sId, nameOfAct, activityType, stateName) {
-    Swal.fire({
-        title: 'Are you sure?',
-        html: `Do you really want to deactivate "<span style="color:red;">${nameOfAct}</span>" in <b>${stateName}</b> for activity <b>${activityType}</b>?`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Yes, deactivate it!',
-        cancelButtonText: 'Cancel'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            $.ajax({
-                url: `${deleteStatewiseFormsUrl}/${sId}`, // Laravel route
-                type: "GET",  // Change from GET to POST
-                success: function(response) {
-                            Swal.fire({
-                                title: 'Deactivated!',
-                                text: 'The state-wise form has been successfully deactivated.',
-                                icon: 'success',
-                                timer: 2000,
-                                showConfirmButton: false
-                            }).then(() => {
-                                location.reload(); // Reload the page
-                            });
-                            // ✅ Remove the row smoothly
-                            $(`tr[data-form-id="${sId}"]`).fadeOut("slow", function() {
-                                $(this).remove();
-                            });
-                        },
-                        error: function(xhr) {
-                            Swal.fire({
-                                title: 'Error!',
-                                text: 'Something went wrong. Please try again later.',
-                                icon: 'error'
-                            });
-                            console.error("Delete Error:", xhr.responseText);
-                        }
-                    });
-                }
-            });
-        }
+    if(window.SwalHelpers){
+        SwalHelpers.deleteWithConfirm({
+            url: `${deleteStatewiseFormsUrl}/${sId}`,
+            itemLabel: 'state-wise form',
+            itemName: nameOfAct,
+            successMessage: 'The state-wise form has been successfully deactivated.',
+            redirect: window.location.href.split('?')[0]
+        });
+    }
+}
 
 </script>
 

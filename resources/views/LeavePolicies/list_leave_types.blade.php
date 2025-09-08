@@ -39,7 +39,7 @@
                             </div>
                             <br>
                             <div class="table-responsive">
-                                <table id="user-list-table" class="table table-striped table-bordered mt-4"
+                                <table id="user-list-table" data-datatable class="table table-striped table-bordered mt-4"
                                     role="grid" aria-describedby="user-list-page-info">
                                     <thead>
                                         <tr>
@@ -59,14 +59,14 @@
                                                     {{ optional($leave->branchEntity)->branch_name ?? 'No Branch' }}
                                                     </td>
                                                     <td>{{ $leave->leave_type_names }}</td>
-                                                   
+
                                                     <td>
                                                     <a href="{{ route('leavetypes.create', ['leavetype_id' => $leave->leavetype_id]) }}" class="btn btn-warning btn-sm">Edit</a>
 
                                                         <!-- Edit button -->
-                                                        
+
                                                         <!-- Delete button -->
-                                                         
+
                                                         <button type="button" class="btn btn-danger btn-sm" onclick="deleteType({{ $leave->leavetype_id }})">
                                                         Delete
                                                          </button>
@@ -79,7 +79,7 @@
                                                 <td colspan="5" class="text-center">No leave policies available.</td>
                                             </tr>
                                         @endif
-                                    
+
                                     </tbody>
                                 </table>
                             </div>
@@ -91,18 +91,9 @@
     </div>
 </div>
 
+@push('scripts')
 <script>
-
-$(document).ready(function() {
-        $('#user-list-table').DataTable({
-            // Optional: You can customize the DataTable options here
-            "paging": true,
-            "ordering": true,
-            "info": true,
-            "lengthChange": true,
-            "pageLength": 10,
-        });
-    });
+    // jQuery DataTable removed; table enhanced by simple-datatables auto init
     var deleteleavetypeUrl = "{{ url('/delete-leavetypes')}}";
- 
-   </script>
+</script>
+@endpush

@@ -4,9 +4,9 @@
 @include('company.select_company_details')
 
 <div class="wrapper">
-   
+
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">Child Labour </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Child Labour </li>
@@ -19,10 +19,10 @@
                     </div>
                 @endif
 
-                
+
                 @if (session('error'))
                 <div class="alert alert-danger">
-                    {{ session('error') }} 
+                    {{ session('error') }}
                 </div>
             @endif
             <!-- Success and Error Messages -->
@@ -44,12 +44,12 @@
 
                             </div>
                         </div>
-                        
+
                         <div class="card-body">
-                           
+
 
                               <div class="d-flex justify-content-end w-100 mb-4">
-                                 
+
                                     <button class="btn btn-primary bg-dark" data-bs-toggle="modal" data-bs-target="#childLabourModalUpload" style="margin-right: 10px;">
                                         Upload File
                                     </button>
@@ -65,7 +65,7 @@
 
                                 </form>
                             <div class="table-responsive">
-                                <table   id="childLabourTable"   id="user-list-table" class="table table-striped table-bordered mt-4">
+                                <table id="childLabourTable" data-datatable class="table table-striped table-bordered mt-4">
                                     <thead>
                                     <tr>
                                         <th>SI No.</th>
@@ -78,7 +78,7 @@
                                     </tr>
                                     </thead>
                                     <tbody>
-                                     
+
                                     @foreach($ChildLabour as $index => $ChildLabourdetails)
                                         <tr>
                                             <td>{{ $index + 1 }}</td>
@@ -117,9 +117,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="ChildLabourModalLabel">Child Labour Details</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <table class="table table-striped">
@@ -173,7 +171,7 @@
             </div>
         </div>
     </div>
-</div>  
+</div>
 
 
 <!-- Pass PHP variables to JavaScript -->
@@ -183,61 +181,40 @@
     </script>
 @endif
 
-<!-- Include JavaScript File for Dropdown Logic -->
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
-let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
 
-
-</script>
+@php
+    $selectedCompanyId = old('company', isset($childLabour) ? $childLabour->company_id : '');
+    $selectedEntityId = old('entity', isset($childLabour) ? $childLabour->company_entity_id : '');
+    $selectedBranchId = old('branch', isset($childLabour) ? $childLabour->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 
 
 
 
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
 
 
 
 <!-- Bootstrap JS & jQuery -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
+
+
 
 <script>
     var deleteChildLabourUrl = "{{ url('/child-labour') }}";
     function deleteChildLabour(id, child_name, branch_name) {
-    Swal.fire({
-        title: 'Are you sure?',
-        html: `Do you really want to deactivate the Child Labour for "<span style="color: red;">${child_name}</span>" in this branch: <strong>${branch_name}</strong>?`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Yes, delete it!',
-        cancelButtonText: 'Cancel'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            $.ajax({
+        if(window.SwalHelpers){
+            SwalHelpers.deleteWithConfirm({
                 url: `${deleteChildLabourUrl}/${id}`,
-                type: 'GET',
-                success: function(response) {
-                    Swal.fire('Deleted!', `The child labour "<span style="color: red;">${child_name}</span>" Deactivated has been successfully.`, 'success').then(() => {
-                        // Redirect to the desired URL after success
-                        window.location.href = '/child-labour'; // Replace with your desired URL
-                    });
-
-                },
-                error: function() {
-                    Swal.fire('Error!', 'There was a problem deactivating the record.', 'error');
-                }
+                itemLabel: 'Child Labour record',
+                itemName: child_name,
+                successMessage: `The child labour "${child_name}" has been deactivated successfully.`,
+                redirect: '/child-labour'
             });
         }
-    });
-}
+    }
 
 
     $(document).on('click', '#ViewChildLabour', function () {
@@ -275,7 +252,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
                 $('#intervals_of_rest').text(response.intervals_of_rest);
                 $('#wages_paid').text(response.wages_paid);
                 $('#remarks').text(response.remarks);
-                $('#ChildLabourModal').modal('show');
+                showBsModal('#ChildLabourModal');
             },
             error: function () {
                 alert('Error loading child labour details');
@@ -284,12 +261,7 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
     });
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('childLabourTable');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>@include('states.select_state_wise_company_details')
+@push('scripts')
+<script>queueScript(function(){ /* datatable auto-init */ });</script>
+@endpush
+@include('states.select_state_wise_company_details')

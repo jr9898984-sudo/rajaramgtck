@@ -52,7 +52,7 @@
 
                             <!-- Table Display -->
                             <div class="table-responsive mt-4">
-                                <table id="datatablesSimple" class="table table-striped table-bordered">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
@@ -123,15 +123,9 @@
 
 <!-- JS Assets -->
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-<script>
-    window.addEventListener('DOMContentLoaded', event => {
-        const datatablesSimple = document.getElementById('datatablesSimple');
-        if (datatablesSimple) {
-            new simpleDatatables.DataTable(datatablesSimple);
-        }
-    });
-</script>
+@push('scripts')
+<!-- leave_and_holiday_list: datatable now declarative -->
+@endpush
 
 <!-- Pass PHP variables to JS -->
 @if(isset($companies) && !empty($companies))
@@ -140,11 +134,12 @@
     </script>
 @endif
 
-<script>
-    let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
-    let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
-    let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
-</script>
+@php
+    $selectedCompanyId = old('company', isset($childLabour) ? $childLabour->company_id : '');
+    $selectedEntityId = old('entity', isset($childLabour) ? $childLabour->company_entity_id : '');
+    $selectedBranchId = old('branch', isset($childLabour) ? $childLabour->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 @include('states.select_state_wise_company_details')

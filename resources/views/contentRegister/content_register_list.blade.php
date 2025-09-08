@@ -2,7 +2,7 @@
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">Content Register</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Content Register </li>
@@ -35,7 +35,7 @@
                                 <a href="{{ route('content-register.create') }}" class="btn btn-primary">Add Content Register</a>
                             </div>
 
-                            <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                            <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4">
                             <thead>
                                     <tr>
                                         <th>SI No</th>
@@ -46,12 +46,12 @@
                                 <tbody>
                                     @foreach($contentRegisters as $index => $content)
                                         <tr>
-                                            <td>{{ $index + 1 }}</td> 
-                                            <td>{{ $content->page_name }}</td> 
+                                            <td>{{ $index + 1 }}</td>
+                                            <td>{{ $content->page_name }}</td>
                                             <td>
                                                 <!-- View Details Button -->
-                                                <button class="btn btn-info btn-sm view-details" 
-                                                    data-page="{{ $content->page_name }}" 
+                                                <button class="btn btn-info btn-sm view-details"
+                                                    data-page="{{ $content->page_name }}"
                                                     data-headers='@json($content->header_details)'>
                                                     View Details
                                                 </button>
@@ -60,7 +60,7 @@
                                                 <a href="{{ route('content-register.create', ['id' => $content->id]) }}" class="btn btn-warning btn-sm">
                                                     Edit
                                                 </a>
-                                                <button type="button" class="btn btn-danger btn-sm" 
+                                                <button type="button" class="btn btn-danger btn-sm"
                                                     onclick="deleteContentSalary({{ $content->id }}, '{{ $content->page_name }}')">
                                                     Delete
                                                 </button>
@@ -70,7 +70,7 @@
                                 </tbody>
 
                             </table>
-                        </div> 
+                        </div>
                     </div>
                 </div>
             </div>
@@ -81,24 +81,19 @@
     var deletecontenteUrl = "{{ url('/delete-content-register')}}";
 
     function deleteContentSalary(contentId, pageName) {
-        Swal.fire({
-            title: 'Are you sure?',
-            html: `Do you really want to deactivate the content register for "<span style="color: red;">${pageName}</span>"?`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.location.href = `${deletecontenteUrl}/${contentId}`;
-            }
-        });
+        if(window.SwalHelpers){
+            SwalHelpers.deleteWithConfirm({
+                url: `${deletecontenteUrl}/${contentId}`,
+                itemLabel: 'content register',
+                itemName: pageName,
+                successMessage: 'Content register deactivated.',
+                redirect: window.location.href.split('?')[0]
+            });
+        }
     }
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 
 
 
@@ -112,7 +107,7 @@
             </div>
             <div class="modal-body">
                 <h5 id="modalPageName"></h5>
-                <div id="modalHeaderDetails" class="text-left p-3 border rounded" 
+                <div id="modalHeaderDetails" class="text-left p-3 border rounded"
                      style="max-height: 500px; overflow-y: auto; white-space: pre-wrap;">
                 </div>
             </div>
@@ -121,8 +116,8 @@
 </div>
 
 <!-- jQuery & Bootstrap JS -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
 
 
 <script>
@@ -219,18 +214,13 @@ document.addEventListener("DOMContentLoaded", function () {
 </script>
 
 <!-- jQuery -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 
 <!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script> 
 
 
-<script>window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
+
+@push('scripts')
+<script>queueScript(function(){ /* datatable auto-init */ });</script>
+@endpush
 

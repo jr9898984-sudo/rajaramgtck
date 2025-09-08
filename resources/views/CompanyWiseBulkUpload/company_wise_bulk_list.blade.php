@@ -18,7 +18,7 @@
 
             @if (session('error'))
                 <div class="alert alert-danger">
-                    {{ session('error') }} 
+                    {{ session('error') }}
                 </div>
             @endif
 
@@ -28,7 +28,7 @@
                 </div>
             @endif
 
-         
+
             @if ($errors->any())
                 <div class="alert alert-danger">
                     <ul>
@@ -61,7 +61,7 @@
                                 </div>
                             </div><br>
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
@@ -86,7 +86,7 @@
                                             <td>{{ $regAttendance->branch_prefix }}</td>
                                             <td>{{ \Carbon\Carbon::parse($regAttendance->monthly_start_date)->format('M Y') }}</td>
                                             <td>
-                                               
+
                                                 <form class="bulkForm" action="{{ route('store.s3-and-database-bulk-data') }}" method="POST">
                                                     @csrf
                                                     <!-- hidden inputs -->
@@ -116,32 +116,21 @@
 </div>
 <!-- Wrapper End -->
 
-<!-- DataTables JS and CSS -->
+
 <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-<script>
-    window.addEventListener('DOMContentLoaded', event => {
-        const datatablesSimple = document.getElementById('datatablesSimple');
-        if (datatablesSimple) {
-            new simpleDatatables.DataTable(datatablesSimple);
-        }
-    });
-
-   
-
-</script>
+@push('scripts')
+<script>queueScript(function(){ /* datatable auto-init */ });</script>
+@endpush
 
 <!-- Bootstrap CSS -->
-<link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-<!-- jQuery -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<!-- Bootstrap JS -->
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 
-<!-- Include SweetAlert2 CSS and JS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<!-- jQuery -->
+
+<!-- Bootstrap JS -->
+
+
+
 <link href="assets/css/loader.css" rel="stylesheet">
