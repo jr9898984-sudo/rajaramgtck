@@ -693,7 +693,6 @@ Route::middleware([LoginAuth::class])->group(function () {
         'branch-entity' => BranchController::class,
         'posts' => BranchController::class
     ]);
-
     Route::resource('company_wise_form', CompanyWiseFormController::class);
 
     Route::get('/get-company-entities/{company_id}', [Entity_controller::class, 'getCompanyEntities']);
