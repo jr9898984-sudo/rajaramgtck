@@ -49,7 +49,7 @@
     <!-- SweetAlert2 (centralized include) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.12.4/dist/sweetalert2.min.css" />
     <!-- <link rel="stylesheet" href="../assets/css/backend-plugin.min.css?v=1"> -->
-    <link href="../assets/css/sb-admin-2.min.css?v=1.7" rel="stylesheet">
+    <link href="{{ asset('assets/css/sb-admin-2.min.css?v=1.7') }}" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
 
     <!-- (Removed stray broken link tag) -->
@@ -119,8 +119,8 @@
 
 
     <!-- Backend Bundle JavaScript -->
-    <script src="../assets/js/sb-admin-2.min.js"></script>
-    <script src="../assets/js/common-js.js"></script>
+    <script src="{{ asset('assets/js/sb-admin-2.min.js') }}"></script>
+    <script src="{{ asset('assets/js/common-js.js') }}"></script>
     <!-- Chart Custom JavaScript -->
     <!-- <script src="../assets/js/customizer.js" defer></script> -->
 

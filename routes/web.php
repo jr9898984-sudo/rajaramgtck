@@ -7,6 +7,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BloodGroupController;
 use App\Http\Controllers\CommanController;
 use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\CompanyWiseFormController;
+use App\Http\Controllers\CompanyWiseRegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\Entity_controller;
@@ -115,6 +117,7 @@ use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
 use App\Models\BussinessCategory;
 use App\Models\CompanyType;
+use App\Models\CompanyWiseForm;
 use App\Models\LeaveType;
 use App\Models\LeaveTypes;
 use App\Models\ServiceType;
@@ -691,6 +694,7 @@ Route::middleware([LoginAuth::class])->group(function () {
         'posts' => BranchController::class
     ]);
 
+    Route::resource('company_wise_form', CompanyWiseFormController::class);
 
     Route::get('/get-company-entities/{company_id}', [Entity_controller::class, 'getCompanyEntities']);
     // Route::get('/get-cities', [CommanController::class, 'getCities']);
@@ -1010,6 +1014,8 @@ Route::middleware([LoginAuth::class])->group(function () {
         ->name('download.report');
 
     Route::post('/Processdfgenerateformd', [AllPdfGenrationForms::class, 'Processdfgenerateformd']);
+    Route::resource('company_wise_register', CompanyWiseRegisterController::class);
+
 
 });
 
@@ -1026,3 +1032,4 @@ Route::get('/nil-generation/{stateId}/{branchId}/{month}/{year}', [NilRegisterCo
 Route::post('/download-pdfs-zip', [NilRegisterController::class, 'downloadPdfsAsZip']) ->name('nil.downloadZip');
 
 Route::get('/nil-generation-pdflist', [NilRegisterController::class, 'index'])->name('nil-generation-pdflist');
+

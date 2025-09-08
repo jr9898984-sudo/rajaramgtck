@@ -10,8 +10,8 @@
             <div class="modal-body p-0" style="background:#f1f5f9;">
                 <div id="salarySlipRoot" class="salary-slip-wrapper p-4 p-md-5">
                     <div class="ss-header mb-4 pb-3 border-bottom">
-                        <h2 class="ss-title mb-1">Salary Slip <small id="salarySlipPeriod" class="text-muted"></small></h2>
-                        <p class="ss-company text-muted mb-0" id="salarySlipCompany">GreenTick HR</p>
+                        <h2 class="ss-title mb-1">PayRoll Data - <small id="salarySlipPeriod" class="text-muted"></small></h2>
+                        <p class="ss-company text-muted mb-0" id="salarySlipCompany"></p>
                     </div>
                     <div class="row g-4" id="earnDedGrid">
                         <div class="col-md-6">

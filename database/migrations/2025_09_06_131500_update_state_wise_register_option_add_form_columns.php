@@ -46,12 +46,7 @@ return new class extends Migration {
             ]);
         }
 
-        // Optionally drop old columns (keep for safety now) – uncomment to drop later
-        // Schema::table('state_wise_register_option', function (Blueprint $table) {
-        //     if(Schema::hasColumn('state_wise_register_option','register_name')) $table->dropColumn('register_name');
-        //     if(Schema::hasColumn('state_wise_register_option','register_prefix')) $table->dropColumn('register_prefix');
-        //     if(Schema::hasColumn('state_wise_register_option','description')) $table->dropColumn('description');
-        // });
+        
     }
 
     public function down(): void

@@ -132,6 +132,12 @@
                             </a>
                         </li>
 
+                        <!-- Company Wise Register Sidebar Navigation -->
+                        <li class="{{ Request::is('company_wise_register*') ? 'active' : '' }}">
+                            <a href="{{ route('company_wise_register.index') }}">
+                                <i class="las la-book"></i><span>Company Wise Register</span>
+                            </a>
+                        </li>
                     </ul>
                 </li>
                 <li class="active">
