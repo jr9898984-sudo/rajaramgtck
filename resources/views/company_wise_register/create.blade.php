@@ -65,15 +65,20 @@
             </div>
             <div class="mb-3">
                 <label for="state_wise_register_option_id" class="form-label">Register Name</label>
-                <select name="state_wise_register_option_id" id="state_wise_register_option_id"
-                     class="form-control" required>
-                    <option value="">Select Register</option>
+                <select name="state_wise_register_option_id[]" id="state_wise_register_option_id"
+                     class="form-control" multiple required>
                     @if ($isEdit)
+                        @php $selectedRegisters = $register['selected_registers'] ?? []; @endphp
                         @foreach($options as $option)
-                            <option value="{{ $option->id }}" {{ $isEdit && $register->state_wise_register_option_id == $option->id ? 'selected' : '' }}>{{ $option->register_name }}</option>
+                            <option value="{{ $option->id }}" {{ in_array($option->id, $selectedRegisters) ? 'selected' : '' }}>{{ $option->register_name }}</option>
+                        @endforeach
+                    @else
+                        @foreach($options as $option)
+                            <option value="{{ $option->id }}">{{ $option->register_name }}</option>
                         @endforeach
                     @endif
                 </select>
+                <small class="text-muted">Hold Ctrl (Windows) or Command (Mac) to select multiple registers.</small>
             </div>
             <button type="submit" class="btn btn-success">{{ $isEdit ? 'Update' : 'Save' }}</button>
             <a href="{{ route('company_wise_register.index') }}" class="btn btn-secondary">Cancel</a>
@@ -81,19 +86,22 @@
                 <script>
 
                     function updateRegisterDropdown() {
-                        var registerId = document.getElementById("state_wise_register_option_id").value;
                         var registerSelect = document.getElementById("state_wise_register_option_id");
+                        registerSelect.innerHTML = ""; // Clear existing options
                         var register = @json($options);
                         var state_id = document.getElementById("state").value;
-                        register.forEach(register => {
-                            if (register.state_id == state_id || register.state_id == 0) {
+                        var selectedRegisters = @json($register['selected_registers'] ?? []);
+                        register.forEach(function(opt) {
+                            if (opt.state_id == state_id || opt.state_id == 0) {
                                 var option = document.createElement("option");
-                                option.value = register.id;
-                                option.text = register.register_name;
+                                option.value = opt.id;
+                                option.text = opt.register_name;
+                                if (selectedRegisters.includes(opt.id)) {
+                                    option.selected = true;
+                                }
                                 registerSelect.appendChild(option);
                             }
                         });
-                        // Fetch registers based on selected branch
                     }
 
                     function populateCompanyDropdown() {

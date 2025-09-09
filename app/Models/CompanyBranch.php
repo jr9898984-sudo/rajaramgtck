@@ -12,4 +12,9 @@ class CompanyBranch extends Model
         'company_entity_id',
         // add other columns as needed
     ];
+
+    public function entity()
+    {
+        return $this->belongsTo(CompanyEntity::class, 'company_entity_id', 'company_entity_id');
+    }
 }

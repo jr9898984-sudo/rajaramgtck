@@ -9,29 +9,58 @@
     <table class="table table-bordered">
         <thead>
             <tr>
-                <th>ID</th>
+                <th>Company</th>
+                <th>Entity</th>
                 <th>Branch</th>
-                <th>Register Name</th>
+                <th>Registers</th>
                 <th>Actions</th>
             </tr>
         </thead>
         <tbody>
-            @foreach($registers as $register)
-            <tr>
-                <td>{{ $register->id }}</td>
-                <td>{{ $register->branch->branch_name ?? '-' }}</td>
-                <td>{{ $register->stateWiseRegisterOption->register_name ?? '-' }}</td>
-                <td>
-                    <a href="{{ route('company_wise_register.edit', $register->id) }}" class="btn btn-sm btn-warning">Edit</a>
-                    <form action="{{ route('company_wise_register.destroy', $register->id) }}" method="POST" style="display:inline-block;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this register?')">Delete</button>
-                    </form>
-                </td>
-            </tr>
+            @foreach($grouped as $companyName => $entities)
+                @foreach($entities as $entityName => $branches)
+                    @foreach($branches as $branchId => $branchData)
+                        <tr>
+                            <td>{{ $companyName }}</td>
+                            <td>{{ $entityName }}</td>
+                            <td>{{ $branchData['branch_name'] }}</td>
+                            <td>
+                                <button type="button" class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#viewRegistersModal{{ $branchId }}">View Registers</button>
+                            </td>
+                            <td>
+                                <a href="{{ route('company_wise_register.edit', $branchId) }}" class="btn btn-sm btn-warning">Add/Edit Registers</a>
+                            </td>
+                        </tr>
+                    @endforeach
+                @endforeach
             @endforeach
         </tbody>
     </table>
+
+    @foreach($grouped as $companyName => $entities)
+        @foreach($entities as $entityName => $branches)
+            @foreach($branches as $branchId => $branchData)
+                <div class="modal fade" id="viewRegistersModal{{ $branchId }}" tabindex="-1" aria-labelledby="viewRegistersLabel{{ $branchId }}" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="viewRegistersLabel{{ $branchId }}">Registers for {{ $branchData['branch_name'] }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <ul>
+                                    @forelse($branchData['registers'] as $regName)
+                                        <li>{{ $regName }}</li>
+                                    @empty
+                                        <li>No registers assigned.</li>
+                                    @endforelse
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        @endforeach
+    @endforeach
 </div>
 @endsection
