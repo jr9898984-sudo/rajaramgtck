@@ -119,9 +119,9 @@
 
 
 @php
-    $selectedCompanyId = old('company', isset($suspension) ? $suspension->company_id : '');
-    $selectedEntityId  = old('entity', isset($suspension) ? $suspension->company_entity_id : '');
-    $selectedBranchId  = old('branch', isset($suspension) ? $suspension->branch_entity_id : '');
+    $selectedCompanyId = old('company', isset($suspension->company_id) ? $suspension->company_id : '');
+    $selectedEntityId  = old('entity', isset($suspension->company_entity_id) ? $suspension->company_entity_id : '');
+    $selectedBranchId  = old('branch', isset($suspension->branch_entity_id) ? $suspension->branch_entity_id : '');
 @endphp
 @include('partials.selected-hierarchy')
 

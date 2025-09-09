@@ -220,6 +220,7 @@
     })();
     </script>
     <script src="/assets/js/legacy-inline-handlers.js"></script>
+    <script src="{{ asset('assets/js/flatpickr-modal.js') }}?v1"></script>
  @livewireScripts
  @stack('modals')
 </body>

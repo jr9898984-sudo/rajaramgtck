@@ -118,6 +118,9 @@
                                                             <a class="btn btn-secondary btn-sm" href="{{ route('view_branches', $branch['branch_entity_id'] ?? '') }}">
                                                                 <i class="ri-eye-line"></i> View Branch
                                                             </a>
+                                                            <a class="btn btn-secondary btn-sm" href="{{ route('view-features', $branch['branch_entity_id']) }}">
+                                                                <i class="ri-eye-line"></i> View Features
+                                                            </a>
                                                             <a class="btn btn-primary btn-sm" href="{{ url('branch/' . $branch['branch_entity_id']) }}">
                                                                 <i class="ri-pencil-line"></i> Edit Branch
                                                             </a>

@@ -107,6 +107,6 @@
 </div>
 
 <!-- Flatpickr and Font Awesome are now included in the main layout. -->
-<script src="../assets/js/datepicker.js?v1"></script>
+
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
 @include('company.select_company_details')
