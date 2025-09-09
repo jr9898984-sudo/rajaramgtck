@@ -229,7 +229,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
 // View Features for a branch
-Route::get('/view-features/{branchId}', [App\Http\Controllers\ViewFeaturesController::class, 'show'])->name('view-features.show');
+Route::get('/view-features/{branchId}', [App\Http\Controllers\ViewFeaturesController::class, 'show'])->name('view-features');
 
 
     Route::resources([
