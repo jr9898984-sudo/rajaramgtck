@@ -71,21 +71,6 @@
                                                 </td>
                                                 <td>
 
-
-
-                                                                    <a class="btn btn-primary btn-sm"
-                                                                        href="{{ route('attendance.pdf.generate', [
-                                                                            $attendance['state_id'],              // ✅ Use state_id from current attendance loop
-                                                                            $branch['branch_entity_id'],          // branchId
-                                                                            $register['start_date'],              // fromdate
-                                                                            $register['end_date'],             // todate
-                                                                            's3save'
-                                                                        ]) }}">
-                                                                        View PDF
-                                                                        </a>
-                                                                    </td>
-                                                <td>
-
                                                     @if (!empty($register['registered_url']))
                                                         <button type="button" class="btn btn-outline-primary btn-sm"
                                                             onclick="getS3FileUrl('{{ $register['registered_url']}}')">
