@@ -1017,6 +1017,7 @@ Route::get('/view-features/{branchId}', [App\Http\Controllers\ViewFeaturesContro
     Route::post('/Processdfgenerateformd', [AllPdfGenrationForms::class, 'Processdfgenerateformd']);
     Route::resource('company_wise_register', CompanyWiseRegisterController::class);
     Route::post('/Processdfgenerate', [AllPdfGenrationForms::class, 'Processdfgenerate']);
+    Route::post('/Processdfgenerateformf', [LeaveRegisterController::class, 'Processdfgenerateformf']);
 
 
 });
