@@ -9,14 +9,14 @@
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">Upaid Accumulations </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Upaid Accumulations</li>
             </ol>
            @if (session('error'))
                 <div class="alert alert-danger">
-                    {{ session('error') }} 
+                                        {{ session('error') }}
                 </div>
             @endif
             <!-- Success and Error Messages -->
@@ -40,7 +40,9 @@
                             </div>
                         </div>
 
-                        
+
+
+
                         <div class="card-body">
 
                             <div class="row justify-content-between">
@@ -49,23 +51,23 @@
 
                                 <div class="mt-4 mb-2 text-end">
                                     <!-- Button to Trigger Upload File Modal -->
-                                    <button class="btn bg-primary" id="uploadFileButton" data-toggle="modal" data-target="#uploadModal">
+                                    <button class="btn bg-primary" id="uploadFileButton" data-bs-toggle="modal" data-bs-target="#uploadModal">
                                         Upload File
                                     </button>
                                 </div>
                                 <form action="{{ url('unpaid-accumulations') }}" method="GET">
                                    @include('states.state_wise_format')
                                 </form>
-                                </div>                          
+                                </div>
                             </div><br>
-                          
+
 
                             <!-- DataTable -->
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4">
                                 <thead>
                                         <tr>
-                                            <th>Sno</th> 
+                                            <th>Sno</th>
                                             <th>Group Name</th>
                                             <th>Entity Name</th>
                                             <th>Branch Name</th>
@@ -93,7 +95,7 @@
                                                 <td colspan="5" style = "text-align:center">No Upaid Accumulations records found.</td>
                                             </tr>
                                         @endif
-                                    </tbody>                               
+                                    </tbody>
                                 </table>
                             </div>
                         </div>
@@ -106,23 +108,9 @@
 </div>
 <!-- Wrapper End -->
 
-<!-- DataTables JS and CSS -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
-
-<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
-
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
+@push('scripts')
+<!-- unpaid_accumulation_list: datatable now declarative -->
+@endpush
 <script>
 $(document).ready(function () {
     $(document).on('click', '#ViewAllButton', function () {
@@ -179,7 +167,7 @@ $(document).ready(function () {
                 }
 
                 // Show the modal
-                modal.modal('show');
+                showBsModal('#'+modal.attr('id'));
             },
             error: function () {
                 alert('Failed to fetch details. Please try again.');

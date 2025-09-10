@@ -30,7 +30,7 @@ class SuspensionController extends Controller
     {
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
-   
+
     public function index(Request $request)
     {
         $data['modelPopFiles'] = [
@@ -45,7 +45,7 @@ class SuspensionController extends Controller
         ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'suspension.employee_id') // Join emp_company_table
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Join employee_personal_details
         ->where('suspension.is_active', 1)
-        ->select('suspension.*', 
+        ->select('suspension.*',
             'employee_personal_details.first_name',
             'employee_personal_details.middle_name',
             'employee_personal_details.last_name',
@@ -84,10 +84,10 @@ class SuspensionController extends Controller
                 'emp_company_table.employee_personal_id',
             );
             $data['suspension'] = $query->first();
-            $data['edit'] = true; 
+            $data['edit'] = true;
         } else {
 
-            $data['edit'] = false; 
+            $data['edit'] = false;
 
         }
 
@@ -97,7 +97,7 @@ class SuspensionController extends Controller
 
     public function storeOrUpdate(Request $request, $suspension_id = null)
     {
-       
+
         $validated = $request->merge([
             'company_id' => $request->input('company'),
             'company_entity_id' => $request->input('entity'),
@@ -137,20 +137,20 @@ class SuspensionController extends Controller
         try {
             // Find the leave policy by ID
             $suspension = SuspensionModel::findOrFail($suspension);
-    
+
             // Check if the policy is already inactive
             if ($suspension->is_active == 0) {
                 // If the policy is already inactive, redirect with a success message
                 return redirect()->route('suspension.index')->with('success', 'The Suspension is already inactive.');
             }
-    
+
             // Mark the leave policy as inactive
             $suspension->is_active = 0;
             $suspension->save();
-    
+
             // Redirect to the leave policies index with a success message
             return redirect()->route('suspension.index')->with('success', 'The Suspension record has been deactivated successfully.');
-    
+
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             // If the policy is not found, redirect with an error message
             return redirect()->route('suspension.index')->with('error', 'Suspension record not found.');
@@ -205,7 +205,7 @@ public function getSuspensionDetails(Request $request)
     $companyId = $request->input('companySelect');
     $entityId = $request->input('entitySelect');
     $branchId = $request->input('branchSelect');
-    
+
     if (!$request->hasFile('file')) {
         return back()->with('error', 'No file selected.');
     }
@@ -231,7 +231,7 @@ public function getSuspensionDetails(Request $request)
 
     // Fetch expected headers
     $contentRegister = ContentRegister::where('page_name', 'suspension')->where('is_active', 1)->first();
-   
+
     if (!$contentRegister) {
         return back()->withErrors(['error' => 'Content register not found or inactive.']);
     }
@@ -284,7 +284,7 @@ public function getSuspensionDetails(Request $request)
             if ($employeeId && isset($employees[$employeeId])) {
                 $employee = $employees[$employeeId];
                 $status = 'EmployeeFound';
-                $comparisonResults[] = array_merge($rowData, ['emp_company_job_id' => $employee->employee_personal_id, 'status' => $status]);
+                $comparisonResults[] = array_merge($rowData, ['employee_personal_id' => $employee->employee_personal_id, 'status' => $status]);
             } else {
                 $comparisonResults[] = array_merge($rowData, ['status' => 'EmployeeNotFound']);
                 $notFoundEmployees[] = $employeeId ?? 'Unknown';
@@ -449,7 +449,7 @@ public function getSuspensionDetails(Request $request)
                     if (isset($employees[$employeeId])) {
                         $employee = $employees[$employeeId];
                         $comparisonResults[] = array_merge($rowData, [
-                            'emp_company_job_id' => $employee->employee_personal_id,
+                            'employee_personal_id' => $employee->employee_personal_id,
                             'status' => 'EmployeeFound'
                         ]);
                     } else {

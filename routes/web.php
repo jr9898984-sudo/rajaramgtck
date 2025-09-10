@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\AdvanceAmountController;
@@ -7,6 +8,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BloodGroupController;
 use App\Http\Controllers\CommanController;
 use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\CompanyWiseFormController;
+use App\Http\Controllers\CompanyWiseRegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\Entity_controller;
@@ -101,6 +104,12 @@ use App\Http\Controllers\BulkReportMailController;
 use App\Http\Controllers\UnpaidAccumulationController;
 use App\Http\Controllers\UploadFileController;
 use App\Http\Controllers\FileUploadSaveDataS3Controller;
+use App\Http\Controllers\NilRegisterController;
+use App\Http\Controllers\StateWiseRegisterOptionController;
+use App\Http\Controllers\BranchAttendanceByMonthController;
+use App\Http\Controllers\AttendanceByEmployeeController;
+use App\Http\Controllers\PayrollByEmployeeController;
+use App\Http\Controllers\PayrollByMonthController;
 
 
 
@@ -109,6 +118,7 @@ use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
 use App\Models\BussinessCategory;
 use App\Models\CompanyType;
+use App\Models\CompanyWiseForm;
 use App\Models\LeaveType;
 use App\Models\LeaveTypes;
 use App\Models\ServiceType;
@@ -126,8 +136,8 @@ Route::get('/test-s3-upload', function () {
     $uploaded = Storage::disk('s3')->put('test-folder/test.txt', $testContent);
 
     if ($uploaded) {
-        $url = Storage::disk('s3')->url('test-folder/test.txt');
-        return '✅ Uploaded successfully: <a href="' . $url . '" target="_blank">' . $url . '</a>';
+        // Some S3 drivers may not support url(); provide object key confirmation instead.
+        return '✅ Uploaded successfully to test-folder/test.txt';
     }
 
     return '❌ Upload failed';
@@ -218,7 +228,8 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
 
-
+// View Features for a branch
+Route::get('/view-features/{branchId}', [App\Http\Controllers\ViewFeaturesController::class, 'show'])->name('view-features');
 
 
     Route::resources([
@@ -296,6 +307,10 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/pay-register-store', [PayRegisterController::class, 'storeHolidays'])->name('storePayRegister');
 
     Route::get('/download-payreg-sample', [FileUploadController::class, 'downloadPayregSample']);
+
+    // Payroll analytical views
+    Route::get('/payroll-by-employee', [PayrollByEmployeeController::class,'index'])->name('payroll-by-employee.index');
+    Route::get('/payroll-by-month', [PayrollByMonthController::class,'index'])->name('payroll-by-month.index');
     Route::get('/download-attendancereg-sample', [FileUploadController::class, 'downloadAttendanceregSample']);
 
     Route::get('/salary/edit', [PayRegisterController::class, 'edit'])->name('salary.edit');
@@ -584,7 +599,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/new-skills/store-or-update/{new_notification_id?}', [NewNotificationSkilledController::class, 'storeOrUpdate'])->name('new-skills.storeOrUpdate');
     Route::get('/new-skills-list', [NewNotificationSkilledController::class, 'index'])->name('new-skills.index');
     Route::get('/delete-new-skills/{skillswages}', [NewNotificationSkilledController::class, 'destroy'])->name('new-skills.destroy');
-    Route::get('/get-suspension-details', [SuspensionController::class, 'getSuspensionDetails'])->name('getSuspensionDetails');
+
     Route::get('/download-skill-wages', [NewNotificationSkilledController::class, 'downloadSkillsSample'])->name('downloadSkillsSample');
     Route::post('/skill-wages-upload-file', [NewNotificationSkilledController::class, 'uploadSkillsFile'])->name('file.upload');
 
@@ -669,6 +684,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
 
+
     Route::get('/attendence-record/create', [AttendanceRecordController::class, 'create'])->name('attendence-record.create');
     Route::post('/attendence-record/store-or-update/{emp_attendance_record_id?}', [AttendanceRecordController::class, 'storeOrUpdate'])->name('attendence-record.storeOrUpdate');
     Route::get('/attendence-record', [AttendanceRecordController::class, 'index'])->name('attendence-record.index');
@@ -679,7 +695,7 @@ Route::middleware([LoginAuth::class])->group(function () {
         'branch-entity' => BranchController::class,
         'posts' => BranchController::class
     ]);
-
+    Route::resource('company_wise_form', CompanyWiseFormController::class);
 
     Route::get('/get-company-entities/{company_id}', [Entity_controller::class, 'getCompanyEntities']);
     // Route::get('/get-cities', [CommanController::class, 'getCities']);
@@ -730,6 +746,17 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/statewise-form', [StateWiseFormsController::class, 'index'])->name('statewise-form.index');
     Route::get('/delete-statewise/{statewise}', [StateWiseFormsController::class, 'destroy'])->name('statewise-form.destroy');
     Route::get('/get-forms-by-state', [StateWiseFormsController::class, 'getFormsByState'])->name('getFormsByState');
+    // Branch monthly attendance view
+    Route::get('/branch-month-attendance', [BranchAttendanceByMonthController::class, 'index'])->name('branch-month-attendance.index');
+    // Employee monthly attendance view
+    Route::get('/employee-month-attendance', [AttendanceByEmployeeController::class, 'index'])->name('employee-month-attendance.index');
+
+    // State wise register option CRUD
+    Route::get('/statewise-register-option', [StateWiseRegisterOptionController::class, 'index'])->name('statewise-register-option.index');
+    Route::get('/statewise-register-option/create', [StateWiseRegisterOptionController::class, 'create'])->name('statewise-register-option.create');
+    Route::post('/statewise-register-option/store-or-update', [StateWiseRegisterOptionController::class, 'storeOrUpdate'])->name('statewise-register-option.storeOrUpdate');
+    Route::get('/statewise-register-option/delete/{id}', [StateWiseRegisterOptionController::class, 'destroy'])->name('statewise-register-option.destroy');
+    Route::get('/statewise-register-option/list', [StateWiseRegisterOptionController::class, 'listByState'])->name('statewise-register-option.list');
 
 
 
@@ -906,6 +933,20 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/delete-companyEntity/{company_entity_id}', [Entity_controller::class, 'deleteCompanyEntity']);
 
 
+
+    Route::get('/attendance-nil-pdf', function () {
+    return view('NilReg.attdence_nil_reg_pdf'); // Use dot notation
+})->name('attendance.nil.pdf');
+
+
+  Route::get('/pay-nil-pdf', function () {
+    return view('NilReg.pay_nil_reg_pdf'); // Use dot notation
+})->name('pay.nil.pdf');
+
+
+
+
+
     Route::resource('company-types', CompanyTypeController::class);
     Route::resource('service-types', ServiceTypeController::class);
     Route::resource('business-category', BusinessCategoryController::class);
@@ -974,6 +1015,10 @@ Route::middleware([LoginAuth::class])->group(function () {
         ->name('download.report');
 
     Route::post('/Processdfgenerateformd', [AllPdfGenrationForms::class, 'Processdfgenerateformd']);
+    Route::resource('company_wise_register', CompanyWiseRegisterController::class);
+    Route::post('/Processdfgenerate', [AllPdfGenrationForms::class, 'Processdfgenerate']);
+    Route::post('/Processdfgenerateformf', [LeaveRegisterController::class, 'Processdfgenerateformf']);
+
 
 });
 
@@ -984,3 +1029,10 @@ Route::get('/reset-password/{token}', [\App\Http\Controllers\AuthController::cla
 Route::post('/reset-password', [\App\Http\Controllers\AuthController::class, 'reset'])->name('password.update');
 
 Route::get('/s3-test-upload', [App\Http\Controllers\S3TestUploadController::class, 'uploadDummyFile'])->name('s3.test.upload');
+
+Route::get('/nil-generation/{stateId}/{branchId}/{month}/{year}', [NilRegisterController::class, 'Processdfgeneratenil'])->name('nilGeneration.generate');
+
+Route::post('/download-pdfs-zip', [NilRegisterController::class, 'downloadPdfsAsZip']) ->name('nil.downloadZip');
+
+Route::get('/nil-generation-pdflist', [NilRegisterController::class, 'index'])->name('nil-generation-pdflist');
+

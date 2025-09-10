@@ -116,144 +116,143 @@
                                             <td>[15]</td>
                                             <td>[16]</td>
                                         </tr>
+                                @php
+                                    $totalWorkedDaysSum = 0;
+                                    $totalPLDaysSum = 0;
+                                    $totalLeaveEarnedSum = 0;
+                                    $leaveBalancedSum = 0;
+                                    $previousBalancedLeaves = 0;
+                                    $remainingSLCL = 0;
+                                    $groupCount = isset($detaill['attendance_records']) ? count($detaill['attendance_records']) + 1 : 1;
+                                @endphp
 
+                                @if(isset($detaill['attendance_records']) && !empty($detaill['attendance_records']))
+                                    @foreach($detaill['attendance_records'] as $index => $detail)
                                         @php
-                                            $totalWorkedDaysSum = 0;
-                                            $totalPLDaysSum = 0;
-                                            $totalLeaveEarnedSum = 0;
-                                            $leaveBalancedSum = 0;
-                                            $previousBalancedLeaves = 0;
-                                            $remainingSLCL = 0;
-                                            $groupCount = count($detaill['attendance_records']) + 1;
-                                        @endphp
+                                            $empDetails = isset($detail['emp_details']) ? json_decode($detail['emp_details'], true) : [];
+                                            $totalDaysWorked = 0;
+                                            $totalPLDays = 0;
+                                            $totalLeaveDays = 0;
+                                            $plDays = [];
+                                            $leaveDays = [];
 
-                                        @foreach ($detaill['attendance_records'] as $index => $detail)
-                                            @php
-                                                $empDetails = isset($detail['emp_details']) ? json_decode($detail['emp_details'], true) : [];
-                                                $totalDaysWorked = 0;
-                                                $totalPLDays = 0;
-                                                $totalLeaveDays = 0;
-                                                $plDays = [];
-                                                $leaveDays = [];
-                                                $startDate = isset($detail['monthly_start_date']) ? new DateTime($detail['monthly_start_date']) : null;
-                                                $endDate = isset($detail['monthly_end_date']) ? new DateTime($detail['monthly_end_date']) : null;
-                                                $joiningDate = isset($detaill['group_date_of_joining']) ? new DateTime($detaill['group_date_of_joining']) : null;
+                                            $startDate = isset($detail['monthly_start_date']) ? new DateTime($detail['monthly_start_date']) : null;
+                                            $endDate = isset($detail['monthly_end_date']) ? new DateTime($detail['monthly_end_date']) : null;
+                                            $joiningDate = isset($detaill['group_date_of_joining']) ? new DateTime($detaill['group_date_of_joining']) : null;
 
-                                                if (!$startDate || !$endDate || !$joiningDate) continue;
+                                            if(!$startDate || !$endDate || !$joiningDate) continue;
 
-                                                $interval = new DateInterval('P1D');
-                                                $dateRange = new DatePeriod($startDate, $interval, (clone $endDate)->modify('+1 day'));
+                                            $interval = new DateInterval('P1D');
+                                            $dateRange = new DatePeriod($startDate, $interval, (clone $endDate)->modify('+1 day'));
 
-                                                $joiningYear = (int) $joiningDate->format('Y');
-                                                $endYear = (int) $endDate->format('Y');
-                                                $startYear = (int) $startDate->format('Y');
+                                            $joiningYear = (int) $joiningDate->format('Y');
+                                            $endYear = (int) $endDate->format('Y');
 
-                                                $monthsWorked = ($joiningYear == $endYear) ? max(0, $joiningDate->diff($endDate)->m + 1) : (($endDate->format('m') == '01') ? 1 : max(0, $startDate->diff($endDate)->m));
-                                                $leaveEntitlement = $monthsWorked;
+                                            $monthsWorked = ($joiningYear == $endYear) 
+                                                ? max(0, $joiningDate->diff($endDate)->m + 1) 
+                                                : (($endDate->format('m') == '01') ? 1 : max(0, $startDate->diff($endDate)->m));
 
-                                                foreach ($dateRange as $date) {
-                                                    $formattedDate = $date->format('d-m-Y');
-                                                    if (isset($empDetails[$formattedDate])) {
-                                                        $status = trim($empDetails[$formattedDate]);
-                                                        $nonPayable = ['A', 'L', '0', 'E'];
-                                                        $halfDayStatuses = ['P/A', 'A/P', 'H/P', 'P/H', 'P:A', 'A:P'];
+                                            $leaveEarned = (isset($detaill['prefix']) && substr($detaill['prefix'],0,4) === 'CIPL') 
+                                                ? 0 
+                                                : (($totalDaysWorked >= 20) ? 1.5 : (($totalDaysWorked > 0) ? 1 : 0));
 
-                                                        if (!in_array($status, $nonPayable)) {
-                                                            $totalDaysWorked += in_array($status, $halfDayStatuses) ? 0.5 : 1;
-                                                        }
+                                            foreach($dateRange as $date){
+                                                $formattedDate = $date->format('d-m-Y');
+                                                if(isset($empDetails[$formattedDate])){
+                                                    $status = trim($empDetails[$formattedDate]);
+                                                    $nonPayable = ['A','L','0','E'];
+                                                    $halfDayStatuses = ['P/A','A/P','H/P','P/H','P:A','A:P'];
 
-                                                        if ($status === 'PL') {
-                                                            $totalPLDays++;
-                                                            $plDays[] = $date->format('d');
-                                                        } elseif ($status === 'CL' || $status === 'SL') {
-                                                            $totalLeaveDays++;
-                                                            $leaveDays[] = $date->format('d');
-                                                        }
+                                                    if(!in_array($status, $nonPayable)){
+                                                        $totalDaysWorked += in_array($status, $halfDayStatuses) ? 0.5 : 1;
+                                                    }
+
+                                                    if($status === 'PL'){
+                                                        $totalPLDays++;
+                                                        $plDays[] = $date->format('d');
+                                                    } elseif($status === 'CL' || $status === 'SL'){
+                                                        $totalLeaveDays++;
+                                                        $leaveDays[] = $date->format('d');
                                                     }
                                                 }
+                                            }
 
-                                                $companyPrefix = isset($detaill['prefix']) ? substr($detaill['prefix'], 0, 4) : '';
-                                                $leaveEarned = ($companyPrefix === 'CIPL') ? 0 : (($totalDaysWorked >= 20) ? 1.5 : (($totalDaysWorked > 0) ? 1 : 0));
-                                                $leaveAtCredit = ($companyPrefix === 'CIPL' && $startDate->format('m') == '01') ? 18 : $previousBalancedLeaves;
+                                            $leaveAtCredit = (isset($detaill['prefix']) && substr($detaill['prefix'],0,4) === 'CIPL' && $startDate->format('m') == '01') 
+                                                ? 18 
+                                                : $previousBalancedLeaves;
 
-                                                $balancedLeaves = $leaveEarned + $leaveAtCredit - $totalPLDays;
-                                                $cumulativeEarnedLeave = ($index > 0 && isset($detaill['attendance_records'][$index - 1]['cumulative_leave'])) ? $detaill['attendance_records'][$index - 1]['cumulative_leave'] + $leaveEarned : $leaveEarned;
+                                            $balancedLeaves = $leaveEarned + $leaveAtCredit - $totalPLDays;
 
-                                                $totalWorkedDaysSum += $totalDaysWorked;
-                                                $totalPLDaysSum += $totalPLDays;
-                                                $totalLeaveEarnedSum += $leaveEarned;
-                                                $leaveBalancedSum += $balancedLeaves;
+                                            $cumulativeEarnedLeave = ($index > 0 && isset($detaill['attendance_records'][$index-1]['cumulative_leave']))
+                                                ? $detaill['attendance_records'][$index-1]['cumulative_leave'] + $leaveEarned
+                                                : $leaveEarned;
 
-                                                $previousBalancedLeaves = $balancedLeaves;
-                                                $detaill['attendance_records'][$index]['cumulative_leave'] = $cumulativeEarnedLeave;
+                                            $totalWorkedDaysSum += $totalDaysWorked;
+                                            $totalPLDaysSum += $totalPLDays;
+                                            $totalLeaveEarnedSum += $leaveEarned;
+                                            $leaveBalancedSum += $balancedLeaves;
 
-                                                $remainingSLCL += 1;
-                                                $remainingSLCL -= $totalLeaveDays;
-                                                $remainingSLCL = max(0, $remainingSLCL);
+                                            $previousBalancedLeaves = $balancedLeaves;
+                                            $detaill['attendance_records'][$index]['cumulative_leave'] = $cumulativeEarnedLeave;
 
-                                                if ($startDate->format('m') == '01') {
-                                                    $remainingSLCL = 1 - $totalLeaveDays;
-                                                }
-                                            @endphp
+                                            $remainingSLCL += 1;
+                                            $remainingSLCL -= $totalLeaveDays;
+                                            $remainingSLCL = max(0, $remainingSLCL);
 
-                                            <tr style="text-align: center;">
-                                                <td>{{ $index + 1 }}</td>
-                                                <td>{{ $startDate ? $startDate->format('d-m-Y') : '0' }}</td>
-                                                <td>{{ $endDate ? $endDate->format('d-m-Y') : '0' }}</td>
-                                                <td>{{ number_format($totalDaysWorked ?? 0, 1) }}</td>
-                                                <td>{{ number_format($leaveEarned ?? 0, 1) }}</td>
-                                                <td>{{ number_format(min(45, $leaveAtCredit ?? 0), 1) }}</td>
-                                                <td>{{ implode(', ', $plDays) ?: '0' }}</td>
-                                                <td>{{ $totalPLDays ?? 0 }}</td>
-                                                <td>{{ number_format($leaveEarned ?? 0, 1) }}</td>
-                                                <td>{{ number_format($balancedLeaves ?? 0, 1) }}</td>
+                                            if($startDate->format('m') == '01'){
+                                                $remainingSLCL = 1 - $totalLeaveDays;
+                                            }
+                                        @endphp
 
-                                                @if($index % 12 == 0)
-                                                    <td rowspan="{{ $groupCount }}">Leave wages paid along with salary</td>
-                                                    <td rowspan="{{ $groupCount }}">{{ $startDate ? $startDate->format('Y') : '0' }}</td>
-                                                    <td rowspan="{{ $groupCount }}">12</td>
-                                                @endif
+                                        <tr style="text-align: center;">
+                                            <td>{{ $index + 1 }}</td>
+                                            <td>{{ isset($startDate) ? $startDate->format('d-m-Y') : '-' }}</td>
+                                            <td>{{ isset($endDate) ? $endDate->format('d-m-Y') : '-' }}</td>
+                                            <td>{{ number_format($totalDaysWorked, 1) }}</td>
+                                            <td>{{ number_format($leaveEarned, 1) }}</td>
+                                            <td>{{ number_format(min(45, $leaveAtCredit), 1) }}</td>
+                                            <td>{{ implode(', ', $plDays) ?: '0' }}</td>
+                                            <td>{{ $totalPLDays }}</td>
+                                            <td>{{ number_format($leaveEarned, 1) }}</td>
+                                            <td>{{ number_format($balancedLeaves, 1) }}</td>
 
-                                                <td>{{ implode(', ', $leaveDays) ?: '0' }}</td>
-                                                <td>{{ number_format($remainingSLCL ?? 0, 1) }}</td>
-                                                <td>0</td>
-                                            </tr>
-                                        @endforeach
+                                            @if($index % 12 == 0)
+                                                <td rowspan="{{ $groupCount }}">Leave wages paid along with salary</td>
+                                                <td rowspan="{{ $groupCount }}">{{ isset($startDate) ? $startDate->format('Y') : '-' }}</td>
+                                                <td rowspan="{{ $groupCount }}">12</td>
+                                            @endif
 
-                                      <tr style="text-align: center;">
+                                            <td>{{ implode(', ', $leaveDays) ?: '0' }}</td>
+                                            <td>{{ number_format($remainingSLCL, 1) }}</td>
+                                            <td>0</td>
+                                        </tr>
+                                    @endforeach
+
+                                    {{-- Totals Row --}}
+                                    <tr style="text-align: center;">
                                         <td colspan="4">Total</td>
-
-                                        {{-- Total Leave Earned --}}
-                                        <td>{{ number_format($totalLeaveEarnedSum ?? 0, 1) }}</td>
-
-                                        {{-- Fixed columns --}}
+                                        <td>{{ number_format($totalLeaveEarnedSum, 1) }}</td>
                                         <td>-</td>
                                         <td>-</td>
-
-                                        {{-- Total PL Days --}}
-                                        <td>{{ number_format($totalPLDaysSum ?? 0, 1) }}</td>
-
-                                        {{-- Leave Encashable (same as earned) --}}
-                                        <td>{{ number_format($totalLeaveEarnedSum ?? 0, 1) }}</td>
-
-                                        {{-- Leave Balance --}}
-                                        <td>{{ number_format($leaveBalancedSum ?? 0, 1) }}</td>
-
+                                        <td>{{ number_format($totalPLDaysSum, 1) }}</td>
+                                        <td>{{ number_format($totalLeaveEarnedSum, 1) }}</td>
+                                        <td>{{ number_format($leaveBalancedSum, 1) }}</td>
                                         <td>-</td>
-
-                                        {{-- Monthly Start Year --}}
                                         <td>{{ isset($detail['monthly_start_date']) ? \Carbon\Carbon::parse($detail['monthly_start_date'])->format('Y') : '0' }}</td>
-
                                         <td>12</td>
                                         <td>-</td>
-
-                                        {{-- Remaining SLCL --}}
-                                        <td>{{ number_format($remainingSLCL ?? 0, 1) }}</td>
-
+                                        <td>{{ number_format($remainingSLCL, 1) }}</td>
                                         <td></td>
                                     </tr>
 
-                                    </tbody>
+                                @else
+                                <tr>
+                                    @for($i = 0; $i < 16; $i++)
+                                        <td>NIL</td>
+                                    @endfor
+                                </tr>
+                                @endif
+
 
                                 </table>
 

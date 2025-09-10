@@ -4,7 +4,7 @@
 <div class="wrapper">
     <div class="content-page">
     <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">Ease of Compliance Register </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Ease of Compliance Register</li>
@@ -42,7 +42,7 @@
                             </div>
                         </div>
                         <div class="card-body">
-                            
+
                             <div class="row justify-content-between">
                                 <!-- Action Buttons -->
                                 <div class="col-sm-12">
@@ -90,7 +90,7 @@
                                   </div>
 
 
-                                    <div class="form-group mb-4">
+                                    <div class="mb-4">
                                         <button class="btn btn-primary" type="submit">Search</button>
                                         <!-- Display List All button only if branchSelectFilter is present in the query -->
                                         {!! request()->has('branchSelectFilter') ? '<a href="'.route('compliance-lwf.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
@@ -102,7 +102,7 @@
 
                             <!-- DataTable -->
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
@@ -110,7 +110,7 @@
                                             <th>Branch Name </th>
                                             <th>Branch Code </th>
                                             <th>Employee ID</th>
-                                            <th>category</th> 
+                                            <th>category</th>
 
                                         </tr>
                                     </thead>
@@ -123,10 +123,10 @@
                                                 <td>{{ $lwf->branch_name ?? 'N/A' }}</td>
                                                 <td>{{ $lwf->branch_prefix ?? 'N/A' }}</td>
                                                 <td>{{ $lwf->employee_id ?? 'N/A' }}</td>
-                                                <td>{{ $lwf->category ?? 'N/A' }}</td>                                                 
+                                                <td>{{ $lwf->category ?? 'N/A' }}</td>
                                                 </tr>
-                                            @endforeach                                 
-                                    </tbody>                               
+                                            @endforeach
+                                    </tbody>
                                 </table>
                             </div>
                         </div>
@@ -144,31 +144,22 @@
     </script>
 @endif
 
-<!-- Include JavaScript File for Dropdown Logic -->
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
-let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
 
-
-</script>
+@php
+    $selectedCompanyId = old('company', isset($childLabour) ? $childLabour->company_id : '');
+    $selectedEntityId  = old('entity', isset($childLabour) ? $childLabour->company_entity_id : '');
+    $selectedBranchId  = old('branch', isset($childLabour) ? $childLabour->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
 <!-- Wrapper End -->
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
-<!-- DataTables JS and CSS -->
+@push('scripts')
+<script>queueScript(function(){ /* datatable auto-init */ });</script>
+@endpush
+
 <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 

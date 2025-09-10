@@ -79,11 +79,11 @@
                         </div>
 
                         <!-- File Input -->
-                        <div class="form-group col-md-6">
-                            <label for="fileInput">Upload File:</label>
+                        <div class="col-md-6 mb-3">
+                            <label for="fileInput" class="form-label">Upload File:</label>
                             <input type="file"
                                    name="file"
-                                   class="form-control-file @error('file') is-invalid @enderror"
+                                   class="form-control @error('file') is-invalid @enderror"
                                    id="fileInput"
                                    required>
                             @error('file')
@@ -107,12 +107,12 @@
 </div>
 
 <!-- Include jQuery, Bootstrap JS, Flatpickr, and Font Awesome -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+
+{{-- Flatpickr globally loaded; removed duplicate script --}}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-<script src="../assets/js/datepicker.js?v1"></script>
+{{-- Flatpickr CSS globally included; removed duplicate --}}
+
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
 @include('company.select_company_details')
 
@@ -120,7 +120,7 @@
     // jQuery to open modal on button click
     $(document).ready(function() {
         $('#uploadFileButton').click(function() {
-            $('#uploadModal').modal('show');
+            showBsModal('#uploadModal');
         });
     });
 </script>

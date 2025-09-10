@@ -51,7 +51,7 @@
                 </div>
 
                 <!-- Back Button -->
-                <div class="form-group text-center">
+                <div class="text-center mb-3">
                     <button type="button" class="btn btn-danger mt-4" onclick="history.back()">Back</button>
                 </div>
             </div>

@@ -1,5 +1,5 @@
 <!-- Bootstrap CSS -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
 
 <!-- Modal for File Upload -->
 <div class="modal fade" id="uploadModalmail" tabindex="-1" aria-labelledby="uploadModalmailLabel" aria-hidden="true">
@@ -33,7 +33,7 @@
                             <label for="state_id" class="ps-4">Select State <span class="text-danger">*</span></label>
                         </div>
 
-                      
+
                         <!-- Email Input -->
                         <div class="form-floating col-md-6">
                             <input type="text" id="from_address" name="from_address" class="form-control" placeholder="Enter from address">
@@ -44,7 +44,7 @@
                             <input type="text" id="sending_mail" name="sending_mail" class="form-control" placeholder="Enter to address">
                             <label for="sending_mail" class="ps-4">To Address <span class="text-danger">*</span></label>
                         </div>
-                       
+
                         <div class="form-floating col-md-6 mb-3">
                             <input type="text" id="subject" name="subject" class="form-control" placeholder="Enter subject">
                             <label for="subject" class="ps-4">Subject <span class="text-danger">*</span></label>
@@ -86,7 +86,7 @@
 
 
 
-<script src="https://code.jquery.com/jquery-3.4.1.slim.min.js" integrity="sha384-J6qa4849blE2+poT4WnyKhv5vZF5SrPo0iEjwBvKU7imGFAV0wwj1yYfoRSJoZ+n" crossorigin="anonymous"></script>
+<!-- Removed legacy jQuery 3.4.1 (global jQuery already loaded) -->
 
 <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css" rel="stylesheet">
 
@@ -182,7 +182,7 @@
             emailList.appendChild(emailDiv);
         });
     }
-    
+
         function submitForm() {
         const form = document.getElementById("uploadForm");
         let emailInputField = document.getElementById("emailHiddenInput");
@@ -203,5 +203,5 @@
     }
 
 
-   
+
 </script>

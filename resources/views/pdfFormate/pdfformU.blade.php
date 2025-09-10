@@ -169,7 +169,8 @@
                                                         {{ isset($total_female_ot) && $total_female_ot !== 0 ? $total_female_ot : 'NIL' }}
                                                     </td>
                                                     <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ ($total_male_ot !== 0 ? $total_male_ot : 0) + ($total_female_ot !== 0 ? $total_female_ot : 0) }}
+
+                                                        {{ (isset($total_male_ot) && $total_male_ot !== 0 ? $total_male_ot : 0) + (isset($total_female_ot) && $total_female_ot !== 0 ? $total_female_ot : 0) }}
                                                     </td>
                                                 </tr>
 
@@ -792,101 +793,68 @@
 
 
 
-                                            @php
-                                                $finalDeductionsArray = $finalDeductions->toArray();
-                                                $latestYear = array_key_last($finalDeductionsArray);
+                                         @php
+                                            $finalDeductionsArray = isset($finalDeductions) ? $finalDeductions->toArray() : [];
+                                            $latestYear = !empty($finalDeductionsArray) ? array_key_last($finalDeductionsArray) : null;
 
-                                                // Now getting each value safely
-                                                $employeesWithFinesCount = isset($finalDeductionsArray[$latestYear]['employees_with_fines_count']) 
-                                                    ? $finalDeductionsArray[$latestYear]['employees_with_fines_count'] 
-                                                    : 0;
+                                            $employeesWithFinesCount = isset($latestYear, $finalDeductionsArray[$latestYear]['employees_with_fines_count']) 
+                                                ? $finalDeductionsArray[$latestYear]['employees_with_fines_count'] : 0;
 
-                                                $totalFinesAmount = isset($finalDeductionsArray[$latestYear]['total_fines_amount']) 
-                                                    ? $finalDeductionsArray[$latestYear]['total_fines_amount'] 
-                                                    : 0;
+                                            $totalFinesAmount = isset($latestYear, $finalDeductionsArray[$latestYear]['total_fines_amount']) 
+                                                ? $finalDeductionsArray[$latestYear]['total_fines_amount'] : 0;
 
-                                                $employeesWithDamagesCount = isset($finalDeductionsArray[$latestYear]['employees_with_damages_count']) 
-                                                    ? $finalDeductionsArray[$latestYear]['employees_with_damages_count'] 
-                                                    : 0;
+                                            $employeesWithDamagesCount = isset($latestYear, $finalDeductionsArray[$latestYear]['employees_with_damages_count']) 
+                                                ? $finalDeductionsArray[$latestYear]['employees_with_damages_count'] : 0;
 
-                                                $totalDamagesAmount = isset($finalDeductionsArray[$latestYear]['total_damages_amount']) 
-                                                    ? $finalDeductionsArray[$latestYear]['total_damages_amount'] 
-                                                    : 0;
+                                            $totalDamagesAmount = isset($latestYear, $finalDeductionsArray[$latestYear]['total_damages_amount']) 
+                                                ? $finalDeductionsArray[$latestYear]['total_damages_amount'] : 0;
 
-                                                $employeesWithOtherDeductionsCount = isset($finalDeductionsArray[$latestYear]['employees_with_other_deductions_count']) 
-                                                    ? $finalDeductionsArray[$latestYear]['employees_with_other_deductions_count'] 
-                                                    : 0;
+                                            $employeesWithOtherDeductionsCount = isset($latestYear, $finalDeductionsArray[$latestYear]['employees_with_other_deductions_count']) 
+                                                ? $finalDeductionsArray[$latestYear]['employees_with_other_deductions_count'] : 0;
 
-                                                $totalOthersAmount = isset($finalDeductionsArray[$latestYear]['total_others_amount']) 
-                                                    ? $finalDeductionsArray[$latestYear]['total_others_amount'] 
-                                                    : 0;
+                                            $totalOthersAmount = isset($latestYear, $finalDeductionsArray[$latestYear]['total_others_amount']) 
+                                                ? $finalDeductionsArray[$latestYear]['total_others_amount'] : 0;
 
-                                                // Handling breach of contract and compensation
-                                                $employeesWithBreachOfContractCount = isset($finalSuspendedandCompensationData[0]) && isset($finalSuspendedandCompensationData[0]['total_breach_of_contract_count']) 
-                                                    ? $finalSuspendedandCompensationData[0]['total_breach_of_contract_count'] 
-                                                    : 0;
+                                            $employeesWithBreachOfContractCount = isset($finalSuspendedandCompensationData[0]['total_breach_of_contract_count']) 
+                                                ? $finalSuspendedandCompensationData[0]['total_breach_of_contract_count'] : 0;
 
-                                                $totalBreachOfContractCompensation = isset($finalSuspendedandCompensationData[0]) && isset($finalSuspendedandCompensationData[0]['total_breach_of_contract_compensation']) 
-                                                    ? $finalSuspendedandCompensationData[0]['total_breach_of_contract_compensation'] 
-                                                    : 0;
+                                            $totalBreachOfContractCompensation = isset($finalSuspendedandCompensationData[0]['total_breach_of_contract_compensation']) 
+                                                ? $finalSuspendedandCompensationData[0]['total_breach_of_contract_compensation'] : 0;
 
-                                                // Grand Total Employees
-                                                $grandTotalEmployees = $employeesWithFinesCount + $employeesWithDamagesCount + $employeesWithOtherDeductionsCount + $employeesWithBreachOfContractCount;
+                                            $grandTotalEmployees = $employeesWithFinesCount + $employeesWithDamagesCount + $employeesWithOtherDeductionsCount + $employeesWithBreachOfContractCount;
+                                            $grandTotalDeductions = $totalFinesAmount + $totalDamagesAmount + $totalOthersAmount + $totalBreachOfContractCompensation;
+                                        @endphp
 
-                                                // Grand Total Deductions (Amounts)
-                                                $grandTotalDeductions = $totalFinesAmount + $totalDamagesAmount + $totalOthersAmount + $totalBreachOfContractCompensation;
+                                        <tr>
+                                            <td style="text-align: left;" colspan="2">i) Fines</td>
+                                            <td style="text-align: center;" colspan="3">{{ isset($employeesWithFinesCount) && $employeesWithFinesCount > 0 ? $employeesWithFinesCount : 'NIL' }}</td>
+                                            <td style="text-align: center;" colspan="4">{{ isset($totalFinesAmount) && $totalFinesAmount > 0 ? number_format($totalFinesAmount, 2) : 'NIL' }}</td>
+                                        </tr>
 
-                                            @endphp
+                                        <tr>
+                                            <td style="text-align: left;" colspan="2">ii) Damages / Loss</td>
+                                            <td style="text-align: center;" colspan="3">{{ isset($employeesWithDamagesCount) && $employeesWithDamagesCount > 0 ? $employeesWithDamagesCount : 'NIL' }}</td>
+                                            <td style="text-align: center;" colspan="4">{{ isset($totalDamagesAmount) && $totalDamagesAmount > 0 ? number_format($totalDamagesAmount, 2) : 'NIL' }}</td>
+                                        </tr>
 
-                                            <tr>
-                                                <td style="text-align: left;" colspan="2">i) Fines</td>
-                                                <td style="text-align: center;" colspan="3">
-                                                    {{ $employeesWithFinesCount > 0 ? $employeesWithFinesCount : 'NIL' }}
-                                                </td>
-                                                <td style="text-align: center;" colspan="4">
-                                                    {{ $totalFinesAmount > 0 ? number_format($totalFinesAmount, 2) : 'NIL' }}
-                                                </td>
-                                            </tr>
+                                        <tr>
+                                            <td style="text-align: left;" colspan="2">iii) Breach of Contract</td>
+                                            <td style="text-align: center;" colspan="3">{{ isset($employeesWithBreachOfContractCount) && $employeesWithBreachOfContractCount > 0 ? number_format($employeesWithBreachOfContractCount) : 'NIL' }}</td>
+                                            <td style="text-align: center;" colspan="4">{{ isset($totalBreachOfContractCompensation) && $totalBreachOfContractCompensation > 0 ? number_format($totalBreachOfContractCompensation, 2) : 'NIL' }}</td>
+                                        </tr>
 
-                                            <tr>
-                                                <td style="text-align: left;" colspan="2">ii) Damages / Loss</td>
-                                                <td style="text-align: center;" colspan="3">
-                                                    {{ $employeesWithDamagesCount > 0 ? $employeesWithDamagesCount : 'NIL' }}
-                                                </td>
-                                                <td style="text-align: center;" colspan="4">
-                                                    {{ $totalDamagesAmount > 0 ? number_format($totalDamagesAmount, 2) : 'NIL' }}
-                                                </td>
-                                            </tr>
+                                        <tr>
+                                            <td style="text-align: left;" colspan="2">iv) Others</td>
+                                            <td style="text-align: center;" colspan="3">{{ isset($employeesWithOtherDeductionsCount) && $employeesWithOtherDeductionsCount > 0 ? $employeesWithOtherDeductionsCount : 'NIL' }}</td>
+                                            <td style="text-align: center;" colspan="4">{{ isset($totalOthersAmount) && $totalOthersAmount > 0 ? number_format($totalOthersAmount, 2) : 'NIL' }}</td>
+                                        </tr>
 
-                                            <tr>
-                                                <td style="text-align: left;" colspan="2">iii) Breach of Contract</td>
-                                                <td style="text-align: center;" colspan="3">
-                                                    {{ $employeesWithBreachOfContractCount > 0 ? number_format($employeesWithBreachOfContractCount) : 'NIL' }}
-                                                </td>
-                                                <td style="text-align: center;" colspan="4">
-                                                    {{ $totalBreachOfContractCompensation > 0 ? number_format($totalBreachOfContractCompensation, 2) : 'NIL' }}
-                                                </td>
-                                            </tr>
+                                        <tr>
+                                            <td style="text-align: left;" colspan="2"><b>Total</b></td>
+                                            <td style="text-align: center;" colspan="3"><b>{{ isset($grandTotalEmployees) && $grandTotalEmployees > 0 ? $grandTotalEmployees : 'NIL' }}</b></td>
+                                            <td style="text-align: center;" colspan="4"><b>{{ isset($grandTotalDeductions) && $grandTotalDeductions > 0 ? number_format($grandTotalDeductions, 2) : 'NIL' }}</b></td>
+                                        </tr>
 
-                                            <tr>
-                                                <td style="text-align: left;" colspan="2">iv) Others</td>
-                                                <td style="text-align: center;" colspan="3">
-                                                    {{ $employeesWithOtherDeductionsCount > 0 ? $employeesWithOtherDeductionsCount : 'NIL' }}
-                                                </td>
-                                                <td style="text-align: center;" colspan="4">
-                                                    {{ $totalOthersAmount > 0 ? number_format($totalOthersAmount, 2) : 'NIL' }}
-                                                </td>
-                                            </tr>
-
-                                            <tr>
-                                                <td style="text-align: left;" colspan="2"><b>Total</b></td>
-                                                <td style="text-align: center;" colspan="3">
-                                                    <b>{{ $grandTotalEmployees > 0 ? $grandTotalEmployees : 'NIL' }}</b>
-                                                </td>
-                                                <td style="text-align: center;" colspan="4">
-                                                    <b>{{ $grandTotalDeductions > 0 ? number_format($grandTotalDeductions, 2) : 'NIL' }}</b>
-                                                </td>
-                                            </tr>
 
                                                 <td style="" colspan="9"></td>
                                             </tr>

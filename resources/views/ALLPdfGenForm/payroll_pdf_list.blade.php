@@ -49,7 +49,7 @@
                                         </form>
                                         <div id="user_list_datatable_info" class="dataTables_filter">
                                             <div class="table-responsive" id="other-table">
-                                                <table id="Att_PAYTable"
+                                                <table id="Att_PAYTable" data-datatable
                                                     class="table table-striped table-bordered mt-4">
                                                     <thead>
                                                         <tr>
@@ -135,30 +135,22 @@
         </div>
     </div>
 
-    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
 
     <!-- Bootstrap JS & jQuery -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js"
-        crossorigin="anonymous"></script>
-    <script>
-        window.addEventListener('DOMContentLoaded', event => {
-            const datatablesSimple = document.getElementById('Att_PAYTable'); // Correct ID
-            if (datatablesSimple) {
-                new simpleDatatables.DataTable(datatablesSimple);
-            }
-        });
-    </script>
+
+
+@push('scripts')
+<script>queueScript(function(){ /* auto-init */ });</script>
+@endpush
 
 
 
     {{-- Scripts and DataTable --}}
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js"
+
+
+    <!
         crossorigin="anonymous"></script>
 
     <script>

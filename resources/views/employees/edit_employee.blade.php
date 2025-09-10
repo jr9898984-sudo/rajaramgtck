@@ -14,57 +14,57 @@
                         <div class="new-user-info">
                             <div class="row">
                                 <!-- First Name -->
-                                <div class="form-group col-md-6">
+                                <div class="col-md-6 mb-3">
                                     <label class="required" for="first_name">First Name:</label>
                                     <p class="card-text">John</p>
                                 </div>
                                 <!-- Middle Name -->
-                                <div class="form-group col-md-6">
+                                <div class="col-md-6 mb-3">
                                     <label for="middle_name">Middle Name:</label>
                                     <p class="card-text">A.</p>
                                 </div>
                                 <!-- Last Name -->
-                                <div class="form-group col-md-6">
+                                <div class="col-md-6 mb-3">
                                     <label class="required" for="last_name">Last Name:</label>
                                     <p class="card-text">Doe</p>
                                 </div>
                                 <!-- Display Name -->
-                                <div class="form-group col-md-6">
+                                <div class="col-md-6 mb-3">
                                     <label for="display_name">Display Name:</label>
                                     <p class="card-text">John Doe</p>
                                 </div>
                                 <!-- Gender -->
-                                <div class="form-group col-md-6">
+                                <div class="col-md-6 mb-3">
                                     <label for="gender">Gender:</label>
                                     <p class="card-text">Male</p>
                                 </div>
                                 <!-- Date of Birth -->
-                                <div class="form-group col-md-6">
+                                <div class="col-md-6 mb-3">
                                     <label for="dob">Date of Birth:</label>
                                     <p class="card-text">12th March 1985</p>
                                 </div>
                                 <!-- Marital Status -->
-                                <div class="form-group col-md-6">
+                                <div class="col-md-6 mb-3">
                                     <label for="marital_status">Marital Status:</label>
                                     <p class="card-text">Married</p>
                                 </div>
                                 <!-- Blood Group -->
-                                <div class="form-group col-md-6">
+                                <div class="col-md-6 mb-3">
                                     <label for="blood_group">Blood Group:</label>
                                     <p class="card-text">O+</p>
                                 </div>
                                 <!-- Marriage Date -->
-                                <div class="form-group col-md-6">
+                                <div class="col-md-6 mb-3">
                                     <label for="marriage_date">Marriage Date:</label>
                                     <p class="card-text">25th December 2010</p>
                                 </div>
                                 <!-- Physically Handicapped -->
-                                <div class="form-group col-md-6">
+                                <div class="col-md-6 mb-3">
                                     <label for="handicapped">Physically Handicapped:</label>
                                     <p class="card-text">No</p>
                                 </div>
                                 <!-- Nationality -->
-                                <div class="form-group col-md-6">
+                                <div class="col-md-6 mb-3">
                                     <label for="nationality">Nationality:</label>
                                     <p class="card-text">American</p>
                                 </div>
@@ -87,12 +87,12 @@
                         <div class="new-user-info">
                             <div class="row">
                                 <!-- Current Address -->
-                                <div class="form-group col-md-6">
+                                <div class="col-md-6 mb-3">
                                     <label for="current_address">Current Address:</label>
                                     <p class="card-text">123 Main St, Apt 4B, New York, NY</p>
                                 </div>
                                 <!-- Permanent Address -->
-                                <div class="form-group col-md-6">
+                                <div class="col-md-6 mb-3">
                                     <label for="permanent_address">Permanent Address:</label>
                                     <p class="card-text">456 Elm St, Springfield, IL</p>
                                 </div>

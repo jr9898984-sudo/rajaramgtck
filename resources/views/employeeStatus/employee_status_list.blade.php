@@ -7,7 +7,7 @@
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Employee Status </li>
             </ol>
-            
+
             <!-- Success and Error Messages -->
             @if (session('success'))
                 <div class="alert alert-success">
@@ -29,7 +29,7 @@
                                 <h4 class="card-title">Employee Status List</h4>
                             </div>
                         </div>
-                        
+
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                             <a href="{{ route('employee-status.create') }}" class="btn btn-primary">Add Employee Status</a>
@@ -69,16 +69,16 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>                  </div>
-                           
-                            <div class="form-group mb-4">
+
+                            <div class="mb-4">
                                 <button class="btn btn-primary" type="submit">Search</button>
                                 {!! request()->has('branch') ? '<a href="'.url('employee-status').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
                                 </div>
                             </form>
-                         
+
 
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4">
                                 <thead>
                                         <tr>
                                             <th scope="col">S.No</th>
@@ -87,7 +87,7 @@
                                             <th scope="col">Employee ID</th>
                                             <th scope="col">Employee Name</th>
                                             <th>Employee Status</th>
-                                           
+
                                             <th scope="col" class="text-center">Actions</th>
                                         </tr>
                                     </thead>
@@ -111,15 +111,15 @@
                                                         <button type="button" class="btn btn-danger btn-sm" onclick="deleteEmployeeStatus({{ $employeeStatus->employee_status_id }}, '{{ $employeeStatus->branch_entity_id }}', '{{ $employeeStatus->employee_id }}')">
                                                         Delete
                                                          </button>
-                    
+
                                                     </td>
                                                 </tr>
                                             @endforeach
-                                    
-                                        
+
+
                                           </tbody>
-      
-                                   
+
+
                                 </table>
                             </div>
 
@@ -137,51 +137,35 @@
     </script>
 @endif
 
-<!-- Include JavaScript File for Dropdown Logic -->
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
-let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
 
-
-</script>
+@php
+    $selectedCompanyId = old('company', isset($childLabour) ? $childLabour->company_id : '');
+    $selectedEntityId  = old('entity', isset($childLabour) ? $childLabour->company_entity_id : '');
+    $selectedBranchId  = old('branch', isset($childLabour) ? $childLabour->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+@push('scripts')
+<!-- employee_status_list: datatable now declarative -->
+@endpush
+
 
 <script>
     var deleteStatusUrl = "{{ url('/delete-employee-status')}}";
 
 function deleteEmployeeStatus(statusId,branchId,employeeId) {
-    // Check if the policy has restrictions (optional - add logic if needed)
-    Swal.fire({
-        title: 'Are you sure?',
-        html: `Do you really want to deactivate the Employee Status for this Branch "<span style="color:red;">${employeeId}</span>"?`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Yes, delete it!',
-        cancelButtonText: 'Cancel'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            // Correct URL construction using string interpolation
-            window.location.href = `${deleteStatusUrl}/${statusId}`;
-        }
-    });
+    if(window.SwalHelpers){
+        SwalHelpers.deleteWithConfirm({
+            url: `${deleteStatusUrl}/${statusId}`,
+            itemLabel: 'employee status',
+            itemName: employeeId,
+            successMessage: 'Employee status deactivated.',
+            redirect: window.location.href.split('?')[0]
+        });
+    }
 }
 
 

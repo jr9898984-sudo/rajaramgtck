@@ -1,6 +1,6 @@
 <div class="wrapper">
     <div class="container-fluid px-4">
-        <!-- Welcome Section -->  
+        <!-- Welcome Section -->
         <h1 class="mt-4">Branch</h1>
         <ol class="breadcrumb mb-4">
             <li class="breadcrumb-item active">Dashboard / Branch</li>
@@ -73,7 +73,7 @@
                                     </div>
 
 
-                                    <div class="form-group mb-4">
+                                    <div class="mb-4">
                                     <button class="btn btn-primary" type="submit">Search</button>
                                     {!! request()->has('entity') ? '<a href="branch" class="btn btn-dark ms-2">List All</a>' : '' !!}
                                 </div>
@@ -89,8 +89,8 @@
                             <div class="row justify-content-between">
     <!-- DataTable -->
                                 <div class="table-responsive">
-                                <table id="branchTable" class="table table-striped table-bordered mt-4"
-                                    role="grid" aria-describedby="user-list-page-info">    
+                                <table id="branchTable" data-datatable class="table table-striped table-bordered mt-4"
+                                    role="grid" aria-describedby="user-list-page-info">
                                            <thead>
                                             <tr>
                                                 <th scope="col">S.No</th>
@@ -118,12 +118,13 @@
                                                             <a class="btn btn-secondary btn-sm" href="{{ route('view_branches', $branch['branch_entity_id'] ?? '') }}">
                                                                 <i class="ri-eye-line"></i> View Branch
                                                             </a>
+                                                            <a class="btn btn-secondary btn-sm" href="{{ route('view-features', $branch['branch_entity_id']) }}">
+                                                                <i class="ri-eye-line"></i> View Features
+                                                            </a>
                                                             <a class="btn btn-primary btn-sm" href="{{ url('branch/' . $branch['branch_entity_id']) }}">
                                                                 <i class="ri-pencil-line"></i> Edit Branch
                                                             </a>
-                                                            <button type="button" class="btn btn-danger btn-sm" onclick="deleteBranch({{ $branch['branch_entity_id'] }}, '{{ $branch['branch_name'] }}')">
-                                                                Delete
-                                                            </button>   
+                                                            <button type="button" class="btn btn-danger btn-sm" data-delete-url="/delete-branches/{{ $branch['branch_entity_id'] }}" data-item-label="Branch" data-item-name="{{ $branch['branch_name'] }}" data-redirect="/branch">Delete</button>
                                                         </div>
                                                     </td>
                                                 </tr>
@@ -149,79 +150,25 @@
         const companyData = @json($companies);
     </script>
 @endif
- <!-- Include JavaScript File for Dropdown Logic -->
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company', isset($branchQuery) ? $branchQuery->company_id : ''));
-let selectedEntityId = @json(old('entity', isset($branchData) ? $branchData->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($branchData) ? $branchData->branch_entity_id : ''));
 
-
-</script>
+@php
+    $selectedCompanyId = old('company', isset($branchQuery) ? $branchQuery->company_id : '');
+    $selectedEntityId = old('entity', isset($branchData) ? $branchData->company_entity_id : '');
+    $selectedBranchId = old('branch', isset($branchData) ? $branchData->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 <script>
-
-        function deleteBranch(branch_entity_id, branch_name) {
-            Swal.fire({
-                title: 'Are you sure?',
-                html: `Do you really want to delete the Branch "<span style="color: red;">${branch_name}</span>"?`,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#3085d6',
-                confirmButtonText: 'Yes, delete it!',
-                cancelButtonText: 'Cancel'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: '/delete-branches/' + branch_entity_id,
-                        type: 'GET',
-                        dataType: 'json',
-                        headers: {
-                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                        },
-                        success: function () {
-                            Swal.fire({
-                                title: 'Deleted!',
-                                text: 'The branch has been successfully deleted.',
-                                icon: 'success'
-                            }).then(() => {
-                                window.location.href = '/branch'; 
-                            });
-                        },
-                        error: function () {
-                            Swal.fire({
-                                title: 'Error',
-                                text: 'An error occurred while deleting the branch.',
-                                icon: 'error'
-                            });
-                        }
-                    });
-                }
-            });
-        }
-    </script>
+    // Legacy inline function no longer needed; using SwalHelpers progressive enhancement.
+    // Optional: manual hook example if needed elsewhere
+    // function deleteBranch(id, name){
+    //     SwalHelpers.deleteWithConfirm({ url: '/delete-branches/' + id, itemLabel:'Branch', itemName:name, redirect:'/branch' });
+    // }
+</script>
 </div>
 
 
-<!-- Wrapper End -->
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
 
-
-
-<!-- Bootstrap JS & jQuery -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
-
-
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('branchTable');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
+        <script>window.addEventListener('DOMContentLoaded', event => {});
 </script>

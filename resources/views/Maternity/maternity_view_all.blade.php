@@ -1,6 +1,6 @@
 <div class="content-page">
 <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">Maternity </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Maternity View All </li>
@@ -117,12 +117,12 @@
                                 <td scope="row">Join Benefit Two Name:  <strong>{{ $maternity->join_benefit_two_name ?? 'N/A' }}</strong></td>
                             </tr>
 
-                                    
+
                                 </tbody>
                             </table>
 
 
-                        <div class="form-group text-center">
+                        <div class="text-center mb-3">
                             <button type="button" class="btn btn-danger mt-2 mx-4 shadow-sm" onclick="window.location='{{ url('/maternity-form') }}'">Back</button>
                         </div>
                     </div>

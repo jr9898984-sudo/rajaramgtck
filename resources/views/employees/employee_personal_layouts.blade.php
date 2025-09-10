@@ -3,20 +3,20 @@
         <div class="card">
         <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
 
-        <strong >   <h2 >Personal Details</h2></strong>
+        <strong>   <h2 >Personal Details</h2></strong>
 
             @if(isset($personal_data) && !empty($personal_data))
-            <a href="#" class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
-            data-toggle="modal"
-            data-target="#editPersonalDetailsModal">
+                <a href="#" class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
+                    data-bs-toggle="modal"
+                    data-bs-target="#editPersonalDetailsModal">
             Edit
             </a>
 
             @else
-            <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
-            data-toggle="modal"
-            data-target="#editPersonalDetailsModal"
-            onclick="setPersonalData({})"> <!-- Empty object for adding -->
+                <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
+                    data-bs-toggle="modal"
+                    data-bs-target="#editPersonalDetailsModal"
+                    onclick="setPersonalData({})"> <!-- Empty object for adding -->
                 Add
             </a>
             @endif
@@ -96,7 +96,7 @@
             <div class="row mt-2">
 
 
-                 
+
                 <div class="col-sm-6">
                     <blockquote class="blockquote">
                     <h5>Marital Status</h5>
@@ -106,8 +106,8 @@
 
              <!-- Show Spouse Name only if Marital Status is 'Married' -->
                @if(isset($personal_data['marital_status']) && $personal_data['marital_status'] === 'married')
-          
-                           
+
+
                <div class="col-sm-6">
                     <blockquote class="blockquote">
                     <h5>Spouse Name</h5>
@@ -115,7 +115,7 @@
                     <p class="text-muted">  {{ isset($personal_data['spouse_name']) ? ucfirst($personal_data['spouse_name']) : 'Not set' }}</p>
                 </div>
 
-        
+
             @endif
              </div>
         <div class="row mt-2">
@@ -135,9 +135,9 @@
                     </label>
                     <div class="mb-4 text-center rounded iq-thumb" style="padding-left: 6px; right: 20px; margin-bottom: 4px; bottom: 30px;">
                         <a href="{{ $handicapped_img_path ? route('downloadHandicappedFile', ['emp_per_id' => $personal_data['emp_per_id']]) : '#' }}" target="_blank">
-                            <img src="{{ $handicapped_img_path ?? '../assets/images/layouts/page-7/default.png' }}" 
-                                class="img-fluid" 
-                                alt="Handicapped Image" 
+                            <img src="{{ $handicapped_img_path ?? '../assets/images/layouts/page-7/default.png' }}"
+                                class="img-fluid"
+                                alt="Handicapped Image"
                                 style="max-width: 100px; height: auto;" />
                             <h6>{{ 'handicapped_' . ($personal_data['first_name'] ?? 'N/A') }}</h6>
                         </a>
@@ -153,7 +153,7 @@
             <p class="text-muted">{{ isset($personal_data['gender']) ? $personal_data['gender'] : 'Not set' }}</p>
         </div>
 
-         
+
 
 
 
@@ -163,3 +163,10 @@
         </div>
     </div>
 </div>
+
+{{-- Modal is included once at card/container level to avoid duplicate DOM IDs --}}
+@push('modals')
+    @once
+        @include('employees.personal_form_modal_pop_up')
+    @endonce
+@endpush

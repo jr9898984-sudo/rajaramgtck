@@ -44,13 +44,13 @@
             case 'xlsx':
                 elem = document.getElementById('xlsx-container')
                 break;
-        
+
             default:
                 break;
         }
         if(elem !== undefined && elem !== null) {
             setValueOnModal($(elem))
-            $('#exampleModal').modal('show')
+            if(window.showBsModal){ showBsModal('#exampleModal'); } else { bootstrap.Modal.getOrCreateInstance(document.getElementById('exampleModal')).show(); }
         }
     }
 })(jQuery)

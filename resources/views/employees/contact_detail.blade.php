@@ -24,7 +24,7 @@
                         <h4 class="card-title text-white">Contact Details</h4>
                     </div>
 
-                    <div class="card-body bg-primary" id="contactDetailsForm">  
+                    <div class="card-body bg-primary" id="contactDetailsForm">
                         <div class="storeContactInfo">
                         <form action="{{ url('/store-contact-info') }}" method="post" id="detailsForm" novalidate>
                         @csrf
@@ -34,28 +34,28 @@
                                 <input type="hidden" name="per_id" value="">
                             @endif
                            <div class="row">
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="mobile_number">Mobile Number:</label>
                                         <input type="text" class="form-control @error('mobile_number') is-invalid @enderror" id="mobile_number" name="mobile_number" placeholder="Enter Mobile Number" minlength="10" maxlength="10" pattern="[0-9]{10}"
                                             value="{{ old('mobile_number', $contact_info->mobile_number ?? '') }}">
                                     </div>
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label for="alternate_mobile_number">Alternate Mobile Number:</label>
                                         <input type="text" class="form-control @error('alternate_mobile_number') is-invalid @enderror" id="alternate_mobile_number" name="alternate_mobile_number" minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="Enter Alternate Mobile Number"
                                             value="{{ old('alternate_mobile_number', $contact_info->alternate_mobile_number ?? '') }}">
                                         <small style="display: none;">Enter a 10-digit mobile number.</small>
                                     </div>
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="official_email">Official Email ID:</label>
                                         <input type="email" class="form-control @error('official_email') is-invalid @enderror" id="official_email" name="official_email" placeholder="Enter Official Email ID"
                                             value="{{ old('official_email', $contact_info->official_email ?? '') }}">
                                     </div>
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="personal_email">Personal Email ID:</label>
                                         <input type="email" class="form-control @error('personal_email') is-invalid @enderror" id="personal_email" name="personal_email" placeholder="Enter Personal Email ID"
                                             value="{{ old('personal_email', $contact_info->personal_email ?? '') }}">
                                     </div>
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label for="work_phone_number">Work Phone Number:</label>
                                         <input type="text" class="form-control @error('work_phone_number') is-invalid @enderror" id="work_phone_number" name="work_phone_number" minlength="10" maxlength="10" placeholder="Enter Work Phone Number"
                                             value="{{ old('work_phone_number', $contact_info->work_phone_number ?? '') }}">
@@ -63,7 +63,7 @@
                                 </div>
 
                                 <!-- Button Group for Contact Details -->
-                                <div class="form-group text-center">
+                                <div class="text-center mb-3">
                                     <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitContactBtn">Submit</button>
                                     <button type="button" class="btn btn-danger mt-2 mx-4" onclick="window.location='{{ url('/employees') }}';">Cancel</button>
                                 </div>

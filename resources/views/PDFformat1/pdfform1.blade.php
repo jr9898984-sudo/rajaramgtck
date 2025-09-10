@@ -33,7 +33,7 @@
                                         </th>
                                     </tr>
 
-                                    <!-- Establishment & Employer Info -->
+                                  <!-- Establishment & Employer Info -->
                                     <tr style="text-align: left;">
                                         <td colspan="5">Name and Address of the Establishment</td>
                                         <td colspan="{{ ($colspan - 10)/2 }}">
@@ -96,67 +96,97 @@
                                         @endforeach
                                     </tr>
                                 </thead>
-                                <tbody>
+                           <tbody>
                                     @php
                                         $totalWages = 0;
+                                        $hasEmployees = false; // flag to check if at least one employee is displayed
                                     @endphp
 
-                                    @foreach($details as $detail)
+                                    @forelse($details as $detail)
                                         @php
-                                            $empId = $detail->employee_personal_id;
-                                            $attData = $dailyAttendance[$empId] ?? collect();
-                                            $attendanceByDate = $attData->keyBy(fn($a) => \Carbon\Carbon::parse($a->attendance_date)->format('d-m-Y'));
-                                            $presentCount = $attData->where('attendance_status', 'P')->count();
-                                            $salary = $salaryData->firstWhere('employee_id', $empId);
-                                            $wage = $salary->total_salary ?? 0;
-                                            $totalWages += $wage;
+                                            $empId = $detail->employee_personal_id ?? null;
+                                            
                                         @endphp
+
+                                        @if($empId && !empty($dailyAttendance[$empId]))
+                                            @php
+                                                $hasEmployees = true;
+
+                                                $attData = $dailyAttendance[$empId];
+                                                $attendanceByDate = $attData->keyBy(fn($a) => \Carbon\Carbon::parse($a->attendance_date)->format('d-m-Y'));
+
+                                                $wage = 0;
+                                                if (isset($salaryData)) {
+                                                    $salary = $salaryData->firstWhere('employee_id', $empId);
+                                                    $wage = $salary->total_salary ?? 0;
+                                                }
+
+                                                $totalWages += $wage;
+                                            @endphp
+
+                                            <tr>
+                                                <td>{{ $loop->iteration }}</td>
+                                                <td>{{ $detail->employee_id ?? 'NIL' }}</td>
+                                                <td style="text-align:left;">{{ $detail->fullname ?? 'NIL' }}</td>
+                                                <td style="text-align:left;">{{ $detail->father_name ?? 'NIL' }}</td>
+                                                <td>{{ $detail->gender ? ucfirst($detail->gender) : 'NIL' }}</td>
+                                                <td>{{ $detail->designation_name ?? 'NIL' }}</td>
+                                                <td>{{ isset($detail->group_date_of_joining)
+                                                        ? \Carbon\Carbon::parse($detail->group_date_of_joining)->format('d M, Y')
+                                                        : 'NIL'
+                                                    }}</td>
+                                                <td>{{ $detail->esi_no ?: '-' }}</td>
+                                                <td>{{ $detail->pf_no ?: '-' }}</td>
+                                                <td>{{ $wage ?: 0 }}</td>
+
+                                                @foreach ($dates as $date)
+                                                    @php
+                                                        $formatted = \Carbon\Carbon::parse($date)->format('d-m-Y');
+                                                        $status = $attendanceByDate[$formatted]->attendance_status ?? 'NIL';
+                                                    @endphp
+                                                    <td>{{ $status }}</td>
+                                                @endforeach
+
+                                                <td>{{ $detail->noOfPayableDays ?: 'NIL' }}</td>
+                                                <td>{{ $detail->ot_hours ? ceil($detail->ot_hours) : 'NIL' }}</td>
+                                            </tr>
+                                        @else
+                                            {{-- Show NIL row if employee exists but has no attendance --}}
+                                            <tr>
+                                                @for($i = 0; $i < 12 + count($dates); $i++)
+                                                    <td>NIL</td>
+                                                @endfor
+                                            </tr>
+                                        @endif
+                                    @empty
+                                        {{-- No employees at all --}}
                                         <tr>
-                                            <td>{{ $loop->iteration }}</td>
-                                            <td>{{ $detail->employee_id ?? 'NIL' }}</td>
-                                            <td style="text-align:left;">{{ $detail->fullname ?? 'NIL' }}</td>
-                                            <td style="text-align:left;">{{ $detail->father_name ?? 'NIL' }}</td>
-                                            <td>{{ ucfirst($detail->gender ?? 'NIL') }}</td>
-                                            <td>{{ $detail->designation_name ?? '-' }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($detail->group_date_of_joining)->format('d M, Y') }}</td>
-                                            <td>{{ $detail->esi_no ?? '-' }}</td>
-                                            <td>{{ $detail->pf_no ?? '-' }}</td>
-                                            <td>{{ $wage }}</td>
-
-                                            @foreach ($dates as $date)
-                                                @php
-                                                    $formatted = \Carbon\Carbon::parse($date)->format('d-m-Y');
-                                                    $status = $attendanceByDate[$formatted]->attendance_status ?? '-';
-                                                @endphp
-                                                <td>{{ $status }}</td>
-                                            @endforeach
-
-                                            <td>{{ $detail->noOfPayableDays ?? 0 }}</td>
-                                            <td>{{ ceil($detail->ot_hours ?? 0) }}</td>
+                                            @for($i = 0; $i < 12 + count($dates); $i++)
+                                                <td>NIL</td>
+                                            @endfor
                                         </tr>
-                                    @endforeach
+                                    @endforelse
 
-                                    <!-- Totals -->
-                                      @php
-                                            use Carbon\Carbon;
-                                        @endphp
-
+                                    @if($hasEmployees)
+                                        <!-- Totals -->
                                         <tr style="height: 80px;">
                                             <th colspan="9">Total</th>
-                                            <td>{{ $totalWages ?? 0 }}</td>
+                                            <td>{{ $totalWages ?: 'NIL' }}</td>
 
                                             @foreach ($dates as $date)
                                                 @php
-                                                    $formattedDate = Carbon::parse($date)->format('d-m-Y');
+                                                    $formattedDate = \Carbon\Carbon::parse($date)->format('d-m-Y');
                                                 @endphp
-                                                <th>{{ $dailyPCounts[$formattedDate] ?? 0 }}</th>
+                                                <th>{{ $dailyPCounts[$formattedDate] ?? 'NIL' }}</th>
                                             @endforeach
 
-                                            <th>{{ $totalPayableDays ?? 0 }}</th>
-                                            <th>{{ ceil($totalOtHours ?? 0) }}</th>
+                                            <th>{{ $totalPayableDays ?: 'NIL' }}</th>
+                                            <th>{{ $totalOtHours ? ceil($totalOtHours) : 'NIL' }}</th>
                                         </tr>
-
+                                    @endif
                                 </tbody>
+
+
                             </table>
                         </div> <!-- Table Responsive -->
                     </div> <!-- Card Body -->

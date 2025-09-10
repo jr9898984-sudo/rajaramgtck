@@ -1,9 +1,9 @@
 
 
 <div class="wrapper">
-   
+
         <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4"> PDF Generation  </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/ PDF Generation  </li>
@@ -16,7 +16,7 @@
                     </div>
                 @endif
 
-                
+
             @if($errors->any())
                     <div class="alert alert-danger">
                         <ul>
@@ -37,15 +37,15 @@
                         </div>
                         <div class="card-body">
 
-                        
-                      
+
+
                             <form action="{{ url('leave-register-list') }}" method="GET">
                                 @include('states.state_wise_format')
 
                                 </form>
-                  
+
                             <div class="table-responsive">
-                            <table id="leaveReg" class="table table-striped table-bordered mt-4">                                <thead>
+                            <table id="leaveReg" data-datatable class="table table-striped table-bordered mt-4">                                <thead>
                                     <tr>
                                         <th>SI No</th>
                                         <th>State Name</th>
@@ -128,7 +128,7 @@
                                                                 @elseif ($formPrefix === 'TNLR')
                                                                 Download (Form X)
                                                                 @else
-                                                                Download 
+                                                                Download
                                                             @endif
                                                         </a>
 
@@ -147,7 +147,7 @@
 
                             </table>
                         </div>
-                
+
 
 
                     </div>
@@ -164,33 +164,25 @@
     </script>
 @endif
 
-<!-- Include JavaScript File for Dropdown Logic -->
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
-let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
 
-
-</script>
+@php
+    $selectedCompanyId = old('company', isset($childLabour) ? $childLabour->company_id : '');
+    $selectedEntityId = old('entity', isset($childLabour) ? $childLabour->company_entity_id : '');
+    $selectedBranchId = old('branch', isset($childLabour) ? $childLabour->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 
 <!-- Include Flatpickr and Font Awesome -->
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+{{-- Flatpickr globally loaded; removed duplicate script --}}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+{{-- Flatpickr CSS globally included; removed duplicate --}}
 <!-- <script src="../assets/js/pdf-generate-datepicker.js"></script> -->
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
 
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('leaveReg');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
+@push('scripts')
+<!-- leave_register_list: datatable now declarative -->
+@endpush
 @include('states.select_state_wise_company_details')

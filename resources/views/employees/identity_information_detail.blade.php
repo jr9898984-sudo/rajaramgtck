@@ -30,16 +30,16 @@
                         @csrf
                                 <div class="row">
 
-                                    <div class="form-group col-md-12">
+                                    <div class="col-md-12 mb-3">
                                         <h5 class="text-white">Identity Details</h5>
                                     </div>
-                                    <div class="form-group col-md-6">
+                                    <div class="col-md-6 mb-3">
                                         <label class="required" for="aadhaar_card_number">Aadhaar Card Number:</label>
                                         <input type="text" class="form-control   @error('aadhaar_card_number') is-invalid @enderror" id="aadhaar_card_number" name="aadhaar_card_number" placeholder="Enter Aadhaar Card Number"
                                         value="{{ isset($companyData) ? $companyData->aadhaar_card_number : old('aadhaar_card_number')}}" maxlength="12">
                                         <div id="aadharError" class="text-dark" style="display: none;">Invalid Aadhar number. It must be exactly 12 digits and numeric.</div>
                                     </div>
-                                    <div class="form-group col-md-6">
+                                    <div class="col-md-6 mb-3">
                                         <label class="required" for="pan_card_number">PAN Card Number:</label>
                                         <input type="text" class="form-control  @error('pan_card_number') is-invalid @enderror" id="pan_card_number" name="pan_card_number" placeholder="Enter PAN Card Number"
                                         value="{{ isset($companyData) ? $companyData->pan_card_number : old('pan_card_number')}}" >
@@ -48,7 +48,7 @@
                                 </div>
 
                                 <!-- Button Group for Identity Information -->
-                                <div class="form-group text-center">
+                                <div class="text-center mb-3">
                                     <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitIdentityBtn">Submit</button>
                                     <button type="button" class="btn btn-danger mt-2 mx-4" id="identityBackBtn">Back</button>
                                 </div>

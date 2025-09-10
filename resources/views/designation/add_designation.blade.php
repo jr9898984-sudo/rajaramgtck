@@ -23,15 +23,15 @@
                             </div>
                         </div>
                         <div class="card-body">
-                      
+
                             <div class="new-user-info">
                                 <form action=" {{ route('designations.store')  }}" method="post">
                                 <meta name="csrf-token" content="{{ csrf_token() }}">
                                     @csrf
-                                    <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}"> 
+                                    <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                                     <input type="hidden" name="designation_id" value="{{ isset($designations) ? $designations->designation_id : '0' }}">
                             <div class="row">
-                                        
+
                             <div class="form-floating col-md-4 mb-3">
                                         <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
                                             <option value="" >Select Group</option>
@@ -72,7 +72,7 @@
                                             <label for="designation_name" class="ps-4">Designation Name<span class="requiredClass">*</span></label>
                                     </div>
 
-                                            
+
                                             <div class="col-md-12 ">
                                                 <button type="submit" class="btn btn-primary">{{ isset($edit) ? "Update" : "Save" }}</button>
                                                 <button type="button" onclick="window.history.go(-1); return false;" class="btn btn-secondary">Cancel</button>
@@ -96,14 +96,12 @@
 </style>
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
 
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company',isset($designations) ? $designations->company_id : '',));
-let selectedEntityId = @json(old('entity', isset($designations) ? $designations->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($designations) ? $designations->company_branch_id : ''));
+@php
+    $selectedCompanyId = old('company', isset($designations) ? $designations->company_id : '');
+    $selectedEntityId = old('entity', isset($designations) ? $designations->company_entity_id : '');
+    $selectedBranchId = old('branch', isset($designations) ? $designations->company_branch_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 
-</script>
-    
-    
     @include('company.select_company_details')

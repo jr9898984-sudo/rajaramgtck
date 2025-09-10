@@ -467,6 +467,72 @@ class AllPdfGenrationForms extends Controller
     }
 
 
+            public function AttdencePdfgenerate($stateId, $branchId, $fromdate, $todate)
+            {
+                ini_set('max_execution_time', 300); // 5 minutes
+
+                // Fetch required employee and attendance data
+                $dataFetched = $this->fetchAttendanceData('attendance', $branchId, $fromdate, $todate);
+                $detailsData = $dataFetched['attendanceData'];
+                $dailyPCounts = $dataFetched['dailyPCounts'];
+                $totalPayableDays = $dataFetched['totalPayableDays'];
+                $salaryData = $dataFetched['salaryData'];
+                $totalOtHours = $dataFetched['totalOtHours'];
+                $totalLeaveCount = $dataFetched['totalLeaveCount'];
+                $calculateTotalOvertime = $dataFetched['calculateTotalOvertime'];
+                $employeeIds = $detailsData->pluck('employee_personal_id')->toArray();
+                $month = date('m', strtotime($fromdate));
+                $year = date('Y', strtotime($fromdate));
+
+                // Create list of dates between fromdate and todate
+                $period = CarbonPeriod::create(Carbon::parse($fromdate), Carbon::parse($todate));
+                $dates = [];
+                foreach ($period as $date) {
+                    $dates[] = $date->format('Y-m-d');
+                }
+                // Get daily attendance grouped by employee
+                $dailyAttendance = DB::table('daily_attendance_register')
+                    ->whereIn('employee_id', $employeeIds)
+                    ->whereBetween('attendance_date', [$fromdate, $todate])
+                    ->orderBy('employee_id')
+                    ->orderBy('attendance_date')
+                    ->get()
+                    ->groupBy('employee_id');
+                // Gender-wise count
+                $maleCount = $detailsData->where('gender', 'male')->count();
+                $femaleCount = $detailsData->where('gender', 'female')->count();
+
+                // Prepare view data
+                $data = [
+                    'details' => $detailsData,
+                    'malecount' => $maleCount,
+                    'femalecount' => $femaleCount,
+                    'dates' => $dates,
+                    'dailyAttendance' => $dailyAttendance,
+                    'dailyPCounts' => $dailyPCounts,
+                    'totalPayableDays' => $totalPayableDays,
+                    'salaryData' => $salaryData,
+                    'totalOtHours' => $totalOtHours,
+                    'totalLeaveCount' => $totalLeaveCount,
+                    'calculateTotalOvertime' => $calculateTotalOvertime,
+                ];
+
+                // Get active form
+                $form = $this->getFirstActiveAttendanceForm($stateId,'AR');
+
+                if (!$form) {
+                    return back()->withErrors(['error' => 'No active forms found for this state.']);
+                }
+
+                $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+                // Generate and stream PDF
+                $pdf = PDF::loadView($pdfViewName, $data)
+                    ->setPaper('a1', 'landscape');
+
+                return $pdf->stream('attendance-report.pdf');
+        }
+
+
     public function getFirstActiveAttendanceForm($stateId, $shortcode)
     {
         $form = StateWiseAllForms::where([
@@ -2048,7 +2114,8 @@ class AllPdfGenrationForms extends Controller
         if (!empty($pdfViewName)) {
             // Generate PDF (pass as array to avoid DomPDF error)
             $pdfContent = \PDF::loadView($pdfViewName, [
-                'details' => $detailsData
+                'details' => $detailsData,
+                'title_name'=> $form->form_name ?? '',
             ])
                 ->setPaper('a4', 'landscape')
                 ->output();
@@ -3142,8 +3209,10 @@ class AllPdfGenrationForms extends Controller
     public function MaternityBenifit($branchSelect, $year, $month, $state_id = null)
     {
         // Build the date range: from Jan 1 to last day of given month
-        $startDate = sprintf('%04d-01-01', $year);
-        $endDate = sprintf('%04d-%02d-%02d', $year, $month, cal_days_in_month(CAL_GREGORIAN, $month, $year));
+
+        $startDate = date('Y-m-01', strtotime("$year-$month-01"));
+        $endDate = date('Y-m-t', strtotime("$year-$month-01"));
+
         logger()->info('Maternity Benefit Date Range', ['start' => $startDate, 'end' => $endDate]);
         // Query all female employees in the branch for the period, with maternity_benefit left join
         $query = \DB::table('monthly_attendance_records as ar')
@@ -8040,6 +8109,7 @@ class AllPdfGenrationForms extends Controller
                         'branch_entity_id' => $form->branch_entity_id,
                         'branch_state_id' => $form->branch_state_id,
                         'state_name' => $form->state_name,
+                        'occurrence' => $form->occurrence,
                     ];
                 });
             })->values();

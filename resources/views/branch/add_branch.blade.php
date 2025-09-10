@@ -69,7 +69,7 @@
                                             class="form-control @error('location_code') is-invalid @enderror"
                                             id="location_code" name="location_code"
                                             value="{{ isset($branchData) ? $branchData->location_code : old('location_code') }}"
-                                            placeholder="Location Code" maxlength="6" minlength="6" 
+                                            placeholder="Location Code" maxlength="6" minlength="6"
                                             oninput="this.value = this.value.replace(/[^0-9]/g, '')">
                                         <label for="location_code"  class="ps-4">Location Code<span class="requiredClass">*</span></label>
                                         @error('location_code')
@@ -133,7 +133,7 @@
                                         <select class="form-control @error('branch_city_id') is-invalid @enderror" id="branch_city_id" name="branch_city_id">
                                             <option value="">Select Branch City</option>
                                             @foreach ($cities as $city)
-                                                <option value="{{ $city->id }}" 
+                                                <option value="{{ $city->id }}"
                                                     {{ isset($branchData) && $city->id == $branchData->branch_city_id ? 'selected' : '' }}>
                                                     {{ $city->city_name }}
                                                 </option>
@@ -256,18 +256,18 @@
                                         <div class="form-floating col-md-4 mb-3" id="update_se_document_field">
                                             @if(!empty($branchData['se_doc_path']))
                                                 <a href="{{ route('downloadBranchSe', ['registration_date' => $branchData['registration_date']]) }}" target="_blank">
-                                                    <img class="form-control-image" src="{{ $se_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" 
+                                                    <img class="form-control-image" src="{{ $se_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}"
                                                         alt="S&E Document" style="width: 80px; height: auto;">
                                                     <h6 class="mt-2">{{ 'S&E_' . $branchData['reg_no'] }}</h6>
                                                 </a>
                                             @else
-                                                <img class="form-control-image" src="{{ asset('assets/images/layouts/page-7/nofiles.png') }}" 
+                                                <img class="form-control-image" src="{{ asset('assets/images/layouts/page-7/nofiles.png') }}"
                                                     alt="No Document" style="width: 80px; height: auto;">
                                                 <h6 class="mt-2">No Document</h6>
                                             @endif
                                         </div>
                                     @endif
-                                   
+
 
                                     <!-- Labour Welfare Fund (LWF) -->
                                     <div class="form-floating col-md-4 mb-3">
@@ -298,18 +298,18 @@
                                         <div class="form-floating col-md-4 mb-3" id="update_lwf_document_field">
                                             @if(!empty($branchData['lwf_doc_path']))
                                                 <a href="{{ route('downloadBranchLwf', ['lwf_number' => $branchData['lwf_number']]) }}" target="_blank">
-                                                    <img class="form-control-image" src="{{ $lwf_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" 
+                                                    <img class="form-control-image" src="{{ $lwf_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}"
                                                         alt="LWF Document" style="width: 80px; height: auto;">
                                                     <h6 class="mt-2">{{ 'LWF_' . $branchData['lwf_number'] }}</h6>
                                                 </a>
                                             @else
-                                                <img class="form-control-image" src="{{ asset('assets/images/layouts/page-7/nofiles.png') }}" 
+                                                <img class="form-control-image" src="{{ asset('assets/images/layouts/page-7/nofiles.png') }}"
                                                     alt="No Document" style="width: 80px; height: auto;">
                                                 <h6 class="mt-2">No Document</h6>
                                             @endif
                                         </div>
                                     @endif
-                                    
+
 
                                     <!-- Professional Tax (PT) -->
                                     <div class="form-floating col-md-4 mb-3">
@@ -328,7 +328,7 @@
                                     </div>
 
                                     <!-- PT File Upload Field -->
-                                    
+
                                     <div class="form-floating col-md-4 mb-3" id="pt_file_field" style="display: {{ isset($branchData) && $branchData->pt_registered === 'Yes' ? 'block' : (old('pt_registered') === 'Yes' ? 'block' : 'none') }};">
                                         <input type="file" class="form-control @error('pt_document') is-invalid @enderror" id="pt_document" name="pt_document">
                                         <div class="invalid-feedback">Please upload the document . <span class="requiredClass">*</span></div>
@@ -340,12 +340,12 @@
                                         <div class="form-floating col-md-4 mb-3" id="update_gst_document_field">
                                             @if(!empty($branchData['pt_doc_path']))
                                                 <a href="{{ route('downloadBranchPt', ['pt_number' => $branchData['pt_number']]) }}" target="_blank">
-                                                    <img class="form-control-image" src="{{ $pt_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" 
+                                                    <img class="form-control-image" src="{{ $pt_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}"
                                                         alt="PT Document" style="width: 80px; height: auto;">
                                                     <h6 class="mt-2">{{ 'PT_' . $branchData['pt_number'] }} </h6>
                                                 </a>
                                             @else
-                                                <img class="form-control-image" src="{{ asset('assets/images/layouts/page-7/nofiles.png') }}" 
+                                                <img class="form-control-image" src="{{ asset('assets/images/layouts/page-7/nofiles.png') }}"
                                                     alt="No Document" style="width: 80px; height: auto;">
                                                 <h6 class="mt-2">No Document</h6>
                                             @endif
@@ -354,10 +354,10 @@
 
                                 <!-- Working From Time -->
                                 <div class="form-floating col-md-4 mb-3">
-                                    <input type="time" 
-                                        class="form-control @error('working_from_time') is-invalid @enderror" 
-                                        id="working_from_time" 
-                                        name="working_from_time" 
+                                    <input type="time"
+                                        class="form-control @error('working_from_time') is-invalid @enderror"
+                                        id="working_from_time"
+                                        name="working_from_time"
                                         value="{{ old('working_from_time', $branchData->working_from_time ?? '') }}">
                                     <label for="working_from_time" class="ps-4">Working From Time <span class="requiredClass">*</span></label>
                                     @error('Interval_from_time')
@@ -367,10 +367,10 @@
 
                                 <!-- Working To Time -->
                                 <div class="form-floating col-md-4 mb-3">
-                                    <input type="time" 
-                                        class="form-control @error('working_to_time') is-invalid @enderror" 
-                                        id="working_to_time" 
-                                        name="working_to_time" 
+                                    <input type="time"
+                                        class="form-control @error('working_to_time') is-invalid @enderror"
+                                        id="working_to_time"
+                                        name="working_to_time"
                                         value="{{ old('working_to_time', $branchData->working_to_time ?? '') }}">
                                     <label for="working_to_time" class="ps-4">Working To Time <span class="requiredClass">*</span></label>
                                     @error('working_to_time')
@@ -381,10 +381,10 @@
 
                                 <!-- Interval From Time -->
                                 <div class="form-floating col-md-4 mb-3">
-                                    <input type="time" 
-                                        class="form-control @error('interval_from_time') is-invalid @enderror" 
-                                        id="interval_from_time" 
-                                        name="interval_from_time" 
+                                    <input type="time"
+                                        class="form-control @error('interval_from_time') is-invalid @enderror"
+                                        id="interval_from_time"
+                                        name="interval_from_time"
                                         value="{{ old('interval_from_time', $branchData->interval_from_time ?? '') }}">
                                     <label for="interval_from_time" class="ps-4">Interval From Time <span class="requiredClass">*</span></label>
                                     @error('interval_from_time')
@@ -394,10 +394,10 @@
 
                                 <!-- Interval To Time -->
                                 <div class="form-floating col-md-4 mb-3">
-                                    <input type="time" 
-                                        class="form-control @error('interval_to_time') is-invalid @enderror" 
-                                        id="interval_to_time" 
-                                        name="interval_to_time" 
+                                    <input type="time"
+                                        class="form-control @error('interval_to_time') is-invalid @enderror"
+                                        id="interval_to_time"
+                                        name="interval_to_time"
                                         value="{{ old('interval_to_time', $branchData->interval_to_time ?? '') }}">
                                     <label for="interval_to_time" class="ps-4">Interval To Time <span class="requiredClass">*</span></label>
                                     @error('interval_to_time')
@@ -417,7 +417,7 @@
                                         </button>
                                         <a href="/branch" class="btn btn-danger">Cancel</a>
                                     </div>
-                              
+
 
                             </form>
                         </div>
@@ -438,15 +438,13 @@
         const companyData = @json($companies);
     </script>
 @endif
- <!-- Include JavaScript File for Dropdown Logic -->
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company', isset($branchData) ? $branchData->company_id : ''));
-let selectedEntityId = @json(old('entity', isset($branchData) ? $branchData->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($branchData) ? $branchData->branch_entity_id : ''));
 
-
-</script>
+@php
+    $selectedCompanyId = old('company', isset($branchData) ? $branchData->company_id : '');
+    $selectedEntityId = old('entity', isset($branchData) ? $branchData->company_entity_id : '');
+    $selectedBranchId = old('branch', isset($branchData) ? $branchData->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 <script src="{{ asset('assets/js/block-code.js') }}"></script>

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class StateWiseAllForms extends Model
 {
     //
-  
+
 
     protected $table = 'state_wise_forms'; // Specify the table name
 
@@ -19,15 +19,16 @@ class StateWiseAllForms extends Model
         'directory_name',
         'is_active',
         'view_file_name',
-        'function_url_name',  
-        'bulkss3pdfsave_functions',    
-  
+        'function_url_name',
+    'bulkss3pdfsave_functions',
+    'occurrence',
+
     ];
     public function state()
     {
         return $this->belongsTo(State::class, 'state_id', 'id');
     }
-  
-    
+
+
 
 }

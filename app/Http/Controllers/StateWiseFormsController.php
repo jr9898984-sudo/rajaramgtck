@@ -19,12 +19,12 @@ class StateWiseFormsController extends Controller
     {
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
-  
+
     public function index(Request $request)
     {
         // Fetch state-wise form data (assuming this method provides necessary data)
         $data['stateWiseFormsdata'] = $this->CompanyHierarchyController->getStateWiseForms();
-    
+
         // Query to fetch data with filters applied
         $query = DB::table('state_wise_forms')
             ->select('state_wise_forms.*', 'states.state_name','states.id',
@@ -32,16 +32,16 @@ class StateWiseFormsController extends Controller
             ->join('states', 'state_wise_forms.state_id', '=', 'states.id')
             ->where('state_wise_forms.is_active', 1)
             ->groupby('state_wise_forms.state_id');
-    
+
         // Apply filters if present in request
         if ($request->filled('State')) {
-            $query->where('state_wise_forms.state_id', $request->get('State')); 
+            $query->where('state_wise_forms.state_id', $request->get('State'));
         }
-    
+
         if ($request->filled('FormName')) {
             $query->where('state_wise_forms.id', $request->get('FormName'));
         }
-    
+
         // Get the filtered results
         $data['statewise'] = $query->get();
 
@@ -54,7 +54,7 @@ class StateWiseFormsController extends Controller
         // Return the main Blade view with the filtered data
         return view('admin-main-view', $data);
     }
-    
+
     public function create(Request $request)
 {
     // Fetch the companies for the view
@@ -87,12 +87,12 @@ public function storeOrUpdate(Request $request)
     $id = $request->id ?? null;
 
     // Set validation rules
-    $validated = $request->validate([
+        $validated = $request->validate([
         'state_id' => 'required|exists:states,id',
         'form_name' => 'required|string|max:255',
         'form_prefix' => [
-            'required', 
-            'string', 
+            'required',
+            'string',
             'max:255',
             Rule::unique('state_wise_forms', 'form_prefix')->ignore($id) // ✅ Ignore unique check for the same record during update
         ],
@@ -100,17 +100,21 @@ public function storeOrUpdate(Request $request)
         'directory_name' => 'nullable|string|max:255',
         'view_file_name' => 'nullable|string|max:255',
         'function_url_name' => 'nullable|string|max:255',
-        'bulkss3pdfsave_functions'  => 'nullable|string|max:255'
+            'bulkss3pdfsave_functions'  => 'nullable|string|max:255',
+            'occurrence' => [
+                'nullable',
+                Rule::in(['monthly','quarterly','half_yearly','yearly'])
+            ],
     ]);
 
     if ($id) {
         // Update existing record
         $form = StateWiseAllForms::findOrFail($id);
-        $form->update($validated);
+    $form->update($validated);
         $message = 'Form updated successfully!';
     } else {
         // Create new record
-        $form = StateWiseAllForms::create($validated);
+    $form = StateWiseAllForms::create($validated);
         $message = 'Form added successfully!';
     }
 
@@ -118,7 +122,7 @@ public function storeOrUpdate(Request $request)
 }
 
 
-    
+
     public function destroy($id)
     {
         // Find the record and delete
@@ -151,5 +155,5 @@ public function storeOrUpdate(Request $request)
 
 
 
-   
-}    
+
+}

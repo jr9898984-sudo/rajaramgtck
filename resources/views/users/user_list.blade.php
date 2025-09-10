@@ -25,10 +25,10 @@
                             <div class="mt-4 mb-2 text-end">
                                     <div ><a class="btn btn-primary btn-block" href="{{ route('user.create') }}">Add New User</a></div>
                                 </div>
-                                
+
                             </div>
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4"
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4"
                                     role="grid" aria-describedby="user-list-page-info">
                                     <thead>
                                         <tr>
@@ -46,14 +46,14 @@
                                                 <td>{{ $user->name }}</td>
                                                 <td>{{ $user->email }}</td>
                                                 <td>
-                                                    <div> 
+                                                    <div>
                                                     <a class="btn btn-primary btn-sm me-2"  href="{{'user/'.$user['id'].''}}">
                                                             <i class="ri-pencil-line"></i>Edit
                                                         </a>
                                                         <form action="{{ route('user.destroy', $user->id) }}" method="POST" style="display:inline-block;">
                                                             @csrf
                                                             @method('DELETE')
-                                                            <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}"> 
+                                                            <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                                                             <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">Delete</button>
                                                         </form>
                                                     </div>
@@ -71,13 +71,9 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
 
-<script>window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
+@push('scripts')
+<script>
+    // DataTable auto-initialized (data-datatable)
 </script>
+@endpush

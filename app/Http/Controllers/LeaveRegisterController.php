@@ -485,9 +485,9 @@ class LeaveRegisterController extends Controller
     public function fetchLeaveRegister($branchSelect, $employeeId, $year, $month)
     {
         // Build date range for the selected year and month
-        $startDate = date('Y-01-01', strtotime("$year-$month-01"));
+        $startDate = date('Y-m-01', strtotime("$year-$month-01"));
         $endDate = date('Y-m-t', strtotime("$year-$month-01"));
-
+        
         $attendance = DB::table('monthly_attendance_records')
             ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'monthly_attendance_records.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')

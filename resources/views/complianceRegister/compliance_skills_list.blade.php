@@ -4,7 +4,7 @@
 <div class="wrapper">
     <div class="content-page">
     <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">Skilled Wages List </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Skilled Wages List  </li>
@@ -34,19 +34,19 @@
                                 <h4 class="card-title">Skilled Wages List</h4>
                             </div>
                         </div>
-                        
+
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                                 <a href="{{ route('new-skills.create') }}" class="btn btn-primary">Add Skills Wages</a>
-                                <button class="btn bg-success text-white" id="uploadFileButton" data-toggle="modal" data-target="#uploadSkillsButton">
+                                <button class="btn bg-success text-white" id="uploadFileButton" data-bs-toggle="modal" data-bs-target="#uploadSkillsButton">
                                         Upload File
                                     </button>
 
                             </div>
-                            
+
 
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
@@ -71,7 +71,7 @@
                                                     <td>{{ $skill->semi_skilled ?? 'N/A' }}</td>
                                                     <td>{{ $skill->unskilled ?? 'N/A' }}</td>
                                                     <td>
-                                                       
+
                                                         <!-- Edit button -->
                                                         <a href="{{ route('new-skills.create', ['new_notification_id' => $skill->new_notification_id]) }}" class="btn btn-warning btn-sm">Edit</a>
 
@@ -79,11 +79,11 @@
                                                         <button type="button" class="btn btn-danger btn-sm" onclick="deleteSkillWages({{ $skill->new_notification_id }})">
                                                         Delete
                                                          </button>
-                    
+
                                                     </td>
                                                 </tr>
                                             @endforeach
-                                          
+
                                     </tbody>
                                 </table>
                             </div>
@@ -94,37 +94,22 @@
         </div>
     </div>
 </div>
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
+
+@push('scripts')
+<!-- compliance_skills_list: datatable now declarative -->
+@endpush
 <script>
     var deleteSkillsUrl = "{{ url('/delete-new-skills')}}";
 
     function deleteSkillWages(skillId) {
-    // Check if the policy has restrictions (optional - add logic if needed)
-    Swal.fire({
-            title: 'Are you sure?',
-            html: `Do you really want to deactivate the Skills Wages?`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.location.href = `${deleteSkillsUrl}/${skillId}`;
-
-                
-            }
-        });
+        if(window.SwalHelpers){
+            SwalHelpers.deleteWithConfirm({
+                url: `${deleteSkillsUrl}/${skillId}`,
+                itemLabel: 'skills wages record',
+                itemName: '',
+                successMessage: 'Skills wages record deactivated.',
+                redirect: window.location.href.split('?')[0]
+            });
+        }
     }
 </script>

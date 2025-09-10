@@ -43,7 +43,7 @@ $(document).on('click', '.viewHolidayBtn', function () {
     var holiday_type = $(this).data('holiday-type');
 
     $('#viewHolidayModal .modal-title').text('Holidays Master - ' + holiday_type);
-    $('#viewHolidayModal').modal('show');
+    showBsModal('#viewHolidayModal');
 
     fetchHolidays(state_id, holiday_type);
 });
@@ -52,7 +52,7 @@ function fetchHolidays(state_id, holiday_type) {
     console.log("Fetching holidays for:", holiday_type);
 
     $.ajax({
-        url: '/get-holiday-details/' + state_id + '/' + holiday_type,  
+        url: '/get-holiday-details/' + state_id + '/' + holiday_type,
         type: 'GET',
         dataType: 'json',
         beforeSend: function () {
@@ -78,13 +78,13 @@ function populateHolidaysTable(holidays) {
 
     holidays.forEach(function (holiday, index) {
         var row = `<tr>
-            <td>${index + 1}</td>  
-            <td>${holiday.holiday_type}</td>  
-            <td>${holiday.state_name || 'All'}</td>  
-            <td>${holiday.holiday_name}</td>  
-            <td>${holiday.holiday_date}</td>  
-            <td> 
-                <button type="button" class="btn btn-dark btn-sm EditHolidayBtn"  
+            <td>${index + 1}</td>
+            <td>${holiday.holiday_type}</td>
+            <td>${holiday.state_name || 'All'}</td>
+            <td>${holiday.holiday_name}</td>
+            <td>${holiday.holiday_date}</td>
+            <td>
+                <button type="button" class="btn btn-dark btn-sm EditHolidayBtn"
                     data-holiday_id="${holiday.holiday_id}"> Edit
                 </button>
             </td>
@@ -108,8 +108,8 @@ $(document).on('click', '.EditHolidayBtn', function () {
     var holidayName = row.find('td:eq(3)').text().trim();
 
     var dateObj = new Date(holidayDate);
-    var formattedDate = dateObj.getFullYear() + '-' + 
-                        String(dateObj.getMonth() + 1).padStart(2, '0') + '-' + 
+    var formattedDate = dateObj.getFullYear() + '-' +
+                        String(dateObj.getMonth() + 1).padStart(2, '0') + '-' +
                         String(dateObj.getDate()).padStart(2, '0');
 
     row.find('td:eq(1)').html(`<input type="text" class="form-control holidayTypeInput" value="${holidayType}">`);

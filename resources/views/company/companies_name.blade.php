@@ -40,12 +40,12 @@
                                 <form action="" method="post">
                                     <div class="row">
                                         <input type="hidden" name="_token" value="{{csrf_token()}}">
-                                        <div class="form-group col-md-6 position-relative">
+                                        <div class="col-md-6 mb-3 position-relative">
                                             <label for="company_name">Company Name:</label>
                                             <input type="text" class="form-control" id="Company_name" name="company"
                                                 placeholder="Company Name">
                                         </div>
-                                        <div class="form-group col-md-6 position-relative">
+                                        <div class="col-md-6 mb-3 position-relative">
                                             <label for="company_address">Company Address:</label>
                                             <input type="text" class="form-control" id="Company_name" name="company"
                                                 placeholder="Company Address">

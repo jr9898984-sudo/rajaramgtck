@@ -8,15 +8,15 @@
 
                 @if(isset($contact_data) && !empty($contact_data))
                         <a href="#" class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
-                        data-toggle="modal"
-                        data-target="#editContactModal"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editContactModal"
                         onclick="setContactData({{ json_encode($contact_data) }})">
                         Edit
                         </a>
                     @else
                         <a href="#" class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
-                        data-toggle="modal"
-                        data-target="#editContactModal"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editContactModal"
                         onclick="setContactData({})">
                         Add
                         </a>

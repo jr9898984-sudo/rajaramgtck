@@ -6,14 +6,14 @@
 <div class="wrapper">
     <div class="content-page">
     <div class="container-fluid px-4">
-    <!-- Welcome Section -->  
+    <!-- Welcome Section -->
     <h1 class="mt-4">Attendance Register</h1>
     <ol class=" mb-4" style="padding-left: 0;">
         <li class="breadcrumb-item active">Dashboard/Attendance Register</li>
     </ol>
     @if (session('error'))
                 <div class="alert alert-danger">
-                    {{ session('error') }} 
+                    {{ session('error') }}
                 </div>
             @endif
             <!-- Success and Error Messages -->
@@ -37,14 +37,14 @@
                             </div>
                         </div>
 
-                        
+
                         <div class="card-body">
                             <div class="row justify-content-between">
                                 <!-- Action Buttons -->
                                 <div class="col-sm-12">
                                 <div class="mt-4 mb-2 text-end">
                                     <!-- Button to Trigger Upload File Modal with spacing on the right -->
-                                    <button class="btn bg-primary me-2" id="uploadFileButton" data-toggle="modal" data-target="#uploadModal">
+                                    <button class="btn bg-primary me-2" id="uploadFileButton" data-bs-toggle="modal" data-bs-target="#uploadModal">
                                         Upload File
                                     </button>
 
@@ -59,14 +59,14 @@
                                 </div>
                             </div><br>
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
                                             <th>Group Name</th>
                                             <th>Entity Name</th>
-                                            <th>Branch Name</th>                                          
-                                            <th>Attandance Month</th>                                     
+                                            <th>Branch Name</th>
+                                            <th>Attandance Month</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -86,12 +86,12 @@
 
 
 
-                                                
+
 
                                             </tr>
                                         @endforeach
                                 </tbody>
-                                 
+
                                 </table>
                             </div>
                         </div>
@@ -104,33 +104,12 @@
 </div>
 <!-- Wrapper End -->
 
-<!-- DataTables JS and CSS -->
-<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
-
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+<!-- DataTables, Bootstrap, and jQuery are included in the main layout. Only keep initialization here. -->
+@push('scripts')
+<!-- attendance_register_month_wise: datatable now declarative -->
 <script>
-window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
+$(function(){
+    $('#uploadFileButton').on('click', function(){ showBsModal('#uploadModal'); });
 });
-
-$(document).ready(function () {
-    $('#uploadFileButton').on('click', function () {
-        $('#uploadModal').modal('show');
-    });
-});
-
-
 </script>
-
-<!-- Bootstrap CSS -->
-<link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-<!-- jQuery -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<!-- Bootstrap JS -->
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+@endpush

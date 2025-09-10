@@ -77,7 +77,7 @@
 
                             <!-- DataTable -->
                             <div class="table-responsive">
-                                <table id="entityTable" class="table table-striped table-bordered mt-4"
+                                <table id="entityTable" data-datatable class="table table-striped table-bordered mt-4"
                                     role="grid" aria-describedby="user-list-page-info">
                                        <thead>
                                         <tr>
@@ -131,7 +131,12 @@
                                                     <a class="btn btn-primary btn-sm" href="{{ 'company-entity/' . $entities['company_entity_id'] }}">
                                                         <i class="ri-pencil-line"></i> Edit Entity
                                                     </a>
-                                                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteCompanyEntity({{ $entities['company_entity_id'] }}, '{{ $entities['entity_name'] }}', {{ $entities->branches_count }})">
+                                                    <button type="button" class="btn btn-danger btn-sm"
+                                                        data-delete-url="/delete-companyEntity/{{ $entities['company_entity_id'] }}"
+                                                        data-item-label="Entity"
+                                                        data-item-name="{{ $entities['entity_name'] }}"
+                                                        data-branch-count="{{ $entities->branches_count }}"
+                                                        data-redirect="/company-entity{{ request()->get('company_id') ? '?company_id=' . request()->get('company_id') : '' }}">
                                                         <i class="ri-delete-bin-line"></i> Delete
                                                     </button>
 
@@ -149,97 +154,45 @@
         </div>
     </div>
 </div>
-<!-- Wrapper End -->
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
 
 
 
 <script src="{{ asset('assets/js/block-code.js') }}"></script>
-<!-- Bootstrap JS & jQuery -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
-
-
-<script>
-function deleteCompanyEntity(company_entity_id, entity_name, branches_count) {
-    if (branches_count !== 0) {
-        // Alert with only a Cancel button when there are entities
-        Swal.fire({
-            title: 'Deletion not allowed',
-            html: `The group "<span style="color: red;">${entity_name}</span>" contains <span style="color: red;">${branches_count}</span> branches so it can't be deleted.`,
-            icon: 'warning',
-            showCancelButton: true,
-            showConfirmButton: false, // Disable the confirm button
-            cancelButtonColor: '#3085d6',
-            cancelButtonText: 'Okay'
-        });
-    } else {
-        // Proceed with the normal deletion flow if no entities are present
-        Swal.fire({
-            title: 'Are you sure?',
-            html: `Do you really want to delete the entity "<span style="color: red;">${entity_name}</span>"?`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                performDeletion(company_entity_id);
+@push('scripts')
+<script defer>
+queueScript(function($){
+    // Intercept entity delete buttons to block when branches exist
+    document.addEventListener('click', function(e){
+        const btn = e.target.closest('[data-delete-url][data-branch-count]');
+        if(!btn) return;
+        const count = parseInt(btn.getAttribute('data-branch-count')||'0',10);
+        if(count>0){
+            e.preventDefault();
+            if(window.Swal){
+                Swal.fire({
+                    title: 'Deletion not allowed',
+                    html: `The entity "<span style=\"color:red;\">${btn.getAttribute('data-item-name')||''}</span>" contains <span style=\"color:red;\">${count}</span> branches so it can't be deleted.`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    showConfirmButton: false,
+                    cancelButtonColor: '#3085d6',
+                    cancelButtonText: 'Okay'
+                });
             }
-        });
-    }
-}
-
-function performDeletion(company_entity_id) {
-    // AJAX request to delete the company entity
-    $.ajax({
-        url: '/delete-companyEntity/' + company_entity_id, // Ensure this matches the correct route
-        type: 'GET',
-        dataType: 'json',
-        success: function (data) {
-            Swal.fire({
-                title: 'Success',
-                text: 'The entity has been deleted.',
-                icon: 'success'
-            }).then(() => {
-                // Redirect after success
-                window.location.reload();
-            });
-        },
-        error: function () {
-            Swal.fire({
-                title: 'Error',
-                text: 'An error occurred while deleting the entity.',
-                icon: 'error'
-            });
         }
     });
-}
-    // Handle "View Directors" button click
 
-    $(document).on('click', '#viewDirectorsBtn', function () {
+    $(document).on('click', '#viewDirectorsBtn', function(){
         var company_entity_id = $(this).data('company_entity_id');
         var entity_name = $(this).data('entity_name');
-        // Try to get the managing person title from the table cell
         var personTitle = $(this).data('person_title');
-        // Set the modal title dynamically based on the managing person title and entity_name
         $('#editDirectorModal .modal-title').text('Edit ' + personTitle + ' for ' + entity_name);
-
-        // Show the modal
-        $('#editDirectorModal').modal('show');
-
-        if (company_entity_id) {
-            $('#popAddDirector').attr('href', '/directors/' + company_entity_id);
-        }
-
-        // Fetch directors via AJAX
+    showBsModal('#editDirectorModal');
+        if (company_entity_id) { $('#popAddDirector').attr('href', '/directors/' + company_entity_id); }
         fetchDirectors(company_entity_id);
     });
 
-    // Function to fetch directors list
     function fetchDirectors(company_entity_id) {
         $.ajax({
             url: '/get-directors/' + company_entity_id,
@@ -421,14 +374,7 @@ function performDeletion(company_entity_id) {
         $row.find('.saveDirectorBtn').replaceWith('<button class="btn btn-primary btn-sm editDirectorBtn">Edit</button>');
         $row.find('.cancelEditBtn').remove();
     }
+    // DataTable auto-initialized via data-datatable attribute
+});
 </script>
-
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-<script>
-    window.addEventListener('DOMContentLoaded', event => {
-        const datatablesSimple = document.getElementById('entityTable');
-        if (datatablesSimple) {
-            new simpleDatatables.DataTable(datatablesSimple);
-        }
-    });
-</script>
+@endpush
