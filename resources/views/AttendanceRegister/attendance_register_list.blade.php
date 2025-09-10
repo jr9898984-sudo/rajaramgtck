@@ -4,14 +4,14 @@
 <div class="wrapper">
     <div class="content-page">
     <div class="container-fluid px-4">
-    <!-- Welcome Section -->  
+    <!-- Welcome Section -->
     <h1 class="mt-4">Attendance Register</h1>
     <ol class=" mb-4" style="padding-left: 0;">
         <li class="breadcrumb-item active">Dashboard/Attendance Register</li>
     </ol>
     @if (session('error'))
                 <div class="alert alert-danger">
-                    {{ session('error') }} 
+                    {{ session('error') }}
                 </div>
             @endif
             <!-- Success and Error Messages -->
@@ -35,7 +35,7 @@
                             </div>
                         </div>
 
-                        
+
                         <div class="card-body">
                             <div class="d-flex flex-wrap gap-3 mb-3">
                                 <div class="card shadow-sm p-3 flex-fill">
@@ -59,23 +59,23 @@
                                     <h5 class="fw-bold">{{ $attendance->count() }}</h5>
                                 </div>
                             </div>
-                            <div class="form-group">
+                            <div class="mb-3">
                                 <button type="button" class="btn btn-danger shadow-sm mt-2" onclick="window.location='{{ url('/attendance-month') }}'">
                                     <i class="ri-arrow-left-line"></i> Back
                                 </button>
                             </div>
 
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
                                             <th>Employee ID</th>
-                                            <th>Employee Name</th>  
-                                            <th>Total Working Days</th> 
+                                            <th>Employee Name</th>
+                                            <th>Total Working Days</th>
                                             <th>Total Present Days</th>
-                                            <th>Total Absent Days</th> 
-                                            <th>Action</th>                                            
+                                            <th>Total Absent Days</th>
+                                            <th>Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -89,20 +89,20 @@
                                                 <td>{{ $regAttendance->present_days }}</td>
                                                 <td>{{ $regAttendance->absent_days }}</td>
                                                 <td>
-                                                <div class="d-flex justify-content-around"> 
+                                                <div class="d-flex justify-content-around">
                                                 <a class="btn btn-warning btn-sm" href="{{ route('atten-reg-edit', ['id' => $regAttendance->id]) }}">
                                                     <i class="ri-edit-line"></i> Edit
                                                 </a>
                                                 <a class="btn btn-primary btn-sm" href="{{ route('atten-reg-view-all', $regAttendance->id) }}">
                                                     <i class="ri-pencil-line"></i> View all
                                                 </a>
-                                                <div>    
+                                                <div>
 
                                                 </td>
                                             </tr>
                                         @endforeach
                                 </tbody>
-                                 
+
                                 </table>
                             </div>
                         </div>
@@ -115,33 +115,18 @@
 </div>
 <!-- Wrapper End -->
 
-<!-- DataTables JS and CSS -->
+
 <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-<script>
-window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-
-$(document).ready(function () {
-    $('#uploadFileButton').on('click', function () {
-        $('#uploadModal').modal('show');
-    });
-});
-
-
-</script>
+@push('scripts')
+<script>queueScript(function(){ /* auto-init */ });</script>
+@endpush
 
 <!-- Bootstrap CSS -->
-<link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+
 <!-- jQuery -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 <!-- Bootstrap JS -->
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+

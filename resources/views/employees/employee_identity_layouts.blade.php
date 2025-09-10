@@ -4,8 +4,8 @@
         <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
             <strong><h2>Identity Information</h2></strong>
             <a href="#" class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
-               data-toggle="modal"
-               data-target="#editIdentityModal">
+               data-bs-toggle="modal"
+               data-bs-target="#editIdentityModal">
                 {{ isset($identity_data) && !empty($identity_data) ? 'Edit' : 'Add' }}
             </a>
         </div>

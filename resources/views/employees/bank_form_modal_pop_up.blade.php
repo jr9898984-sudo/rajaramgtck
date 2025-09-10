@@ -1,15 +1,13 @@
 
 <!-- Modal for Editing Bank Information -->
-<div class="modal fade" id="editPaymentModal" tabindex="-1" role="dialog" aria-labelledby="editPaymentModalLabel" aria-hidden="true">
+<div class="modal fade" id="editPaymentModal" tabindex="-1" aria-labelledby="editPaymentModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="editPaymentModalLabel">
                     {{ isset($payment_data['bank_id']) ? 'Edit Bank Information' : 'Add Bank Information' }}
                 </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form id="paymentForm" method="POST" action="{{ isset($payment_data['bank_id']) ? route('storeBankInfo', $payment_data['bank_id']) : route('storeBankInfo') }}" enctype="multipart/form-data" novalidate>
                 @csrf
@@ -23,13 +21,13 @@
                         <label for="bank_name" class="ps-4">Bank Name<span class="requiredClass">*</span></label>
                         <div class="invalid-feedback">Please provide Bank Name.</div>
                     </div>
-                    
+
                     <div class="form-floating col-md-6 mb-3">
                         <input type="text" class="form-control @error('account_holder_name') is-invalid @enderror" id="account_holder_name" name="account_holder_name" placeholder="Enter Account Holder Name" value="{{ isset($payment_data['account_holder_name']) ? $payment_data['account_holder_name'] : '' }}" required>
                         <label for="account_holder_name" class="ps-4">A/C Holder Name<span class="requiredClass">*</span></label>
                         <div class="invalid-feedback">Please provide Account Holder Name.</div>
                     </div>
-                    
+
                     <div class="form-floating col-md-6 mb-3">
                         <input type="tel" class="form-control @error('bank_account_number') is-invalid @enderror" id="bank_account_number" name="bank_account_number" placeholder="Enter Account Number" maxlength="18" minlength="10" value="{{ isset($payment_data['bank_account_number']) ? $payment_data['bank_account_number'] : '' }}" required>
                         <label for="bank_account_number" class="ps-4">Bank A/C Number<span class="requiredClass">*</span></label>
@@ -50,7 +48,7 @@
                     </div>
 
                     @if(isset($payment_data['bank_id']) && isset($payment_data['bank_account_number']))
-                    <div class="form-group col-md-6" style="height: 200px; bottom: 20px;">
+                    <div class="col-md-6 mb-3" style="height: 200px; bottom: 20px;">
                         <div class="card-body image-thumb">
                             <label class="mb-4 text-center" style="margin-left: 60px;">
                                 Bank Document Uploaded <i class="las la-check text-success" style="font-size: 50px;"></i>
@@ -70,19 +68,19 @@
 
                 </div>
 
-                <div class="form-group text-center">
+                <div class="text-center mb-3">
                     <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitPaymentBtn">
                         {{ isset($payment_data['bank_id']) ? 'Update' : 'Submit' }}
                     </button>
-                    <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger mt-2" data-bs-dismiss="modal">Cancel</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
-<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+
 <script>
 $(document).ready(function() {
     $('#paymentForm').on('submit', function (e) {

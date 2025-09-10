@@ -1,7 +1,7 @@
 
 <div class="content-page">
     <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">Personal Details </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Personal </li>
@@ -58,9 +58,9 @@
                             @php
                                 $titles = ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'Prof.']; // Hardcoded array of titles
                             @endphp
-                            <select class="form-select @error('title') is-invalid @enderror" 
-                                    id="title" 
-                                    name="title" 
+                            <select class="form-select @error('title') is-invalid @enderror"
+                                    id="title"
+                                    name="title"
                                     aria-label="Title">
                                 <option value="" selected disabled>Select Title</option>
                                 @foreach($titles as $title_data)
@@ -76,8 +76,8 @@
                         </div>
 
                         <div class="form-floating col-md-4 mb-md-3">
-                            <input type="text" class="form-control @error('first_name') is-invalid @enderror" 
-                                id="first_name" name="first_name" placeholder="Enter First Name" 
+                            <input type="text" class="form-control @error('first_name') is-invalid @enderror"
+                                id="first_name" name="first_name" placeholder="Enter First Name"
                                 value="{{ old('first_name', $employeeData->first_name ?? '') }}">
                             <label for="first_name" class="ps-4">First Name<span class="requiredClass">*</span>:</label>
                             @error('first_name')
@@ -86,8 +86,8 @@
                         </div>
 
                         <div class="form-floating col-md-4 mb-md-3">
-                            <input type="text" class="form-control @error('middle_name') is-invalid @enderror" 
-                                id="middle_name" name="middle_name" placeholder="Enter Middle Name" 
+                            <input type="text" class="form-control @error('middle_name') is-invalid @enderror"
+                                id="middle_name" name="middle_name" placeholder="Enter Middle Name"
                                 value="{{ old('middle_name', $employeeData->middle_name ?? '') }}">
                             <label for="middle_name" class="ps-4">Middle Name:</label>
                             @error('middle_name')
@@ -96,8 +96,8 @@
                         </div>
 
                         <div class="form-floating col-md-4 mb-md-3">
-                            <input type="text" class="form-control @error('last_name') is-invalid @enderror" 
-                                id="last_name" name="last_name" placeholder="Enter Last Name" 
+                            <input type="text" class="form-control @error('last_name') is-invalid @enderror"
+                                id="last_name" name="last_name" placeholder="Enter Last Name"
                                 value="{{ old('last_name', $employeeData->last_name ?? '') }}">
                             <label for="last_name" class="ps-4">Last Name<span class="requiredClass">*</span>:</label>
                             @error('last_name')
@@ -106,8 +106,8 @@
                         </div>
 
                         <div class="form-floating col-md-4 mb-md-3">
-                            <input type="date" class="form-control @error('date_of_birth') is-invalid @enderror" 
-                                id="date_of_birth" name="date_of_birth" 
+                            <input type="date" class="form-control @error('date_of_birth') is-invalid @enderror"
+                                id="date_of_birth" name="date_of_birth"
                                 value="{{ old('date_of_birth', $employeeData->date_of_birth ?? '') }}">
                             <label for="date_of_birth" class="ps-4">Date of Birth<span class="requiredClass">*</span>:</label>
                             @error('date_of_birth')
@@ -116,8 +116,8 @@
                         </div>
 
                         <div class="form-floating col-md-4 mb-md-3">
-                            <input type="text" class="form-control @error('place_of_birth') is-invalid @enderror" 
-                                id="place_of_birth" name="place_of_birth" placeholder="Enter Place of Birth" 
+                            <input type="text" class="form-control @error('place_of_birth') is-invalid @enderror"
+                                id="place_of_birth" name="place_of_birth" placeholder="Enter Place of Birth"
                                 value="{{ old('place_of_birth', $employeeData->place_of_birth ?? '') }}">
                             <label for="place_of_birth" class="ps-4">Place of Birth:</label>
                             @error('place_of_birth')
@@ -129,7 +129,7 @@
                             @php
                                 $genders = ['male', 'female', 'other'];
                             @endphp
-                            <select class="form-select @error('gender') is-invalid @enderror" 
+                            <select class="form-select @error('gender') is-invalid @enderror"
                                     id="gender" name="gender" aria-label="Gender">
                                 <option value="" selected disabled>Select Gender</option>
                                 @foreach($genders as $gender)
@@ -145,8 +145,8 @@
                         </div>
 
                         <div class="form-floating col-md-4 mb-md-3">
-                            <input type="text" class="form-control @error('father_name') is-invalid @enderror" 
-                                id="father_name" name="father_name" placeholder="Enter Father's Name" 
+                            <input type="text" class="form-control @error('father_name') is-invalid @enderror"
+                                id="father_name" name="father_name" placeholder="Enter Father's Name"
                                 value="{{ old('father_name', $employeeData->father_name ?? '') }}">
                             <label for="father_name" class="ps-4">Father Name<span class="requiredClass">*</span>:</label>
                             @error('father_name')
@@ -155,8 +155,8 @@
                         </div>
 
                         <div class="form-floating col-md-4 mb-md-3">
-                            <input type="text" class="form-control @error('mother_name') is-invalid @enderror" 
-                                id="mother_name" name="mother_name" placeholder="Enter Mother's Name" 
+                            <input type="text" class="form-control @error('mother_name') is-invalid @enderror"
+                                id="mother_name" name="mother_name" placeholder="Enter Mother's Name"
                                 value="{{ old('mother_name', $employeeData->mother_name ?? '') }}">
                             <label for="mother_name" class="ps-4">Mother Name:</label>
                             @error('mother_name')
@@ -168,7 +168,7 @@
                             @php
                              $marital_statuses = ['single', 'married', 'divorced', 'widowed'];
                            @endphp
-                           <select class="form-select @error('marital_status') is-invalid @enderror" 
+                           <select class="form-select @error('marital_status') is-invalid @enderror"
                             id="marital_status" name="marital_status" aria-label="Marital Status">
                               <option value="" selected disabled>Select Marital Status</option>
                               @foreach($marital_statuses as $status)
@@ -185,7 +185,7 @@
 
                           <!-- Spouse Name Field (Initially Hidden) -->
                            <div class="form-floating col-md-4 mb-md-3" id="spouse_name_field" style="display: none;">
-                             <input type="text" class="form-control @error('spouse_name') is-invalid @enderror" 
+                             <input type="text" class="form-control @error('spouse_name') is-invalid @enderror"
                              id="spouse_name" name="spouse_name" value="{{ old('spouse_name', $employeeData->spouse_name ?? '') }}"
                               placeholder="Enter Spouse Name">
                            <label for="spouse_name" class="ps-4">Spouse Name <span class="requiredClass">*</span> :</label>
@@ -199,12 +199,12 @@
                                 <select class="form-control @error('religion') is-invalid @enderror" id="religion" name="religion">
                                     <option value="">Select Religion</option>
                                     @foreach ($religions as $religion)
-                                        <option value="{{ $religion->name }}" 
+                                        <option value="{{ $religion->name }}"
                                             {{ old('religion', $personal_data->religion ?? '') == $religion->name ? 'selected' : '' }}>
                                             {{ $religion->name }}
                                         </option>
                                     @endforeach
-                                </select>                                  
+                                </select>
                                     <label for="religion" class="ps-4">Religion<span class="requiredClass"></span></label>
                                 @error('religion')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -216,7 +216,7 @@
                                     <select class="form-select @error('nationality') is-invalid @enderror" id="nationality" name="nationality">
                                         <option value="">Select Nationality</option>
                                         @foreach ($nationalities as $nationality)
-                                            <option value="{{ $nationality->nationality_name }}" 
+                                            <option value="{{ $nationality->nationality_name }}"
                                                 {{ old('nationality', $employeeData->nationality ?? '') == $nationality->nationality_name ? 'selected' : '' }}>
                                                 {{ $nationality->nationality_name }}
                                             </option>
@@ -233,7 +233,7 @@
                                     <select class="form-select @error('blood_group') is-invalid @enderror" id="blood_group" name="blood_group">
                                         <option value="">Select Blood Group</option>
                                         @foreach($bloodgroup as $group)
-                                            <option value="{{ $group->blood_group_name }}" 
+                                            <option value="{{ $group->blood_group_name }}"
                                                 {{ old('blood_group', $employeeData->blood_group ?? '') == $group->blood_group_name ? 'selected' : '' }}>
                                                 {{ $group->blood_group_name }}
                                             </option>
@@ -250,12 +250,12 @@
                                     @php
                                         $handicapped_options = ['yes', 'no']; // Hardcoded array for physical handicapped
                                     @endphp
-                                    <select class="form-select @error('physical_handicapped') is-invalid @enderror" 
-                                            id="physical_handicapped" name="physical_handicapped" 
+                                    <select class="form-select @error('physical_handicapped') is-invalid @enderror"
+                                            id="physical_handicapped" name="physical_handicapped"
                                             onchange="toggleHandicappedFileGroup()">
                                         <option value="">Select Option</option>
                                         @foreach($handicapped_options as $option)
-                                            <option value="{{ $option }}" 
+                                            <option value="{{ $option }}"
                                                 {{ old('physical_handicapped', $employeeData->physical_handicapped ?? '') == $option ? 'selected' : '' }}>
                                                 {{ ucfirst($option) }}
                                             </option>
@@ -270,17 +270,17 @@
                                 <!-- Handicapped Document Upload -->
                                 <div class="form-form col-md-4 mb-md-1" id="handicapped_document" style="display: none;">
                                     <label for="handicapped_file">Upload Document (PDF/DOC/Images, Max: 2MB):</label>
-                                    <input type="file" class="form-control-file @error('handicapped_file') is-invalid @enderror" 
+                                    <input type="file" class="form-control-file @error('handicapped_file') is-invalid @enderror"
                                         id="handicapped_file" name="handicapped_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
                                     @error('handicapped_file')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
-                                
+
                                 </div>
 
                                 <!-- Button Group for Primary Details -->
-                                <div class="form-group text-center">
+                                <div class="text-center mb-3">
                                     <button type="submit" class="btn btn-dark mt-2 mx-4" id="saveNextBtn">Submit</button>
                                     <button type="button" class="btn btn-danger mt-2 mx-4" onclick="window.location='{{ url('/view-employee') }}'">Cancel</button>
                                 </div>
@@ -303,7 +303,7 @@
 function toggleHandicappedFileGroup() {
         var handicappedSelect = $('#physical_handicapped');
         var fileGroup = $('#handicapped_document');
-        
+
         // Show the file upload group if 'yes' is selected
         if (handicappedSelect.val() === 'yes') {
             fileGroup.show();

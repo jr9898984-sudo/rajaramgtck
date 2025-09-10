@@ -19,6 +19,7 @@
                             <th>View File Name</th>
                             <th>Function URL Name</th>
                             <th>Bulk pdf save function</th>
+                            <th>Occurrence</th>
 
                             <th>Actions</th>
                         </tr>
@@ -36,6 +37,11 @@
 
 <script>
     var deleteStatewiseFormsUrl = "{{ url('/delete-statewise') }}";
+    // Helper to inject occurrence select when editing
+    function buildOccurrenceSelect(current){
+        const opts = ['', 'monthly','quarterly','half_yearly','yearly'];
+        return `<select class="form-control edit-input" data-field="occurrence">${opts.map(o=>`<option value="${o}" ${o===current? 'selected':''}>${o? o.replace('_',' ') : 'Select'}</option>`).join('')}</select>`;
+    }
     function deletestatewiseforms(sId,formName) {
     Swal.fire({
         title: 'Are you sure?',

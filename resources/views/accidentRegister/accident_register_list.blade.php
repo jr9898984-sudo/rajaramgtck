@@ -6,12 +6,12 @@
 <div class="wrapper">
     <div class="content-page">
     <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">Accident Register</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Accident Register</li>
             </ol>
-            
+
             <!-- Success and Error Messages -->
             @if (session('success'))
                 <div class="alert alert-success">
@@ -34,14 +34,14 @@
                                 <h4 class="card-title">Accident Register List</h4>
                             </div>
                         </div>
-                        
+
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                                 <a href="{{ route('accident-report.create') }}" class="btn btn-primary">Add Accident Details</a>
-                                <button class="btn bg-success text-white" id="uploadFileAccident" data-toggle="modal" data-target="#uploadAccidentButton">
+                                <button class="btn bg-success text-white" id="uploadFileAccident" data-bs-toggle="modal" data-bs-target="#uploadAccidentButton">
                                     Upload Accident File
                                 </button>
-                                
+
                             </div>
 
                             <form action="{{'/accident-report'}}" method="GET">
@@ -50,7 +50,7 @@
 
 
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
@@ -86,11 +86,11 @@
                                                         <button type="button" class="btn btn-danger btn-sm" onclick="deleteAccident({{ $accidentRegister->accident_id }}, '{{ $accidentRegister->employee_id }}')">
                                                         Delete
                                                          </button>
-                    
+
                                                     </td>
                                                 </tr>
                                             @endforeach
-                                                                                 
+
                                     </tbody>
                                 </table>
                             </div>
@@ -109,60 +109,43 @@
     </script>
 @endif
 
-<!-- Include JavaScript File for Dropdown Logic -->
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
-let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
 
-
-</script>
+@php
+    $selectedCompanyId = old('company', isset($childLabour) ? $childLabour->company_id : '');
+    $selectedEntityId  = old('entity', isset($childLabour) ? $childLabour->company_entity_id : '');
+    $selectedBranchId  = old('branch', isset($childLabour) ? $childLabour->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
 
 <!-- Bootstrap JS & jQuery (if using Bootstrap 4 or below) -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
+
+
+@push('scripts')
+<script>queueScript(function(){ /* auto-init */ });</script>
+@endpush
 <script>
 var deleteAccidentUrl = "{{ url('/delete-accident-report')}}";
 
 
     function deleteAccident(accidentId, employeeId) {
-    // Check if the policy has restrictions (optional - add logic if needed)
-    Swal.fire({
-            title: 'Are you sure?',
-            html: `Do you really want to deactivate the Accident Register for "<span style="color: red;">${employeeId}</span>"?`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.location.href = `${deleteAccidentUrl}/${accidentId}`;
-
-                
-            }
-        });
+        if(window.SwalHelpers){
+            SwalHelpers.deleteWithConfirm({
+                url: `${deleteAccidentUrl}/${accidentId}`,
+                itemLabel: 'Accident Register entry',
+                itemName: employeeId,
+                successMessage: 'Accident register entry deactivated.',
+                redirect: window.location.href.split('?')[0]
+            });
+        }
     }
 
-    
+
    </script>
    @include('states.select_state_wise_company_details')
 
 
 
-   

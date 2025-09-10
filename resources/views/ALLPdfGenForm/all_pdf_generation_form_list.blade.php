@@ -71,21 +71,6 @@
                                                 </td>
                                                 <td>
 
-
-
-                                                                    <a class="btn btn-primary btn-sm"
-                                                                        href="{{ route('attendance.pdf.generate', [
-                                                                            $attendance['state_id'],              // ✅ Use state_id from current attendance loop
-                                                                            $branch['branch_entity_id'],          // branchId
-                                                                            $register['start_date'],              // fromdate
-                                                                            $register['end_date'],             // todate
-                                                                            's3save'
-                                                                        ]) }}">
-                                                                        View PDF
-                                                                        </a>
-                                                                    </td> 
-                                                <td>
-
                                                     @if (!empty($register['registered_url']))
                                                         <button type="button" class="btn btn-outline-primary btn-sm"
                                                             onclick="getS3FileUrl('{{ $register['registered_url']}}')">
@@ -121,10 +106,9 @@
     </div>
 
     {{-- Scripts and DataTable --}}
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js"
-        crossorigin="anonymous"></script>
+
+
+    <!-- simple-datatables loaded globally in layout; removed local script -->
 
     <script>
         function getS3FileUrl(filePath) {

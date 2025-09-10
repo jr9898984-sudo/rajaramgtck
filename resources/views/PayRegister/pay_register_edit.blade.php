@@ -53,7 +53,7 @@
             </div>
 
 
-            <div class="form-group text-center mt-4">
+            <div class="text-center mt-4 mb-3">
                 <button class="btn btn-primary" type="submit">Update</button>
                 <a href="{{ route('salary.showPayRegForm') }}" class="btn btn-danger">Cancel</a>
             </div>

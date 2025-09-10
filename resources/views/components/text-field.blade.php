@@ -1,6 +1,6 @@
 @props(['id', 'name', 'label', 'placeholder' => '', 'value' => '', 'style' => '', 'type' => 'text'])
 
-<div class="form-group col-md-3">
+<div class="col-md-3 mb-3">
     <label for="{{ $id }}">{{ $label }}</label>
 
     @if($type === 'textarea')

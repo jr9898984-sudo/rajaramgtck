@@ -30,8 +30,8 @@
                                 @endif
 
                                 <div class="row">
-                               
-                               
+
+
                                     <!-- Company Dropdown -->
                                     <div class="form-floating col-md-4 mb-3">
                                         <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
@@ -78,7 +78,7 @@
                                         @error('branch_code')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
-                                    </div> 
+                                    </div>
                                     <div class="form-floating col-md-4 mb-3">
                                         <select id="employee_id" class="form-control" name="employee_id">
                                         <option value="{{ old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($status->employee_personal_id) ? $status->employee_personal_id : '')) }}"
@@ -126,19 +126,19 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                    
-                                                 
 
-                                    
-                                    
-                                    
+
+
+
+
+
 
                                 </div>
 
                                 <br>
 
                                 <!-- Submit and Cancel buttons -->
-                                
+
                                 <div class="form-group col-md-12 text-center ">
                                         <button class="btn btn-primary bg-dark" type="submit">{{ isset($edit) && $edit ? "Update" : "Save" }}</button>
                                         <a href="{{ route('employee-status.index') }}"> <button type="button" class="btn btn-danger">Cancel</button></a>
@@ -161,17 +161,14 @@
     <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
     <script src="{{ asset('assets/js/branch-code.js') }}"></script>
 
-    <script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company',isset($status) ? $status->company_id : '',));
-let selectedEntityId = @json(old('entity', isset($status) ? $status->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($status) ? $status->branch_entity_id : ''));
+    @php
+        $selectedCompanyId = old('company', isset($status) ? $status->company_id : '');
+        $selectedEntityId = old('entity', isset($status) ? $status->company_entity_id : '');
+        $selectedBranchId = old('branch', isset($status) ? $status->branch_entity_id : '');
+    @endphp
+    @include('partials.selected-hierarchy')
 
 
-
-</script>
-   
-    
     @include('company.select_company_details')
 
 

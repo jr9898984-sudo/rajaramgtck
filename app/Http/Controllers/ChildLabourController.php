@@ -409,7 +409,6 @@ class ChildLabourController extends Controller
             $entityId = $request->input('entitySelect');
             $branchId = $request->input('branchSelect');
             $monthYear = $request->input('month_year');
-
             $mappedData = [];
             for ($i = 1; $i < count($sheetData); $i++) {
                 $row = array_map('trim', $sheetData[$i]);
@@ -474,19 +473,19 @@ class ChildLabourController extends Controller
                 }
             }
 
-            $formattedDate = $month_year . '-00'; // Save as YYYY-MM-00 (string)
+            $formattedDate = $monthYear . '-00'; // Save as YYYY-MM-00 (string)
             // Check existing by matching YYYY-MM
             $existingPdf = DB::table('pdf_registrations')
-                ->whereRaw("LEFT(formdate, 7) = ?", [$month_year])
-                ->where('branch_id', $branchEntityId)
+                ->whereRaw("LEFT(formdate, 7) = ?", [$monthYear])
+                ->where('branch_id', $branchId)
                 ->first();
 
             $data = [
-                'branch_id'  => $branchEntityId,
+                'branch_id'  => $branchId,
                 'formtype'   => "childlabour",
                 'formdate'   => $formattedDate,
             ];
-
+ 
             if ($existingPdf) {
                 $data['update_record_date'] = Carbon::now()->toDateString();
                 DB::table('pdf_registrations')

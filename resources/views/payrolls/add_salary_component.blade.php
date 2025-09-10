@@ -28,22 +28,22 @@
                                 @endif
 
                                 <div class="row">
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label for="component_type">Component Type<span class="requiredClass">*</span>:</label>
                                         <input type="text" class="form-control @error('component_type') is-invalid @enderror" id="component_type" name="component_type" value="{{ old('component_type', $component->component_type ?? '') }}" placeholder="Enter Component Type" required>
                                         @error('component_type')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                             
-                                    <div class="form-group col-md-4">
+
+                                    <div class="col-md-4 mb-3">
                                         <label for="amount">Amount<span class="requiredClass">*</span>:</label>
                                         <input type="text" class="form-control @error('amount') is-invalid @enderror" id="amount" name="amount" value="{{ old('amount', $component->amount ?? '') }}" placeholder="Enter amount" required>
                                         @error('amount')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                    
+
 
                                 </div>
 

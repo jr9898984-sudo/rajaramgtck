@@ -26,7 +26,7 @@
 
                                 <div class="row">
                                     <!-- Company List -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="company_id">Company List:</label>
                                         <select class="form-control  @error('company_id') is-invalid @enderror" name="company_id" id="company_id"
                                         value="{{ isset($companyData) ? $companyData->company_id : old('company_id')}}">
@@ -41,7 +41,7 @@
                                     </div>
 
                                     <!-- Entity Name -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="entity_name">Entity Name:</label>
                                         <input type="text" class="form-control @error('entity_name') is-invalid @enderror" id="entity_name" name="entity_name"
                                             placeholder="Entity Name"
@@ -49,7 +49,7 @@
                                     </div>
 
                                     <!-- Registered Office Address -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="registered_office_address">Registered Office Address:</label>
                                         <input type="text" class="form-control  @error('registered_office_address') is-invalid @enderror" id="registered_office_address"
                                             name="registered_office_address" placeholder="registered Office Address"
@@ -58,7 +58,7 @@
                                     </div>
 
                                     <!-- Branch Name -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="branch_name">Branch Name:</label>
                                         <input type="text" class="form-control  @error('branch_name') is-invalid @enderror" id="branch_name" name="branch_name"
                                             placeholder="branch Name"
@@ -66,7 +66,7 @@
                                     </div>
 
                                     <!-- Branch Code -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="branch_code">Branch Code:</label>
                                         <input type="text" class="form-control  @error('branch_code') is-invalid @enderror" id="branch_code" name="branch_code"
                                             placeholder="branch Code"
@@ -75,7 +75,7 @@
 
 
 
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                      <label class="required" for="branch_state">Branch State:</label>
                                      <select class="form-control @error('branch_state') is-invalid @enderror" id="branch_state" name="branch_state">
                                       <option value="">Select State</option>
@@ -88,7 +88,7 @@
                                   </div>
 
                                     <!-- Branch Address -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="branch_address">Branch Address:</label>
                                         <input type="text" class="form-control  @error('branch_address') is-invalid @enderror" id="branch_address"
                                             name="branch_address" placeholder="branch Address"
@@ -98,7 +98,7 @@
 
 
                                     <!-- Number of States -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="number_of_states">Number of States:</label>
                                         <input type="number" class="form-control @error('number_of_states') is-invalid @enderror" id="number_of_states"
                                             name="number_of_states" placeholder="Number of States"
@@ -106,7 +106,7 @@
                                     </div>
 
                                     <!-- Number of Branch Offices -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="number_of_branch_offices">Number of Branch
                                             Offices:</label>
                                         <input type="number" class="form-control  @error('number_of_branch_offices') is-invalid @enderror" id="number_of_branch_offices"
@@ -116,7 +116,7 @@
                                     </div>
 
                                     <!-- GST Number -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label class="required" for="gst_number">GST Number:</label>
                                         <input type="text" class="form-control  @error('gst_number') is-invalid @enderror" id="gst_number" name="gst_number"
                                             placeholder="GST Number"
@@ -125,7 +125,7 @@
                                     </div>
 
                                     <!-- PF Code Number -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label for="pf_code_number">PF Code Number:</label>
                                         <input type="text" class="form-control  @error('pf_code_number') is-invalid @enderror" id="pf_code_number"
                                             name="pf_code_number" placeholder="PF Code Number"
@@ -134,7 +134,7 @@
                                     </div>
 
                                     <!-- PAN -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label for="pan">PAN:</label>
                                         <input maxlength="10" pattern="[a-zA-Z]{5}[0-9]{4}[a-zA-Z]{1}" title="Please enter valid PAN number. E.g. AAAAA9999A" type="text" class="form-control  @error('pan') is-invalid @enderror" id="pan" name="pan" placeholder="PAN"
                                             value="{{ isset($companyData) ? $companyData->pan : old('pan')}}">
@@ -142,7 +142,7 @@
                                     </div>
 
                                     <!-- LIN -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label for="lin_number">LIN #:</label>
                                         <input type="text" class="form-control  @error('lin_number') is-invalid @enderror" id="lin_number" name="lin_number"
                                             placeholder="LIN"
@@ -152,7 +152,7 @@
                                     </div>
 
                                     <!-- TAN -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label for="tan">TAN:</label>
                                         <input type="text" class="form-control  @error('tan') is-invalid @enderror" id="tan" name="tan" placeholder="TAN"
                                             value="{{ isset($companyData) ? $companyData->tan : old('tan')}}">
@@ -161,7 +161,7 @@
                                     </div>
 
                                     <!-- COI Date -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label for="incorporation_date">Incorporation Date:</label>
                                         <input type="date" class="form-control  @error('incorporation_date') is-invalid @enderror" id="incorporation_date"
                                             name="incorporation_date"
@@ -169,7 +169,7 @@
                                     </div>
 
                                     <!-- Commencement Date -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label for="commencement_date">Commencement Date:</label>
                                         <input type="date" class="form-control  @error('commencement_date') is-invalid @enderror" id="commencement_date"
                                             name="commencement_date"
@@ -177,7 +177,7 @@
                                     </div>
 
                                     <!-- Agreement Effective Date -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label for="agreement_date">Agreement Effective Date:</label>
                                         <input type="date" class="form-control  @error('agreement_date') is-invalid @enderror" id="agreement_date"
                                             name="agreement_date"
@@ -185,7 +185,7 @@
                                     </div>
 
                                     <!-- Type -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label for="entity_type">Type:</label>
                                         <input type="text" class="form-control  @error('entity_type') is-invalid @enderror" id="entity_type" name="entity_type"
                                             placeholder="Entity Type"
@@ -193,7 +193,7 @@
                                     </div>
 
                                     <!-- Category -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label for="entity_category">Entity Category:</label>
                                         <input type="text" class="form-control  @error('entity_category') is-invalid @enderror" id="entity_category"
                                             name="entity_category" placeholder="Category"
@@ -201,7 +201,7 @@
                                     </div>
 
                                     <!-- No. of Employees -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label for="number_of_employees">No. of Employees:</label>
                                         <input type="number" class="form-control  @error('number_of_employees') is-invalid @enderror" id="number_of_employees"
                                             name="number_of_employees" placeholder="No. of Employees"
@@ -209,7 +209,7 @@
                                     </div>
 
                                     <!-- Number of Contractors -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label for="number_of_contractors">Number of Contractors:</label>
                                         <input type="number" class="form-control  @error('number_of_contractors') is-invalid @enderror" id="number_of_contractors"
                                             name="number_of_contractors" placeholder="Number of Contractors"
@@ -217,7 +217,7 @@
                                     </div>
 
                                     <!-- Number of Contract Employees -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label for="number_of_contract_employees">Number of Contract Employees:</label>
                                         <input type="number" class="form-control  @error('number_of_contract_employees') is-invalid @enderror" id="number_of_contract_employees"
                                             name="number_of_contract_employees"
@@ -226,7 +226,7 @@
                                     </div>
 
                                     <!-- Nature of Work -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label for="nature_of_work">Nature of Work:</label>
                                         <input type="text" class="form-control  @error('nature_of_work') is-invalid @enderror" id="nature_of_work"
                                             name="nature_of_work" placeholder="Nature of Work"
@@ -234,7 +234,7 @@
                                     </div>
 
                                     <!-- Director Name -->
-                                    <div class="form-group col-md-4">
+                                    <div class="col-md-4 mb-3">
                                         <label for="director_name">Director Name:</label>
                                         <input type="text" class="form-control  @error('director_name') is-invalid @enderror" id="director_name" name="director_name"
                                             placeholder="Director Name"

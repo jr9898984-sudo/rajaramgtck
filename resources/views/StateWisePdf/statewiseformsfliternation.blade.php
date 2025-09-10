@@ -15,7 +15,7 @@
     </div>
 
     <!-- Submit & Reset Buttons -->
-    <div class="form-group mb-4">
+    <div class="mb-4">
         <button class="btn btn-primary" type="submit">Search</button>
         @if(request()->has('FormName'))
             <a href="{{ url('/statewise-form') }}" class="btn btn-dark ms-2">List All</a>
@@ -24,7 +24,7 @@
 </form>
 
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 <script>
 $(document).ready(function () {
     // Inject Laravel variable into JavaScript
@@ -55,7 +55,7 @@ $(document).ready(function () {
     function updateFormDropdown() {
         const selectedStateId = $stateSelect.val();
         const selectedState = stateData.find(state => state.state_id == selectedStateId);
-        
+
         if (selectedState) {
             populateSelect("FormName", selectedState.forms, "form_id", "form_name", "{{ request('FormName') }}");
             $formSelect.prop("disabled", false);

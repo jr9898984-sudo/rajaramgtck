@@ -3,7 +3,7 @@
 
     <div class="content-page">
         <div class="container-fluid">
-            <!-- Welcome Section -->  
+            <!-- Welcome Section -->
             <h1 class="mt-4">States</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/States</li>
@@ -23,13 +23,13 @@
                         </div>
                         <div class="card-body">
                             <div class="row justify-content-between">
-                                
+
                                 <div class="mt-4 mb-2 text-end">
                                     <div ><a class="btn btn-primary btn-block" href="{{ route('states.create') }}">Add New State</a></div>
                                 </div>
                             </div>
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4"
+                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4"
                                     role="grid" aria-describedby="user-list-page-info">
                                     <thead>
                                         <tr>
@@ -44,7 +44,7 @@
                                                 <td>{{ $state->zone->zone_name }}</td> <!-- Zone Name -->
                                                 <td>{{ $state->state_name }}</td> <!-- State Name -->
                                                 <td>
-                                                    <div> 
+                                                    <div>
                                                         <a class="btn btn-primary btn-sm me-2" href="{{ route('states.show', $state->id) }}">
                                                             <i class="ri-pencil-line"></i>Edit
                                                         </a>
@@ -68,13 +68,6 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-
-<script>window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
-</script>
+@push('scripts')
+<!-- states_list: datatable now declarative -->
+@endpush

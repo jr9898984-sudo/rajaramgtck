@@ -13,7 +13,7 @@
                     @csrf
                     <div class="row">
                         <input type="hidden" name="controller" value="EaseOfComplianceLWFController">
-                        <input type="hidden" name="method" value="processUpload">  
+                        <input type="hidden" name="method" value="processUpload">
                     <div class="form-floating col-md-4 mb-3">
                         <!-- Company Dropdown -->
                         <x-company_hierarchy_dropdown
@@ -33,7 +33,7 @@
                         <x-company_hierarchy_dropdown
                             label="Entity Names"
                             name="entitySelect"
-                            :options="[]"  
+                            :options="[]"
                             valueKey="company_entity_id"
                             displayKey="entity_name"
                             defaultOption="Select Entity Name"
@@ -48,7 +48,7 @@
                         <x-company_hierarchy_dropdown
                             label="Branch Names"
                             name="branchSelect"
-                            :options="[]" 
+                            :options="[]"
                             valueKey="branch_entity_id"
                             displayKey="branch_name"
                             defaultOption="Select Branch Name"
@@ -57,18 +57,18 @@
                             :preselect="old('branch_entity_id', $childLabour->branch_entity_id ?? '')"
                         />
                     </div>
-                    <div class="form-group col-md-4">
+                    <div class="col-md-4 mb-3">
                             <label for="ease_compliance_date">Select Month <span class="requiredClass">*</span>:</label>
-                            <input type="date" class="form-control @error('ease_compliance_date') is-invalid @enderror" 
-                                id="ease_compliance_date" 
-                                name="date_range" 
-                                value="{{ old('ease_compliance_date', $childLabour->ease_compliance_date ?? '') }}" 
+                            <input type="date" class="form-control @error('ease_compliance_date') is-invalid @enderror"
+                                id="ease_compliance_date"
+                                name="date_range"
+                                value="{{ old('ease_compliance_date', $childLabour->ease_compliance_date ?? '') }}"
                                 required>
                             @error('ease_compliance_date')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                        <div class="form-group col-md-6">
+                        <div class="col-md-6 mb-3">
                             <label for="fileInput">Upload File:</label>
                             <input type="file" name="file" class="form-control-file @error('file') is-invalid @enderror" id="fileInput" required>
                             @error('file')
@@ -88,15 +88,15 @@
 </div>
 
 <!-- Include Bootstrap JS (Ensure it's added) -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
 @include('company.select_company_details')
 <script>
     $(document).ready(function() {
         // Open the modal when the 'Upload File' button is clicked
         $('#uploadFileButton').on('click', function() {
-            $('#uploadModal').modal('show');
+            showBsModal('#uploadModal');
         });
     });
 </script>

@@ -30,7 +30,7 @@
 
                             {{-- PDF Table --}}
                             <div class="table-responsive mt-3">
-                                <table id="easeComplieance" class="table table-striped table-bordered">
+                                <table id="easeComplieance" data-datatable class="table table-striped table-bordered">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
@@ -51,7 +51,7 @@
                                                     <td>{{ $branch['branch_prefix'] ?? 'N/A' }}</td>
                                                     <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
                                                     <td>{{ $branch['display_month'] ?? 'N/A' }}</td>
-                                                   
+
                                                         <td>
                                                             @if(!empty($branch['registered_urls']))
                                                                 <form method="POST" action="{{ route('nil.downloadZip') }}" style="display:inline-block;">
@@ -65,7 +65,7 @@
                                                                     <button type="submit" class="btn btn-success btn-sm">Download</button>
                                                                 </form>
 
-                                                                <a class="btn btn-primary btn-sm" 
+                                                                <a class="btn btn-primary btn-sm"
                                                                     href="{{ route('nilGeneration.generate', [
                                                                         $branch['state_id'],
                                                                         $branch['branch_entity_id'],
@@ -75,7 +75,7 @@
                                                                     Generate Update
                                                                     </a>
                                                                 @else
-                                                                <a class="btn btn-primary btn-sm" 
+                                                                <a class="btn btn-primary btn-sm"
                                                                 href="{{ route('nilGeneration.generate', [
                                                                     $branch['state_id'],
                                                                     $branch['branch_entity_id'],
@@ -102,24 +102,15 @@
 </div> {{-- /wrapper --}}
 
 {{-- CSS & JS --}}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+{{-- Flatpickr CSS globally included; removed duplicate --}}
+{{-- Flatpickr globally loaded; removed duplicate script --}}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 @include('states.select_state_wise_company_details')
 
 {{-- DataTables --}}
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const table = document.getElementById('easeComplieance');
-        if(table) new simpleDatatables.DataTable(table);
-    });
-
-    const companyData = @json($companies ?? []);
-    let selectedCompanyId = @json(old('company', ''));
-    let selectedEntityId  = @json(old('entity', ''));
-    let selectedBranchId  = @json(old('branch', ''));
-</script>
+@push('scripts')
+<script>queueScript(function(){ /* auto-init */ });</script>
+@endpush

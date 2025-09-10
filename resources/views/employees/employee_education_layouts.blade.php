@@ -6,13 +6,13 @@
                 <h2>Education Details</h2>
                 <div>
                     <a href="#" class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
-                        data-toggle="modal"
-                        data-target="#editEducationModal"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editEducationModal"
                         data-title="Add Education Information"
                         onclick="clearEducationForm()"> <!-- Attach clearEducationForm function -->
                         Add Education
                     </a>
-                    
+
                 </div>
             </div>
             <div class="card-body">
@@ -28,8 +28,8 @@
                                         {{ $education->degree_name ?? 'N/A' }} ({{ $education->branch_name ?? 'N/A' }})
                                     </span>
                                     <a href="#" class="btn btn-primary btn-sm"
-                                    data-toggle="modal"
-                                    data-target="#editEducationModal"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#editEducationModal"
                                     data-title="Edit Education Information"
                                     onclick="populateEducationForm({{ json_encode($education) }}, {{ json_encode($latestEducationFiles[$education->education_id] ?? []) }})">
                                     Edit

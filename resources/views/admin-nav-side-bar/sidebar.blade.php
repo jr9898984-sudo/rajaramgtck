@@ -129,6 +129,14 @@
                                                 <div class="sb-nav-link-icon"><i class="las la-sitemap"></i></div>
                                                 Department
                                             </a>
+                                            <a class="nav-link {{ Request::is('company_wise_register*') ? 'active parent-open' : '' }}" href="{{ route('company_wise_register.index') }}">
+                                                <div class="sb-nav-link-icon"><i class="las la-book"></i></div>
+                                                Company Wise Register
+                                            </a>
+                                            <a class="nav-link {{ Request::is('company_wise_form*') ? 'active parent-open' : '' }}" href="{{ route('company_wise_form.index') }}">
+                                                <div class="sb-nav-link-icon"><i class="las la-file-alt"></i></div>
+                                                Company Wise Form
+                                            </a>
 
                                             <!-- SECTION: Registers -->
                                             <div class="sidebar-section-title">Registers</div>
@@ -262,20 +270,11 @@
                                                     <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
                                                     Employee Payment Register List
                                                 </a>
+
                                                 <a class="nav-link submenu-item {{ Request::is('formD-register-list') ? 'active parent-open' : '' }}" href="{{ url('/formD-register-list') }}">
                                                     <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
                                                     Form D
                                                 </a>
-
-                                                <a class="nav-link submenu-item {{ Request::is('nil-generation-pdflist') ? 'active parent-open' : '' }}" 
-                                                    href="{{ url('/nil-generation-pdflist') }}">
-                                                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                                                        Nil Generation
-                                                    </a>
-
-
-
-                                                
                                             </div>
 
                                             <!-- SECTION: Content Management -->
@@ -295,6 +294,10 @@
                                                 <div class="sb-nav-link-icon"><i class="las la-file-alt"></i></div>
                                                 State Wise Forms
                                             </a>
+                                            <a class="nav-link {{ Request::is('statewise-register-option') ? 'active parent-open' : '' }}" href="{{ url('/statewise-register-option') }}">
+                                                <div class="sb-nav-link-icon"><i class="las la-clipboard-list"></i></div>
+                                                State Wise Register Options
+                                            </a>
                                         </div>
                                     </div>
                                     <div class="sb-sidenav-footer">
@@ -305,9 +308,9 @@
                         </div>
 
                         <!-- CSS & JS Links -->
-                        <link href="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css" rel="stylesheet" />
+
                         <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
-                        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
                         <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
                         <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
                         <!-- Company Entity -->
@@ -393,9 +396,9 @@
 </div>
 
 <!-- CSS & JS Links -->
-<link href="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css" rel="stylesheet" />
+
 <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
 <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>

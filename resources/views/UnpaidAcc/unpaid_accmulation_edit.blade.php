@@ -62,7 +62,7 @@
                 @endforeach
             </div>
 
-            <div class="form-group text-center mt-4">
+            <div class="text-center mt-4 mb-3">
                 <button type="submit" class="btn btn-primary">Update</button>
                 <a href="{{ route('unpaid-accumulations-list') }}" class="btn btn-danger">Cancel</a>
             </div>

@@ -25,12 +25,12 @@
                             <div class="row justify-content-between">
                                 <div class="col-sm-8 col-md-12">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
-                                        
+
                                         <div class="mt-4 mb-2 text-end">
                                             <div ><a class="btn btn-primary btn-block" href="{{ route('company-holidays.create') }}">Add/Update company Holiday</a></div>
                                         </div>
                                         <form action="{{'/company-holidays'}}" method="GET">
-                                          
+
                                             <div class="row">
 
                                             <div class="form-floating col-md-4 mb-3">
@@ -64,18 +64,18 @@
                                         @error('branch')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
-                                    </div>    
+                                    </div>
 
                                         </div>
-                                        <div class="form-group mb-0">
+                                        <div class="mb-0">
                                         <button class="btn btn-primary" type="submit">Search</button>
                                         {!! request()->has('branch') ? '<a href="'.route('company-holidays.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
                                         </div>
 
                                         </form>
-                         
+
                                             <div class="table-responsive" id="other-table">
-                                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4"
+                                                <table id="datatablesSimple" data-datatable class="table table-striped table-bordered mt-4"
                                                     >
                                                     <thead>
                                                         <tr>
@@ -96,8 +96,8 @@
                                                                 <td>{{ isset($companyholidays->entity_name) ? $companyholidays->entity_name : '-' }}</td>
                                                                 <td>{{ isset($companyholidays->branch_name) ? $companyholidays->branch_name : '-' }}</td>
                                                                 <td>
-                                                                    <button type="button" class="btn btn-dark btn-sm viewcompanyHolidayBtn" 
-                                                                        data-branch_id="{{ isset($companyholidays->branch_id) ? $companyholidays->branch_id : '' }}"  
+                                                                    <button type="button" class="btn btn-dark btn-sm viewcompanyHolidayBtn"
+                                                                        data-branch_id="{{ isset($companyholidays->branch_id) ? $companyholidays->branch_id : '' }}"
                                                                         data-branch_name="{{ isset($companyholidays->branch_name) ? $companyholidays->branch_name : '' }}">
                                                                         <i class="ri-eye-line"></i> {{ isset($companyholidays->holiday_count) ? $companyholidays->holiday_count : '0' }}
                                                                     </button>
@@ -108,7 +108,7 @@
 
                                                 </table>
                                             </div>
-                                       
+
                                     </div>
                                 </div>
 
@@ -124,13 +124,12 @@
 
 
 
-<!-- DataTables JS and CSS -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
+
+
+
+
 
 
 
@@ -141,13 +140,13 @@
     </script>
 @endif
 
-<!-- Include JavaScript File for Dropdown Logic -->
-<script>
-// Pre-selected values
-let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
-let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
-</script>
+
+@php
+    $selectedCompanyId = old('company', isset($childLabour) ? $childLabour->company_id : '');
+    $selectedEntityId  = old('entity', isset($childLabour) ? $childLabour->company_entity_id : '');
+    $selectedBranchId  = old('branch', isset($childLabour) ? $childLabour->branch_entity_id : '');
+@endphp
+@include('partials.selected-hierarchy')
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
@@ -178,77 +177,20 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
     }
 
     function deleteHoliday(company_holidays_id, branch_name) {
-        Swal.fire({
-            title: 'Are you sure?',
-            html: `Do you really want to delete the Holiday under this branch "<span style="color: red;">${branch_name}</span>"?`, // Insert the branch_name dynamically
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                // AJAX call to delete the company holiday
-                $.ajax({
-                    url: '/delete-company-holiday/' +
-                    company_holidays_id, // Ensure this matches your route
-                    type: 'GET',
-                    dataType: 'json',
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr(
-                            'content') // Include CSRF token
-                    },
-                    success: function(response) {
-                        if (response.success) {
-                            Swal.fire({
-                                title: 'Deleted!',
-                                text: 'The holiday has been successfully marked as inactive.',
-                                icon: 'success'
-                            }).then(() => {
-                                // Uncheck the checkbox for the deleted holiday
-                                $('input[type="checkbox"][data-holiday-id="' +
-                                    company_holidays_id + '"]').prop('checked', false);
-
-                                // Optionally, you can update the row to reflect the holiday is now inactive
-                                $('tr[data-holiday-id="' + company_holidays_id + '"]')
-                                    .find(
-                                    '.holiday-status') // Assuming you have a status column or similar
-                                    .text('Inactive')
-                                    .css('color', 'gray');
-                                        });
-                                    } else {
-                                        Swal.fire({
-                                            title: 'Error',
-                                            text: response
-                                            .message, // Show error message from the backend
-                                            icon: 'error'
-                                        });
-                                    }
-                                },
-                                error: function(xhr, status, error) {
-                                    // Handle any unexpected errors from the AJAX request itself
-                                    Swal.fire({
-                                        title: 'Error',
-                                        text: 'An unexpected error occurred: ' + error,
-                                        icon: 'error'
-                                    });
-                                }
-                                });
-                            }
-                        });
-                    }
-</script>
-
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-
-<script>window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('datatablesSimple');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
+        if(window.SwalHelpers){
+            SwalHelpers.deleteWithConfirm({
+                url: '/delete-company-holiday/' + company_holidays_id,
+                itemLabel: 'holiday for branch',
+                itemName: branch_name,
+                successMessage: 'The holiday has been successfully marked as inactive.',
+                redirect: window.location.href.split('?')[0]
+            });
+        }
     }
-});
 </script>
+
+@push('scripts')
+<script>queueScript(function(){ /* auto-init handled globally */ });</script>
+@endpush
 
 

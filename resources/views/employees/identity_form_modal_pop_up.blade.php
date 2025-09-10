@@ -1,15 +1,13 @@
 
    <!-- Modal for Editing Identity Information -->
-   <div class="modal fade" id="editIdentityModal" tabindex="-1" role="dialog" aria-labelledby="editIdentityModalLabel" aria-hidden="true">
+    <div class="modal fade" id="editIdentityModal" tabindex="-1" aria-labelledby="editIdentityModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="editIdentityModalLabel">
                         {{ isset($identity_data['idef_id']) ? 'Edit Identity Information' : 'Add Identity Information' }}
                     </h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <form id="identityForm" method="POST" action="{{ isset($identity_data['idef_id']) ? route('storeIdentityInfo', $identity_data['idef_id']) : route('storeIdentityInfo') }}" enctype="multipart/form-data" novalidate>
                         @csrf
@@ -18,10 +16,10 @@
 
                         <div class="modal-body">
                             <div class="row">
-                              
 
-                                    
-                                                                
+
+
+
                                 <!-- Aadhaar Number -->
                                 <div class="form-floating col-md-6 mb-3">
                                     <input type="text" class="form-control @error('aadhaar_card_number') is-invalid @enderror" id="aadhaar_card_number" name="aadhaar_card_number" placeholder="Enter Aadhaar Card Number"
@@ -37,13 +35,13 @@
                                     <label for="pan_card_number" class="ps-4">PAN Number<span class="requiredClass">*</span></label>
                                     <div class="invalid-feedback">Please provide PAN number in this format: ABCDE1234F.</div>
                                 </div>
-                                
+
                                 <div class="form-floating col-md-6 mb-3">
                                     <input type="file" class="form-control @error('aadhaar_edit_file') is-invalid @enderror" id="aadhaar_edit_file" name="aadhaar_edit_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
                                     <br><label for="aadhaar_edit_file" class="ps-4">Upload Aadhaar Document (PDF/DOC/Images, Max: 2MB)<span class="requiredClass">*</span></label>
                                     <div class="invalid-feedback">Please upload a valid Aadhar document.</div>
-                                </div> 
-                                
+                                </div>
+
 
 
                                 <!-- PAN Number -->
@@ -51,10 +49,10 @@
                                     <input type="file" class="form-control @error('pan_edit_file') is-invalid @enderror" id="pan_edit_file" name="pan_edit_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
                                     <label for="pan_edit_file" class="ps-4">Upload PAN Document (PDF/DOC/Images, Max: 2MB)<span class="requiredClass">*</span></label>
                                     <div class="invalid-feedback">Please upload a valid PAN document.</div>
-                                </div> 
+                                </div>
 
 
-                                                        
+
 
 
 
@@ -111,12 +109,12 @@
                                     </div>
                                 @endforeach
 
-                           
-                            <div class="form-group text-center">
+
+                            <div class="text-center mb-3">
                                 <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitPaymentBtn">
                                     {{ isset($identity_data['idef_id']) ? 'Update' : 'Submit' }}
                                 </button>
-                            <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-danger mt-2" data-bs-dismiss="modal">Cancel</button>
                             </div>
                         </div>
                     </form>
@@ -127,10 +125,10 @@
 
 
 <!-- Modal -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
 <script>
-    
+
 $(document).ready(function () {
     const $identityForm = $('#identityForm');
     const $aadhaarFile = $('#aadhaar_edit_file');

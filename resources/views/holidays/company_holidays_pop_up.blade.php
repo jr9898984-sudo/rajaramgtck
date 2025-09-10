@@ -36,7 +36,7 @@ $(document).on('click', '.viewcompanyHolidayBtn', function () {
     let branch_name = $(this).data('branch_name');
 
     $('#viewCompanyHolidayModal .modal-title').text('Company Holidays List - ' + branch_name);
-    $('#viewCompanyHolidayModal').modal('show');
+    showBsModal('#viewCompanyHolidayModal');
 
     fetchHolidays(branch_id);
 });
@@ -69,10 +69,10 @@ function populateHolidaysTable(holidays) {
 
     holidays.forEach((holiday, index) => {
         let row = `<tr>
-            <td>${index + 1}</td>  
-            <td>${holiday.holiday_type}</td>  
-            <td>${holiday.holiday_name}</td>  
-            <td>${holiday.holiday_date}</td>  
+            <td>${index + 1}</td>
+            <td>${holiday.holiday_type}</td>
+            <td>${holiday.holiday_name}</td>
+            <td>${holiday.holiday_date}</td>
         </tr>`;
         tableBody.append(row);
     });

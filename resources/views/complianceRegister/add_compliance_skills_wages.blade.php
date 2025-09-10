@@ -12,7 +12,7 @@
             @endif
             <div class="row">
                 <div class="col-sm-12">
-                   
+
                     <div class="card shadow-lg border-0 rounded-lg mt-5">
                         <!-- Card Header -->
                         <div class="card-header d-flex justify-content-between">
@@ -20,7 +20,7 @@
                                 {{ isset($skills) ? 'Edit Compliance Skills  ' : 'Add Compliance Skills '}}
                             </h4>
                         </div>
-                       
+
                         <div class="card-body">
                             <div class="new-user-info">
                                 <form action="{{ isset($skills) ? route('new-skills.storeOrUpdate', $skills->new_notification_id) : route('new-skills.storeOrUpdate') }}" method="post">
@@ -62,7 +62,7 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                     
+
 
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control @error('skilled') is-invalid @enderror" id="skilled" name="skilled" value="{{ old('skilled', $skills->skilled ?? '') }}" placeholder=" Skilled" required>
@@ -85,7 +85,7 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                    
+
                                     <div class="col-md-12 d-flex justify-content-center gap-3">
                                         <button type="submit" class="btn btn-primary">{{ isset($edit) && $edit ? "Update" : "Save" }}</button>
                                         <button type="button" onclick="window.history.go(-1); return false;" class="btn btn-secondary">Cancel</button>
@@ -96,7 +96,7 @@
                                 </form>
                             </div>
                         </div>
-                    
+
                 </div>
             </div>
         </div>
@@ -108,5 +108,5 @@
     font-weight: bold;
 }
 </style>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
