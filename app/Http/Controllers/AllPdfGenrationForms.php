@@ -2114,7 +2114,8 @@ class AllPdfGenrationForms extends Controller
         if (!empty($pdfViewName)) {
             // Generate PDF (pass as array to avoid DomPDF error)
             $pdfContent = \PDF::loadView($pdfViewName, [
-                'details' => $detailsData
+                'details' => $detailsData,
+                'title_name'=> $form->form_name ?? '',
             ])
                 ->setPaper('a4', 'landscape')
                 ->output();
@@ -3208,8 +3209,10 @@ class AllPdfGenrationForms extends Controller
     public function MaternityBenifit($branchSelect, $year, $month, $state_id = null)
     {
         // Build the date range: from Jan 1 to last day of given month
-        $startDate = sprintf('%04d-01-01', $year);
-        $endDate = sprintf('%04d-%02d-%02d', $year, $month, cal_days_in_month(CAL_GREGORIAN, $month, $year));
+
+        $startDate = date('Y-m-01', strtotime("$year-$month-01"));
+        $endDate = date('Y-m-t', strtotime("$year-$month-01"));
+
         logger()->info('Maternity Benefit Date Range', ['start' => $startDate, 'end' => $endDate]);
         // Query all female employees in the branch for the period, with maternity_benefit left join
         $query = \DB::table('monthly_attendance_records as ar')
