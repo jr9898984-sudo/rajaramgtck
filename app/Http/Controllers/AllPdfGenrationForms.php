@@ -2467,7 +2467,7 @@ class AllPdfGenrationForms extends Controller
 
         if (!empty($pdfViewName)) {
             // Generate PDF
-            $pdfContent = \PDF::loadView($pdfViewName, $data)
+            $pdfContent = \PDF::loadView($pdfViewName, $data,['monthyear' => date('F Y', strtotime($suspensionDate . '-01'))])
                 ->setPaper('a4', 'landscape')
                 ->output();
 
