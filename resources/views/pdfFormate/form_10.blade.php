@@ -31,7 +31,7 @@
                                         <tr>
                                             <td colspan="2" style="font-weight: bold; text-align: left;">Name and Address of Establishment</td>
                                             <td colspan="4" style="text-align: left;">
-                                       
+
                                             <h2>{{ $detail['branch_name'] ?? 'NIL' }}</h2>
                                                 {{ $detail['branch_address'] ?? 'NIL' }} -
                                                 {{ $detail['location_code'] ?? 'NIL' }},
@@ -92,7 +92,7 @@
                                             <td>No. of days not employed</td>
                                             <td>Remarks</td>
                                         </tr>
-                                    @if(isset($detail['monthly_attendance']) && is_array($detail['monthly_attendance']))
+                                    @if(isset($detail['monthly_attendance']))
 
                                        @foreach($detail['monthly_attendance'] as $key => $data)
                                             <tr style="text-align: center;">
