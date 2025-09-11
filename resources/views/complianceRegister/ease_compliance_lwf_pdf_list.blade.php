@@ -125,6 +125,7 @@
         </div>
     </div>
 </div>
+<br>
 
 <!-- Include Flatpickr and Font Awesome -->
 {{-- Flatpickr globally loaded; removed duplicate script --}}
@@ -156,16 +157,6 @@
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 @include('states.select_state_wise_company_details')
-
-
-
-
-
-
-    {{-- Scripts and DataTable --}}
-
-
-    <!
 
     <script>
       function getS3FileUrl(filePath) {
