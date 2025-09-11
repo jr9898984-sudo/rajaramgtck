@@ -2467,7 +2467,7 @@ class AllPdfGenrationForms extends Controller
 
         if (!empty($pdfViewName)) {
             // Generate PDF
-            $pdfContent = \PDF::loadView($pdfViewName, $data)
+            $pdfContent = \PDF::loadView($pdfViewName, $data,['monthyear' => date('F Y', strtotime($suspensionDate . '-01'))])
                 ->setPaper('a4', 'landscape')
                 ->output();
 
@@ -3123,7 +3123,7 @@ class AllPdfGenrationForms extends Controller
 
         // Fetch the maternity form data
         $detailsData = $this->MaternityBenifit($branch_entity_id, $year, $month);
-        // dd($detailsData);
+        //dd($detailsData[0]);
         // Get the active form for maternity
         $form = $this->getFirstActiveAttendanceForm($stateId, "MF");
         if (!$form) {
@@ -3139,7 +3139,7 @@ class AllPdfGenrationForms extends Controller
             'title_name' => $form->form_name ?? '',
             'is_pdf' => true,
         ];
-
+       
         if (!empty($pdfViewName)) {
             // Generate PDF
             $pdfContent = \PDF::loadView($pdfViewName, $data)
@@ -3217,6 +3217,16 @@ class AllPdfGenrationForms extends Controller
 
         logger()->info('Maternity Benefit Date Range', ['start' => $startDate, 'end' => $endDate]);
         // Query all female employees in the branch for the period, with maternity_benefit left join
+        $getEmpForSelectedMonth=\DB::table('monthly_attendance_records as ar')
+            ->where('ar.branch_entity_id', $branchSelect)
+            ->whereBetween('ar.monthly_start_date', [$startDate, $endDate])
+            ->select('ar.employee_id')
+            ->get();
+
+        $employeeIds = $getEmpForSelectedMonth->pluck('employee_id')->unique()->toArray();
+        $startDateDailyAttendance = date('Y-01-01', strtotime("$year-$month-01"));
+        $endDateDailyAttendance = date('Y-m-t', strtotime("$year-$month-01"));
+
         $query = \DB::table('monthly_attendance_records as ar')
             ->join('emp_company_table as ect', 'ect.employee_personal_id', '=', 'ar.employee_id')
             ->join('employee_personal_details as epd', 'epd.emp_per_id', '=', 'ect.employee_personal_id')
@@ -3233,7 +3243,8 @@ class AllPdfGenrationForms extends Controller
             ->where('ar.branch_entity_id', $branchSelect)
             ->where('ar.is_active', 1)
             ->where('epd.gender', 'Female')
-            ->whereBetween('ar.monthly_start_date', [$startDate, $endDate])
+            ->whereIn('ar.employee_id', $employeeIds)
+            ->whereBetween('ar.monthly_start_date', [$startDateDailyAttendance, $endDateDailyAttendance])
             ->select(
                 'ar.employee_id',
                 'ect.employee_id as emp_company_id',
@@ -3334,9 +3345,10 @@ class AllPdfGenrationForms extends Controller
 
         // Fetch all daily attendance for all employees in the period in one query
         $employeeIds = $attendanceByEmployee->keys();
+
         $dailyAttendance = \DB::table('daily_attendance_register')
             ->whereIn('employee_id', $employeeIds)
-            ->whereBetween('attendance_date', [$startDate, $endDate])
+            ->whereBetween('attendance_date', [$startDateDailyAttendance, $endDateDailyAttendance])
             ->select('employee_id', 'attendance_date', 'attendance_status')
             ->get();
 
@@ -3367,7 +3379,6 @@ class AllPdfGenrationForms extends Controller
                     'pDays' => $pDays,
                 ];
             });
-
             // Ensure all months up to the given month are present
             $allMonths = collect(range(1, $month))->mapWithKeys(function ($m) use ($year, $maternityGrouped) {
                 $monthName = \Carbon\Carbon::create($year, $m, 1)->format('F Y');
@@ -3417,6 +3428,7 @@ class AllPdfGenrationForms extends Controller
                 'attendance_year' => $year,
                 'monthly_attendance' => $allMonths,
             ];
+
             $results[] = $result;
         }
         return collect($results);
