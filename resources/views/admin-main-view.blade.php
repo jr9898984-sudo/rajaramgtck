@@ -61,6 +61,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/style.css">
     <link rel="stylesheet" href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css">
     @livewireStyles
+    @vite(['resources/js/app.js', 'resources/css/app.css'])
     @stack('styles')
     <!-- Early jQuery load to satisfy legacy scripts -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
