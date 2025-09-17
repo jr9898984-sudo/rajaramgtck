@@ -485,9 +485,23 @@ class LeaveRegisterController extends Controller
     public function fetchLeaveRegister($branchSelect, $employeeId, $year, $month)
     {
         // Build date range for the selected year and month
+
         $startDate = date('Y-m-01', strtotime("$year-$month-01"));
         $endDate = date('Y-m-t', strtotime("$year-$month-01"));
-        
+
+        logger()->info('Maternity Benefit Date Range', ['start' => $startDate, 'end' => $endDate]);
+        // Query all female employees in the branch for the period, with maternity_benefit left join
+        $getEmpForSelectedMonth = \DB::table('monthly_attendance_records as ar')
+            ->where('ar.branch_entity_id', $branchSelect)
+            ->whereBetween('ar.monthly_start_date', [$startDate, $endDate])
+            ->select('ar.employee_id')
+            ->get();
+
+        $employeeIds = $getEmpForSelectedMonth->pluck('employee_id')->unique()->toArray();
+        $startDateDailyAttendance = date('Y-01-01', strtotime("$year-$month-01"));
+        $endDateDailyAttendance = date('Y-m-t', strtotime("$year-$month-01"));
+
+
         $attendance = DB::table('monthly_attendance_records')
             ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'monthly_attendance_records.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
@@ -497,7 +511,8 @@ class LeaveRegisterController extends Controller
             ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
             ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
             ->where('monthly_attendance_records.branch_entity_id', $branchSelect)
-            ->whereBetween('monthly_attendance_records.monthly_start_date', [$startDate, $endDate])
+            ->whereBetween('monthly_attendance_records.monthly_start_date', [$startDateDailyAttendance, $endDateDailyAttendance])
+            ->whereIn('monthly_attendance_records.employee_id', $employeeIds)
             ->where('monthly_attendance_records.is_active', 1)
             ->when($employeeId != 0, function ($query) use ($employeeId) {
                 return $query->where('emp_company_table.employee_id', $employeeId);
@@ -799,7 +814,7 @@ class LeaveRegisterController extends Controller
 
         // 4. Extract year from the input date
         $year = \Carbon\Carbon::parse($date)->year;
-
+        
         // 5. Generate PDF
         $pdfContent = \PDF::loadView($pdfViewName, $data)
             ->setPaper('a3', 'landscape')

@@ -13,7 +13,29 @@ class LeavePolicy extends Model
 
     protected $table = 'leave_policies';
     protected $primaryKey = 'policy_id';
-    protected $fillable = ['company_id', 'company_entity_id', 'branch_entity_id', 'leave_type', 'allowed_days_per_year', 'carry_over_days', 'is_active'];
+    protected $fillable = [
+        'branch_id',
+        'working_days',
+        'leave_type',
+        'credit_method',
+        'min_days_for_earned',
+        'earned_leave_for_20',
+        'earned_leave_for_15',
+        'casual_sick_per_month',
+        'total_leave', // total leave for the working_days value
+        'carry_forward', // whether carry forward is allowed
+        'carry_forward_limit', // how much can be carried forward
+        'leave_credit_timing',
+        'credit_for_new_joiner',
+    ];
+    /**
+     * Get total leave to credit for this policy (based on working_days).
+     * @return int|float
+     */
+    public function getTotalLeave()
+    {
+        return $this->total_leave ?? 0;
+    }
 
     // Company relationship
     public function company()

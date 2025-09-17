@@ -1,6 +1,4 @@
-
 <?php
-
 use App\Http\Controllers\AdvanceAmountController;
 use App\Http\Controllers\AllPdfGenerateController;
 use App\Http\Controllers\AttendanceRecordController;
@@ -17,6 +15,7 @@ use App\Http\Controllers\EmpContactInfoController;
 use App\Http\Controllers\BranchController;
 use App\Http\Controllers\FormController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\PolicyGroupController;
 use App\Http\Controllers\ViewCompany;
 use App\Http\Controllers\StateController;
 use App\Http\Controllers\PaymentController;
@@ -127,6 +126,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\MismatchedEmployeeExport;
 use App\Mail\MyTestEmail;
 use App\Http\Controllers\MonthwiseBulkDownloadController;
+use App\Http\Controllers\AssignBranchLeaveController;
 
 use Illuminate\Support\Facades\Storage;
 Route::get('/test-s3-upload', function () {
@@ -228,8 +228,8 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
 
-// View Features for a branch
-Route::get('/view-features/{branchId}', [App\Http\Controllers\ViewFeaturesController::class, 'show'])->name('view-features');
+    // View Features for a branch
+    Route::get('/view-features/{branchId}', [App\Http\Controllers\ViewFeaturesController::class, 'show'])->name('view-features');
 
 
     Route::resources([
@@ -309,8 +309,8 @@ Route::get('/view-features/{branchId}', [App\Http\Controllers\ViewFeaturesContro
     Route::get('/download-payreg-sample', [FileUploadController::class, 'downloadPayregSample']);
 
     // Payroll analytical views
-    Route::get('/payroll-by-employee', [PayrollByEmployeeController::class,'index'])->name('payroll-by-employee.index');
-    Route::get('/payroll-by-month', [PayrollByMonthController::class,'index'])->name('payroll-by-month.index');
+    Route::get('/payroll-by-employee', [PayrollByEmployeeController::class, 'index'])->name('payroll-by-employee.index');
+    Route::get('/payroll-by-month', [PayrollByMonthController::class, 'index'])->name('payroll-by-month.index');
     Route::get('/download-attendancereg-sample', [FileUploadController::class, 'downloadAttendanceregSample']);
 
     Route::get('/salary/edit', [PayRegisterController::class, 'edit'])->name('salary.edit');
@@ -654,10 +654,6 @@ Route::get('/view-features/{branchId}', [App\Http\Controllers\ViewFeaturesContro
     // Route::resource( 'format11',AccidentController::class);
     Route::get('/table11-pdf', [AccidentController::class, 'generateTablePdf']);
 
-    Route::get('/leave-policies/create', [LeavePolicyController::class, 'create'])->name('leave-policies.create');
-    Route::post('/leave-policies/store-or-update/{policy_id?}', [LeavePolicyController::class, 'storeOrUpdate'])->name('leave-policies.storeOrUpdate');
-    Route::get('/leave-policies', [LeavePolicyController::class, 'index'])->name('leave-policies.index');
-    Route::get('/delete-leave-policies/{leavePolicy}', [LeavePolicyController::class, 'destroy'])->name('leave-policies.destroy');
 
     Route::get('/leavemanage/create', [leavemanagementController::class, 'create'])->name('leavemanage.create');
     Route::post('/leavemanage/store-or-update/{leave_id?}', [leavemanagementController::class, 'storeOrUpdate'])->name('leavemanage.storeOrUpdate');
@@ -935,13 +931,13 @@ Route::get('/view-features/{branchId}', [App\Http\Controllers\ViewFeaturesContro
 
 
     Route::get('/attendance-nil-pdf', function () {
-    return view('NilReg.attdence_nil_reg_pdf'); // Use dot notation
-})->name('attendance.nil.pdf');
+        return view('NilReg.attdence_nil_reg_pdf'); // Use dot notation
+    })->name('attendance.nil.pdf');
 
 
-  Route::get('/pay-nil-pdf', function () {
-    return view('NilReg.pay_nil_reg_pdf'); // Use dot notation
-})->name('pay.nil.pdf');
+    Route::get('/pay-nil-pdf', function () {
+        return view('NilReg.pay_nil_reg_pdf'); // Use dot notation
+    })->name('pay.nil.pdf');
 
 
 
@@ -983,7 +979,7 @@ Route::get('/view-features/{branchId}', [App\Http\Controllers\ViewFeaturesContro
     Route::post('/upload-s3', [S3FileUploadController::class, 'uploadFile']);
     Route::delete('/delete-s3-file', [S3FileUploadController::class, 'deleteFile']);
     Route::get('/get-private-file-url', [S3FileUploadController::class, 'getPrivateFileUrl']); // Give it a name for easier usage in Blade
-    Route::post('/MaternityPdf',[AllPdfGenrationForms::class, 'MaternityPdf']);
+    Route::post('/MaternityPdf', [AllPdfGenrationForms::class, 'MaternityPdf']);
 
     Route::post('/save-pdf-data', [FileUploadSaveDataS3Controller::class, 'savePDFData']);
 
@@ -1020,6 +1016,21 @@ Route::get('/view-features/{branchId}', [App\Http\Controllers\ViewFeaturesContro
     Route::post('/Processdfgenerateformf', [LeaveRegisterController::class, 'Processdfgenerateformf']);
     Route::post('/Processdfgenerateadvance', [AllPdfGenrationForms::class, 'Processdfgenerateadvance']);
 
+    Route::get('/leave/assign', [AssignBranchLeaveController::class, 'create'])->name('assign-branch-leave.create');
+    Route::post('/leave/assign', [AssignBranchLeaveController::class, 'store'])->name('assign-branch-leave.store');
+    Route::get('/leave/branch/{branchId}/view', [AssignBranchLeaveController::class, 'viewBranchLeave'])->name('view-branch-leave');
+    Route::get('/leave-policy/create', [LeavePolicyController::class, 'create'])->name('leave-policy.create');
+    Route::post('/leave-policy/store', [LeavePolicyController::class, 'storeOrUpdate'])->name('leave-policy.store');
+    Route::get('/leave-policy/creates', [LeavePolicyController::class, 'create'])->name('leave-policies.index');
+    Route::get('/assign-branch-leave/get-branch-data', [AssignBranchLeaveController::class, 'getBranchData'])->name('assign-branch-leave.get-branch-data');
+
+    Route::get('/policy-groups', [PolicyGroupController::class, 'index'])->name('policy-groups.index');
+Route::get('/policy-groups/create', [PolicyGroupController::class, 'create'])->name('policy-groups.create');
+Route::post('/policy-groups', [PolicyGroupController::class, 'store'])->name('policy-groups.store');
+Route::get('/policy-groups/{id}/edit', [PolicyGroupController::class, 'edit'])->name('policy-groups.edit');
+Route::put('/policy-groups/{id}', [PolicyGroupController::class, 'update'])->name('policy-groups.update');
+
+
 });
 
 // Forgot Password
@@ -1032,7 +1043,7 @@ Route::get('/s3-test-upload', [App\Http\Controllers\S3TestUploadController::clas
 
 Route::get('/nil-generation/{stateId}/{branchId}/{month}/{year}', [NilRegisterController::class, 'Processdfgeneratenil'])->name('nilGeneration.generate');
 
-Route::post('/download-pdfs-zip', [NilRegisterController::class, 'downloadPdfsAsZip']) ->name('nil.downloadZip');
+Route::post('/download-pdfs-zip', [NilRegisterController::class, 'downloadPdfsAsZip'])->name('nil.downloadZip');
 
 Route::get('/nil-generation-pdflist', [NilRegisterController::class, 'index'])->name('nil-generation-pdflist');
 

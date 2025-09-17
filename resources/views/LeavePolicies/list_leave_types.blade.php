@@ -18,16 +18,7 @@
                         </div>
                         <div class="card-body">
                             <div class="row justify-content-between">
-                                <div class="col-sm-6 col-md-6">
-                                    <div id="user_list_datatable_info" class="dataTables_filter">
-                                        <form class="mr-3 position-relative">
-                                            <div class="form-group mb-0">
-                                                <input type="search" class="form-control" id="exampleInputSearch"
-                                                    placeholder="Search" aria-controls="user-list-table">
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
+
                                 <div class="col-sm-6 col-md-6">
                                     <div class="user-list-files d-flex">
 
@@ -44,30 +35,26 @@
                                     <thead>
                                         <tr>
                                             <th scope="col">S.No</th>
-                                            <th scope="col">Branch Name</th>
+
                                             <th scope="col">Leave Type</th>
+                                            <th scope="col">is Special</th>
                                             <th scope="col" class="text-center" >Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                     <?php $i = 1; ?>
-                                    @if(isset($leavetypes) && $leavetypes->isNotEmpty())
-                                            @foreach($leavetypes as $leave)
+                                    @if(isset($leaveTypes) && $leaveTypes->isNotEmpty())
+                                            @foreach($leaveTypes as $leave)
                                                 <tr>
                                                     <td>{{$i++}}</td>
-                                                    <td>
-                                                    {{ optional($leave->branchEntity)->branch_name ?? 'No Branch' }}
-                                                    </td>
-                                                    <td>{{ $leave->leave_type_names }}</td>
+
+                                                    <td>{{ $leave->name }}</td>
+                                                    <td>{{ $leave->is_special ? 'Yes' : 'No' }}</td>
 
                                                     <td>
-                                                    <a href="{{ route('leavetypes.create', ['leavetype_id' => $leave->leavetype_id]) }}" class="btn btn-warning btn-sm">Edit</a>
+                                                    <a href="{{ route('leavetypes.create', ['leavetype_id' => $leave->id]) }}" class="btn btn-warning btn-sm">Edit</a>
 
-                                                        <!-- Edit button -->
-
-                                                        <!-- Delete button -->
-
-                                                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteType({{ $leave->leavetype_id }})">
+                                                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteType({{ $leave->id }})">
                                                         Delete
                                                          </button>
 

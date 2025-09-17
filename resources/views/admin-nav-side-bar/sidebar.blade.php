@@ -277,6 +277,28 @@
                                                 </a>
                                             </div>
 
+                                            <!-- SECTION: Leave Policy -->
+                                            <div class="sidebar-section-title">Leave Policy</div>
+                                            <a class="nav-link {{ Request::is('leave-policy/create') ? 'active parent-open' : '' }}" href="{{ route('leave-policy.create') }}">
+                                                <div class="sb-nav-link-icon"><i class="las la-clipboard-list"></i></div>
+                                                Create Leave Policy
+                                            </a>
+                                            <a class="nav-link {{ Request::is('leave/assign') ? 'active parent-open' : '' }}" href="{{ route('assign-branch-leave.create') }}">
+                                                <div class="sb-nav-link-icon"><i class="las la-users-cog"></i></div>
+                                                Assign Policy to Employees
+                                            </a>
+                                            <a class="nav-link {{ Request::is('leave/branch/*/view') ? 'active parent-open' : '' }}" href="#" id="view-branch-policies-link" data-base-url="{{ url('leave/branch') }}">
+                                                <div class="sb-nav-link-icon"><i class="las la-eye"></i></div>
+                                                View Branch Policies
+                                            </a>
+                                                <li class="nav-item">
+                                                    <a class="nav-link" href="{{ route('policy-groups.index') }}">
+                                                        <i class="fas fa-layer-group"></i>
+                                                        Policy Groups
+                                                    </a>
+                                                </li>
+                                            <!-- END: Leave Policy -->
+
                                             <!-- SECTION: Content Management -->
                                             <div class="sidebar-section-title">Content Management</div>
                                             <a class="nav-link {{ Request::is('content-register') ? 'active parent-open' : '' }}" href="{{ url('/content-register') }}">
@@ -476,4 +498,31 @@
     }
 
 </style>
+
+<script>
+    (function(){
+        const link = document.getElementById('view-branch-policies-link');
+        if (!link) return;
+        link.addEventListener('click', function(e){
+            e.preventDefault();
+            const base = this.dataset.baseUrl || '{{ url('leave/branch') }}';
+            // Try common IDs from state/branch selectors
+            const candidates = ['branch_id','company_branch_id','branchEntity','branchSelect'];
+            let branchId = null;
+            for (const id of candidates) {
+                const el = document.getElementById(id);
+                if (el && el.value) { branchId = el.value; break; }
+            }
+            if (!branchId) {
+                const input = prompt('Enter Branch ID to view policies:');
+                if (input && !isNaN(parseInt(input))) branchId = parseInt(input);
+            }
+            if (branchId) {
+                window.location.href = `${base}/${branchId}/view`;
+            } else {
+                alert('No branch selected. Please select a branch first.');
+            }
+        });
+    })();
+</script>
 
