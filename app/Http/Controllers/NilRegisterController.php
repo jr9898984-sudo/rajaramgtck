@@ -159,7 +159,8 @@ class NilRegisterController extends Controller
             $item->monthly_start_date = \Carbon\Carbon::create($year, $month, 1)->format('Y-m-d');
             $city = DB::table('cityes')->where('state_id', $stateId)->select('city_name')->first();
             $item->city_name = $city->city_name ?? null;
-            return $item; });
+            return $item;
+        });
 
         $form = $this->getFirstActiveForm($stateId, 'CL');
 
@@ -549,9 +550,9 @@ class NilRegisterController extends Controller
         }
 
         // Create a temporary file for the ZIP
-        $zipFileName = $state_name . '_nil_generation_' . $branch_name . '_' . $month_year . '.zip';
+        $zipFileName = $state_name . '_nil_generation_' . $branch_name . '_' . $month_year . date('ymdhis') . '.zip';
         $zipPath = storage_path($zipFileName);
-
+        //dd($zipPath);
         $zip = new ZipArchive;
 
         if ($zip->open($zipPath, ZipArchive::CREATE) === true) {
@@ -561,7 +562,7 @@ class NilRegisterController extends Controller
                     // If your URLs are S3 paths (like 'state/29/...pdf'), get content from S3
                     // Assuming your S3 disk is set as 's3' in config/filesystems.php
                     $pdfContent = Storage::disk('s3')->get($url);
-
+                    //dd($pdfContent);
                     // Extract the filename from the URL/path
                     $filename = basename($url);
 
@@ -576,7 +577,10 @@ class NilRegisterController extends Controller
             $zip->close();
 
             // Return the ZIP as a download response
-            return response()->download($zipPath)->deleteFileAfterSend(true);
+            return response()->download($zipPath, $zipFileName, [
+                'Content-Type' => 'application/zip',
+                'Content-Disposition' => 'attachment; filename="' . $zipFileName . '"',
+            ]);
         }
 
         return back()->with(['success' => 'Nil Generation Download successfully']);
