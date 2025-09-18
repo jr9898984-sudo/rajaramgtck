@@ -27,7 +27,7 @@
                     <td>{{ $group->description }}</td>
                     <td>
                         @foreach($group->leaveTypes as $type)
-                            <span class="badge bg-info">{{ $type->companyLeavePolicy->leave_type_id ?? $type->company_leave_policy_id }}</span>
+                            <span class="badge bg-info">{{ $type->companyLeavePolicy->leaveType->name ?? $type->company_leave_policy_id }} (for {{ $type->companyLeavePolicy->working_days }} Working Days)</span>
                         @endforeach
                     </td>
                     <td>

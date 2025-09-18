@@ -1016,28 +1016,38 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/Processdfgenerateformf', [LeaveRegisterController::class, 'Processdfgenerateformf']);
     Route::post('/Processdfgenerateadvance', [AllPdfGenrationForms::class, 'Processdfgenerateadvance']);
 
+
+    // Employee assigned leave routes
+    Route::get('/employee-assigned-leave', [\App\Http\Controllers\AssignBranchLeaveController::class, 'index'])->name('employee-assigned-leave.index');
+    Route::get('/employee-assigned-leave/{employee_personal_id}/edit', [\App\Http\Controllers\AssignBranchLeaveController::class, 'edit'])->name('employee-assigned-leave.edit');
+    Route::put('/employee-assigned-leave/{employee_personal_id}', [\App\Http\Controllers\AssignBranchLeaveController::class, 'update'])->name('employee-assigned-leave.update');
+
+    Route::get('/assign-branch-leave/get-branch-data', [AssignBranchLeaveController::class, 'getBranchData'])->name('assign-branch-leave.get-branch-data');
     Route::get('/leave/assign', [AssignBranchLeaveController::class, 'create'])->name('assign-branch-leave.create');
     Route::post('/leave/assign', [AssignBranchLeaveController::class, 'store'])->name('assign-branch-leave.store');
     Route::get('/leave/branch/{branchId}/view', [AssignBranchLeaveController::class, 'viewBranchLeave'])->name('view-branch-leave');
     Route::get('/leave-policy/create', [LeavePolicyController::class, 'create'])->name('leave-policy.create');
     Route::post('/leave-policy/store', [LeavePolicyController::class, 'storeOrUpdate'])->name('leave-policy.store');
-    Route::get('/leave-policy/creates', [LeavePolicyController::class, 'create'])->name('leave-policies.index');
+    Route::get('/leave-policy/', [LeavePolicyController::class, 'index'])->name('leave-policies.index');
+
     Route::get('/assign-branch-leave/get-branch-data', [AssignBranchLeaveController::class, 'getBranchData'])->name('assign-branch-leave.get-branch-data');
 
     Route::get('/policy-groups', [PolicyGroupController::class, 'index'])->name('policy-groups.index');
-Route::get('/policy-groups/create', [PolicyGroupController::class, 'create'])->name('policy-groups.create');
-Route::post('/policy-groups', [PolicyGroupController::class, 'store'])->name('policy-groups.store');
-Route::get('/policy-groups/{id}/edit', [PolicyGroupController::class, 'edit'])->name('policy-groups.edit');
-Route::put('/policy-groups/{id}', [PolicyGroupController::class, 'update'])->name('policy-groups.update');
+    Route::get('/policy-groups/create', [PolicyGroupController::class, 'create'])->name('policy-groups.create');
+    Route::post('/policy-groups', [PolicyGroupController::class, 'store'])->name('policy-groups.store');
+    Route::get('/policy-groups/{id}/edit', [PolicyGroupController::class, 'edit'])->name('policy-groups.edit');
+    Route::put('/policy-groups/{id}', [PolicyGroupController::class, 'update'])->name('policy-groups.update');
+    Route::get('/policy-groups/branch-leave-policies', [PolicyGroupController::class, 'getBranchLeavePolicies'])->name('branch-leave-policies');
+    // Assign branch leave AJAX data
 
 
 });
 
 // Forgot Password
-Route::get('/forgot-password', [\App\Http\Controllers\AuthController::class, 'showForgotPasswordForm'])->name('password.request');
-Route::post('/forgot-password', [\App\Http\Controllers\AuthController::class, 'sendResetLinkEmail'])->name('password.email');
-Route::get('/reset-password/{token}', [\App\Http\Controllers\AuthController::class, 'showResetForm'])->name('password.reset');
-Route::post('/reset-password', [\App\Http\Controllers\AuthController::class, 'reset'])->name('password.update');
+Route::get('/forgot-password', [AuthController::class, 'showForgotPasswordForm'])->name('password.request');
+Route::post('/forgot-password', [AuthController::class, 'sendResetLinkEmail'])->name('password.email');
+Route::get('/reset-password/{token}', [AuthController::class, 'showResetForm'])->name('password.reset');
+Route::post('/reset-password', [AuthController::class, 'reset'])->name('password.update');
 
 Route::get('/s3-test-upload', [App\Http\Controllers\S3TestUploadController::class, 'uploadDummyFile'])->name('s3.test.upload');
 

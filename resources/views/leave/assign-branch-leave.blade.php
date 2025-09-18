@@ -21,10 +21,9 @@
                     employees.</small>
             </div>
             <div class="mb-3">
-                <label for="leave_policy_id" class="form-label">Select Leave Policy</label>
-                <select name="leave_policy_id" id="leave_policy_id" class="form-select" required>
-                    <option value="">Choose Policy</option>
-
+                <label for="policy_group_id" class="form-label">Select Policy Group</label>
+                <select name="policy_group_id" id="policy_group_id" class="form-select" required>
+                    <option value="">Choose Policy Group</option>
                 </select>
             </div>
             <button type="submit" class="btn btn-primary">Assign Leave Policy</button>
@@ -35,7 +34,7 @@
         document.addEventListener('DOMContentLoaded', function () {
             const branchSelect = document.querySelector('[name="branch"]');
             const employeeSelect = document.getElementById('employee_ids');
-            const policySelect = document.getElementById('leave_policy_id');
+            const policyGroupSelect = document.getElementById('policy_group_id');
             branchSelect && branchSelect.addEventListener('change', function () {
                 const branchId = this.value;
                 fetch('/assign-branch-leave/get-branch-data?branch_id=' + branchId)
@@ -49,13 +48,13 @@
                             opt.textContent = emp.emp_company_id + " " + emp.employee_name;
                             employeeSelect.appendChild(opt);
                         });
-                        // Update leave policies
-                        policySelect.innerHTML = '<option value="">Choose Policy</option>';
-                        data.leavePolicies.forEach(policy => {
+                        // Update policy groups
+                        policyGroupSelect.innerHTML = '<option value="">Choose Policy Group</option>';
+                        data.policyGroups.forEach(group => {
                             const opt = document.createElement('option');
-                            opt.value = policy.id;
-                            opt.textContent = (policy.leave_type_id ? 'Type ' + policy.leave_type_id : 'Policy') + ' (' + policy.id + ')';
-                            policySelect.appendChild(opt);
+                            opt.value = group.id;
+                            opt.textContent = group.name + ' (' + group.id + ')';
+                            policyGroupSelect.appendChild(opt);
                         });
                     });
             });

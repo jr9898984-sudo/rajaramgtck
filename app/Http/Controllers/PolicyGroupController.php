@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 
 class PolicyGroupController extends Controller
 {
+    // AJAX endpoint to get leave policies for a branch
+
     // List all policy groups
     public function index()
     {
@@ -23,28 +25,40 @@ class PolicyGroupController extends Controller
     // Show form to create a new policy group
     public function create()
     {
-        $branches = CompanyBranch::all();
-        $leavePolicies = CompanyLeavePolicy::all();
+        $CompanyHierarchyController = new CompanyHierarchyController();
+        $data['StatesData'] = $CompanyHierarchyController->getStateWiseCompanyHierarchy();
+        $leavePolicies = CompanyLeavePolicy::with('leaveType')->get();
+
         return view('admin-main-view', [
             'page' => 'policy_groups.create',
-            'branches' => $branches,
+            'StatesData' => $data['StatesData'],
             'leavePolicies' => $leavePolicies
         ]);
+    }
+
+
+    public function getBranchLeavePolicies(Request $request)
+    {
+        $branchId = $request->input('branch_id');
+        $leavePolicies = CompanyLeavePolicy::with('leaveType')->where('branch_id', $branchId)->get();
+        return response()->json($leavePolicies);
     }
 
     // Store a new policy group
     public function store(Request $request)
     {
+
         $validated = $request->validate([
-            'branch_id' => 'required|integer|exists:company_branch,branch_entity_id',
+            'branch' => 'required|integer|exists:company_branch,branch_entity_id',
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'leave_policy_ids' => 'required|array',
             'leave_policy_ids.*' => 'integer|exists:company_leave_policies,id',
         ]);
 
+
         $group = PolicyGroup::create([
-            'branch_id' => $validated['branch_id'],
+            'branch_id' => $validated['branch'],
             'name' => $validated['name'],
             'description' => $validated['description'] ?? null,
         ]);
@@ -64,7 +78,7 @@ class PolicyGroupController extends Controller
     {
         $group = PolicyGroup::with('leaveTypes')->findOrFail($id);
         $branches = CompanyBranch::all();
-        $leavePolicies = CompanyLeavePolicy::all();
+        $leavePolicies  = CompanyLeavePolicy::with('leaveType')->where('branch_id', $group->branch_id)->get();
         return view('admin-main-view', [
             'page' => 'policy_groups.edit',
             'group' => $group,

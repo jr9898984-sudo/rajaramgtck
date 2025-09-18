@@ -14,6 +14,7 @@ class CompanyLeavePolicy extends Model
     protected $fillable = [
         'branch_id',
         'leave_type_id',
+        'working_days',
         'credit_method',
         'leave_credit_timing',
         'credit_for_new_joiner',
@@ -32,6 +33,7 @@ class CompanyLeavePolicy extends Model
         'total_leave' => 'decimal:2',
         'casual_sick_per_month' => 'decimal:2',
         'carry_forward_limit' => 'decimal:2',
+        'working_days' => 'integer',
     ];
 
     public function branch()

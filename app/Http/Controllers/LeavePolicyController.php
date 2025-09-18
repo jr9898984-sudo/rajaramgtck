@@ -21,25 +21,13 @@ class LeavePolicyController extends Controller
      */
     public function index()
     {
-        // Fetch the company hierarchy data
-        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+        // Fetch all leave policies with branch and leave type relations
+        $data['leavePolicies'] = \App\Models\CompanyLeavePolicy::with(['branch', 'leaveType', 'earnedAccrualRules'])
+           //->where('is_active', 1)
+            ->get();
 
-        // Initialize the query with relations and base filter
-        $query = LeavePolicy::with(['company', 'companyEntity', 'branchEntity'])
-            ->where('is_active', 1);
+         $data['page'] = 'leave.branch-leave-policies-table';
 
-        // Optional filtering by branch_entity_id if provided in the request
-        if (!empty(request('branchSelect'))) {
-            $query->where('branch_entity_id', request('branchSelect'));
-        }
-
-        // Execute the query and fetch results
-        $data['leavePolicies'] = $query->get();
-
-        // Set the page for the view
-        $data['page'] = "LeavePolicies.leave_policies_list";
-
-        // Return the main admin view with the data
         return view('admin-main-view')->with($data);
     }
 
@@ -59,56 +47,54 @@ class LeavePolicyController extends Controller
     public function storeOrUpdate(Request $request, $policy_id = null)
     {
         $validated = $request->validate([
-
             'branch' => 'required',
-            'working_days' => 'required|integer',
-            'leave_type_id' => 'required|integer',
-            'credit_method' => 'required|string',
-            'leave_credit_timing' => 'required|string',
-            'credit_for_new_joiner' => 'required|string',
-            'total_leave' => 'required|numeric',
-            'min_service_days' => 'nullable|integer',
-            'min_service_months' => 'nullable|integer',
-            'probation_excluded' => 'nullable|boolean',
-            'carry_forward' => 'required|boolean',
-            'carry_forward_limit' => 'nullable|numeric',
+            'leave_policies' => 'required|array',
+            'leave_policies.*.leave_type_id' => 'required|integer',
+            'leave_policies.*.working_days' => 'required|integer',
+            'leave_policies.*.credit_method' => 'required|string',
+            'leave_policies.*.leave_credit_timing' => 'required|string',
+            'leave_policies.*.credit_for_new_joiner' => 'required|string',
+            'leave_policies.*.total_leave' => 'required|numeric',
+            'leave_policies.*.min_service_days' => 'nullable|integer',
+            'leave_policies.*.min_service_months' => 'nullable|integer',
+            'leave_policies.*.probation_excluded' => 'nullable|boolean',
+            'leave_policies.*.carry_forward' => 'required|boolean',
+            'leave_policies.*.carry_forward_limit' => 'nullable|numeric',
         ]);
 
-        $policyData = [
-            'branch_id' => $request->input('branch'),
-            'leave_type_id' => $request->input('leave_type_id'),
-            'credit_method' => $request->input('credit_method'),
-            'leave_credit_timing' => $request->input('leave_credit_timing'),
-            'credit_for_new_joiner' => $request->input('credit_for_new_joiner'),
-            'min_service_days' => $request->input('min_service_days'),
-            'min_service_months' => $request->input('min_service_months'),
-            'probation_excluded' => $request->input('probation_excluded', 0),
-            'total_leave' => $request->input('total_leave'),
-            'carry_forward' => $request->input('carry_forward'),
-            'carry_forward_limit' => $request->input('carry_forward_limit'),
-        ];
+        $branchId = $request->input('branch');
+        $created = 0;
+        foreach ($request->input('leave_policies') as $policyInput) {
+            $policyData = [
+                'branch_id' => $branchId,
+                'leave_type_id' => $policyInput['leave_type_id'],
+                'working_days' => $policyInput['working_days'],
+                'credit_method' => $policyInput['credit_method'],
+                'leave_credit_timing' => $policyInput['leave_credit_timing'],
+                'credit_for_new_joiner' => $policyInput['credit_for_new_joiner'],
+                'min_service_days' => $policyInput['min_service_days'] ?? null,
+                'min_service_months' => $policyInput['min_service_months'] ?? null,
+                'probation_excluded' => $policyInput['probation_excluded'] ?? 0,
+                'total_leave' => $policyInput['total_leave'],
+                'carry_forward' => $policyInput['carry_forward'],
+                'carry_forward_limit' => $policyInput['carry_forward_limit'] ?? null,
+            ];
 
-        if ($policy_id) {
-            $policy = \App\Models\CompanyLeavePolicy::findOrFail($policy_id);
-            $policy->update($policyData);
-            $message = 'Leave Policy updated successfully!';
-        } else {
-            //dd($policyData);
             $policy = \App\Models\CompanyLeavePolicy::create($policyData);
-            $message = 'Leave Policy created successfully!';
-        }
+            $created++;
 
-        // Handle earned leave rules
-        if ($request->has('earned_leave_rules')) {
-            $policy->earnedAccrualRules()->delete(); // Remove old rules if updating
-            foreach ($request->input('earned_leave_rules') as $rule) {
-                $policy->earnedAccrualRules()->create([
-                    'min_working_days' => $rule['min_working_days'] ?? null,
-                    'earned_leave' => $rule['earned_leave'] ?? null,
-                ]);
+            // Handle accrual rules
+            if (!empty($policyInput['accrual_rules']) && is_array($policyInput['accrual_rules'])) {
+                foreach ($policyInput['accrual_rules'] as $rule) {
+                    $policy->earnedAccrualRules()->create([
+                        'min_working_days' => $rule['min_days'] ?? null,
+                        'earned_leave' => $rule['leave'] ?? null,
+                    ]);
+                }
             }
         }
 
+        $message = $created > 1 ? 'Leave Policies created successfully!' : 'Leave Policy created successfully!';
         return redirect()->route('leave-policies.index')->with('success', $message);
     }
 

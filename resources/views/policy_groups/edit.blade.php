@@ -8,12 +8,8 @@
         @method('PUT')
         <div class="mb-3">
             <label for="branch_id" class="form-label">Branch</label>
-            <select name="branch_id" id="branch_id" class="form-select" required>
-                <option value="">Select Branch</option>
-                @foreach($branches as $branch)
-                    <option value="{{ $branch->branch_entity_id }}" @if($group->branch_id == $branch->branch_entity_id) selected @endif>{{ $branch->branch_name }}</option>
-                @endforeach
-            </select>
+            <input type="text" class="form-control" value="{{ $group->branch->branch_name }}" disabled>
+            <input type="hidden" name="branch_id" value="{{ $group->branch_id }}">
         </div>
         <div class="mb-3">
             <label for="name" class="form-label">Name</label>
@@ -27,7 +23,7 @@
             <label for="leave_policy_ids" class="form-label">Leave Policies</label>
             <select name="leave_policy_ids[]" id="leave_policy_ids" class="form-select" multiple required>
                 @foreach($leavePolicies as $policy)
-                    <option value="{{ $policy->id }}" @if($group->leaveTypes->pluck('company_leave_policy_id')->contains($policy->id)) selected @endif>{{ $policy->leave_type_id }} ({{ $policy->id }})</option>
+                    <option value="{{ $policy->id }}" @if($group->leaveTypes->pluck('company_leave_policy_id')->contains($policy->id)) selected @endif>{{ $policy->leaveType->name ?? 'Leave' }} (for {{ $policy->working_days }} Working Days)</option>
                 @endforeach
             </select>
             <small class="form-text text-muted">Hold Ctrl (Windows) or Command (Mac) to select multiple policies.</small>
