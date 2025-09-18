@@ -8,6 +8,7 @@ class CreateEarnedLeaveAccrualRulesTable extends Migration
 {
     public function up()
     {
+        Schema::dropIfExists('earned_leave_accrual_rules');
         Schema::create('earned_leave_accrual_rules', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('company_leave_policy_id');
