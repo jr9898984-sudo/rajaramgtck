@@ -1,7 +1,9 @@
 <link rel="stylesheet" href="/assets/css/pagination-fix.css?v=1">
 <div class="row">
     <div class="row mb-3">
-
+@php
+echo $this->msg;
+@endphp
         <div class="col">
             <label>State</label>
             <select wire:model.live="stateFilter" class="form-control">

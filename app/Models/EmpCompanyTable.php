@@ -20,5 +20,6 @@ class EmpCompanyTable extends Model
         'company_branch_id',
         'branch_code',
         'is_active',
+        'policy_group_id',
     ];
 }

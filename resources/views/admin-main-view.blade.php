@@ -60,9 +60,10 @@
     <!-- Flatpickr Month Select plugin CSS (global) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/style.css">
     <link rel="stylesheet" href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css">
-    @livewireStyles
-   
+
+
     @stack('styles')
+     @livewireStyles
     <!-- Early jQuery load to satisfy legacy scripts -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script>
@@ -222,8 +223,8 @@
     </script>
     <script src="/assets/js/legacy-inline-handlers.js"></script>
     <script src="{{ asset('assets/js/flatpickr-modal.js') }}?v1"></script>
- @livewireScripts
- @stack('modals')
+@stack('modals')
+@livewireScripts
 </body>
 
 <style>
