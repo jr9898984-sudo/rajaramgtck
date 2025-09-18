@@ -156,6 +156,7 @@
         </div>
     </div>
 </div>
+<br>
 
 <!-- Pass PHP variables to JavaScript -->
 @if(isset($companies) && !empty($companies))
@@ -174,8 +175,6 @@
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 
-<!-- Scripts -->
-
 
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
@@ -185,14 +184,7 @@
 <script>queueScript(function(){ /* auto-init */ });</script>
 @endpush
 
-
-
-    {{-- Scripts and DataTable --}}
-
-
-    <!
-
-    <script>
+<script>
       function getS3FileUrl(filePath) {
     $.ajax({
         url: "/get-private-file-url?filePath=" + filePath,
@@ -215,36 +207,4 @@ function closeIframe() {
     document.getElementById("overlay").style.display = "none";
     document.getElementById("mainContent").classList.remove("blur");
 }
-    </script>
-
-    {{-- Optional Styling --}}
-    <style>
-        .overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.75);
-            z-index: 9999;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .iframe-container {
-            position: relative;
-            width: 80%;
-            height: 85%;
-            background: #fff;
-            border-radius: 10px;
-            overflow: hidden;
-        }
-
-        .close-btn {
-            position: absolute;
-            top: 10px;
-            right: 15px;
-            z-index: 10000;
-        }
-    </style>
+</script>

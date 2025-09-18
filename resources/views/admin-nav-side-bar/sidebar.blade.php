@@ -355,6 +355,11 @@
                                                     <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
                                                     Form D
                                                 </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('formD-register-list') ? 'active parent-open' : '' }}" href="{{ url('/nil-generation-pdflist') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                                                    Nil Generation
+                                                </a>
                                             </div>
 
                                             <!-- SECTION: Leave Policy -->
