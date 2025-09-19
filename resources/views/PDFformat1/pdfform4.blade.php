@@ -43,8 +43,8 @@
                                                     Nill
                                                 @endisset
                                                 </td>
-                                            <td colspan="3" class="text-left">3. Name of the person</td>
-                                            <td colspan="5" class="text-left"> @if (isset($details[$key]['fullname']))
+                                            <td colspan="4" class="text-left">3. Name of the person</td>
+                                            <td colspan="4" class="text-left"> @if (isset($details[$key]['fullname']))
                                                     {{ isset($details[$key]['fullname']) ? $details[$key]['fullname'] : 'Nill' }}
 
                                                 @else
@@ -61,8 +61,8 @@
                                             @endif
 
                                                 </td>
-                                            <td colspan="3" class="text-left">4. Father's / Husband's name</td>
-                                            <td colspan="5" class="text-left">@if (isset($details[$key]['father_name']))
+                                            <td colspan="4" class="text-left">4. Father's / Husband's name</td>
+                                            <td colspan="4" class="text-left">@if (isset($details[$key]['father_name']))
                                                                 {{ isset($details[$key]['father_name']) ? $details[$key]['father_name'] : 'Nill' }}
                                                             @else
                                                                 Nill
@@ -148,12 +148,12 @@
                                             $joiningYear = (int) $joiningDate->format('Y');
                                             $endYear = (int) $endDate->format('Y');
 
-                                            $monthsWorked = ($joiningYear == $endYear) 
-                                                ? max(0, $joiningDate->diff($endDate)->m + 1) 
+                                            $monthsWorked = ($joiningYear == $endYear)
+                                                ? max(0, $joiningDate->diff($endDate)->m + 1)
                                                 : (($endDate->format('m') == '01') ? 1 : max(0, $startDate->diff($endDate)->m));
 
-                                            $leaveEarned = (isset($detaill['prefix']) && substr($detaill['prefix'],0,4) === 'CIPL') 
-                                                ? 0 
+                                            $leaveEarned = (isset($detaill['prefix']) && substr($detaill['prefix'],0,4) === 'CIPL')
+                                                ? 0
                                                 : (($totalDaysWorked >= 20) ? 1.5 : (($totalDaysWorked > 0) ? 1 : 0));
 
                                             foreach($dateRange as $date){
@@ -177,8 +177,8 @@
                                                 }
                                             }
 
-                                            $leaveAtCredit = (isset($detaill['prefix']) && substr($detaill['prefix'],0,4) === 'CIPL' && $startDate->format('m') == '01') 
-                                                ? 18 
+                                            $leaveAtCredit = (isset($detaill['prefix']) && substr($detaill['prefix'],0,4) === 'CIPL' && $startDate->format('m') == '01')
+                                                ? 18
                                                 : $previousBalancedLeaves;
 
                                             $balancedLeaves = $leaveEarned + $leaveAtCredit - $totalPLDays;
@@ -237,12 +237,12 @@
                                         <td>{{ number_format($totalPLDaysSum, 1) }}</td>
                                         <td>{{ number_format($totalLeaveEarnedSum, 1) }}</td>
                                         <td>{{ number_format($leaveBalancedSum, 1) }}</td>
-                                        <td>-</td>
+
                                         <td>{{ isset($detail['monthly_start_date']) ? \Carbon\Carbon::parse($detail['monthly_start_date'])->format('Y') : '0' }}</td>
                                         <td>12</td>
-                                        <td>-</td>
+
                                         <td>{{ number_format($remainingSLCL, 1) }}</td>
-                                        <td></td>
+
                                     </tr>
 
                                 @else

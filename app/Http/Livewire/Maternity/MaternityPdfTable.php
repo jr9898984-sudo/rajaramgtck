@@ -103,7 +103,7 @@ class MaternityPdfTable extends Component
     public function updatedStateFilter($value)
     {
         Log::info('updatedStateFilter called', ['value' => $value, 'stateFilter' => $this->stateFilter]);
-        $this->msg = "No Data Foundssssss";
+        $this->msg = "checking Data Foundssssss";
         $this->companyFilter = '';
         $this->entityFilter = '';
         $this->branchFilter = '';

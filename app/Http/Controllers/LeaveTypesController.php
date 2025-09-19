@@ -11,7 +11,7 @@ class LeaveTypesController extends Controller
 
     public function __construct(CompanyHierarchyController $CompanyHierarchyController)
     {
-        $this->CompanyHierarchyController = $CompanyHierarchyController;
+
     }
 
     /**
@@ -19,19 +19,7 @@ class LeaveTypesController extends Controller
      */
     public function index()
     {
-      
-        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-
-        // Retrieve active leave types with filters if applied
-        $query = LeaveTypes::with(['company', 'companyEntity', 'branchEntity'])
-            ->where('is_active', 1);
-
-        if (request('branchSelect')) {
-            $query->where('branch_entity_id', request('branchSelect'));
-        }
-
-        $data['leavetypes'] = $query->get();
-        
+        $data['leaveTypes'] = LeaveTypes::all();
         $data['page'] = 'LeavePolicies.list_leave_types';
 
         return view('admin-main-view')->with($data);
@@ -42,12 +30,11 @@ class LeaveTypesController extends Controller
      */
     public function create(Request $request)
     {
-        
-        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
+       
         $leavetype_id = $request->query('leavetype_id');
         if ($leavetype_id) {
-            $data['leavetypes'] = LeaveTypes::with(['company', 'companyEntity', 'branchEntity'])->find($leavetype_id);
+            $data['leavetypes'] = LeaveTypes::find($leavetype_id);
             $data['edit'] = true;
         } else {
             $data['edit'] = false;
@@ -62,24 +49,18 @@ class LeaveTypesController extends Controller
      */
     public function storeOrUpdate(Request $request, $leavetype_id = null)
     {
-    
+
         $validated = $request->merge([
-            'company_id' => $request->input('companySelect'),
-            'company_entity_id' => $request->input('entitySelect'),
-            'branch_entity_id' => $request->input('branchSelect'),
+            'name' => $request->input('leave_type_names'),
+            'is_special' => $request->input('leave_type_code'),
         ])->validate([
-            
-            'company_id' => 'required',
-            'company_entity_id' => 'required',
-            'branch_entity_id' => 'required',
-            'leave_type_names' => 'required|string|max:255',
-            
+           'name' => 'required|string|max:100|unique:leave_types,name,' . ($leavetype_id ?? 'NULL') . ',id',
+           'is_special' => 'required|boolean',
         ]);
-     
-      
+
+
 
         if ($leavetype_id) {
-
             $leaveType = LeaveTypes::findOrFail($leavetype_id);
             $leaveType->update($validated);
             $message = 'Leave type updated successfully!';
@@ -93,26 +74,26 @@ class LeaveTypesController extends Controller
     /**
      * Delete a leave type.
      */
-  
+
     public function destroy($leavetypes)
     {
         try {
             // Find the leave policy by ID
-            $leavetypes = LeaveTypes::findOrFail($leavetypes);
-    
+    $leavetypes = LeaveTypes::findOrFail($leavetypes);
+
             // Check if the policy is already inactive
             if ($leavetypes->is_active == 0) {
                 // If the policy is already inactive, redirect with a success message
                 return redirect()->route('leavetypes.index')->with('success', 'The leave types is already inactive.');
             }
-    
+
             // Mark the leave policy as inactive
             $leavetypes->is_active = 0;
             $leavetypes->save();
-    
+
             // Redirect to the leave policies index with a success message
             return redirect()->route('leavetypes.index')->with('success', 'The leave types has been deactivated successfully.');
-    
+
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             // If the policy is not found, redirect with an error message
             return redirect()->route('leavetypes.index')->with('error', 'Leave type not found.');
