@@ -37,7 +37,7 @@
                                 </div>
                             </div>
                             <div class="table-responsive">
-                                <table id="leavePoliciesTable" data-datatable class="table table-striped table-bordered mt-4"
+                                <table id="leavePoliciesTable"  class="table table-striped table-bordered mt-4"
                                     role="grid" aria-describedby="leave-policies-info">
                                     <thead>
                                         <tr>
