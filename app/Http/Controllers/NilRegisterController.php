@@ -168,7 +168,11 @@ class NilRegisterController extends Controller
             return back()->withErrors(['error' => 'No active forms found for this state.']);
         }
         // Prepare data for PDF
-        $data = ['details' => $companyData];
+            $data = [
+                'details'    => $companyData,
+                'title_name' => $form->form_name ?? '',
+            ];
+
 
         return Pdf::loadView("{$form->directory_name}.{$form->html_form_name}", $data)
             ->setPaper('a4', 'landscape')
@@ -339,7 +343,7 @@ class NilRegisterController extends Controller
         return Pdf::loadView("{$form->directory_name}.{$form->html_form_name}", [
             'details' => [(array) $firstRecord],
             'year' => $year,
-            'monthyear' => Carbon::createFromDate($year, $month, 1)->format('F')
+            'monthyear' => Carbon::createFromDate($year, $month, 1)->format('F Y')
         ])->setPaper('a4', 'landscape')->output();
     }
 
