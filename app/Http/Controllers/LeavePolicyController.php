@@ -46,6 +46,7 @@ class LeavePolicyController extends Controller
 
     public function storeOrUpdate(Request $request, $policy_id = null)
     {
+       
         $validated = $request->validate([
             'branch' => 'required',
             'leave_policies' => 'required|array',
@@ -87,8 +88,8 @@ class LeavePolicyController extends Controller
             if (!empty($policyInput['accrual_rules']) && is_array($policyInput['accrual_rules'])) {
                 foreach ($policyInput['accrual_rules'] as $rule) {
                     $policy->earnedAccrualRules()->create([
-                        'min_working_days' => $rule['min_days'] ?? null,
-                        'earned_leave' => $rule['leave'] ?? null,
+                        'min_working_days' => $rule['min_working_days'] ?? null,
+                        'earned_leave' => $rule['earned_leave'] ?? null,
                     ]);
                 }
             }

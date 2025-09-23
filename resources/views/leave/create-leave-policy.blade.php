@@ -177,14 +177,14 @@
                                         <input type="number" class="form-control"
                                                :name="`leave_policies[${index}][accrual_rules][${rIndex}][min_working_days]`"
                                                placeholder="Min Working Days"
-                                               x-model="rule.min_days">
+                                               x-model="rule.min_working_days">
                                     </div>
 
                                     <div class="col-md-5">
                                         <input type="number" step="0.01" class="form-control"
                                                :name="`leave_policies[${index}][accrual_rules][${rIndex}][earned_leave]`"
                                                placeholder="Earned Leave"
-                                               x-model="rule.leave">
+                                               x-model="rule.earned_leave">
                                     </div>
 
                                     <div class="col-md-2">
@@ -197,7 +197,7 @@
                             </template>
 
                             <button type="button" class="btn btn-success btn-sm mt-2"
-                                    @click="accrual.push({ min_days: '', leave: '' })">
+                                    @click="accrual.push({ min_working_days: '', earned_leave: '' })">
                                 + Add Rule
                             </button>
                         </div>
