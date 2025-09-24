@@ -168,7 +168,11 @@ class NilRegisterController extends Controller
             return back()->withErrors(['error' => 'No active forms found for this state.']);
         }
         // Prepare data for PDF
-        $data = ['details' => $companyData];
+            $data = [
+                'details'    => $companyData,
+                'title_name' => $form->form_name ?? '',
+            ];
+
 
         return Pdf::loadView("{$form->directory_name}.{$form->html_form_name}", $data)
             ->setPaper('a4', 'landscape')
@@ -270,6 +274,11 @@ class NilRegisterController extends Controller
 
     public function generateFormU($stateId, $branchId, $month, $year)
     {
+
+        $currentYear = Carbon::now()->year;
+
+        if ((int)$year < (int)$currentYear) {
+
         $detailsData = collect($this->getCompanyData($stateId, $branchId))->first();
         if (!$detailsData) {
             return back()->withErrors(['error' => 'No company data found for this state and branch.']);
@@ -285,6 +294,7 @@ class NilRegisterController extends Controller
             'year' => $year
         ])->setPaper('a4', 'landscape')->output();
     }
+}
 
     public function generateLeavelistformF($stateId, $branchId, $month, $year)
     {
@@ -339,7 +349,7 @@ class NilRegisterController extends Controller
         return Pdf::loadView("{$form->directory_name}.{$form->html_form_name}", [
             'details' => [(array) $firstRecord],
             'year' => $year,
-            'monthyear' => Carbon::createFromDate($year, $month, 1)->format('F')
+            'monthyear' => Carbon::createFromDate($year, $month, 1)->format('F Y')
         ])->setPaper('a4', 'landscape')->output();
     }
 
@@ -499,7 +509,6 @@ class NilRegisterController extends Controller
                         'document_type' => 'nill_generation',
                     ]
                 ], 'lwfform', $branchId);
-
                 if (!empty($uploaded[0]['url'])) {
                     $registeredUrl = ltrim(parse_url($uploaded[0]['url'], PHP_URL_PATH), '/');
 

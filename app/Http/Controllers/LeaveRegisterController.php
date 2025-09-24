@@ -347,9 +347,6 @@ class LeaveRegisterController extends Controller
             unset($entity);
         }
 
-        // dd($attendanceMap[4]['form_type'],$karnatakaData);
-
-        // Step 5: Return view with companies (forms and PDFs inside each branch)
         return view('admin-main-view', [
             'page' => 'leaveRegister.form_h_f_view',
             'companies' => $karnatakaData['companies'],
@@ -489,15 +486,17 @@ class LeaveRegisterController extends Controller
         $startDate = date('Y-m-01', strtotime("$year-$month-01"));
         $endDate = date('Y-m-t', strtotime("$year-$month-01"));
 
-        logger()->info('Maternity Benefit Date Range', ['start' => $startDate, 'end' => $endDate]);
-        // Query all female employees in the branch for the period, with maternity_benefit left join
+        // Get employees who have monthly attendance records in the selected month and branch
         $getEmpForSelectedMonth = \DB::table('monthly_attendance_records as ar')
             ->where('ar.branch_entity_id', $branchSelect)
+            
             ->whereBetween('ar.monthly_start_date', [$startDate, $endDate])
             ->select('ar.employee_id')
+
             ->get();
 
         $employeeIds = $getEmpForSelectedMonth->pluck('employee_id')->unique()->toArray();
+
         $startDateDailyAttendance = date('Y-01-01', strtotime("$year-$month-01"));
         $endDateDailyAttendance = date('Y-m-t', strtotime("$year-$month-01"));
 
@@ -524,6 +523,7 @@ class LeaveRegisterController extends Controller
                         IFNULL(employee_personal_details.last_name, '')
                     ) as fullname"),
                 'emp_company_table.employee_id',
+                'emp_company_table.employee_personal_id',
                 'monthly_attendance_records.id',
                 'monthly_attendance_records.monthly_start_date',
                 'monthly_attendance_records.monthly_end_date',
@@ -546,11 +546,52 @@ class LeaveRegisterController extends Controller
         $grouped = [];
 
         foreach ($attendance as $row) {
-            $empId = $row->employee_id;
+
+
+
+            $empId = $row->employee_personal_id;
+            $month = date('m', strtotime($row->monthly_start_date));
+            $year = date('Y', strtotime($row->monthly_start_date));
+
+            // Get PL and SL leave counts and dates for this employee/month/year
+            $leaveData = \DB::table('daily_attendance_register')
+                ->where('employee_id', $empId)
+                ->whereMonth('attendance_date', $month)
+                ->whereYear('attendance_date', $year)
+                ->whereIn('attendance_status', ['PL', 'S'])
+                ->select('attendance_status', 'attendance_date')
+                ->get();
+
+            $plDates = $leaveData->where('attendance_status', 'PL')->pluck('attendance_date')->map(function($d) {
+                return date('j', strtotime($d));
+            })->toArray();
+            $slDates = $leaveData->where('attendance_status', 'S')->pluck('attendance_date')->map(function($d) {
+                return date('j', strtotime($d));
+            })->toArray();
+
+            $plCount = count($plDates);
+            $slCount = count($slDates);
+            $plDatesStr = implode(',', $plDates);
+            $slDatesStr = implode(',', $slDates);
+
+
+
+            // Directly join employee_leave_balances to company_leave_policies and leave_types
+            $leaveBalances = \DB::table('employee_leave_balances as elb')
+                ->join('company_leave_policies as clp', 'elb.company_leave_policy_id', '=', 'clp.id')
+                ->join('leave_types as lt', 'clp.leave_type_id', '=', 'lt.id')
+                ->where('elb.employee_personal_id', $empId)
+                ->where('elb.month', $month)
+                ->where('elb.year', $year)
+                ->select('lt.name as leave_type_name', 'elb.balance')
+                ->get();
+
+            $annualCredited = $leaveBalances->where('leave_type_name', 'Annual')->sum('balance');
+            $casualCredited = $leaveBalances->where('leave_type_name', 'Casual')->sum('balance');
 
             if (!isset($grouped[$empId])) {
                 $grouped[$empId] = [
-                    'employee_id' => $empId,
+                    'employee_id' => $row->employee_id,
                     'fullname' => $row->fullname,
                     'company_name' => $row->company_name,
                     'branch_name' => $row->branch_name,
@@ -568,10 +609,18 @@ class LeaveRegisterController extends Controller
                 ];
             }
 
+            $earnedCredited = $annualCredited;
+
             $grouped[$empId]['attendance_records'][] = [
                 'attendance_reg_id' => $row->id,
                 'monthly_start_date' => $row->monthly_start_date,
                 'monthly_end_date' => $row->monthly_end_date,
+                'pl_count' => $plCount,
+                'sl_count' => $slCount,
+                'pl_dates' => $plDatesStr,
+                'sl_dates' => $slDatesStr,
+                'earned_credited' => $earnedCredited,
+                'casual_credited' => $casualCredited,
             ];
         }
 
@@ -686,96 +735,6 @@ class LeaveRegisterController extends Controller
 
 
 
-    // public function generateLeaveRegisterFormH($name, $branchId, $stateId, $employeeId, $date, $month)
-    // {
-
-    //     // Fetch Attendance/Leave Register Data
-    //     $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date,$month);
-    //     // Check if no records are found
-    //     if (empty($detailsData)) {
-    //         return back()->withErrors(['error' => 'No records found for the given date range.']);
-    //     }
-
-    //     // Convert to collection if not already
-    //     $detailsData = collect($detailsData);
-
-    //     // Filter data for selected month
-
-
-    //     // Optionally: filter data for year (if needed)
-    //     $filteredDataYearly = $detailsData; // Adjust if you want to filter yearly
-
-    //     $stateForm = StateWiseAllForms::where('state_id', $stateId)
-    //         ->where('form_prefix', 'LIKE', '%KALH%') // Adjust as needed
-    //         ->where('is_active', 1)
-    //         ->first();
-
-    //     if (!$stateForm) {
-    //         return back()->withErrors(['error' => 'No active leave form found for this state.']);
-    //     }
-
-    //     // Form view name from database
-    //     $templateName = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
-
-
-    //     // Prepare data for the PDF
-    //     $data = [
-    //         'details' => $filteredDataYearly,
-    //         'page' => $templateName,
-    //         'is_pdf' => true,
-    //     ];
-    //     //return view('admin-main-view')->with($data);
-    //     // Generate PDF
-    //     $pdf = PDF::loadView($templateName, $data)->setPaper('a3', 'landscape');
-
-    //     return $pdf->stream('leave-register-form.pdf');
-    // }
-
-    // public function generateLeaveRegisterFormF($name, $branchId, $stateId, $employeeId, $date, $month)
-    // {
-
-    //     // Fetch Attendance/Leave Register Data
-    //     $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date,$month);
-    //     // Check if no records are found
-    //     if (empty($detailsData)) {
-    //         return back()->withErrors(['error' => 'No records found for the given date range.']);
-    //     }
-
-    //     // Convert to collection if not already
-    //     $detailsData = collect($detailsData);
-
-    //     // Filter data for selected month
-
-    //     // Optionally: filter data for year (if needed)
-    //     $filteredDataYearly = $detailsData; // Adjust if you want to filter yearly
-
-
-    //     $stateForm = StateWiseAllForms::where('state_id', $stateId)
-    //         ->where('form_prefix', 'LIKE', '%KALR%') // Adjust as needed
-    //         ->where('is_active', 1)
-    //         ->first();
-
-    //     if (!$stateForm) {
-    //         return back()->withErrors(['error' => 'No active leave form found for this state.']);
-    //     }
-
-    //     // Form view name from database
-    //     $templateName = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
-
-    //     // Prepare data for the PDF
-    //     $data = [
-    //         'details' => $filteredDataYearly,
-    //         'page' => $templateName,
-    //         'is_pdf' => true,
-    //     ];
-
-
-    //     // Generate PDF
-    //     $pdf = PDF::loadView($templateName, $data)->setPaper('a3', 'landscape');
-
-    //     return $pdf->stream('leave-register-form.pdf');
-    // }
-
     public function Processdfgenerateformf(Request $request)
     {
         $branchId = $request->input('branch_entity_id');
@@ -813,8 +772,8 @@ class LeaveRegisterController extends Controller
         $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
 
         // 4. Extract year from the input date
-        $year = \Carbon\Carbon::parse($date)->year;
-        
+        $year = Carbon::parse($date)->year;
+
         // 5. Generate PDF
         $pdfContent = \PDF::loadView($pdfViewName, $data)
             ->setPaper('a3', 'landscape')
@@ -1091,51 +1050,7 @@ class LeaveRegisterController extends Controller
         return [$leaveResults, $employeePLBalances];
     }
 
-    // public function generateLeaveRegisterFormX($name, $branchId, $stateId, $year, $month)
-    // {
-    //     // Fetch Attendance Data for the entire year or selected months
-    //     $detailsData = $this->fetchLeaveRegisterFormX($branchId, $year, $month);
-    //    // dd($detailsData);
-    //     // Call fetchLeaveRegisterFormX
-    //     if (empty($detailsData)) {
-    //         return back()->withErrors(['error' => 'No records found for the given date range.']);
-    //     }
 
-    //     $detailsData = collect($detailsData);
-
-    //     // Get the month name from the month number using Carbon
-    //     $monthName = Carbon::createFromFormat('m', $month)->format('F');  // 'F' gives the full month name (e.g., 'March')
-
-    //     // Filter detailsData to only include data for the selected month
-    //     $filteredDetailsData = $detailsData->only([$monthName]);
-
-    //     // Safely get the first employee from the selected month's data
-
-
-    //     // Fetch template details from the statewise forms table
-    //     $stateForm = StateWiseAllForms::where('state_id', $stateId)
-    //         ->where('form_prefix', 'LIKE', '%LR%') // Adjust prefix for FormX
-    //         ->where('is_active', 1)
-    //         ->first();
-
-    //     if (!$stateForm) {
-    //         return back()->withErrors(['error' => 'No active FormX found for this state.']);
-    //     }
-
-    //     // Compose the Blade view path from DB
-    //     $templateName = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
-
-    //     $data = [
-    //         'tnDetails' => $filteredDetailsData,  // Pass only the selected month data
-    //         'month' => $month,
-    //         'page' => $templateName,
-    //         'is_pdf' => true,
-    //     ];
-    //     // Generate PDF
-    //     $pdf = PDF::loadView($templateName, $data)->setPaper('a3', 'landscape');
-
-    //     return $pdf->stream('formx-leave-register.pdf');
-    // }
 
     public function Processdfgenerateformx(Request $request)
     {
