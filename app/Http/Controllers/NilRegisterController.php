@@ -195,14 +195,12 @@ class NilRegisterController extends Controller
 
         // Cast to array for Blade ['key'] access
         $detailsDataArray = (array) $detailsData;
-
-        // Optional debug
+        $month = (int) $month;
         $data = [
             'detailsData' => $detailsDataArray,
-            'year' => $year,
-            'Nilldata' => true
+            'year'        => $year,
+            'month'        => $month,
         ];
-
 
         return Pdf::loadView("{$form->directory_name}.{$form->html_form_name}", $data)
             ->setPaper('a4', 'landscape')

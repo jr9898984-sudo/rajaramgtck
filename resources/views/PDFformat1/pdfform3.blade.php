@@ -1,36 +1,36 @@
 @php
-    use Carbon\Carbon;
+use Carbon\Carbon;
 
-    $currentYear = Carbon::now()->year;
-    $currentMonth = Carbon::now()->month;
-    $reportYear = $year ?? $currentYear;
+$currentYear = Carbon::now()->year;
+$currentMonth = Carbon::now()->month;
+$reportYear = $year ?? $currentYear;
+$reportMonth = isset($month) && is_numeric($month) ? (int)$month : null;
 
-    $q1 = $detailsData['quarterly_totals']['q1'] ?? [];
-    $q2 = $detailsData['quarterly_totals']['q2'] ?? [];
-    $q3 = $detailsData['quarterly_totals']['q3'] ?? [];
-    $q4 = $detailsData['quarterly_totals']['q4'] ?? [];
+$q1 = $detailsData['quarterly_totals']['q1'] ?? [];
+$q2 = $detailsData['quarterly_totals']['q2'] ?? [];
+$q3 = $detailsData['quarterly_totals']['q3'] ?? [];
+$q4 = $detailsData['quarterly_totals']['q4'] ?? [];
 
-    $quarterMonthLimits = ['march' => 3, 'june' => 6, 'september' => 9, 'december' => 12];
+$quarterMonthLimits = ['march' => 3, 'june' => 6, 'september' => 9, 'december' => 12];
 
-    $unpaidTypes = [
-        'i'   => ['label' => 'Basic Wages', 'key' => 'total_basic'],
-        'ii'  => ['label' => 'Overtime', 'key' => 'total_OT'],
-        'iii' => ['label' => 'Dearness Allowance & Other Allowances', 'key' => 'total_DA_VDA'],
-       
-    ];
+$unpaidTypes = [
+    'i'   => ['label' => 'Basic Wages', 'key' => 'total_basic'],
+    'ii'  => ['label' => 'Overtime', 'key' => 'total_OT'],
+    'iii' => ['label' => 'Dearness Allowance & Other Allowances', 'key' => 'total_DA_VDA'],
+];
 
-    function formatQuarterValue($value, $isFutureQuarter) {
-        if (is_null($value) || $value === '') {
-            return $isFutureQuarter ? '-' : 'NIL';
-        }
-        if ($value > 0) {
-            return number_format($value, 2);
-        }
-        if ($value === 0) {
-            return $isFutureQuarter ? '-' : 'NIL';
-        }
-        return 'NIL'; // fallback
+function formatQuarterValue($value, $isFutureQuarter) {
+    if (is_null($value) || $value === '') {
+        return $isFutureQuarter ? '-' : 'NIL';
     }
+    if ($value > 0) {
+        return number_format($value, 2);
+    }
+    if ($value === 0) {
+        return $isFutureQuarter ? '-' : 'NIL';
+    }
+    return 'NIL';
+}
 @endphp
 
 <div class="wrapper">
@@ -87,12 +87,17 @@
                                             @foreach (['march', 'june', 'september', 'december'] as $month)
                                                 @php
                                                     $quarterMonthLimit = $quarterMonthLimits[$month];
-                                                    $isFutureQuarter = $currentYear == $reportYear && $quarterMonthLimit > $currentMonth;
                                                     $qIndex = array_search($month, array_keys($quarterMonthLimits)) + 1;
                                                     $q = ${'q' . $qIndex};
                                                     $value = $q["Quarter_ending_{$month}_total_LWF"] ?? null;
+
+                                                    if (isset($reportMonth)) {
+                                                        $isFutureQuarter = $quarterMonthLimit > $reportMonth;
+                                                    } else {
+                                                        $isFutureQuarter = $currentYear == $reportYear && $quarterMonthLimit > $currentMonth;
+                                                    }
                                                 @endphp
-                                            <td>{{ isset($Nilldata) ? ($Nilldata === true ? 'NIL' : formatQuarterValue($value, $isFutureQuarter)) : formatQuarterValue($value, $isFutureQuarter) }}</td>
+                                                <td>{{ formatQuarterValue($value, $isFutureQuarter) }}</td>
                                             @endforeach
                                         </tr>
 
@@ -109,15 +114,18 @@
                                                 <td class="left-align">{{ $type['label'] }}</td>
                                                 @foreach (['march', 'june', 'september', 'december'] as $month)
                                                     @php
+                                                        $quarterMonthLimit = $quarterMonthLimits[$month];
                                                         $qIndex = array_search($month, array_keys($quarterMonthLimits)) + 1;
                                                         $q = ${'q' . $qIndex};
-                                                        $quarterMonthLimit = $quarterMonthLimits[$month];
-                                                        $isFutureQuarter = $currentYear == $reportYear && $quarterMonthLimit > $currentMonth;
-                                                        $valueKey = "Quarter_ending_{$month}_{$type['key']}";
-                                                        $value = $q[$valueKey] ?? null;
-                                                    @endphp
-                                                <td>{{ isset($Nilldata) ? ($Nilldata === true ? 'NIL' : formatQuarterValue($value, $isFutureQuarter)) : formatQuarterValue($value, $isFutureQuarter) }}</td>
+                                                        $value = $q["Quarter_ending_{$month}_{$type['key']}"] ?? null;
 
+                                                        if (isset($reportMonth)) {
+                                                            $isFutureQuarter = $quarterMonthLimit > $reportMonth;
+                                                        } else {
+                                                            $isFutureQuarter = $currentYear == $reportYear && $quarterMonthLimit > $currentMonth;
+                                                        }
+                                                    @endphp
+                                                    <td>{{ formatQuarterValue($value, $isFutureQuarter) }}</td>
                                                 @endforeach
                                             </tr>
                                         @endforeach
@@ -127,10 +135,15 @@
                                             <td colspan="2">Total Of (1) And (2)</td>
                                             @foreach (['march', 'june', 'september', 'december'] as $month)
                                                 @php
+                                                    $quarterMonthLimit = $quarterMonthLimits[$month];
                                                     $qIndex = array_search($month, array_keys($quarterMonthLimits)) + 1;
                                                     $q = ${'q' . $qIndex};
-                                                    $quarterMonthLimit = $quarterMonthLimits[$month];
-                                                    $isFutureQuarter = $currentYear == $reportYear && $quarterMonthLimit > $currentMonth;
+
+                                                    if (isset($reportMonth)) {
+                                                        $isFutureQuarter = $quarterMonthLimit > $reportMonth;
+                                                    } else {
+                                                        $isFutureQuarter = $currentYear == $reportYear && $quarterMonthLimit > $currentMonth;
+                                                    }
 
                                                     $total = 0;
                                                     foreach ($unpaidTypes as $type) {
@@ -139,9 +152,7 @@
                                                     }
                                                     $total += $q["Quarter_ending_{$month}_total_LWF"] ?? 0;
                                                 @endphp
-                                            <td>{{ isset($Nilldata) ? ($Nilldata === true ? 'NIL' : formatQuarterValue($value, $isFutureQuarter)) : formatQuarterValue($value, $isFutureQuarter) }}</td>
-
-
+                                                <td>{{ formatQuarterValue($total, $isFutureQuarter) }}</td>
                                             @endforeach
                                         </tr>
 
