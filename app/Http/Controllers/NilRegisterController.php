@@ -276,11 +276,9 @@ class NilRegisterController extends Controller
     {
 
         $currentYear = Carbon::now()->year;
-        $createdyear = $currentYear - 1;
 
-            // Skip if $year equals created year
-        if ((int)$year === (int)$createdyear) {
-        
+        if ((int)$year < (int)$currentYear) {
+
         $detailsData = collect($this->getCompanyData($stateId, $branchId))->first();
         if (!$detailsData) {
             return back()->withErrors(['error' => 'No company data found for this state and branch.']);
