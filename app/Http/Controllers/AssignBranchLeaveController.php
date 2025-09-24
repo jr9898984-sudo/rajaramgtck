@@ -58,7 +58,7 @@ class AssignBranchLeaveController extends Controller
         $request->validate([
             'policy_group_id' => 'required|exists:policy_groups,id',
         ]);
-        $emp = \App\Models\EmpCompanyTable::where('employee_personal_id', $employee_personal_id)->firstOrFail();
+        $emp = EmpCompanyTable::where('employee_personal_id', $employee_personal_id)->firstOrFail();
         $emp->policy_group_id = $request->policy_group_id;
         $emp->save();
         return redirect()->route('employee-assigned-leave.index')->with('success', 'Policy group updated for employee!');
