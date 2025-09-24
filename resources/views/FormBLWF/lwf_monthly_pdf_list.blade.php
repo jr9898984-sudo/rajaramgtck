@@ -86,6 +86,7 @@
                                                             @else
                                                             @php
                                                                 $now = now();
+
                                                                 $showDate = \Carbon\Carbon::create($year, 7, 1);
                                                                 $ishowJul=$now->greaterThanOrEqualTo($showDate) ? 1 : 0;
                                                             @endphp
@@ -110,7 +111,7 @@
                                                                     onclick="getS3FileUrl('{{ $urls['jul-dec'] }}')">View PDF Jul-Dec</button>
                                                             @else
                                                             @php
-
+                                                            $now = now();
                                                                 $showDate = \Carbon\Carbon::create($year + 1, 1, 1); // Jan 1st of next year
                                                                 $ishowDec=$now->greaterThanOrEqualTo($showDate) ? 1 : 0;
                                                             @endphp
