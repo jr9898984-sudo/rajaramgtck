@@ -86,6 +86,7 @@
                                                             @else
                                                             @php
                                                                 $now = now();
+                                                                
                                                                 $showDate = \Carbon\Carbon::create($year, 7, 1);
                                                                 $ishowJul=$now->greaterThanOrEqualTo($showDate) ? 1 : 0;
                                                             @endphp
