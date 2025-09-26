@@ -2582,118 +2582,79 @@ class AllPdfGenrationForms extends Controller
         return $pdf->stream('pdf-generation.pdf');
     }
 
-
-
-
     public function advanceAmountData($branchSelect, $advanceDate)
     {
-        // If no date is provided, default to the current month and year
-        $data = PayRegister::with(['company', 'companyEntity', 'branchEntity'])
-            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
-            ->join('company_branch as cb1', 'cb1.branch_entity_id', '=', 'pay_register.branch_entity_id')
-            ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
-            ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-            ->join('emp_jobs_dept_detail', 'emp_jobs_dept_detail.employee_personal_id', '=', 'emp_company_table.employee_personal_id')
-            ->join('company', 'company.company_id', '=', 'cb1.company_id')
-            ->join('company_entity', 'company_entity.company_entity_id', '=', 'cb1.company_entity_id')
-            ->join('states', 'states.id', '=', 'cb1.branch_state_id')
-            ->join('cityes', 'cityes.id', '=', 'cb1.branch_city_id')
-            ->leftJoin('department', 'department.department_id', '=', 'emp_jobs_dept_detail.department')
-            ->leftJoin('advance_amount', function ($join) use ($advanceDate) {
-                $join->on('advance_amount.branch_entity_id', '=', 'cb1.branch_entity_id')
-                    ->on('advance_amount.employee_id', '=', 'pay_register.employee_id')
-                    ->where('advance_amount.is_active', 1)
-                    ->where("advance_amount.month", $advanceDate);
-            })
-            ->where('pay_register.branch_entity_id', $branchSelect)
-            ->whereRaw("DATE_FORMAT(pay_register.monthly_start_date, '%Y-%m') = ?", [$advanceDate])
-            ->whereRaw("CAST(spr.SAL_ADV AS DECIMAL(10,2)) > 0")
-            ->select(
-                DB::raw("CONCAT(
-                    IFNULL(employee_personal_details.first_name, ''), ' ',
-                    IFNULL(employee_personal_details.middle_name, ''), ' ',
-                    IFNULL(employee_personal_details.last_name, '')
-                ) as fullname"),
-                'employee_personal_details.father_name',
-                'company.company_name',
-                'emp_company_table.employee_id',
-                'cb1.branch_name',
-                'cb1.branch_entity_id',
-                'cb1.branch_address',
-                'cb1.location_code',
-                'advance_amount.month',
-                'advance_amount.advance_purpose',
-                'advance_amount.advance_amount_paid',
-                'advance_amount.advance_amount_date',
-                'advance_amount.no_of_advance_installment',
-                'advance_amount.postponements_advance_date',
-                'advance_amount.postponements_granted',
-                'advance_amount.date_of_total_amount_repaid',
-                'advance_amount.remarks',
-                'cityes.city_name',
-                'states.state_name',
-                'states.id',
-                'department.department_name',
-                'pay_register.monthly_start_date',
-            )
-            ->get();
-        if ($data->isEmpty()) {
-            $companyData = DB::table('emp_company_table')
-                ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
-                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
-                ->join('pay_register', 'pay_register.branch_entity_id', '=', 'emp_company_table.company_branch_id')
-                ->join('company_entity', 'company_entity.company_entity_id', '=', 'emp_company_table.company_entity_id')
-                ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-                ->join('cityes', 'cityes.id', '=', 'company_branch.branch_city_id')
-                ->whereRaw("DATE_FORMAT(pay_register.monthly_start_date, '%Y-%m') = ?", [$advanceDate])
-                ->where('pay_register.branch_entity_id', $branchSelect)
-                ->select(
-                    'company.company_name',
-                    'company_branch.branch_name',
-                    'company_branch.branch_address',
-                    'company_branch.location_code',
-                    'states.state_name',
-                    'cityes.city_name',
-                    'states.id',
-                    'pay_register.monthly_start_date'
-                )
-                ->distinct()
-                ->first(); // Fetch a single record instead of a collection
+        $selectFields = [
+            DB::raw("CONCAT(IFNULL(epd.first_name, ''), ' ', IFNULL(epd.middle_name, ''), ' ', IFNULL(epd.last_name, '')) AS fullname"),
+            'epd.father_name',
+            'c.company_name',
+            'ect.employee_id',
+            'cb.branch_name',
+            'cb.branch_entity_id',
+            'cb.branch_address',
+            'cb.location_code',
+            'ar.monthly_start_date',
+            'cityes.city_name',
+            's.state_name',
+            's.id',
+            'department.department_name',
+            'adv.month as advance_month',
+            'adv.advance_purpose',
+            'adv.advance_amount_paid',
+            'adv.advance_amount_date',
+            'adv.no_of_advance_installment',
+            'adv.postponements_advance_date',
+            'adv.postponements_granted',
+            'adv.date_of_total_amount_repaid',
+            'adv.remarks as remarks',
+        ];
 
-            if ($companyData) {
-                // Convert object to array and add missing fields with default values
-                $data = collect([
-                    array_merge((array) $companyData, [
-                         'fullname' => null,
-                        'employee_id' => null,
-                        'month' => null,
-                        'advance_purpose' => null,
-                        'advance_amount_paid' => null,
-                        'advance_amount_date' => null,
-                        'no_of_advance_installment' => null,
-                        'postponements_advance_date' => null,
-                        'postponements_granted' => null,
-                        'date_of_total_amount_repaid' => null,
-                        'remarks' => null,
-                    ])
-                ]);
-            }
-        }
+        $data = DB::table('monthly_attendance_records as ar')  
+            ->join('emp_company_table as ect', 'ect.employee_personal_id', '=', 'ar.employee_id')
+            ->join('employee_personal_details as epd', 'epd.emp_per_id', '=', 'ect.employee_personal_id')
+            ->join('company as c', 'c.company_id', '=', 'ect.company_id')
+            ->join('company_branch as cb', 'cb.branch_entity_id', '=', 'ar.branch_entity_id')
+            ->join('company_entity as ce', 'ce.company_id', '=', 'c.company_id')
+            ->join('emp_jobs_dept_detail as ej', 'ej.employee_personal_id', '=', 'ect.employee_personal_id')
+            ->leftJoin('designation as d', 'd.designation_id', '=', 'ej.designation')
+            ->leftJoin('states as s', 'cb.branch_state_id', '=', 's.id')
+            ->leftJoin('cityes', 'cityes.id', '=', 'cb.branch_city_id')
+            ->leftJoin('department', 'department.department_id', '=', 'ej.department')
+            ->leftJoin('advance_amount as adv', function ($join) use ($advanceDate) {
+                $join->on('adv.employee_id', '=', 'ar.employee_id')
+                    ->on('adv.branch_entity_id', '=', 'ar.branch_entity_id')
+                    ->where('adv.is_active', 1)
+                    ->where('adv.month', $advanceDate);
+            })
+            ->where('ar.branch_entity_id', $branchSelect)
+            ->whereRaw("DATE_FORMAT(ar.monthly_start_date, '%Y-%m') = ?", [$advanceDate])
+            ->select($selectFields)
+            ->get()
+            ->map(function ($item) {
+                $row = (array) $item;
+                // Add state_id as 'id' for compatibility with PDF generation
+                $row['id'] = $row['id'] ?? $row['state_id'] ?? null;
+                return $row;
+            })
+            ->toArray();
 
         return $data;
-
     }
-
+        
     public function generateadvanceAmount($branchId, $advanceDate, $prefix)
     {
-
+        // Fetch data (most likely an array from DB::select)
         $detailsData = $this->advanceAmountData($branchId, $advanceDate);
-        if ($detailsData->isEmpty()) {
+
+        // Check if data is empty
+        if (empty($detailsData)) {
             return back()->withErrors(['error' => 'No form data available for the given parameters.']);
         }
 
-        $data = $detailsData->first();
-        if (!isset($data['id'])) {
+        // Get first record
+        $data = $detailsData[0] ?? null;
+
+        if (!$data || !isset($data['id'])) {
             return back()->withErrors(['error' => 'Invalid data received.']);
         }
 
@@ -2703,44 +2664,35 @@ class AllPdfGenrationForms extends Controller
             ->where('is_active', 1)
             ->first();
 
-        if (!$stwa) { // Check if no active form exists
+        if (!$stwa) {
             return back()->withErrors(['error' => 'No active forms found for this state.']);
         }
-
-        $pdfViewName = null;
 
         $form_name = $stwa->html_form_name;
         $directory_name = $stwa->directory_name;
 
         $pdfViewName = "{$directory_name}.{$form_name}";
 
-
-
         if (!$pdfViewName) {
             return back()->withErrors(['error' => 'No matching form found.']);
         }
 
-        // Convert detailsData to collection if it's an array
+        // Convert to collection for easy handling in Blade
         $detailsData = collect($detailsData);
 
-        if ($detailsData->isEmpty()) {
-            return back()->withErrors(['error' => 'No records found for the given date range.']);
-        }
-
         // Prepare data for the PDF view
-        $data = [
-            'details' => $detailsData,
-            'page' => $pdfViewName,
-            'is_pdf' => true,
+        $viewData = [
+            'details' => $detailsData, 
+            'page'    => $pdfViewName,
+            'is_pdf'  => true,
         ];
 
         // Generate PDF using DomPDF
-        $pdf = PDF::loadView($pdfViewName, $data)->setPaper('a4', 'landscape');
+        $pdf = PDF::loadView($pdfViewName, $viewData)->setPaper('a4', 'landscape');
 
-        // Return PDF as a stream
         return $pdf->stream('pdf-generation.pdf');
-
     }
+
 
     public function Processdfgenerateadvance(Request $request)
         {
@@ -2760,8 +2712,8 @@ class AllPdfGenrationForms extends Controller
             // Fetch data
             $detailsData = $this->advanceAmountData($branchId, $yearMonth);
 
-
-            if ($detailsData->isEmpty()) {
+               // Check if data is empty
+            if (empty($detailsData)) {
                 return back()->withErrors(['error' => 'No form data available for the given parameters.']);
             }
 
@@ -2774,7 +2726,10 @@ class AllPdfGenrationForms extends Controller
             $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
 
             if (!empty($pdfViewName)) {
+                $detailsData = collect($detailsData);
+
                 $data = ['details' => $detailsData];
+
 
                 $pdfContent = PDF::loadView($pdfViewName, $data)
                     ->setPaper('a4', 'landscape')
@@ -2782,7 +2737,6 @@ class AllPdfGenrationForms extends Controller
 
                 $filename = "{$year}_{$month}.pdf";
                 $folderPath = "state/{$state_id}/{$branchId}/advance/";
-
                 // Upload to S3
                 $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
                     [
