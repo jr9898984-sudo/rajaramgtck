@@ -563,10 +563,10 @@ class LeaveRegisterController extends Controller
                 ->get();
 
             $plDates = $leaveData->where('attendance_status', 'PL')->pluck('attendance_date')->map(function($d) {
-                return date('j', strtotime($d));
+                return date('d-m-Y', strtotime($d));
             })->toArray();
             $slDates = $leaveData->where('attendance_status', 'S')->pluck('attendance_date')->map(function($d) {
-                return date('j', strtotime($d));
+                return date('d-m-Y', strtotime($d));
             })->toArray();
 
             $plCount = count($plDates);
