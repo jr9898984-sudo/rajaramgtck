@@ -52,10 +52,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 const dateRange = dateInput ? dateInput.value : '';
                 const fileInput = modal.querySelector('#fileInput');
                 const file = fileInput && fileInput.files ? fileInput.files[0] : null;
-                if (!dateRange || dateRange.split(" to ").length !== 2) {
-                    event.preventDefault();
-                    alert("Please select a valid date range.");
-                    return;
+                if (dateInput) {
+                    if (!dateRange || dateRange.split(" to ").length !== 2) {
+                        event.preventDefault();
+                        alert("Please select a valid date range.");
+                        return;
+                    }
                 }
                 if (!file) {
                     event.preventDefault();

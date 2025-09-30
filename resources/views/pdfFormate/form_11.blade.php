@@ -155,7 +155,7 @@
                                                         <td>{{ $daysInMonth }}</td>
                                                         <td>{{ number_format($detail['earned_credited'], 1) }}</td>
                                                         <td>{{ number_format($totalPlBalnacedBeforeMonth, 1) }}</td>
-                                                        <td>{{$detail['pl_dates'] }}</td>
+                                                        <td style="width:14%;">{{$detail['pl_dates'] }}</td>
                                                         <td>{{ $detail['pl_count'] }}</td>
                                                         <td>{{ number_format($detail['earned_credited'], 1) }}</td>
                                                         <td>{{ number_format($totalPlBlanced, 1) }}</td>
