@@ -166,11 +166,7 @@
                                             @endfor
                                         </tr>
                                     @endforelse
-
-                                 
                                 </tbody>
-
-
                             </table>
                         </div> <!-- Table Responsive -->
                     </div> <!-- Card Body -->
