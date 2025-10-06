@@ -167,23 +167,7 @@
                                         </tr>
                                     @endforelse
 
-                                    @if($hasEmployees)
-                                        <!-- Totals -->
-                                        <tr style="height: 80px;">
-                                            <th colspan="9">Total</th>
-                                            <td>{{ $totalWages ?: 'NIL' }}</td>
-
-                                            @foreach ($dates as $date)
-                                                @php
-                                                    $formattedDate = \Carbon\Carbon::parse($date)->format('d-m-Y');
-                                                @endphp
-                                                <th>{{ $dailyPCounts[$formattedDate] ?? 'NIL' }}</th>
-                                            @endforeach
-
-                                            <th>{{ $totalPayableDays ?: 'NIL' }}</th>
-                                            <th>{{ $totalOtHours ? ceil($totalOtHours) : 'NIL' }}</th>
-                                        </tr>
-                                    @endif
+                                 
                                 </tbody>
 
 
