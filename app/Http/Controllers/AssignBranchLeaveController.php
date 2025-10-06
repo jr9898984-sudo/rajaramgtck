@@ -26,8 +26,8 @@ class AssignBranchLeaveController extends Controller
             ->leftJoin('company_branch', 'emp_company_table.company_branch_id', '=', 'company_branch.branch_entity_id')
             ->leftJoin('policy_groups', 'emp_company_table.policy_group_id', '=', 'policy_groups.id');
 
-        if ($request->filled('branch')) {
-            $query->where('emp_company_table.company_branch_id', $request->get('branch'));
+        if ($request->filled('branchSelect')) {
+            $query->where('emp_company_table.company_branch_id', $request->get('branchSelect'));
         }
 
         $employees = $query->get([
