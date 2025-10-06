@@ -222,7 +222,7 @@
     })();
     </script>
     <script src="/assets/js/legacy-inline-handlers.js"></script>
-    <script src="{{ asset('assets/js/flatpickr-modal.js') }}?v1"></script>
+    <script src="{{ asset('assets/js/flatpickr-modal.js') }}?v={{ filemtime(public_path('assets/js/flatpickr-modal.js')) }}"></script>
 @stack('modals')
 @livewireScripts
 </body>
