@@ -11,23 +11,38 @@ use Illuminate\Support\Facades\DB;
 
 class AssignBranchLeaveController extends Controller
 {
-    // List all employees with assigned policy group
-    public function index()
+ protected $CompanyHierarchyController;
+
+    public function __construct(CompanyHierarchyController $CompanyHierarchyController)
     {
-        $employees = EmpCompanyTable::leftJoin('employee_personal_details', 'emp_company_table.employee_personal_id', '=', 'employee_personal_details.emp_per_id')
+        $this->CompanyHierarchyController = $CompanyHierarchyController;
+    }
+    // List all employees with assigned policy group
+    public function index(Request $request)
+    {
+        $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+        $query = EmpCompanyTable::leftJoin('employee_personal_details', 'emp_company_table.employee_personal_id', '=', 'employee_personal_details.emp_per_id')
             ->leftJoin('company_branch', 'emp_company_table.company_branch_id', '=', 'company_branch.branch_entity_id')
-            ->leftJoin('policy_groups', 'emp_company_table.policy_group_id', '=', 'policy_groups.id')
-            ->get([
-                'emp_company_table.employee_id',
-                'emp_company_table.employee_personal_id',
-                'employee_personal_details.first_name as employee_name',
-                'company_branch.branch_name',
-                'policy_groups.name as policy_group_name',
-                'emp_company_table.policy_group_id',
-            ]);
+            ->leftJoin('policy_groups', 'emp_company_table.policy_group_id', '=', 'policy_groups.id');
+
+        if ($request->filled('branchSelect')) {
+            $query->where('emp_company_table.company_branch_id', $request->get('branchSelect'));
+        }
+
+        $employees = $query->get([
+            'emp_company_table.employee_id',
+            'emp_company_table.employee_personal_id',
+            'employee_personal_details.first_name as employee_name',
+            'company_branch.branch_name',
+            'policy_groups.name as policy_group_name',
+            'emp_company_table.policy_group_id',
+        ]);
+
         return view('admin-main-view', [
             'page' => 'leave.employee-assigned-leave',
-            'employees' => $employees
+            'employees' => $employees,
+            'companies' => $companies
         ]);
     }
 
