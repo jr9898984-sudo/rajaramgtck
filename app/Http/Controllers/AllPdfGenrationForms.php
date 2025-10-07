@@ -1013,6 +1013,7 @@ class AllPdfGenrationForms extends Controller
                         ORDER BY mh.date ASC SEPARATOR ', '
                     ) as holiday_details")
             ])
+            ->orderBy('ej.group_date_of_joining', 'ASC')
             ->groupBy('ect.employee_id')
             ->get();
 
