@@ -279,14 +279,9 @@
                                         {{-- If no employee rows exist, show 30 NILs --}}
                                         @if(!$hasEmployees)
                                         <tr>
-                                            <td style="border: 1px solid black;;">NIL</td>
-                                            <td style="border: 1px solid black;;">NIL</td>
-                                            <td style="border: 1px solid black;;">NIL</td>
-                                            @for ($i = 0; $i < 25; $i++)
+                                            @for ($i = 0; $i < 30; $i++)
                                                 <td style="border: 1px solid black;;">0</td>
                                             @endfor
-                                            <td style="border: 1px solid black;;">NIL</td>
-                                            <td style="border: 1px solid black;;">NIL</td>
                                         </tr>
                                         @endif
 
