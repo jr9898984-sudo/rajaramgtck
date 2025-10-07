@@ -222,126 +222,170 @@
                                             <td style="border: 1px solid black;">29</td>
                                             <td style="border: 1px solid black;">30</td>
                                         </tr>
-                                        @if (isset($details) && count($details))
-                                            @foreach ($details as $index => $item)
+
+                                        @php $hasEmployees = false; @endphp
+
+                                        @forelse ($details as $index => $item)
+                                            @if(isset($item['employee_ids']) && !empty($item['employee_ids']))
+                                                @php $hasEmployees = true; @endphp
+
+                                                <tr>
+                                                    <td style="border: 1px solid black;">{{ $loop->iteration }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['employee_ids']) && !empty($item['employee_ids']) && $item['employee_ids'] !== '-' ? $item['employee_ids'] : '0' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['fullname']) && !empty($item['fullname']) && $item['fullname'] !== '-' ? $item['fullname'] : '0' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['p_count']) && is_numeric($item['p_count']) && $item['p_count'] !== '-' && (float) $item['p_count'] != 0 ? (int) round($item['p_count']) : '0' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['BASIC']) && is_numeric($item['BASIC']) && $item['BASIC'] !== '-' && (float) $item['BASIC'] != 0 ? (int) round($item['BASIC']) : '0' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['DA_VDA']) && is_numeric($item['DA_VDA']) && $item['DA_VDA'] !== '-' && (float) $item['DA_VDA'] != 0 ? (int) round($item['DA_VDA']) : '0' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['H_R_A']) && is_numeric($item['H_R_A']) && $item['H_R_A'] !== '-' && (float) $item['H_R_A'] != 0 ? (int) round($item['H_R_A']) : '0' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['OTHERS']) && is_numeric($item['OTHERS']) && $item['OTHERS'] !== '-' && (float) $item['OTHERS'] != 0 ? (int) round($item['OTHERS']) : '0' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['OT']) && is_numeric($item['OT']) && $item['OT'] !== '-' && (float) $item['OT'] != 0 ? (int) round($item['OT']) : '0' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['totalWagesForNationalHolidays']) && is_numeric($item['totalWagesForNationalHolidays']) && $item['totalWagesForNationalHolidays'] !== '-' && (float) $item['totalWagesForNationalHolidays'] != 0 ? (int) round($item['totalWagesForNationalHolidays']) : '0' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['EARNED_WAGES_TOTAL']) && is_numeric($item['EARNED_WAGES_TOTAL']) && $item['EARNED_WAGES_TOTAL'] !== '-' ? (int) round($item['EARNED_WAGES_TOTAL']) : '0' }}</td>
+
+                                                    <!-- Advances (7 Columns) -->
+                                                    <td style="border: 1px solid black;">{{ isset($item['PF']) && is_numeric($item['PF']) && $item['PF'] !== '-' ? (int) round($item['PF']) : '0' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['ESI']) && is_numeric($item['ESI']) && $item['ESI'] !== '-' ? (int) round($item['ESI']) : '0' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['UNPAID_LWF']) && is_numeric($item['UNPAID_LWF']) && $item['UNPAID_LWF'] !== '-' ? (int) round($item['UNPAID_LWF']) : '0' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['SAL_ADV']) && is_numeric($item['SAL_ADV']) && $item['SAL_ADV'] !== '-' ? (int) round($item['SAL_ADV']) : '0' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['beginingOfMonth']) && is_numeric($item['beginingOfMonth']) && $item['beginingOfMonth'] !== '-' ? (int) round($item['beginingOfMonth']) : '0' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['recovery']) && is_numeric($item['recovery']) && $item['recovery'] !== '-' ? (int) round($item['recovery']) : '0' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['pending']) && is_numeric($item['pending']) && $item['pending'] !== '-' ? (int) round($item['pending']) : '0' }}</td>
+
+                                                    <!-- Damages/Fine (4 Columns) -->
+                                                    <td style="border: 1px solid black;">{{ isset($item['current_damages']) && is_numeric($item['current_damages']) && $item['current_damages'] !== '-' ? (int) round($item['current_damages']) : '0' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['beginingOfMonth_damages']) && is_numeric($item['beginingOfMonth_damages']) && $item['beginingOfMonth_damages'] !== '-' ? (int) round($item['beginingOfMonth_damages']) : '0' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['recovery_damages']) && is_numeric($item['recovery_damages']) && $item['recovery_damages'] !== '-' ? (int) round($item['recovery_damages']) : '0' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['pending_damages']) && is_numeric($item['pending_damages']) && $item['pending_damages'] !== '-' ? (int) round($item['pending_damages']) : '0' }}</td>
+
+                                                    <!-- Any Other Deductions -->
+                                                    <td style="border: 1px solid black;">{{ isset($item['OTHER_DEDUCTION']) && is_numeric($item['OTHER_DEDUCTION']) && $item['OTHER_DEDUCTION'] !== '-' ? (int) round($item['OTHER_DEDUCTION']) : '0' }}</td>
+
+                                                    <!-- Total Deductions -->
+                                                    <td style="border: 1px solid black;">{{ isset($item['DEDUCTIONS_TOTAL']) && is_numeric($item['DEDUCTIONS_TOTAL']) && $item['DEDUCTIONS_TOTAL'] !== '-' ? (int) round($item['DEDUCTIONS_TOTAL']) : '0' }}</td>
+
+                                                    <!-- Net Pay -->
+                                                    <td style="border: 1px solid black;">{{ isset($item['NET_PAYABLE']) && is_numeric($item['NET_PAYABLE']) && $item['NET_PAYABLE'] !== '-' ? (int) round($item['NET_PAYABLE']) : '0' }}</td>
+
+                                                    <td style="border: 1px solid black;">{{ isset($item['DATE_OF_PAYMENT']) && !empty($item['DATE_OF_PAYMENT']) && $item['DATE_OF_PAYMENT'] !== '-' ? $item['DATE_OF_PAYMENT'] : 'Nil' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['UNPAID_ACCUMULATIONS']) && is_numeric($item['UNPAID_ACCUMULATIONS']) && $item['UNPAID_ACCUMULATIONS'] !== '-' ? (int) round($item['UNPAID_ACCUMULATIONS']) : '0' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['SUSBSITENCE_ALLOWANCE_IF_ANY']) && is_numeric($item['SUSBSITENCE_ALLOWANCE_IF_ANY']) && $item['SUSBSITENCE_ALLOWANCE_IF_ANY'] !== '-' ? (int) round($item['SUSBSITENCE_ALLOWANCE_IF_ANY']) : '0' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['MODE_OF_PAYMENT_CASH_CHEQUE_NO']) && !empty($item['MODE_OF_PAYMENT_CASH_CHEQUE_NO']) && $item['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] !== '-' ? $item['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] : 'Nil' }}</td>
+                                                    <td style="border: 1px solid black;">{{ isset($item['REMARKS']) && !empty($item['REMARKS']) && $item['REMARKS'] !== '-' ? $item['REMARKS'] : 'Nil' }}</td>
+                                                </tr>
+                                            @endif
+                                        @empty
+                                        @endforelse
+
+                                        {{-- If no employee rows exist, show 30 NILs --}}
+                                        @if(!$hasEmployees)
                                         <tr>
-                                        <td style="border: 1px solid black;">{{ $loop->iteration }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['employee_ids']) && !empty($item['employee_ids']) && $item['employee_ids'] !== '-' ? $item['employee_ids'] : '0' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['fullname']) && !empty($item['fullname']) && $item['fullname'] !== '-' ? $item['fullname'] : '0' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['p_count']) && is_numeric($item['p_count']) && $item['p_count'] !== '-' && (float) $item['p_count'] != 0 ? (int) round($item['p_count']) : '0' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['BASIC']) && is_numeric($item['BASIC']) && $item['BASIC'] !== '-' && (float) $item['BASIC'] != 0 ? (int) round($item['BASIC']) : '0' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['DA_VDA']) && is_numeric($item['DA_VDA']) && $item['DA_VDA'] !== '-' && (float) $item['DA_VDA'] != 0 ? (int) round($item['DA_VDA']) : '0' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['H_R_A']) && is_numeric($item['H_R_A']) && $item['H_R_A'] !== '-' && (float) $item['H_R_A'] != 0 ? (int) round($item['H_R_A']) : '0' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['OTHERS']) && is_numeric($item['OTHERS']) && $item['OTHERS'] !== '-' && (float) $item['OTHERS'] != 0 ? (int) round($item['OTHERS']) : '0' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['OT']) && is_numeric($item['OT']) && $item['OT'] !== '-' && (float) $item['OT'] != 0 ? (int) round($item['OT']) : '0' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['totalWagesForNationalHolidays']) && is_numeric($item['totalWagesForNationalHolidays']) && $item['totalWagesForNationalHolidays'] !== '-' && (float) $item['totalWagesForNationalHolidays'] != 0 ? (int) round($item['totalWagesForNationalHolidays']) : '0' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['EARNED_WAGES_TOTAL']) && is_numeric($item['EARNED_WAGES_TOTAL']) && $item['EARNED_WAGES_TOTAL'] !== '-' ? (int) round($item['EARNED_WAGES_TOTAL']) : '0' }}</td>
-
-                                        <!-- Advances (7 Columns) -->
-                                        <td style="border: 1px solid black;">{{ isset($item['PF']) && is_numeric($item['PF']) && $item['PF'] !== '-' ? (int) round($item['PF']) : '0' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['ESI']) && is_numeric($item['ESI']) && $item['ESI'] !== '-' ? (int) round($item['ESI']) : '0' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['UNPAID_LWF']) && is_numeric($item['UNPAID_LWF']) && $item['UNPAID_LWF'] !== '-' ? (int) round($item['UNPAID_LWF']) : '0' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['SAL_ADV']) && is_numeric($item['SAL_ADV']) && $item['SAL_ADV'] !== '-' ? (int) round($item['SAL_ADV']) : '0' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['beginingOfMonth']) && is_numeric($item['beginingOfMonth']) && $item['beginingOfMonth'] !== '-' ? (int) round($item['beginingOfMonth']) : '0' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['recovery']) && is_numeric($item['recovery']) && $item['recovery'] !== '-' ? (int) round($item['recovery']) : '0' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['pending']) && is_numeric($item['pending']) && $item['pending'] !== '-' ? (int) round($item['pending']) : '0' }}</td>
-
-                                        <!-- Damages/Fine (4 Columns) -->
-                                        <td style="border: 1px solid black;">{{ isset($item['current_damages']) && is_numeric($item['current_damages']) && $item['current_damages'] !== '-' ? (int) round($item['current_damages']) : '0' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['beginingOfMonth_damages']) && is_numeric($item['beginingOfMonth_damages']) && $item['beginingOfMonth_damages'] !== '-' ? (int) round($item['beginingOfMonth_damages']) : '0' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['recovery_damages']) && is_numeric($item['recovery_damages']) && $item['recovery_damages'] !== '-' ? (int) round($item['recovery_damages']) : '0' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['pending_damages']) && is_numeric($item['pending_damages']) && $item['pending_damages'] !== '-' ? (int) round($item['pending_damages']) : '0' }}</td>
-
-                                        <!-- Any Other Deductions -->
-                                        <td style="border: 1px solid black;">{{ isset($item['OTHER_DEDUCTION']) && is_numeric($item['OTHER_DEDUCTION']) && $item['OTHER_DEDUCTION'] !== '-' ? (int) round($item['OTHER_DEDUCTION']) : '0' }}</td>
-
-                                        <!-- Total Deductions -->
-                                        <td style="border: 1px solid black;">{{ isset($item['DEDUCTIONS_TOTAL']) && is_numeric($item['DEDUCTIONS_TOTAL']) && $item['DEDUCTIONS_TOTAL'] !== '-' ? (int) round($item['DEDUCTIONS_TOTAL']) : '0' }}</td>
-
-                                        <!-- Net Pay -->
-                                        <td style="border: 1px solid black;">{{ isset($item['NET_PAYABLE']) && is_numeric($item['NET_PAYABLE']) && $item['NET_PAYABLE'] !== '-' ? (int) round($item['NET_PAYABLE']) : '0' }}</td>
-
-                                        <td style="border: 1px solid black;">{{ isset($item['DATE_OF_PAYMENT']) && !empty($item['DATE_OF_PAYMENT']) && $item['DATE_OF_PAYMENT'] !== '-' ? $item['DATE_OF_PAYMENT'] : 'Nil' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['UNPAID_ACCUMULATIONS']) && is_numeric($item['UNPAID_ACCUMULATIONS']) && $item['UNPAID_ACCUMULATIONS'] !== '-' ? (int) round($item['UNPAID_ACCUMULATIONS']) : '0' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['SUSBSITENCE_ALLOWANCE_IF_ANY']) && is_numeric($item['SUSBSITENCE_ALLOWANCE_IF_ANY']) && $item['SUSBSITENCE_ALLOWANCE_IF_ANY'] !== '-' ? (int) round($item['SUSBSITENCE_ALLOWANCE_IF_ANY']) : '0' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['MODE_OF_PAYMENT_CASH_CHEQUE_NO']) && !empty($item['MODE_OF_PAYMENT_CASH_CHEQUE_NO']) && $item['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] !== '-' ? $item['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] : 'Nil' }}</td>
-                                        <td style="border: 1px solid black;">{{ isset($item['REMARKS']) && !empty($item['REMARKS']) && $item['REMARKS'] !== '-' ? $item['REMARKS'] : 'Nil' }}</td>
-
+                                            <td style="border: 1px solid black;;">NIL</td>
+                                            <td style="border: 1px solid black;;">NIL</td>
+                                            <td style="border: 1px solid black;;">NIL</td>
+                                            @for ($i = 0; $i < 25; $i++)
+                                                <td style="border: 1px solid black;;">0</td>
+                                            @endfor
+                                            <td style="border: 1px solid black;;">NIL</td>
+                                            <td style="border: 1px solid black;;">NIL</td>
                                         </tr>
-                                        @endforeach
                                         @endif
 
-                                        <!-- total -->
-                                        <tr>
-                                        <!-- Header -->
-                                            <th style="border: 1px solid black;" colspan="3">Total</th>
+                                        @if($hasEmployees)
+                                            <!-- total -->
+                                            <tr>
+                                                <!-- Header -->
+                                                <th style="border: 1px solid black;" colspan="3">Total</th>
 
-                                            <!-- Wage Related Totals -->
-                                            <th style="border: 1px solid black;">{{ $details->sum('p_count') }}</th>
-                                            <th style="border: 1px solid black;">
-                                                {{ $details->sum(fn($d) => isset($d['BASIC']) && is_numeric($d['BASIC']) ? $d['BASIC'] : 0) }}
-                                            </th>
-                                            <th style="border: 1px solid black;">{{ $details->sum('DA_VDA') }}</th>
-                                            <th style="border: 1px solid black;">{{ $details->sum('H_R_A') }}</th>
-                                            <th style="border: 1px solid black;">{{ $details->sum('OTHERS') }}</th>
-                                            <th style="border: 1px solid black;">{{ $details->sum('OT') }}</th>
-                                            <th style="border: 1px solid black;">
-                                                    {{ round($details->sum(fn($item) => isset($item['totalWagesForNationalHolidays']) && is_numeric($item['totalWagesForNationalHolidays']) ? $item['totalWagesForNationalHolidays'] : 0)) }}
-                                            </th>
-                                            <th style="border: 1px solid black;">{{ $details->sum('EARNED_WAGES_TOTAL') }}</th>
+                                                <!-- Wage Related Totals -->
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($d) => isset($d['p_count']) && is_numeric($d['p_count']) ? $d['p_count'] : 0) }}
+                                                </th>
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($d) => isset($d['BASIC']) && is_numeric($d['BASIC']) ? $d['BASIC'] : 0) }}
+                                                </th>
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($d) => isset($d['DA_VDA']) && is_numeric($d['DA_VDA']) ? $d['DA_VDA'] : 0) }}
+                                                </th>
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($d) => isset($d['H_R_A']) && is_numeric($d['H_R_A']) ? $d['H_R_A'] : 0) }}
+                                                </th>
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($d) => isset($d['OTHERS']) && is_numeric($d['OTHERS']) ? $d['OTHERS'] : 0) }}
+                                                </th>
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($d) => isset($d['OT']) && is_numeric($d['OT']) ? $d['OT'] : 0) }}
+                                                </th>
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($item) => isset($item['totalWagesForNationalHolidays']) && is_numeric($item['totalWagesForNationalHolidays']) ? $item['totalWagesForNationalHolidays'] : 0) }}
+                                                </th>
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($d) => isset($d['EARNED_WAGES_TOTAL']) && is_numeric($d['EARNED_WAGES_TOTAL']) ? $d['EARNED_WAGES_TOTAL'] : 0) }}
+                                                </th>
 
-                                            <!-- Statutory Deductions -->
-                                            <th style="border: 1px solid black;">{{ $details->sum('PF') }}</th>
-                                            <th style="border: 1px solid black;">{{ $details->sum('ESI') }}</th>
-                                            <th style="border: 1px solid black;">
-                                                {{ $details->sum(fn($item) => isset($item['UNPAID_LWF']) && is_numeric($item['UNPAID_LWF']) ? $item['UNPAID_LWF'] : 0) }}
-                                            </th>
+                                                <!-- Statutory Deductions -->
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($d) => isset($d['PF']) && is_numeric($d['PF']) ? $d['PF'] : 0) }}
+                                                </th>
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($d) => isset($d['ESI']) && is_numeric($d['ESI']) ? $d['ESI'] : 0) }}
+                                                </th>
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($item) => isset($item['UNPAID_LWF']) && is_numeric($item['UNPAID_LWF']) ? $item['UNPAID_LWF'] : 0) }}
+                                                </th>
 
-                                            <!-- Advances -->
-                                            <th style="border: 1px solid black;">{{ $details->sum('SAL_ADV') }}</th>
-                                            <th style="border: 1px solid black;">
-                                                {{ $details->sum(fn($item) => isset($item['beginingOfMonth']) && is_numeric($item['beginingOfMonth']) ? $item['beginingOfMonth'] : 0) }}
-                                            </th>
-                                            <th style="border: 1px solid black;">
-                                                {{ $details->sum(fn($item) => isset($item['recovery']) && is_numeric($item['recovery']) ? $item['recovery'] : 0) }}
-                                            </th>
-                                            <th style="border: 1px solid black;">
-                                                {{ $details->sum(fn($item) => isset($item['pending']) && is_numeric($item['pending']) ? $item['pending'] : 0) }}
-                                            </th>
+                                                <!-- Advances -->
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($d) => isset($d['SAL_ADV']) && is_numeric($d['SAL_ADV']) ? $d['SAL_ADV'] : 0) }}
+                                                </th>
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($item) => isset($item['beginingOfMonth']) && is_numeric($item['beginingOfMonth']) ? $item['beginingOfMonth'] : 0) }}
+                                                </th>
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($item) => isset($item['recovery']) && is_numeric($item['recovery']) ? $item['recovery'] : 0) }}
+                                                </th>
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($item) => isset($item['pending']) && is_numeric($item['pending']) ? $item['pending'] : 0) }}
+                                                </th>
 
-                                            <!-- Damages / Fines -->
-                                            <th style="border: 1px solid black;">
-                                                {{ $details->sum(fn($item) => isset($item['current_damages']) && is_numeric($item['current_damages']) ? $item['current_damages'] : 0) }}
-                                            </th>
-                                            <th style="border: 1px solid black;">
-                                                {{ $details->sum(fn($item) => isset($item['beginingOfMonth_damages']) && is_numeric($item['beginingOfMonth_damages']) ? $item['beginingOfMonth_damages'] : 0) }}
-                                            </th>
-                                            <th style="border: 1px solid black;">
-                                                {{ $details->sum(fn($item) => isset($item['recovery_damages']) && is_numeric($item['recovery_damages']) ? $item['recovery_damages'] : 0) }}
-                                            </th>
-                                            <th style="border: 1px solid black;">
-                                                {{ $details->sum(fn($item) => isset($item['pending_damages']) && is_numeric($item['pending_damages']) ? $item['pending_damages'] : 0) }}
-                                            </th>
+                                                <!-- Damages / Fines -->
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($item) => isset($item['current_damages']) && is_numeric($item['current_damages']) ? $item['current_damages'] : 0) }}
+                                                </th>
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($item) => isset($item['beginingOfMonth_damages']) && is_numeric($item['beginingOfMonth_damages']) ? $item['beginingOfMonth_damages'] : 0) }}
+                                                </th>
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($item) => isset($item['recovery_damages']) && is_numeric($item['recovery_damages']) ? $item['recovery_damages'] : 0) }}
+                                                </th>
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($item) => isset($item['pending_damages']) && is_numeric($item['pending_damages']) ? $item['pending_damages'] : 0) }}
+                                                </th>
 
-                                            <!-- Other Deductions -->
-                                            <th style="border: 1px solid black;">
-                                                {{ $details->sum(fn($item) => isset($item['OTHER_DEDUCTION']) && is_numeric($item['OTHER_DEDUCTION']) ? $item['OTHER_DEDUCTION'] : 0) }}
-                                            </th>
+                                                <!-- Other Deductions -->
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($item) => isset($item['OTHER_DEDUCTION']) && is_numeric($item['OTHER_DEDUCTION']) ? $item['OTHER_DEDUCTION'] : 0) }}
+                                                </th>
 
-                                            <!-- Total Deductions -->
-                                            <th style="border: 1px solid black;">{{ $details->sum('DEDUCTIONS_TOTAL') }}</th>
+                                                <!-- Total Deductions -->
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($d) => isset($d['DEDUCTIONS_TOTAL']) && is_numeric($d['DEDUCTIONS_TOTAL']) ? $d['DEDUCTIONS_TOTAL'] : 0) }}
+                                                </th>
 
-                                            <!-- Final Net Pay & Other Columns -->
-                                            <th style="border: 1px solid black;">{{ $details->sum('NET_PAYABLE') }}</th>
-                                            <th style="border: 1px solid black;">-</th>
-                                            <th style="border: 1px solid black;">
-                                                {{ $details->sum(fn($item) => isset($item['UNPAID_ACCUMULATIONS']) && is_numeric($item['UNPAID_ACCUMULATIONS']) ? $item['UNPAID_ACCUMULATIONS'] : 0) }}
-                                            </th>
-                                            <th style="border: 1px solid black;">{{ $details->sum('SUSBSITENCE_ALLOWANCE_IF_ANY') }}</th>
-                                            <th style="border: 1px solid black;">-</th>
-                                            <th style="border: 1px solid black;">-</th>
-                                        </tr>
-
+                                                <!-- Final Net Pay & Other Columns -->
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($d) => isset($d['NET_PAYABLE']) && is_numeric($d['NET_PAYABLE']) ? $d['NET_PAYABLE'] : 0) }}
+                                                </th>
+                                                <th style="border: 1px solid black;">-</th>
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($item) => isset($item['UNPAID_ACCUMULATIONS']) && is_numeric($item['UNPAID_ACCUMULATIONS']) ? $item['UNPAID_ACCUMULATIONS'] : 0) }}
+                                                </th>
+                                                <th style="border: 1px solid black;">
+                                                    {{ $details->sum(fn($d) => isset($d['SUSBSITENCE_ALLOWANCE_IF_ANY']) && is_numeric($d['SUSBSITENCE_ALLOWANCE_IF_ANY']) ? $d['SUSBSITENCE_ALLOWANCE_IF_ANY'] : 0) }}
+                                                </th>
+                                                <th style="border: 1px solid black;">-</th>
+                                                <th style="border: 1px solid black;">-</th>
+                                            </tr>
+                                        @endif
 
                                        
                                     </thead>
