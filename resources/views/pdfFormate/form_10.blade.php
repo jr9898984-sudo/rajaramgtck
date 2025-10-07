@@ -98,29 +98,7 @@
                                             <tr style="text-align: center;">
                                                 <td></td>
                                                 <td>{{ $key }}</td> {{-- Key, e.g. month number or custom label --}}
-                                                 <td>
-                                                     @if(isset($data['no_of_payable_days']) && $data['no_of_payable_days'] !== null && $data['no_of_payable_days'] !== 0)
-                                                         {{ $data['no_of_payable_days'] }}
-                                                     @else
-                                                         @php
-                                                             // $key is the month label, $data['month_year'] should be in 'F Y' or 'Y-m' format
-                                                             $monthYear = $data['month_year'] ?? null;
-                                                             if ($monthYear) {
-                                                                 // Try to parse month and year
-                                                                 try {
-                                                                     $carbon = \Carbon\Carbon::parse($monthYear);
-                                                                     $daysInMonth = $carbon->daysInMonth;
-                                                                 } catch (Exception $e) {
-                                                                     $daysInMonth = '';
-                                                                 }
-                                                             } else {
-                                                                 $daysInMonth = '';
-                                                             }
-                                                         @endphp
-                                                         {{ $daysInMonth }}
-                                                     @endif
-                                                 </td>
-
+                                                <td>{{ (isset($data['mlDays'], $data['pDays']) && $data['mlDays'] !== null && $data['pDays'] !== null) ? $data['pDays'] + $data['mlDays'] : 0 }}</td> 
                                                 <td>{{ $data['mlDays'] ?? 0 }}</td>
                                                 <td>
                                                     @php
