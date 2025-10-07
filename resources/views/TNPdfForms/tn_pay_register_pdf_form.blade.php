@@ -280,7 +280,7 @@
                                         @if(!$hasEmployees)
                                         <tr>
                                             @for ($i = 0; $i < 30; $i++)
-                                                <td style="border: 1px solid black;;">0</td>
+                                                <td style="border: 1px solid black;;">NIL</td>
                                             @endfor
                                         </tr>
                                         @endif
