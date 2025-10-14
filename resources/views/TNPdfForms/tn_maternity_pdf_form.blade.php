@@ -90,27 +90,37 @@
                                         <th>No. of days not employed</th>
                                         <th  colspan="2" >Remarks</th>
                                     </tr>
+                                    @if(isset($details['monthly_attendance']) && count($details['monthly_attendance']) > 0)
                                         @foreach($details['monthly_attendance'] as $key => $data)
                                             <tr style="text-align: center;">
                                                 <td></td>
-                                                <td>{{ $key }}</td> {{-- Key, e.g. month number or custom label --}}
-                                                 <td>{{ $data['no_of_payable_days'] ?? 0 }}</td>
-
-                                                <td>{{ $data['mlDays'] ?? 0 }}</td>
+                                                <td>{{ $key }}</td>
+                                                <td>{{ $data['no_of_payable_days'] ?? 'Nil' }}</td>
+                                                <td>{{ $data['mlDays'] ?? 'Nil' }}</td>
                                                 <td>
                                                     @php
-                                                        $currentMonthYear = date('F Y'); // Example: "August 2025"
+                                                        $currentMonthYear = date('F Y');
+                                                        $monthYear = $data['month_year'] ?? null;
                                                     @endphp
 
-                                                    @if(($data['month_year'] ?? '') == $currentMonthYear || strtotime($data['month_year']) < strtotime($currentMonthYear))
+                                                    @if($monthYear && ($monthYear == $currentMonthYear || strtotime($monthYear) < strtotime($currentMonthYear)))
                                                         0
                                                     @else
                                                         -
                                                     @endif
-                                                </td>                                               
-                                              <td colspan = "2">{{ $data['remarks'] ?? 'Nil' }}</td>
+                                                </td>
+                                                <td colspan="2">{{ $data['remarks'] ?? 'Nil' }}</td>
                                             </tr>
                                         @endforeach
+                                    @else
+                                        <tr style="text-align: center;">
+                                            <td></td>
+                                            @for ($i = 0; $i < 6; $i++)
+                                                <td>NIL</td>
+                                            @endfor
+                                        </tr>
+                                    @endif
+
                                     <tr>
                                         <th>6</th>
                                         <th colspan="4" style="text-align: left;">Date of giving notice of pregnancy</th>

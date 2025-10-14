@@ -501,19 +501,24 @@ class AccidentController extends Controller
 
     public function Processdfgenerateaccident(Request $request)
     {
+        $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
+
         $branchId = $request->branch_entity_id;
         $stateId = $request->state_id;
         $startDate = $request->start_date;
 
         // Validate
-        if (empty($branchId) || empty($stateId) || empty($startDate)) {
+        if (empty($branchId) || empty($stateId)) {
             return back()->withErrors(['error' => 'Branch, State, and Start Date are required.']);
         }
 
-        $dateObj = Carbon::parse($startDate);
-        $year = $dateObj->year;
-        $month = $dateObj->format('m');
-        $yearMonth = $dateObj->format('Y-m');
+
+         $dateObj = $request->startDate ? Carbon::parse($request->startDate) : null;
+        $year = $dateObj?->year ?? $request->year ?? null;
+        $month = $dateObj?->format('m') ?? $request->month ?? null;
+        $yearMonth = ($year && $month) ? $year . '-' . $month : null;
+
+
 
         // Fetch accident data
         $detailsData = $this->accidentData($branchId, $month);
@@ -546,7 +551,9 @@ class AccidentController extends Controller
                 'document_type' => 'accident',
             ]
         ], 'AccidentForm', $branchId);
-
+            if ((int)$branch_wise_downoload === 1) {
+                    return $uploadedFiles;
+            }else{
         if (empty($uploadedFiles[0]['url'])) {
             return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
         }
@@ -587,6 +594,7 @@ class AccidentController extends Controller
             'message' => 'Accident PDF generated successfully.',
         ];
     }
+}
 
 
 

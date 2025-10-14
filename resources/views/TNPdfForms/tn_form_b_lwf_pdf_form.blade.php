@@ -211,28 +211,30 @@
                                 <tbody>                                                       
                                 <tr style="text-align: center;">
                                 <td colspan="2" >Total</td>
-                                <th>{{ isset($details) ? $details->sum(fn($i) => is_numeric($i['total_basic']) ? $i['total_basic'] : 0) : 0 }}</th>
-                                <th>{{ isset($details) ? $details->sum(fn($i) => is_numeric($i['noOfPayableDays']) ? $i['noOfPayableDays'] : 0) : 0 }}</th>
-                                <th>{{ isset($details) ? ceil($details->sum(fn($i) => is_numeric($i['otHours']) ? $i['otHours'] : 0)) : 0 }}</th>
-                                <th>{{ isset($details) ? $details->sum(fn($i) => is_numeric($i['total_basic']) ? $i['total_basic'] : 0) : 0 }}</th>
-                                <td>{{ isset($details) ? $details->sum(fn($i) => is_numeric($i['spl_all']) ? $i['spl_all'] : 0) : 0 }}</td>
-                                <th>{{ isset($details) ? $details->sum(fn($i) => is_numeric($i['da_vda']) ? $i['da_vda'] : 0) : 0 }}</th>
-                                <td>{{ isset($details) ? $details->sum(fn($i) => is_numeric($i['ot']) ? $i['ot'] : 0) : 0 }}</td>
-                                <th>{{ isset($details) ? $details->sum(fn($i) => is_numeric($i['hra']) ? $i['hra'] : 0) : 0 }}</th>
-                                <th>{{ isset($details) ? $details->sum(fn($i) => is_numeric($i['conv']) ? $i['conv'] : 0) : 0 }}</th>
-                                <th>{{ isset($details) ? $details->sum(fn($i) => is_numeric($i['spl_all']) ? $i['spl_all'] : 0) : 0 }}</th>
-                                <th>{{ isset($details) ? $details->sum(fn($i) => is_numeric($i['others']) ? $i['others'] : 0) : 0 }}</th>
-                                <th>{{ isset($details) ? $details->sum(fn($i) => is_numeric($i['earned_wages_total']) ? $i['earned_wages_total'] : 0) : 0 }}</th>
-                                <th>{{ isset($details) ? $details->sum(fn($i) => is_numeric($i['pf']) ? $i['pf'] : 0) : 0 }}</th>
-                                <th>{{ isset($details) ? $details->sum(fn($i) => is_numeric($i['esi']) ? $i['esi'] : 0) : 0 }}</th>
-                                <th>{{ isset($details) ? $details->sum(fn($i) => is_numeric($i['society']) ? $i['society'] : 0) : 0 }}</th>
+                                <th>{{ collect($details)->sum(fn($i) => isset($i['total_basic']) && is_numeric($i['total_basic']) ? $i['total_basic'] : 0) }}</th>
+                                <th>{{ collect($details)->sum(fn($i) => isset($i['noOfPayableDays']) && is_numeric($i['noOfPayableDays']) ? $i['noOfPayableDays'] : 0) }}</th>
+                                <th>{{ ceil(collect($details)->sum(fn($i) => isset($i['otHours']) && is_numeric($i['otHours']) ? $i['otHours'] : 0)) }}</th>
+                                <th>{{ collect($details)->sum(fn($i) => isset($i['total_basic']) && is_numeric($i['total_basic']) ? $i['total_basic'] : 0) }}</th>
+                                <td>{{ collect($details)->sum(fn($i) => isset($i['spl_all']) && is_numeric($i['spl_all']) ? $i['spl_all'] : 0) }}</td>
+                                <th>{{ collect($details)->sum(fn($i) => isset($i['da_vda']) && is_numeric($i['da_vda']) ? $i['da_vda'] : 0) }}</th>
+                                <td>{{ collect($details)->sum(fn($i) => isset($i['ot']) && is_numeric($i['ot']) ? $i['ot'] : 0) }}</td>
+                                <th>{{ collect($details)->sum(fn($i) => isset($i['hra']) && is_numeric($i['hra']) ? $i['hra'] : 0) }}</th>
+                                <th>{{ collect($details)->sum(fn($i) => isset($i['conv']) && is_numeric($i['conv']) ? $i['conv'] : 0) }}</th>
+                                <th>{{ collect($details)->sum(fn($i) => isset($i['spl_all']) && is_numeric($i['spl_all']) ? $i['spl_all'] : 0) }}</th>
+                                <th>{{ collect($details)->sum(fn($i) => isset($i['others']) && is_numeric($i['others']) ? $i['others'] : 0) }}</th>
+                                <th>{{ collect($details)->sum(fn($i) => isset($i['earned_wages_total']) && is_numeric($i['earned_wages_total']) ? $i['earned_wages_total'] : 0) }}</th>
+                                <th>{{ collect($details)->sum(fn($i) => isset($i['pf']) && is_numeric($i['pf']) ? $i['pf'] : 0) }}</th>
+                                <th>{{ collect($details)->sum(fn($i) => isset($i['esi']) && is_numeric($i['esi']) ? $i['esi'] : 0) }}</th>
+                                <th>{{ collect($details)->sum(fn($i) => isset($i['society']) && is_numeric($i['society']) ? $i['society'] : 0) }}</th>
                                 <th>0</th>
-                                <th>{{ isset($details) ? $details->sum(fn($i) => is_numeric($i['pt']) ? $i['pt'] : 0) : 0 }}</th>
-                                <th>{{ isset($details) ? $details->sum(fn($i) => is_numeric($i['insurance']) ? $i['insurance'] : 0) : 0 }}</th>
-                                <th>{{ isset($details) ? $details->sum(fn($i) => is_numeric($i['other_deduction']) ? $i['other_deduction'] : 0) : 0 }}</th>
+                                <th>{{ collect($details)->sum(fn($i) => isset($i['pt']) && is_numeric($i['pt']) ? $i['pt'] : 0) }}</th>
+                                <th>{{ collect($details)->sum(fn($i) => isset($i['insurance']) && is_numeric($i['insurance']) ? $i['insurance'] : 0) }}</th>
+                                <th>{{ collect($details)->sum(fn($i) => isset($i['other_deduction']) && is_numeric($i['other_deduction']) ? $i['other_deduction'] : 0) }}</th>
                                 <th>0</th>
-                                <th>{{ isset($details) ? $details->sum(fn($i) => is_numeric($i['deductions_total']) ? $i['deductions_total'] : 0) : 0 }}</th>
-                                <th>{{ isset($details) ? $details->sum(fn($i) => is_numeric($i['net_payable']) ? $i['net_payable'] : 0) : 0 }}</th>
+                                <th>{{ collect($details)->sum(fn($i) => isset($i['deductions_total']) && is_numeric($i['deductions_total']) ? $i['deductions_total'] : 0) }}</th>
+                                <th>{{ collect($details)->sum(fn($i) => isset($i['net_payable']) && is_numeric($i['net_payable']) ? $i['net_payable'] : 0) }}</th>
+
+
                                 <th>0</th>
                                 <td>-</td>  
                                 <td></td>
