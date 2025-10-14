@@ -7049,73 +7049,88 @@ class AllPdfGenrationForms extends Controller
 }
 
 
+public function Processdfgenerateformd(Request $request)
+{
+    $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
+    $branchEntityId = $request->input('branch_entity_id');
+    $stateId = $request->input('state_id');
+    $fromDate = $request->input('start_date');
+    $toDate = $request->input('end_date');
+    $year = $request->input('year');
+    $month = $request->input('month');
 
-    public function Processdfgenerateformd(Request $request)
-    {
-        $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
+    // Validation
+    if (empty($branchEntityId) || empty($stateId)) {
+        return back()->withErrors([
+            'error' => 'Branch Entity, State, From Date, and To Date are required.'
+        ]);
+    }
 
-        $branchEntityId = $request->input('branch_entity_id');
-        $stateId = $request->input('state_id');
-        $fromDate = $request->input('start_date');
-        $toDate = $request->input('end_date');
-        $year = $request->input('year');
-        $month = $request->input('month');
+    // Step 1: Fetch Form-D data
+    $detailsData = $this->collectFormddata($branchEntityId, $stateId, $fromDate, $toDate);
+    // Debug: inspect details data
+    // dd($detailsData);
 
-
-        // Validation
-        if (empty($branchEntityId) || empty($stateId) ) {
-            return back()->withErrors([
-                'error' => 'Branch Entity, State, From Date, and To Date are required.'
-            ]);
+    if ((int)$branch_wise_downoload === 1) {
+        // Ensure company_info exists
+        if (!isset($detailsData['company_info'])) {
+            $detailsData['company_info'] = (object)[];
         }
+        // Add monthly start date inside company_info
+        $detailsData['company_info']->monthly_start_date = $year . '-' . str_pad($month, 2, '0', STR_PAD_LEFT) . '-01';
+    }
 
-        // Step 1: Fetch Form-D data
-        $detailsData = $this->collectFormddata($branchEntityId, $stateId, $fromDate, $toDate);
-        // Step 2: Fetch active Form-D template
-        $form = $this->getFirstActiveAttendanceForm($stateId, "FD");
-        if (!$form) {
-            return back()->withErrors(['error' => 'No active forms found for this state.']);
-        }
+    // Step 2: Fetch active Form-D template
+    $form = $this->getFirstActiveAttendanceForm($stateId, "FD");
+    if (!$form) {
+        return back()->withErrors(['error' => 'No active forms found for this state.']);
+    }
 
-        $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+    $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
 
-        // Step 3: Prepare data for the PDF view
-        $pdfData = [
-            'details' => $detailsData['company_info'],
-            'male_count' => $detailsData['male_count'],
-            'female_count' => $detailsData['female_count'],
-            'total_count' => $detailsData['total_count'],
-            'employment_summary' => $detailsData['employment_summary'],
-            'page' => $pdfViewName,
-            'is_pdf' => true,
-        ];
+    // Step 3: Prepare data for the PDF view
+    $pdfData = [
+        'details' => $detailsData['company_info'],
+        'male_count' => $detailsData['male_count'],
+        'female_count' => $detailsData['female_count'],
+        'total_count' => $detailsData['total_count'],
+        'employment_summary' => $detailsData['employment_summary'],
+        'page' => $pdfViewName,
+        'is_pdf' => true,
+    ];
 
-        // Step 4: Generate PDF
-        if (!empty($pdfViewName)) {
-            $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-                ->setPaper('a3', 'landscape')
-                ->output();
+    // Debug: inspect PDF data
+    // dd($pdfData);
 
-            // Extract Year & Month from start_date
-            $year = \Carbon\Carbon::parse($fromDate)->format('Y');
-            $month = \Carbon\Carbon::parse($fromDate)->format('m');
+    // Step 4: Generate PDF
+    if (!empty($pdfViewName)) {
+        $pdfContent = PDF::loadView($pdfViewName, $pdfData)
+            ->setPaper('a3', 'landscape')
+            ->output();
 
-            $filename = "{$year}_{$month}.pdf";
-            $folderPath = "state/{$stateId}/{$branchEntityId}/regformd/";
+        // Extract Year & Month from start_date
+        $year = \Carbon\Carbon::parse($fromDate)->format('Y');
+        $month = \Carbon\Carbon::parse($fromDate)->format('m');
 
-            // Step 5: Upload to S3
-            $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
-                [
-                    'content' => $pdfContent,
-                    'foldername' => $folderPath,
-                    'fileName' => $filename,
-                    'document_type' => 'regformd',
-                ]
-            ], 'RegFormdform', $branchEntityId);
+        $filename = "{$year}_{$month}.pdf";
+        $folderPath = "state/{$stateId}/{$branchEntityId}/regformd/";
 
-             if ((int)$branch_wise_downoload === 1) {
-                    return $uploadedFiles;
-            }else{
+        // Step 5: Upload to S3
+        $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
+            [
+                'content' => $pdfContent,
+                'foldername' => $folderPath,
+                'fileName' => $filename,
+                'document_type' => 'regformd',
+            ]
+        ], 'RegFormdform', $branchEntityId);
+
+        // Debug: inspect uploaded file info
+        // dd($uploadedFiles);
+
+        if ((int)$branch_wise_downoload === 1) {
+            return $uploadedFiles;
+        } else {
             if (empty($uploadedFiles[0]['url'])) {
                 return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
             }
@@ -7154,6 +7169,8 @@ class AllPdfGenrationForms extends Controller
                 DB::table('pdf_registrations')->insert($registrationData);
             }
 
+            // Debug: inspect registration data
+            // dd($registrationData);
         }
 
         return [
