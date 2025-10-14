@@ -45,7 +45,7 @@ class SendBranchStateZipMail extends Mailable
         return $this->subject("Branch Report - {$this->formattedMonthYear} ({$this->branchName} - {$this->stateName})")
                     ->view('emails.branch_state_zip_report') // Blade view
                     ->attach($this->zipPath, [
-                        'as' => 'branch_report.zip',
+                        'as' => "branch_report_{$this->formattedMonthYear} ({$this->branchName} - {$this->stateName}).zip",
                         'mime' => 'application/zip',
                     ])
                     ->with([
