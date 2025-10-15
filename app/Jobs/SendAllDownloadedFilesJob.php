@@ -23,20 +23,29 @@ class SendAllDownloadedFilesJob implements ShouldQueue
     protected string $branchName;
     protected string $stateName;
     protected string $recipientEmail;
-    protected int $totalFiles; // ✅ new property
+    protected string $titlename;
+    protected int $totalFiles;
 
     /**
      * Create a new job instance.
      */
-    public function __construct(array $allFiles, string $month, string $year, string $branchName, string $stateName, string $recipientEmail)
-    {
+    public function __construct(
+        array $allFiles,
+        string $month,
+        string $year,
+        string $branchName,
+        string $stateName,
+        string $recipientEmail,
+        string $titlename
+    ) {
         $this->allFiles = $allFiles;
         $this->month = $month;
         $this->year = $year;
         $this->branchName = $branchName;
         $this->stateName = $stateName;
         $this->recipientEmail = $recipientEmail;
-        $this->totalFiles = count($allFiles); // ✅ calculate total files
+        $this->titlename = $titlename;
+        $this->totalFiles = count($allFiles);
     }
 
     /**
@@ -53,12 +62,9 @@ class SendAllDownloadedFilesJob implements ShouldQueue
         $zip = new ZipArchive();
 
         if ($zip->open($zipPath, ZipArchive::CREATE) === true) {
-
             foreach ($this->allFiles as $file) {
                 try {
-                    $fileName = str_replace(['/', '\\'], '_', $file['path']);
-                    $fileName = preg_replace('/^state_/', '', $fileName);
-                    $fileName = basename($fileName);
+                    $fileName = basename(str_replace(['/', '\\'], '_', $file['path']));
                     if (!str_ends_with($fileName, '.pdf')) {
                         $fileName .= '.pdf';
                     }
@@ -79,7 +85,6 @@ class SendAllDownloadedFilesJob implements ShouldQueue
 
                     $zip->addFromString($fileName, $contents);
                     Log::info("Added file to ZIP: {$fileName}");
-
                 } catch (\Throwable $e) {
                     Log::error("Error adding file {$file['path']} to ZIP: " . $e->getMessage());
                 }
@@ -87,7 +92,6 @@ class SendAllDownloadedFilesJob implements ShouldQueue
 
             $zip->close();
 
-            // Send email with ZIP and total files
             try {
                 Mail::to($this->recipientEmail)->send(new SendBranchStateZipMail(
                     $zipPath,
@@ -95,17 +99,16 @@ class SendAllDownloadedFilesJob implements ShouldQueue
                     $this->year,
                     $this->branchName,
                     $this->stateName,
-                    $this->totalFiles // ✅ pass total files
+                    $this->titlename,
+                    $this->totalFiles
                 ));
 
                 Log::info("ZIP email sent successfully to {$this->recipientEmail}");
-
             } catch (\Throwable $e) {
                 Log::error("Failed to send ZIP email - " . $e->getMessage());
             }
 
             @unlink($zipPath);
-
         } else {
             Log::error("Failed to create ZIP at {$zipPath}");
         }

@@ -14,6 +14,7 @@ class SendBranchStateZipMail extends Mailable
     public string $branchName;
     public string $stateName;
     public string $formattedMonthYear;
+    public string $titlename;
     public int $totalFiles;
 
     /**
@@ -24,13 +25,22 @@ class SendBranchStateZipMail extends Mailable
      * @param string $year Year (e.g., 2025)
      * @param string $branchName Branch name
      * @param string $stateName State name
+     * @param string $titlename Occurrence name
      * @param int $totalFiles Total number of PDF files included
      */
-    public function __construct(string $zipPath, string $month, string $year, string $branchName, string $stateName, int $totalFiles)
-    {
+    public function __construct(
+        string $zipPath,
+        string $month,
+        string $year,
+        string $branchName,
+        string $stateName,
+        string $titlename,
+        int $totalFiles
+    ) {
         $this->zipPath = $zipPath;
         $this->branchName = $branchName;
         $this->stateName = $stateName;
+        $this->titlename = $titlename; // ✅ assign properly
         $this->formattedMonthYear = date('F, Y', strtotime("$year-$month-01")); // e.g., March, 2025
         $this->totalFiles = $totalFiles;
     }
@@ -42,7 +52,7 @@ class SendBranchStateZipMail extends Mailable
      */
     public function build()
     {
-        return $this->subject("Branch Report - {$this->formattedMonthYear} ({$this->branchName} - {$this->stateName})")
+        return $this->subject("Branch Report - {$this->titlename} {$this->formattedMonthYear} ({$this->branchName} - {$this->stateName})")
                     ->view('emails.branch_state_zip_report') // Blade view
                     ->attach($this->zipPath, [
                         'as' => "branch_report_{$this->formattedMonthYear} ({$this->branchName} - {$this->stateName}).zip",
@@ -52,7 +62,8 @@ class SendBranchStateZipMail extends Mailable
                         'formattedMonthYear' => $this->formattedMonthYear,
                         'branchName' => $this->branchName,
                         'stateName' => $this->stateName,
-                        'totalFiles' => $this->totalFiles, // ✅ pass total files to Blade
+                        'titlename' => $this->titlename,
+                        'totalFiles' => $this->totalFiles,
                     ]);
     }
 }

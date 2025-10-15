@@ -26,6 +26,8 @@ class StateWiseFormDownloadController extends Controller
 
         $forms = $request->input('forms', []);
         $methods = $request->input('method', []);
+        $titlename = $request->input('titlename');
+
         // 2️⃣ Controllers list to check where methods exist
         $controllers = [
             \App\Http\Controllers\AllPdfGenrationForms::class,
@@ -121,8 +123,6 @@ class StateWiseFormDownloadController extends Controller
                             $allFiles = array_values(array_filter($allFiles, function ($item) {
                                 return is_array($item) && !empty($item);
                             }));
-
-
                             if (!empty($allFiles)) {
                                 // Dispatch email sending job
                                 dispatch(new SendAllDownloadedFilesJob(
@@ -132,6 +132,7 @@ class StateWiseFormDownloadController extends Controller
                                             $branchName ?? 'Branch',
                                             $stateName ?? 'State',
                                             $email ?? '',
+                                            $titlename ?? '',
                                             count($allFiles) // total files
                                         ));
 
@@ -153,6 +154,6 @@ class StateWiseFormDownloadController extends Controller
             }
         }
 
-        return back()->with('success', 'Selected forms download and email process has been queued successfully.');
+        return back()->with('success', 'Your request has been accepted. You will be notified by email once processing is complete.');
     }
 }
