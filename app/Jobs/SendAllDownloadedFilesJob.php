@@ -18,7 +18,7 @@ class SendAllDownloadedFilesJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     protected array $allFiles;
-    protected string $month;
+    protected ?string $month; // Nullable for yearly reports
     protected string $year;
     protected string $branchName;
     protected string $stateName;
@@ -31,7 +31,7 @@ class SendAllDownloadedFilesJob implements ShouldQueue
      */
     public function __construct(
         array $allFiles,
-        string $month,
+        ?string $month, // Nullable for yearly reports
         string $year,
         string $branchName,
         string $stateName,
@@ -58,7 +58,12 @@ class SendAllDownloadedFilesJob implements ShouldQueue
             return;
         }
 
-        $zipPath = storage_path('app/temp_forms_' . time() . '.zip');
+        // Generate ZIP filename safely
+        $zipFileName = $this->month
+            ? "forms_{$this->branchName}_{$this->stateName}_{$this->year}_{$this->month}.zip"
+            : "forms_{$this->branchName}_{$this->stateName}_{$this->year}.zip";
+
+        $zipPath = storage_path('app/' . $zipFileName);
         $zip = new ZipArchive();
 
         if ($zip->open($zipPath, ZipArchive::CREATE) === true) {
@@ -93,9 +98,12 @@ class SendAllDownloadedFilesJob implements ShouldQueue
             $zip->close();
 
             try {
+                // Optional: Month name for email (null if yearly)
+                $monthName = $this->month ? date('M', mktime(0, 0, 0, (int)$this->month, 1)) : null;
+
                 Mail::to($this->recipientEmail)->send(new SendBranchStateZipMail(
                     $zipPath,
-                    $this->month,
+                    $monthName,
                     $this->year,
                     $this->branchName,
                     $this->stateName,

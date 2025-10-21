@@ -21,7 +21,7 @@ class SendBranchStateZipMail extends Mailable
      * Create a new message instance.
      *
      * @param string $zipPath Path to the ZIP file to attach
-     * @param string $month Month number (01-12)
+     * @param string|null $month Month number (01-12), nullable for yearly reports
      * @param string $year Year (e.g., 2025)
      * @param string $branchName Branch name
      * @param string $stateName State name
@@ -30,7 +30,7 @@ class SendBranchStateZipMail extends Mailable
      */
     public function __construct(
         string $zipPath,
-        string $month,
+        ?string $month,
         string $year,
         string $branchName,
         string $stateName,
@@ -40,9 +40,15 @@ class SendBranchStateZipMail extends Mailable
         $this->zipPath = $zipPath;
         $this->branchName = $branchName;
         $this->stateName = $stateName;
-        $this->titlename = $titlename; // ✅ assign properly
-        $this->formattedMonthYear = date('F, Y', strtotime("$year-$month-01")); // e.g., March, 2025
+        $this->titlename = $titlename;
         $this->totalFiles = $totalFiles;
+
+        // Handle month/year formatting
+        if ($month) {
+            $this->formattedMonthYear = date('F, Y', strtotime("$year-$month-01")); // Monthly
+        } else {
+            $this->formattedMonthYear = $year; // Yearly
+        }
     }
 
     /**

@@ -15,14 +15,14 @@ class StateWiseFormDownloadController extends Controller
         $email = optional($request->user())->email ?? null;
 
         // 1️⃣ Validate request
-        $request->validate([
-            'forms' => 'required|array|min:1',
-            'method' => 'required|array|min:1',
-            'state_id' => 'required|array|min:1',
-            'branch_entity_id' => 'required|array|min:1',
-            'selecteddate' => 'required|array|min:1',
-            'selecteddate.*' => 'date_format:Y-m',
-        ]);
+            $request->validate([
+                'forms' => 'required|array|min:1',
+                'method' => 'required|array|min:1',
+                'state_id' => 'required|array|min:1',
+                'branch_entity_id' => 'required|array|min:1',
+                'selecteddate' => 'required|array|min:1',
+                'selecteddate.*' => $request->input('titlename') === 'yearly' ? 'date_format:Y' : 'date_format:Y-m',
+            ]);
 
         $forms = $request->input('forms', []);
         $methods = $request->input('method', []);
@@ -41,27 +41,31 @@ class StateWiseFormDownloadController extends Controller
         $branchIds = array_unique($request->input('branch_entity_id'));
         $stateIds = array_unique($request->input('state_id'));
         $selectedDates = array_unique($request->input('selecteddate'));
-
         foreach ($branchIds as $branchId) {
             foreach ($stateIds as $stateId) {
                 foreach ($selectedDates as $selectedDate) {
-                    [$year, $month] = explode('-', $selectedDate);
+                    if($titlename === 'yearly'){
+                            $year = $selectedDate;
+                            $month = null; // you can handle year only queries accordingly
+                        }else{
+                            [$year, $month] = explode('-', $selectedDate);
+                        }
+                        
+                        // 3️⃣ Get attendance range for this branch/month
+                        $attendance = DB::table('monthly_attendance_records')
+                            ->whereYear('monthly_start_date', $year)
+                            ->whereMonth('monthly_start_date', $month)
+                            ->where('branch_entity_id', $branchId)
+                            ->select('monthly_start_date as start_date', 'monthly_end_date as end_date')
+                            ->first();
 
-                    // 3️⃣ Get attendance range for this branch/month
-                    $attendance = DB::table('monthly_attendance_records')
-                        ->whereYear('monthly_start_date', $year)
-                        ->whereMonth('monthly_start_date', $month)
-                        ->where('branch_entity_id', $branchId)
-                        ->select('monthly_start_date as start_date', 'monthly_end_date as end_date')
-                        ->first();
 
+                        // if (!$attendance) {
+                        //     Log::warning("Attendance not found for Branch {$branchId}, Month {$selectedDate}");
+                        //     continue;
+                        // }
 
-                    // if (!$attendance) {
-                    //     Log::warning("Attendance not found for Branch {$branchId}, Month {$selectedDate}");
-                    //     continue;
-                    // }
-
-                    // 4️⃣ Get branch and state names
+                        // 4️⃣ Get branch and state names
                     $branchName = DB::table('company_branch')
                         ->where('company_entity_id', $branchId)
                         ->value('branch_name');
@@ -119,7 +123,7 @@ class StateWiseFormDownloadController extends Controller
                                 $requestData,
                                 optional($request->user())->toArray()
                             );
-                           $allFiles = $job->handle();
+                        $allFiles = $job->handle();
                             $allFiles = array_values(array_filter($allFiles, function ($item) {
                                 return is_array($item) && !empty($item);
                             }));
