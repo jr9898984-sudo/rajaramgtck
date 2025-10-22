@@ -101,61 +101,121 @@
                                     </thead>
 
                                     <tbody>
-                                        @if (!empty($details))
-                                            @foreach ($details as $index => $item)
-                                                <tr>
-                                                    <td>{{ $loop->iteration }}</td>
-                                                    <td>{{ $item['employee_ids'] ?? 'Nil' }}</td>
-                                                    <td style="text-align: left;">{{ $item['fullname'] ?? 'Nil' }}</td>
-                                                    <td>{{ $item['Designation'] ?? 'Nil' }}</td>
+                                            @php $hasEmployees = false; @endphp
 
-                                                    <td>{{ round($item['BASIC'] ?? 0) }}</td>
-                                                    <td>{{ round($item['DA_VDA'] ?? 0) }}</td>
-                                                    <td>{{ round($item['OTHERS'] ?? 0) }}</td>
+                                            @forelse ($details as $index => $item)
+                                                @if(isset($item['employee_ids']) && !empty($item['employee_ids']))
+                                                    @php $hasEmployees = true; @endphp
+                                                    <tr>
+                                                        <td>{{ $loop->iteration }}</td>
+                                                        <td>{{ $item['employee_ids'] ?? 'Nil' }}</td>
+                                                        <td style="text-align: left;">{{ $item['fullname'] ?? 'Nil' }}</td>
+                                                        <td>{{ $item['Designation'] ?? 'Nil' }}</td>
 
-                                                    <td>{{ round(($item['BASIC'] ?? 0) + ($item['DA_VDA'] ?? 0) + ($item['OTHERS'] ?? 0) + ($item['OT'] ?? 0)) }}</td>
-                                                    <td>{{ round($item['OT'] ?? 0) }}</td>
+                                                        <td>{{ isset($item['BASIC']) && is_numeric($item['BASIC']) ? (int) round($item['BASIC']) : 0 }}</td>
+                                                        <td>{{ isset($item['DA_VDA']) && is_numeric($item['DA_VDA']) ? (int) round($item['DA_VDA']) : 0 }}</td>
+                                                        <td>{{ isset($item['OTHERS']) && is_numeric($item['OTHERS']) ? (int) round($item['OTHERS']) : 0 }}</td>
 
-                                                    <td>{{ round($item['SAL_ADV'] ?? 0) }}</td>
-                                                    <td>{{ round(($item['FINES'] ?? 0) + ($item['DAMAGES_LOSS'] ?? 0)) }}</td>
-                                                    <td>{{ round($item['OTHER_DEDUCTION'] ?? 0) }}</td>
-                                                    <td>{{ round($item['DEDUCTIONS_TOTAL'] ?? 0) }}</td>
-                                                    <td>{{ round($item['NET_PAYABLE'] ?? 0) }}</td>
+                                                        <td>
+                                                            {{
+                                                                (isset($item['BASIC']) && is_numeric($item['BASIC']) ? $item['BASIC'] : 0)
+                                                                + (isset($item['DA_VDA']) && is_numeric($item['DA_VDA']) ? $item['DA_VDA'] : 0)
+                                                                + (isset($item['OTHERS']) && is_numeric($item['OTHERS']) ? $item['OTHERS'] : 0)
+                                                                + (isset($item['OT']) && is_numeric($item['OT']) ? $item['OT'] : 0)
+                                                            }}
+                                                        </td>
+                                                        <td>{{ isset($item['OT']) && is_numeric($item['OT']) ? (int) round($item['OT']) : 0 }}</td>
 
+                                                        <td>{{ isset($item['SAL_ADV']) && is_numeric($item['SAL_ADV']) ? (int) round($item['SAL_ADV']) : 0 }}</td>
+                                                        <td>{{ 
+                                                            (isset($item['FINES']) && is_numeric($item['FINES']) ? $item['FINES'] : 0)
+                                                            + (isset($item['DAMAGES_LOSS']) && is_numeric($item['DAMAGES_LOSS']) ? $item['DAMAGES_LOSS'] : 0)
+                                                        }}</td>
+                                                        <td>{{ isset($item['OTHER_DEDUCTION']) && is_numeric($item['OTHER_DEDUCTION']) ? (int) round($item['OTHER_DEDUCTION']) : 0 }}</td>
+                                                        <td>{{ isset($item['DEDUCTIONS_TOTAL']) && is_numeric($item['DEDUCTIONS_TOTAL']) ? (int) round($item['DEDUCTIONS_TOTAL']) : 0 }}</td>
+                                                        <td>{{ isset($item['NET_PAYABLE']) && is_numeric($item['NET_PAYABLE']) ? (int) round($item['NET_PAYABLE']) : 0 }}</td>
 
-                                                    <td></td>
-                                                <td>{{ $item['DATE_OF_PAYMENT'] ?? 'Nil' }}</td>
+                                                        <td></td>
+                                                        <td>{{ $item['DATE_OF_PAYMENT'] ?? 'Nil' }}</td>
+                                                    </tr>
+                                                @endif
+                                            @empty
+                                            @endforelse
 
+                                            {{-- If no employee rows exist, show 30 NILs --}}
+                                            @if(!$hasEmployees)
+                                            <tr>
+                                                @for ($i = 0; $i < 16; $i++)
+                                                    <td style="border: 1px solid black;">NIL</td>
+                                                @endfor
+                                            </tr>
+                                            @endif
 
-                                                </tr>
-                                            @endforeach
-                                        @endif
-
-                                    <tr style="height: 60px; font-weight: bold;">
-                                            <td colspan="4">Total</td>
-                                            <td>{{ round($details->sum(fn($d) => $d['BASIC'] ?? 0)) }}</td>
-                                            <td>{{ round($details->sum(fn($d) => $d['DA_VDA'] ?? 0)) }}</td>
-                                            <td>{{ round($details->sum(fn($d) => $d['OTHERS'] ?? 0)) }}</td>
-
-                                            @php
-                                                $consolidatedTotal = $details->sum(function ($d) {
-                                                    return ($d['BASIC'] ?? 0) + ($d['DA_VDA'] ?? 0) + ($d['OTHERS'] ?? 0) + ($d['OT'] ?? 0);
-                                                });
-                                            @endphp
-                                            <td>{{ round($consolidatedTotal) }}</td>
-
-                                            <td>{{ round($details->sum(fn($d) => $d['OT'] ?? 0)) }}</td>
-
-                                            <td>{{ round($details->sum(fn($d) => $d['SAL_ADV'] ?? 0)) }}</td>
-                                            <td>{{ round($details->sum(fn($d) => ($d['FINES'] ?? 0) + ($d['DAMAGES_LOSS'] ?? 0))) }}</td>
-                                            <td>{{ round($details->sum(fn($d) => $d['OTHER_DEDUCTION'] ?? 0)) }}</td>
-
-                                            <td>{{ round($details->sum(fn($d) => $d['DEDUCTIONS_TOTAL'] ?? 0)) }}</td>
-                                            <td>{{ round($details->sum(fn($d) => $d['NET_PAYABLE'] ?? 0)) }}</td>
-                                            
-                                            <td>-</td>
-                                            <td>-</td>
-                                        </tr>
+                                            @if($hasEmployees)
+                                            <tr style="height: 60px; font-weight: bold;">
+                                                <td colspan="4">Total</td>
+                                                <td>
+                                                    {{
+                                                        $details->sum(fn($d) => isset($d['BASIC']) && is_numeric($d['BASIC']) ? (int) round($d['BASIC']) : 0)
+                                                    }}
+                                                </td>
+                                                <td>
+                                                    {{
+                                                        $details->sum(fn($d) => isset($d['DA_VDA']) && is_numeric($d['DA_VDA']) ? (int) round($d['DA_VDA']) : 0)
+                                                    }}
+                                                </td>
+                                                <td>
+                                                    {{
+                                                        $details->sum(fn($d) => isset($d['OTHERS']) && is_numeric($d['OTHERS']) ? (int) round($d['OTHERS']) : 0)
+                                                    }}
+                                                </td>
+                                                @php
+                                                    $consolidatedTotal = $details->sum(function ($d) {
+                                                        return
+                                                            (isset($d['BASIC']) && is_numeric($d['BASIC']) ? $d['BASIC'] : 0)
+                                                            + (isset($d['DA_VDA']) && is_numeric($d['DA_VDA']) ? $d['DA_VDA'] : 0)
+                                                            + (isset($d['OTHERS']) && is_numeric($d['OTHERS']) ? $d['OTHERS'] : 0)
+                                                            + (isset($d['OT']) && is_numeric($d['OT']) ? $d['OT'] : 0);
+                                                    });
+                                                @endphp
+                                                <td>{{ (int) round($consolidatedTotal) }}</td>
+                                                <td>
+                                                    {{
+                                                        $details->sum(fn($d) => isset($d['OT']) && is_numeric($d['OT']) ? (int) round($d['OT']) : 0)
+                                                    }}
+                                                </td>
+                                                <td>
+                                                    {{
+                                                        $details->sum(fn($d) => isset($d['SAL_ADV']) && is_numeric($d['SAL_ADV']) ? (int) round($d['SAL_ADV']) : 0)
+                                                    }}
+                                                </td>
+                                                <td>
+                                                    {{
+                                                        $details->sum(fn($d) =>
+                                                            (isset($d['FINES']) && is_numeric($d['FINES']) ? $d['FINES'] : 0)
+                                                            + (isset($d['DAMAGES_LOSS']) && is_numeric($d['DAMAGES_LOSS']) ? $d['DAMAGES_LOSS'] : 0)
+                                                        )
+                                                    }}
+                                                </td>
+                                                <td>
+                                                    {{
+                                                        $details->sum(fn($d) => isset($d['OTHER_DEDUCTION']) && is_numeric($d['OTHER_DEDUCTION']) ? (int) round($d['OTHER_DEDUCTION']) : 0)
+                                                    }}
+                                                </td>
+                                                <td>
+                                                    {{
+                                                        $details->sum(fn($d) => isset($d['DEDUCTIONS_TOTAL']) && is_numeric($d['DEDUCTIONS_TOTAL']) ? (int) round($d['DEDUCTIONS_TOTAL']) : 0)
+                                                    }}
+                                                </td>
+                                                <td>
+                                                    {{
+                                                        $details->sum(fn($d) => isset($d['NET_PAYABLE']) && is_numeric($d['NET_PAYABLE']) ? (int) round($d['NET_PAYABLE']) : 0)
+                                                    }}
+                                                </td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                            </tr>
+                                            @endif
 
                                         <!-- Footer Notes -->
                                         <!-- <tr>
