@@ -907,14 +907,13 @@ class AllPdfGenrationForms extends Controller
         $year = $startDateCycle->format('Y');
         $employeeIds = $detailsData->pluck('employee_personal_id');
 
-        $dailyAttendance = DB::table('daily_attendance_register')
-            ->whereIn('employee_id', $employeeIds)
-            ->whereMonth('attendance_date', $month)
-            ->whereYear('attendance_date', $year)
-            ->orderBy('employee_id')
-            ->orderBy('attendance_date')
-            ->get()
-            ->groupBy('employee_id');
+      $dailyAttendance = DB::table('daily_attendance_register')
+                        ->whereIn('employee_id', $employeeIds)
+                        ->whereBetween('attendance_date', [$startDateCycle, $endDateCycle])
+                        ->orderBy('employee_id')
+                        ->orderBy('attendance_date')
+                        ->get()
+                        ->groupBy('employee_id');
 
         $maleCount = $detailsData->where('gender', 'male')->count() ?? 0;
         $femaleCount = $detailsData->where('gender', 'female')->count() ?? 0;
@@ -1048,14 +1047,14 @@ class AllPdfGenrationForms extends Controller
 
 
         $employeeIds = $attendanceData->pluck('employee_personal_id');
-        $dailyAttendance = DB::table('daily_attendance_register')
-            ->whereIn('employee_id', $employeeIds)
-            ->whereMonth('attendance_date', $month)
-            ->whereYear('attendance_date', $year)
-            ->orderBy('employee_id')
-            ->orderBy('attendance_date')
-            ->get()
-            ->groupBy('employee_id');
+       $dailyAttendance = DB::table('daily_attendance_register')
+                        ->whereIn('employee_id', $employeeIds)
+                        ->whereBetween('attendance_date', [$startDateCycle, $endDateCycle])
+                        ->orderBy('employee_id')
+                        ->orderBy('attendance_date')
+                        ->get()
+                        ->groupBy('employee_id');
+
 
         $attendanceData = $attendanceData->map(function ($record) use ($dailyAttendance) {
             $employeeId = $record->employee_personal_id;  // Assuming employee_personal_id is the unique ID for the employee
@@ -1408,14 +1407,13 @@ class AllPdfGenrationForms extends Controller
             ->groupBy('emp_company_table.employee_id')
             ->get();
         $employeeIds = $payRegisterDetails->pluck('employee_id');
-        $dailyAttendance = DB::table('daily_attendance_register')
-            ->whereIn('employee_id', $employeeIds)
-            ->whereMonth('attendance_date', $month)
-            ->whereYear('attendance_date', $year)
-            ->orderBy('employee_id')
-            ->orderBy('attendance_date')
-            ->get()
-            ->groupBy('employee_id');
+       $dailyAttendance = DB::table('daily_attendance_register')
+                        ->whereIn('employee_id', $employeeIds)
+                        ->whereBetween('attendance_date', [$startDateCycle, $endDateCycle])
+                        ->orderBy('employee_id')
+                        ->orderBy('attendance_date')
+                        ->get()
+                        ->groupBy('employee_id');
 
 
         $salaryData = DB::table('sub_pay_reg')
