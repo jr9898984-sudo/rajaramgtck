@@ -20,47 +20,62 @@
                             <table border="1" style="border-collapse: collapse; width: 100%; font-size: 12px;">
                                 <thead>
                                     <tr>
-                                    <th colspan="24" style="text-align: center; font-weight: bold; font-size: 18px; line-height: 1.5; border: 1px solid black;">
+                                            <th colspan="24" style="text-align: center; font-weight: bold; font-size: 18px; line-height: 1.5; border: 1px solid black;">
                                                 <div style="display: inline-block;">
-                                                Form - X <br>
-                                                (See sub-rule (1) of Rule 16)<br>
-                                                Register Of Leave And Social Security Benefits <br>
-                                                The Tamil Nadu Shops and Establishment Rules,1948
+                                                    Form - X <br>
+                                                    (See sub-rule (1) of Rule 16)<br>
+                                                    Register Of Leave And Social Security Benefits <br>
+                                                    The Tamil Nadu Shops and Establishment Rules, 1948
                                                 </div>
                                             </th>
-                                    </tr>
-                                    <tr>
-                                    <th style="text-align: left;" colspan="3">Name and Address of the Establishment:</th>
-                                    <td style="text-align: left;" colspan="8">
-                                        @if (isset($tnDetails) && $tnDetails->isNotEmpty())
-                                            @php
-                                                $firstMonthDetails = $tnDetails->first(); // This is an array
-                                                $firstEmployee = reset($firstMonthDetails); // Use reset() instead of ->first()
-                                            @endphp
-                                            @if (isset($firstEmployee))
-                                                {{ isset($firstEmployee['branch_name']) ? $firstEmployee['branch_name'] : 'No company name available' }},<br>
-                                                {{ isset($firstEmployee['branch_address']) ? $firstEmployee['branch_address'] : 'No branch address available' }} - 
-                                                {{ isset($firstEmployee['location_code']) ? $firstEmployee['location_code'] : 'No location code available' }},
-                                                {{ isset($firstEmployee['state_name']) ? $firstEmployee['state_name'] : 'No state available' }}
-                                            @else
-                                                No employee details available.
-                                            @endif
-                                        @else
-                                            No details available.
-                                        @endif
-                                    </td>
+                                        </tr>
 
-                                    <th style="text-align: center;" colspan="4">
-                                        <strong>Month:</strong>
-                                        {{ isset($firstEmployee['monthly_start_date']) ? \Carbon\Carbon::parse($firstEmployee['monthly_start_date'])->format('F') : 'No month available.' }}
-                                    </th>
+                                        <tr>
+                                            <th style="text-align: left;" colspan="3">Name and Address of the Establishment:</th>
+                                            <td style="text-align: left;" colspan="8">
+                                                @php
+                                                    $firstEmployee = null;
 
-                                    <th style="text-align: center;" colspan="9">
-                                        <strong>Year:</strong>
-                                        {{ isset($firstEmployee['monthly_start_date']) ? \Carbon\Carbon::parse($firstEmployee['monthly_start_date'])->format('Y') : 'No year available.' }}
-                                    </th>
+                                                    if(isset($tnDetails) && $tnDetails->isNotEmpty()) {
+                                                        $firstMonthDetails = $tnDetails->first();
 
-                                </tr>
+                                                        if(is_array($firstMonthDetails) && !empty($firstMonthDetails)) {
+                                                            $candidate = reset($firstMonthDetails);
+                                                            if(is_array($candidate)) {
+                                                                $firstEmployee = $candidate;
+                                                            }
+                                                        }
+                                                    }
+                                                @endphp
+
+                                                @if($firstEmployee)
+                                                    {{ $firstEmployee['branch_name'] ?? 'No company name available' }},<br>
+                                                    {{ $firstEmployee['branch_address'] ?? 'No branch address available' }} - 
+                                                    {{ $firstEmployee['location_code'] ?? 'No location code available' }},
+                                                    {{ $firstEmployee['state_name'] ?? 'No state available' }}
+                                                @else
+                                                    No employee details available.
+                                                @endif
+                                            </td>
+
+                                            <th style="text-align: center;" colspan="4">
+                                                <strong>Month:</strong>
+                                                @if($firstEmployee && !empty($firstEmployee['monthly_start_date']))
+                                                    {{ \Carbon\Carbon::parse($firstEmployee['monthly_start_date'])->format('F') }}
+                                                @else
+                                                    No month available.
+                                                @endif
+                                            </th>
+
+                                            <th style="text-align: center;" colspan="9">
+                                                <strong>Year:</strong>
+                                                @if($firstEmployee && !empty($firstEmployee['monthly_start_date']))
+                                                    {{ \Carbon\Carbon::parse($firstEmployee['monthly_start_date'])->format('Y') }}
+                                                @else
+                                                    No year available.
+                                                @endif
+                                            </th>
+                                        </tr>
 
                                 <tr style="text-align: center;">
                                     <th rowspan="2">Serial Number</th>
@@ -126,50 +141,77 @@
                                         <th>23</th>
                                         <th>24</th>
                                     </tr>
-                                    <?php $i = 1; ?>
-                                    @foreach ($tnDetails as $month => $employees) <!-- Loop through each month -->
-                                        @foreach ($employees as $index => $item) <!-- Loop through each employee in the month -->
-                                            <tr>
-                                                <td>{{ $i++ }}</td> <!-- Row index (starting from 1) -->
-                                                <td>{{ isset($item['fullname']) ? $item['fullname'] : 'No full name available' }}</td> <!-- Full name with fallback -->
-                                                <td>{{ isset($item['employee_id']) ? $item['employee_id'] : 'No employee ID' }}</td> <!-- Employee ID with fallback -->
+                                <?php $i = 1; ?>
+                                    @php $hasData = false; @endphp
 
-                                                <!-- PL (Previous Leave Balance) -->
-                                                <td>{{ isset($item['pl_balance_previous_month']) ? $item['pl_balance_previous_month'] : 0 }}</td> <!-- Carry Forward Leave (January) or Previous PL Balance -->
-                                                <td>{{ isset($item['pl_earned_current_month']) ? $item['pl_earned_current_month'] : 0 }}</td> <!-- PL Earned for Current Month -->
-                                                <td>{{ isset($item['pl_availed_current_month']) ? $item['pl_availed_current_month'] : 0 }}</td> <!-- PL Availed for Current Month -->
-                                                <td>{{ isset($item['pl_balance_end_of_month']) ? $item['pl_balance_end_of_month'] : 0 }}</td> <!-- PL Balance End of Current Month -->
+                                    @if((is_array($tnDetails) && !empty($tnDetails)) || (is_object($tnDetails) && $tnDetails->isNotEmpty()))
+                                        @php $hasEmployee = false; @endphp
 
-                                                <!-- SL (Sick Leave) -->
-                                                <td>0</td> <!-- Previous SL Balance or 1 in January -->
-                                                <td>{{ isset($item['sl_availed_current_month']) ? $item['sl_availed_current_month'] : 0 }}</td> <!-- SL Availed for Current Month -->
-                                                <td>0</td> <!-- SL Balance End of Current Month -->
+                                        @foreach ($tnDetails as $month => $employees)
+                                            @foreach ($employees as $item)
+                                                @if(isset($item['employee_id']) && !empty($item['employee_id']))
+                                                    @php $hasEmployee = true; @endphp
+                                                    <tr>
+                                                        <td>{{ $i++ }}</td>
+                                                        <td>{{ isset($item['fullname']) ? $item['fullname'] : 'No full name available' }}</td>
+                                                        <td>{{ isset($item['employee_id']) ? $item['employee_id'] : 'No employee ID' }}</td>
 
-                                                <!-- CL (Casual Leave) -->
-                                                <td>{{ isset($item['cl_balance_previous_month']) ? $item['cl_balance_previous_month'] : 1 }}</td> <!-- Previous CL Balance or 1 in January -->
-                                                <td>{{ isset($item['cl_availed_current_month']) ? $item['cl_availed_current_month'] : 0 }}</td> <!-- CL Availed for Current Month -->
-                                                <td>{{ isset($item['cl_balance_end_of_month']) ? $item['cl_balance_end_of_month'] : 1 }}</td> <!-- CL Balance End of Current Month -->
+                                                        <!-- PL (Previous Leave Balance) -->
+                                                        <td>{{ isset($item['pl_balance_previous_month']) ? $item['pl_balance_previous_month'] : 0 }}</td>
+                                                        <td>{{ isset($item['pl_earned_current_month']) ? $item['pl_earned_current_month'] : 0 }}</td>
+                                                        <td>{{ isset($item['pl_availed_current_month']) ? $item['pl_availed_current_month'] : 0 }}</td>
+                                                        <td>{{ isset($item['pl_balance_end_of_month']) ? $item['pl_balance_end_of_month'] : 0 }}</td>
 
-                                                <!-- Empty Columns -->
-                                                <td>0</td>
-                                                <td>0</td>
-                                                <td>0</td>
+                                                        <!-- SL (Sick Leave) -->
+                                                        <td>0</td>
+                                                        <td>{{ isset($item['sl_availed_current_month']) ? $item['sl_availed_current_month'] : 0 }}</td>
+                                                        <td>0</td>
 
-                                                <td>{{ isset($item['pregnancy_proof_date']) ? $item['pregnancy_proof_date'] : 'NIL' }} / {{ isset($item['proof_of_delivery_date']) ? $item['proof_of_delivery_date'] : 'NIL' }}</td>
+                                                        <!-- CL (Casual Leave) -->
+                                                        <td>{{ isset($item['cl_balance_previous_month']) ? $item['cl_balance_previous_month'] : 1 }}</td>
+                                                        <td>{{ isset($item['cl_availed_current_month']) ? $item['cl_availed_current_month'] : 0 }}</td>
+                                                        <td>{{ isset($item['cl_balance_end_of_month']) ? $item['cl_balance_end_of_month'] : 1 }}</td>
 
-                                                <td>{{ isset($item['benefit_amount_paid']) ? $item['benefit_amount_paid'] : 'NIL' }}, {{ isset($item['proof_of_delivery_date']) ? $item['proof_of_delivery_date'] : 'NIL' }} and {{ isset($item['wages_paid_date']) ? $item['wages_paid_date'] : 'NIL' }}</td>
+                                                        <!-- Empty Columns -->
+                                                        <td>0</td>
+                                                        <td>0</td>
+                                                        <td>0</td>
 
-                                                <td>{{ isset($item['subsequent_amount_paid']) ? $item['subsequent_amount_paid'] : 'NIL' }} And {{ isset($item['subsequent_payment_date']) ? $item['subsequent_payment_date'] : 'NIL' }}</td>
+                                                        <td>{{ isset($item['pregnancy_proof_date']) ? $item['pregnancy_proof_date'] : 'NIL' }} / {{ isset($item['proof_of_delivery_date']) ? $item['proof_of_delivery_date'] : 'NIL' }}</td>
 
-                                                <td>NIL</td>
+                                                        <td>{{ isset($item['benefit_amount_paid']) ? $item['benefit_amount_paid'] : 'NIL' }}, {{ isset($item['proof_of_delivery_date']) ? $item['proof_of_delivery_date'] : 'NIL' }} and {{ isset($item['wages_paid_date']) ? $item['wages_paid_date'] : 'NIL' }}</td>
 
-                                                <td>{{ isset($item['wages_paid_sec_9']) ? $item['wages_paid_sec_9'] : (isset($item['wages_paid_sec_10']) ? $item['wages_paid_sec_10'] : 'NIL') }}</td>
-                                                <td>{{ isset($item['nomination_received']) ? $item['nomination_received'] : 0 }}</td>
-                                                <td>{{ isset($item['gratuity_amount']) ? $item['gratuity_amount'] : 0 }}</td>
-                                                <td>Nill</td>
-                                            </tr>
+                                                        <td>{{ isset($item['subsequent_amount_paid']) ? $item['subsequent_amount_paid'] : 'NIL' }} And {{ isset($item['subsequent_payment_date']) ? $item['subsequent_payment_date'] : 'NIL' }}</td>
+
+                                                        <td>NIL</td>
+
+                                                        <td>{{ isset($item['wages_paid_sec_9']) ? $item['wages_paid_sec_9'] : (isset($item['wages_paid_sec_10']) ? $item['wages_paid_sec_10'] : 'NIL') }}</td>
+                                                        <td>{{ isset($item['nomination_received']) ? $item['nomination_received'] : 0 }}</td>
+                                                        <td>{{ isset($item['gratuity_amount']) ? $item['gratuity_amount'] : 0 }}</td>
+                                                        <td>NIL</td>
+                                                    </tr>
+                                                @endif
+                                            @endforeach
                                         @endforeach
-                                    @endforeach
+
+                                        {{-- If no employee_id found at all, show one full NIL row --}}
+                                        @if(!$hasEmployee)
+                                            <tr>
+                                                @for ($j = 0; $j < 24; $j++)
+                                                    <td>NIL</td>
+                                                @endfor
+                                            </tr>
+                                        @endif
+
+                                    @else
+                                        <tr>
+                                            @for ($j = 0; $j < 24; $j++)
+                                                <td>NIL</td>
+                                            @endfor
+                                        </tr>
+                                    @endif
+
+
                                 </tbody>
 
                             </table>

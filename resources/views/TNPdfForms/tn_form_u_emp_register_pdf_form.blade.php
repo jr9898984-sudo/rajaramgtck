@@ -83,11 +83,14 @@
 
                                     <tr style="text-align: center;">
                                       
-                                    @php
-                                            function formatValue($value) {
-                                                return is_null($value) || trim($value) === '' || trim($value) === '-' ? 'NIL' : $value;
-                                            }
-                                        @endphp
+                                 @php
+                                    if (!function_exists('formatValue')) {
+                                        function formatValue($value) {
+                                            return is_null($value) || trim($value) === '' || trim($value) === '-' ? 'NIL' : $value;
+                                        }
+                                    }
+                                    @endphp
+
 
                                         @foreach($FHEDCData as $index => $details)
                                             <tr>

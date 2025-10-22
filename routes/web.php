@@ -109,6 +109,7 @@ use App\Http\Controllers\BranchAttendanceByMonthController;
 use App\Http\Controllers\AttendanceByEmployeeController;
 use App\Http\Controllers\PayrollByEmployeeController;
 use App\Http\Controllers\PayrollByMonthController;
+use App\Http\Controllers\StateWiseFormDownloadController;
 
 
 
@@ -1056,3 +1057,4 @@ Route::post('/download-pdfs-zip', [NilRegisterController::class, 'downloadPdfsAs
 
 Route::get('/nil-generation-pdflist', [NilRegisterController::class, 'index'])->name('nil-generation-pdflist');
 
+Route::post('/forms', [StateWiseFormDownloadController::class, 'downloadSelected'])->name('forms.downloadSelected');
