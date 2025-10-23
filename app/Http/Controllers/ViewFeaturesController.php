@@ -21,8 +21,11 @@ class ViewFeaturesController extends Controller
             $forms = $companyWiseForms->pluck('stateWiseForm');
         }
 
-        $formsByOccurrence = $forms->groupBy('occurrence');
-
+            $formsByOccurrence = $forms
+                ->filter(function ($form) {
+                    return !empty($form->occurrence);
+                })
+                ->groupBy('occurrence');
         // Registers
         $companyWiseRegisters = CompanyWiseRegister::where('branch_id', $branchId)->with('stateWiseRegisterOption')->get();
         if ($companyWiseRegisters->isEmpty()) {
