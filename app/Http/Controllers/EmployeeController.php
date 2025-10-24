@@ -40,7 +40,9 @@ use Carbon\Carbon;
 use App\Models\Zone;
 
 use Illuminate\Validation\Rule;
+use App\Exports\EmployeeExport;
 
+use Maatwebsite\Excel\Facades\Excel;
 
 
 use Illuminate\Http\Request;
@@ -1141,7 +1143,6 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
             $employeeCount = (clone $emp_personal_details)->count();
         
             $emp_personal_details = $emp_personal_details->get();
-        
             $userDetails = session('user_details');
             $data = [
                 'page' => 'employees.view_employee',
@@ -1550,4 +1551,19 @@ public function deleteEmployee($emp_per_id)
         }
     }
 
+      
+public function downloadEmployeeExcel(Request $request)
+{
+    $companyId = $request->query('company_id');
+    $companyEntityId = $request->query('company_entity_id');
+    $branchEntityId = $request->query('branch_entity_id');
+
+    // Debug check if params are coming
+    // dd($companyId, $companyEntityId, $branchEntityId);
+
+    return Excel::download(
+        new EmployeeExport($companyId, $companyEntityId, $branchEntityId),
+        'employee_details.xlsx'
+    );
+}
 }

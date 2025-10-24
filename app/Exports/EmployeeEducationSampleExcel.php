@@ -4,50 +4,59 @@ namespace App\Exports;
 
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithStyles;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use App\Models\ContentRegister;
 
-class EmployeeEducationSampleExcel implements FromCollection, WithHeadings
+class EmployeeEducationSampleExcel implements FromCollection, WithHeadings, WithStyles
 {
     /**
      * @return \Illuminate\Support\Collection
      */
     public function collection()
     {
-        // Returning an empty collection as no data rows are needed
-        return collect([]); // No data rows, just headers
+        // No data rows, only headers
+        return collect([]);
     }
 
     /**
-     * Extract and return only the keys (headers) from JSON.
+     * Return headers with section label and keys
+     *
+     * @return array
      */
     public function headings(): array
     {
-        // Fetching the content register details for employee education
         $contentRegister = ContentRegister::where('page_name', 'employee-education-details')
             ->where('is_active', '1')
             ->first();
 
-        // If no content found or the header details are empty
         if (!$contentRegister || empty($contentRegister->header_details)) {
-            return []; // No content found
+            return [];
         }
 
-        // Decoding the JSON content from header_details
         $decodedContent = json_decode($contentRegister->header_details, true);
 
-        // If JSON is invalid or decoding fails
         if (!is_array($decodedContent)) {
-            return []; // Invalid or empty JSON
+            return [];
         }
 
-        // Extracting the 'education_details' part from the decoded content
-        $educationDetails = $decodedContent['education_details'] ?? [];
+        $educationDetails = $decodedContent['education_details'] ?? $decodedContent;
 
-        // Returning the header rows: the section label, keys (headers), and values
         return [
-            ['education_details'],      // First row: Section label
-            array_keys($educationDetails),  // Second row: Header keys (column names)
-            array_values($educationDetails), // Third row: Header values (for reference or example)
+            ['education_details'],          // Row 1: Section label
+            array_keys($educationDetails),  // Row 2: Column headers
         ];
+    }
+
+    /**
+     * Apply styles to the sheet
+     */
+    public function styles(Worksheet $sheet)
+    {
+        // Apply red font to the first row (section label)
+        $sheet->getStyle('A1')->getFont()->getColor()->setRGB('FF0000');
+        $sheet->getStyle('A1')->getFont()->setBold(true);
+
+        return [];
     }
 }
