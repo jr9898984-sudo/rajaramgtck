@@ -185,13 +185,12 @@ class EaseCompliancePdfController extends Controller
         $year = date('Y', strtotime($startDateCycle));
 
         $dailyAttendance = DB::table('daily_attendance_register')
-            ->whereIn('employee_id', $employeeIds)
-            ->whereMonth('attendance_date', $month)
-            ->whereYear('attendance_date', $year)
-            ->orderBy('employee_id')
-            ->orderBy('attendance_date')
-            ->get()
-            ->groupBy('employee_id');
+                        ->whereIn('employee_id', $employeeIds)
+                        ->whereBetween('attendance_date', [$startDateCycle, $endDateCycle])
+                        ->orderBy('employee_id')
+                        ->orderBy('attendance_date')
+                        ->get()
+                        ->groupBy('employee_id');
 
         $salaryData = DB::table('sub_pay_reg')
             ->join('pay_register', 'sub_pay_reg.pay_reg_id', '=', 'pay_register.pay_reg_id')
