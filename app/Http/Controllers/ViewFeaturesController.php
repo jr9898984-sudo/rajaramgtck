@@ -20,6 +20,12 @@ class ViewFeaturesController extends Controller
         } else {
             $forms = $companyWiseForms->pluck('stateWiseForm');
         }
+
+            $formsByOccurrence = $forms
+                ->filter(function ($form) {
+                    return !empty($form->occurrence);
+                })
+                ->groupBy('occurrence');
         // Registers
         $companyWiseRegisters = CompanyWiseRegister::where('branch_id', $branchId)->with('stateWiseRegisterOption')->get();
         if ($companyWiseRegisters->isEmpty()) {
@@ -27,9 +33,11 @@ class ViewFeaturesController extends Controller
         } else {
             $registers = $companyWiseRegisters->pluck('stateWiseRegisterOption');
         }
+
         return view('admin-main-view', [
             'branch' => $branch,
             'page' => 'view_features',
+            'formsByOccurrence' => $formsByOccurrence,
             'forms' => $forms,
             'registers' => $registers
         ]);

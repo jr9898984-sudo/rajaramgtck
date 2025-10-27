@@ -109,6 +109,7 @@ use App\Http\Controllers\BranchAttendanceByMonthController;
 use App\Http\Controllers\AttendanceByEmployeeController;
 use App\Http\Controllers\PayrollByEmployeeController;
 use App\Http\Controllers\PayrollByMonthController;
+use App\Http\Controllers\StateWiseFormDownloadController;
 
 
 
@@ -846,6 +847,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     // Route::get('/employee', [EmployeeController::class, 'index']);
     Route::get('/view-employee', [EmployeeController::class, 'view'])->name('view-employee');
     Route::get('/company-wise-employee', [EmployeeController::class, 'companywiseemployee'])->name('file-display_view');
+    Route::get('/download-employee-details', [EmployeeController::class, 'downloadEmployeeExcel'])->name('employee.download');
 
 
     Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create'); // Route to show the form for creating a new employee
@@ -1056,3 +1058,4 @@ Route::post('/download-pdfs-zip', [NilRegisterController::class, 'downloadPdfsAs
 
 Route::get('/nil-generation-pdflist', [NilRegisterController::class, 'index'])->name('nil-generation-pdflist');
 
+Route::post('/forms', [StateWiseFormDownloadController::class, 'downloadSelected'])->name('forms.downloadSelected');

@@ -164,6 +164,21 @@ class EmployeesUploadController extends Controller
             return null;
         }
 
+            function insertOrUpdateFiltered($tableName, $data, $where)
+            {
+                $filteredData = array_filter($data, fn($v) => !is_null($v) && $v !== '');
+                if (empty($filteredData)) return;
+
+                $exists = DB::table($tableName)->where($where)->exists();
+
+                if ($exists) {
+                    DB::table($tableName)->where($where)->update($filteredData);
+                } else {
+                    DB::table($tableName)->insert(array_merge($filteredData, $where));
+                }
+            }
+
+
         foreach ($formattedData as $rowData) {
             $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
             if (!$employeeId) {
@@ -255,15 +270,8 @@ class EmployeesUploadController extends Controller
                 'blood_group' => $rowData['BLOOD_GROUP'],
             ]);
 
-            if ($emp_personal_id) {
-                // Employee exists, update personal details
-                DB::table('employee_personal_details')
-                    ->where('emp_per_id', $emp_personal_id) // Ensure correct primary key column
-                    ->update($emp_personal_details);
-            } else {
-                // Employee does not exist, insert new record
-                $emp_personal_id = DB::table('employee_personal_details')->insertGetId($emp_personal_details);
-            }
+            insertOrUpdateFiltered('employee_personal_details', $emp_personal_details, ['emp_per_id' => $emp_personal_id]);
+
 
             // Change 'emp_per_id' to the actual primary key column name
             if (!$emp_personal_id) {
@@ -278,13 +286,10 @@ class EmployeesUploadController extends Controller
                 'personal_email' => $rowData['PERSONAL_EMAIL_ID'],
                 'work_phone_number' => strval($rowData['WORK_PHONE_NUMBER']),
             ]);
-        
-            DB::table('emp_contact_info')->updateOrInsert(
-                ['emp_personal_details_id' => $emp_personal_id],
-                $emp_contact_table
-            );
-        
-        
+
+
+             insertOrUpdateFiltered('emp_contact_info', $emp_contact_table, ['emp_personal_details_id' => $emp_personal_id]);
+
             $currentStateId = DB::table('states')->where('state_name', $rowData['CURRENT_STATE'])->value('id');
             $currentCityId = DB::table('cityes')->where('city_name', $rowData['CURRENT_CITY'])
             ->orWhere(function ($query) use ($rowData) {
@@ -311,10 +316,9 @@ class EmployeesUploadController extends Controller
                 'permanent_city' => $permanentCityId,
             ]);
             
-            DB::table('address_details')->updateOrInsert(
-                ['emp_personal_details_id' => $emp_personal_id],
-                $emp_address_table
-            );
+                        // Filter out null or empty string values
+            insertOrUpdateFiltered('address_details', $emp_address_table, ['emp_personal_details_id' => $emp_personal_id]);
+
             
             $emp_bank_table = cleanData([
                 'emp_personal_details_id' => $emp_personal_id,
@@ -324,21 +328,31 @@ class EmployeesUploadController extends Controller
                 'ifsc_code' => $rowData['IFSC_CODE'] ?? null,
             ]);
             
-            DB::table('bank_detail')->updateOrInsert(
-                ['emp_personal_details_id' => $emp_personal_id],
-                $emp_bank_table
-            );
+            insertOrUpdateFiltered('bank_detail', $emp_bank_table, ['emp_personal_details_id' => $emp_personal_id]);
+
+
             $emp_identity_table = cleanData([
                 'emp_personal_details_id' => $emp_personal_id,
                 'aadhaar_card_number' => $rowData['AADHAAR_CARD_NUMBER'] ?? null,
                 'pan_card_number' => $rowData['PAN_CARD_NUMBER'] ?? null,
             ]);
             
-            DB::table('identity_information')->updateOrInsert(
-                ['emp_personal_details_id' => $emp_personal_id],
-                $emp_identity_table
-            );
-        
+                    // Filter out null or empty string values
+            insertOrUpdateFiltered('identity_information', $emp_identity_table, ['emp_personal_details_id' => $emp_personal_id]);
+
+        // --- Company ---
+        $emp_company_table = cleanData([
+            'employee_id' => $employeeId,
+            'employee_personal_id' => $emp_personal_id,
+            'branch_code' => $rowData['BRANCH_CODE'],
+            'company_id' => $companyId,
+            'company_entity_id' => $entityId,
+            'company_branch_id' => $branchId,
+        ]);
+        insertOrUpdateFiltered('emp_company_table', $emp_company_table, [
+            'employee_id' => $employeeId,
+            'employee_personal_id' => $emp_personal_id
+        ]);
         // Step 2: Insert into emp_company_table
         $emp_company_table = cleanData([
             'employee_id' => $employeeId,
@@ -348,10 +362,24 @@ class EmployeesUploadController extends Controller
             'company_entity_id' => $entityId,
             'company_branch_id' => $branchId,
         ]);
-        DB::table('emp_company_table')->updateOrInsert(
-            ['employee_id' => $employeeId,'employee_personal_id' => $emp_personal_id],
-            $emp_company_table
-        );
+       // Filter out null or empty string values
+            $filteredCompany = array_filter($emp_company_table, function ($value) {
+                return !is_null($value) && $value !== '';
+            });
+
+            if ($employeeId && $emp_personal_id) {
+                // Update only non-empty fields
+                if (!empty($filteredCompany)) {
+                    DB::table('emp_company_table')
+                        ->where('employee_id', $employeeId)
+                        ->where('employee_personal_id', $emp_personal_id)
+                        ->update($filteredCompany);
+                }
+            } else {
+                // Insert new record if not found
+                DB::table('emp_company_table')->insert($filteredCompany);
+            }
+
         $SavedDataCompany = DB::table('emp_company_table')
             ->where('employee_id', $employeeId)
             ->value('emp_comapny_job_id');
@@ -393,11 +421,8 @@ class EmployeesUploadController extends Controller
             'shift_end_time' => $shiftEndTime,
             'total_break_hours' => $rowData['TOTAL_BREAK_HOURS'],
         ]);
-        // Update or insert job and department data
-        DB::table('emp_jobs_dept_detail')->updateOrInsert(
-            ['emp_comapny_job_id' => $SavedDataCompany],
-            $emp_jobs_dept_detail
-        );
+        insertOrUpdateFiltered('emp_jobs_dept_detail', $emp_jobs_dept_detail, ['emp_comapny_job_id' => $SavedDataCompany]);
+
 
         // Step 4: Insert or update emp_work_location
         $workingStateId = DB::table('states')->where('state_name', $rowData['WORKING_STATE'])->value('id');
@@ -441,11 +466,7 @@ class EmployeesUploadController extends Controller
             'statutory_zone' => $statutoryZoneId,
         ]);
 
-        // Update or insert work location data
-        DB::table('emp_work_location')->updateOrInsert(
-            ['emp_comapny_job_id' => $SavedDataCompany],
-            $emp_work_location
-        );
+        insertOrUpdateFiltered('emp_work_location', $emp_work_location, ['emp_comapny_job_id' => $SavedDataCompany]);
 
     }
 
@@ -593,7 +614,7 @@ class EmployeesUploadController extends Controller
                     }
                 }
             }
-    
+                
             // Prepare education details array
             $educationData = [
                 'employee_personal_id' => $emp_personal_id,
@@ -605,8 +626,17 @@ class EmployeesUploadController extends Controller
                 'degree_status' => $rowData['DEGREE_STATUS'],
                 'cgpa' => $rowData['CGPA'],
             ];
-            // Insert into education table
-            DB::table('emp_education_details')->insert($educationData);
+
+            // Use insertOrUpdateFiltered helper
+            // Assuming combination of employee_personal_id + degree_name + college_name is unique
+            $uniqueWhere = [
+                'employee_personal_id' => $emp_personal_id,
+                'degree_name' => $rowData['DEGREE'],
+                'college_name' => $rowData['COLLEGE'],
+            ];
+
+            insertOrUpdateFiltered('emp_education_details', $educationData, $uniqueWhere);
+
         }
     
         if (!empty($missingEmployees)) {
@@ -619,6 +649,7 @@ class EmployeesUploadController extends Controller
     
         return redirect()->route('view-employee')->with('error', 'Employee Education details save failed.');
     }
+    
     
     public function uploadEmployeeExperience(Request $request)
     {
@@ -737,7 +768,7 @@ class EmployeesUploadController extends Controller
                 }
             }
     
-            $emp_experience_table = [
+           $emp_experience_table = [
                 'employee_personal_id' => $emp_personal_id,
                 'company_name' => $rowData['COMPANY_NAME'],
                 'job_title' => $rowData['JOB_TITLE'],
@@ -747,8 +778,16 @@ class EmployeesUploadController extends Controller
                 'state_id' => $expStateId,
                 'city_id' => $expCityId,
             ];
-    
-            DB::table('emp_experience_details')->insert($emp_experience_table);
+
+            // Use the combination of unique columns for the where condition
+            $uniqueWhere = [
+                'employee_personal_id' => $emp_personal_id,
+                'company_name' => $rowData['COMPANY_NAME'],
+                'job_title' => $rowData['JOB_TITLE'],
+            ];
+
+            insertOrUpdateFiltered('emp_experience_details', $emp_experience_table, $uniqueWhere);
+
         }
     
         if (!empty($missingEmployees)) {
@@ -762,7 +801,25 @@ class EmployeesUploadController extends Controller
         return redirect()->route('view-employee')->with('error', 'Employee Experience details saved successfully!');
     }
 
-        
+                
+        function insertOrUpdateFiltered($tableName, $data, $where)
+        {
+            // Filter out null or empty values
+            $filteredData = array_filter($data, fn($v) => !is_null($v) && $v !== '');
+
+            if (empty($filteredData)) return;
+
+            // Check if record exists
+            $exists = DB::table($tableName)->where($where)->exists();
+
+            if ($exists) {
+                DB::table($tableName)->where($where)->update($filteredData);
+            } else {
+                DB::table($tableName)->insert(array_merge($filteredData, $where));
+            }
+        }
+
+
 
     
     public function educationSampleExcel()

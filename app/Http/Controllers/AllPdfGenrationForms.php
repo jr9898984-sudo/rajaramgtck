@@ -63,6 +63,7 @@ class AllPdfGenrationForms extends Controller
         $this->CompanyHierarchyController = $CompanyHierarchyController;
         $this->S3FileUploadController = $S3FileUploadController;
 
+
     }
 
     public function generatePdforms()
@@ -356,112 +357,125 @@ class AllPdfGenrationForms extends Controller
 
     public function Processdfgenerate(Request $request)
     {
+        $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
         $state_id = $request->input('state_id');
         $branchId = $request->input('branch_entity_id');
         $fromdate = $request->input('start_date');
         $todate = $request->input('end_date');
+        $month = $fromdate ? date('m', strtotime($fromdate)) : $request->month;
+        $year  = $fromdate ? date('Y', strtotime($fromdate)) : $request->year;
 
         $dataFetched = $this->fetchAttendanceData('attendance', $branchId, $fromdate, $todate);
-        $detailsData = $dataFetched['attendanceData'];
-        $employeeIds = $detailsData->pluck('employee_personal_id')->toArray();
-        $month = date('m', strtotime($fromdate));
-        $year = date('Y', strtotime($fromdate));
-        $employee_record = count($employeeIds);
-        $period = CarbonPeriod::create(Carbon::parse($fromdate), Carbon::parse($todate));
-        $dates = collect($period)->map(fn($d) => $d->format('Y-m-d'))->toArray();
+         if ((int)$branch_wise_downoload === 1 && $dataFetched['attendanceData']->isEmpty()) {
+                        $result = $this->prepareCompanyDetailsData($state_id, $branchId, $year, $month);
+                        $detailsData = $result['detailsData'];
+                        $dates = $result['dates'];
 
-        $dailyAttendance = DB::table('daily_attendance_register')
-            ->whereIn('employee_id', $employeeIds)
-            ->whereBetween('attendance_date', [$fromdate, $todate])
-            ->orderBy('employee_id')
-            ->orderBy('attendance_date')
-            ->get()
-            ->groupBy('employee_id');
+                }else{
 
-        $maleCount = $detailsData->where('gender', 'male')->count();
-        $femaleCount = $detailsData->where('gender', 'female')->count();
+                    $detailsData = $dataFetched['attendanceData'];
+                    $employeeIds = $detailsData->pluck('employee_personal_id')->toArray();
+                
+                    $employee_record = count($employeeIds);
+                    $period = CarbonPeriod::create(Carbon::parse($fromdate), Carbon::parse($todate));
+                    $dates = collect($period)->map(fn($d) => $d->format('Y-m-d'))->toArray();
 
-        $data = [
-            'details' => $detailsData,
-            'malecount' => $maleCount,
-            'femalecount' => $femaleCount,
-            'dates' => $dates,
-            'dailyAttendance' => $dailyAttendance,
-            'dailyPCounts' => $dataFetched['dailyPCounts'],
-            'totalPayableDays' => $dataFetched['totalPayableDays'],
-            'salaryData' => $dataFetched['salaryData'],
-            'totalOtHours' => $dataFetched['totalOtHours'],
-            'totalLeaveCount' => $dataFetched['totalLeaveCount'],
-            'calculateTotalOvertime' => $dataFetched['calculateTotalOvertime'],
-        ];
+                    $dailyAttendance = DB::table('daily_attendance_register')
+                        ->whereIn('employee_id', $employeeIds)
+                        ->whereBetween('attendance_date', [$fromdate, $todate])
+                        ->orderBy('employee_id')
+                        ->orderBy('attendance_date')
+                        ->get()
+                        ->groupBy('employee_id');
 
-        $form = $this->getFirstActiveAttendanceForm($state_id, "AR");
-
-        if (!$form) {
-            return back()->withErrors(['error' => 'No active forms found for this state.']);
-        }
-
-        $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
-
-
-        if (!empty($pdfViewName)) {
-            $pdfContent = PDF::loadView($pdfViewName, $data)
-                ->setPaper('a1', 'landscape')
-                ->output();
-
-            $filename = "{$year}_{$month}.pdf";
-            $folderPath = "state/{$state_id}/{$branchId}/attendance_register/";
-
-            $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
-                [
-                    'content' => $pdfContent,
-                    'foldername' => $folderPath,
-                    'fileName' => $filename,
-                    'document_type' => 'monthly_attendance',
-                ]
-            ], 'Attdenceform', $branchId);
-
-            if (empty($uploadedFiles[0]['url'])) {
-                return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
+                    $maleCount = $detailsData->where('gender', 'male')->count();
+                    $femaleCount = $detailsData->where('gender', 'female')->count();
             }
-
-            $pdfUrl = $uploadedFiles[0]['url'];
-            $pdfPath = ltrim(parse_url($pdfUrl, PHP_URL_PATH), '/');
-            $formType = 'monthly_attendance';
-            $existingPdf = DB::table('pdf_registrations')
-                ->where('branch_id', $branchId)
-                ->where('formtype', $formType)
-                ->whereDate('formdate', $fromdate)
-                ->whereDate('todate', $todate)
-                ->first();
-
-            $registrationData = [
-                'branch_id' => $branchId,
-                'formtype' => $formType,
-                'registered_url' => $pdfPath,
-                'state_id' => $state_id,
-                'formdate' => $fromdate,
-                'todate' => $todate,
-                'employee_record' => $employee_record,
-                'is_active' => 1,
-                'updated_at' => now(),
-                'update_record_date' => null,
-                'insert_record_date' => null
+            
+            $data = [
+                'details' => $detailsData ?? [],
+                'malecount' => $maleCount ?? 0,
+                'femalecount' => $femaleCount ?? 0,
+                'dates' => $dates ?? [],
+                'dailyAttendance' => $dailyAttendance ?? [],
+                'dailyPCounts' => $dataFetched['dailyPCounts'] ?? [],
+                'totalPayableDays' => $dataFetched['totalPayableDays'] ?? 0,
+                'salaryData' => $dataFetched['salaryData'] ?? [],
+                'totalOtHours' => $dataFetched['totalOtHours'] ?? 0,
+                'totalLeaveCount' => $dataFetched['totalLeaveCount'] ?? 0,
+                'calculateTotalOvertime' => $dataFetched['calculateTotalOvertime'] ?? 0,
             ];
+            $form = $this->getFirstActiveAttendanceForm($state_id, "AR");
 
-            if ($existingPdf) {
-                DB::table('pdf_registrations')
-                    ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-                    ->update($registrationData);
-            } else {
-                $registrationData['created_at'] = now();
-                DB::table('pdf_registrations')->insert($registrationData);
+            if (!$form) {
+                return back()->withErrors(['error' => 'No active forms found for this state.']);
             }
+
+            $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+
+
+            if (!empty($pdfViewName)) {
+                $pdfContent = PDF::loadView($pdfViewName, $data)
+                    ->setPaper('a1', 'landscape')
+                    ->output();
+
+                $filename = "{$year}_{$month}.pdf";
+                $folderPath = "state/{$state_id}/{$branchId}/attendance_register/";
+
+                $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
+                    [
+                        'content' => $pdfContent,
+                        'foldername' => $folderPath,
+                        'fileName' => $filename,
+                        'document_type' => 'monthly_attendance',
+                    ]
+                ], 'Attdenceform', $branchId);
+
+                if ((int)$branch_wise_downoload === 1) {
+                        return $uploadedFiles;
+                }else{
+                if (empty($uploadedFiles[0]['url'])) {
+                    return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
+                }
+
+                $pdfUrl = $uploadedFiles[0]['url'];
+                $pdfPath = ltrim(parse_url($pdfUrl, PHP_URL_PATH), '/');
+                $formType = 'monthly_attendance';
+                $existingPdf = DB::table('pdf_registrations')
+                    ->where('branch_id', $branchId)
+                    ->where('formtype', $formType)
+                    ->whereDate('formdate', $fromdate)
+                    ->whereDate('todate', $todate)
+                    ->first();
+
+                $registrationData = [
+                    'branch_id' => $branchId,
+                    'formtype' => $formType,
+                    'registered_url' => $pdfPath,
+                    'state_id' => $state_id,
+                    'formdate' => $fromdate,
+                    'todate' => $todate,
+                    'employee_record' => $employee_record,
+                    'is_active' => 1,
+                    'updated_at' => now(),
+                    'update_record_date' => null,
+                    'insert_record_date' => null
+                ];
+
+                if ($existingPdf) {
+                    DB::table('pdf_registrations')
+                        ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+                        ->update($registrationData);
+                } else {
+                    $registrationData['created_at'] = now();
+                    DB::table('pdf_registrations')->insert($registrationData);
+                }
+            }
+            return [
+                'status' => true,
+                'message' => 'Attendance',
+            ];
         }
-        return [
-            'status' => true,
-            'message' => 'Attendance',
-        ];
 
 
     }
@@ -683,6 +697,7 @@ class AllPdfGenrationForms extends Controller
     public function ProcessdfgeneratePayReg(Request $request)
     {
         // Uncomment after testing
+        $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
 
         $branchId = $request->branch_entity_id;
         $startDateCycle = \Carbon\Carbon::parse($request->start_date);
@@ -690,10 +705,17 @@ class AllPdfGenrationForms extends Controller
         $state_id = $request->state_id;
         $fromdate = $startDateCycle->copy()->startOfMonth()->toDateString();
         $todate = $endDateCycle->copy()->endOfMonth()->toDateString();
-
+        $month = $fromdate ? date('m', strtotime($fromdate)) : $request->month;
+        $year  = $fromdate ? date('Y', strtotime($fromdate)) : $request->year;
 
         $detailsData = collect($this->fetchPayData($branchId, $startDateCycle, $endDateCycle));
         $detailsData = $this->harayaPayReg($detailsData);
+
+        if ((int)$branch_wise_downoload === 1 && $detailsData->isEmpty()) {
+                $detailsData = collect($this->getCompanyDetails($state_id, $branchId))
+                ->map(fn($item) => array_merge((array) $item, ['monthly_start_date' => \Carbon\Carbon::create($year, $month, 1)->format('Y-m-d')]))
+                ->toArray();   
+         }else{
 
         $totalPayableDays = 0;
         $salaryData = 0;
@@ -709,7 +731,7 @@ class AllPdfGenrationForms extends Controller
 
         $maleCount = $detailsData->where('gender', 'male')->count() ?? 0;
         $femaleCount = $detailsData->where('gender', 'female')->count() ?? 0;
-
+        }
         $form = $this->getFirstActiveAttendanceForm($state_id, "PR");
         if (!$form) {
             return back()->withErrors(['error' => 'No active forms found for this state.']);
@@ -718,15 +740,15 @@ class AllPdfGenrationForms extends Controller
         $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
 
         $data = [
-            'details' => $detailsData,
-            'malecount' => $maleCount,
-            'femalecount' => $femaleCount,
+            'details' => collect($detailsData ?? []),
+            'malecount' => $maleCount ?? 0,
+            'femalecount' => $femaleCount ?? 0,
             'dailyPCounts' => $dailyPCounts ?? 0,
-            'totalPayableDays' => $totalPayableDays,
-            'salaryData' => $salaryData,
-            'totalOtHours' => $totalOtHours,
-            'totalLeaveCount' => $totalLeaveCount,
-            'calculateTotalOvertime' => $calculateTotalOvertime,
+            'totalPayableDays' => $totalPayableDays ?? 0,
+            'salaryData' => $salaryData ?? 0,
+            'totalOtHours' => $totalOtHours ?? 0,
+            'totalLeaveCount' => $totalLeaveCount ?? 0,
+            'calculateTotalOvertime' => $calculateTotalOvertime ?? 0,
             'page' => $pdfViewName,
             'is_pdf' => true,
         ];
@@ -737,21 +759,23 @@ class AllPdfGenrationForms extends Controller
                 ->output();
 
             $filename = "monthly_payReg_{$branchId}_{$year}_{$month}.pdf";
-            $folderPath = "state/{$state_id}/entity/{$branchId}/Pay_register/";
+            $folderPath = " state/{$state_id}/{$branchId}/Pay_register/";
 
             $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
                 [
                     'content' => $pdfContent,
                     'foldername' => $folderPath,
                     'fileName' => $filename,
-                    'document_type' => 'monthly_attendance',
+                    'document_type' => 'Pay_Register',
                 ]
             ], 'PayRegform', $branchId);
 
             if (empty($uploadedFiles[0]['url'])) {
                 return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
             }
-
+            if ((int)$branch_wise_downoload === 1) {
+                    return $uploadedFiles;
+            }else{
             $pdfUrl = $uploadedFiles[0]['url'];
             $pdfPath = ltrim(parse_url($pdfUrl, PHP_URL_PATH), '/');
 
@@ -792,6 +816,7 @@ class AllPdfGenrationForms extends Controller
             'status' => true,
             'message' => 'Pay Register',
         ];
+    }
     }
 
 
@@ -882,14 +907,13 @@ class AllPdfGenrationForms extends Controller
         $year = $startDateCycle->format('Y');
         $employeeIds = $detailsData->pluck('employee_personal_id');
 
-        $dailyAttendance = DB::table('daily_attendance_register')
-            ->whereIn('employee_id', $employeeIds)
-            ->whereMonth('attendance_date', $month)
-            ->whereYear('attendance_date', $year)
-            ->orderBy('employee_id')
-            ->orderBy('attendance_date')
-            ->get()
-            ->groupBy('employee_id');
+      $dailyAttendance = DB::table('daily_attendance_register')
+                        ->whereIn('employee_id', $employeeIds)
+                        ->whereBetween('attendance_date', [$startDateCycle, $endDateCycle])
+                        ->orderBy('employee_id')
+                        ->orderBy('attendance_date')
+                        ->get()
+                        ->groupBy('employee_id');
 
         $maleCount = $detailsData->where('gender', 'male')->count() ?? 0;
         $femaleCount = $detailsData->where('gender', 'female')->count() ?? 0;
@@ -1023,14 +1047,14 @@ class AllPdfGenrationForms extends Controller
 
 
         $employeeIds = $attendanceData->pluck('employee_personal_id');
-        $dailyAttendance = DB::table('daily_attendance_register')
-            ->whereIn('employee_id', $employeeIds)
-            ->whereMonth('attendance_date', $month)
-            ->whereYear('attendance_date', $year)
-            ->orderBy('employee_id')
-            ->orderBy('attendance_date')
-            ->get()
-            ->groupBy('employee_id');
+       $dailyAttendance = DB::table('daily_attendance_register')
+                        ->whereIn('employee_id', $employeeIds)
+                        ->whereBetween('attendance_date', [$startDateCycle, $endDateCycle])
+                        ->orderBy('employee_id')
+                        ->orderBy('attendance_date')
+                        ->get()
+                        ->groupBy('employee_id');
+
 
         $attendanceData = $attendanceData->map(function ($record) use ($dailyAttendance) {
             $employeeId = $record->employee_personal_id;  // Assuming employee_personal_id is the unique ID for the employee
@@ -1383,14 +1407,13 @@ class AllPdfGenrationForms extends Controller
             ->groupBy('emp_company_table.employee_id')
             ->get();
         $employeeIds = $payRegisterDetails->pluck('employee_id');
-        $dailyAttendance = DB::table('daily_attendance_register')
-            ->whereIn('employee_id', $employeeIds)
-            ->whereMonth('attendance_date', $month)
-            ->whereYear('attendance_date', $year)
-            ->orderBy('employee_id')
-            ->orderBy('attendance_date')
-            ->get()
-            ->groupBy('employee_id');
+       $dailyAttendance = DB::table('daily_attendance_register')
+                        ->whereIn('employee_id', $employeeIds)
+                        ->whereBetween('attendance_date', [$startDateCycle, $endDateCycle])
+                        ->orderBy('employee_id')
+                        ->orderBy('attendance_date')
+                        ->get()
+                        ->groupBy('employee_id');
 
 
         $salaryData = DB::table('sub_pay_reg')
@@ -1902,6 +1925,7 @@ class AllPdfGenrationForms extends Controller
 
     public function ProcessdfgenerateformB(Request $request)
     {
+        $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
         $branch_entity_id = $request->branch_entity_id;
         $year = $request->year;
         $state_id = $request->state_id;
@@ -1938,7 +1962,9 @@ class AllPdfGenrationForms extends Controller
                     'document_type' => 'formb_qf',
                 ]
             ], 'formb_qf', $branch_entity_id);
-
+            if ((int)$branch_wise_downoload === 1) {
+                                return $uploadedFiles;
+             }else{
             if (empty($uploadedFiles[0]['url'])) {
                 return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
             }
@@ -1983,6 +2009,7 @@ class AllPdfGenrationForms extends Controller
             'message' => 'Form B QF generated successfully.',
         ];
     }
+}
 
 
 
@@ -2097,12 +2124,28 @@ class AllPdfGenrationForms extends Controller
 
     public function ProcessdfgenerateChildLabour(Request $request)
     {
+        $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
         $branchId = $request->branch_entity_id; // consistent name
         $month_year = $request->month_year;       // format: YYYY-MM
         $state_id = $request->state_id;
+        list($year, $month) = explode('-', $month_year);
+        $year = (int)$year;
+        $month = (int)$month;
 
         // Fetch data for PDF
         $detailsData = $this->childLabour($branchId, $month_year, $state_id);
+
+    
+
+        if ((int)$branch_wise_downoload === 1 && $detailsData->isEmpty()) {
+                $detailsData = collect($this->getCompanyData($state_id, $branchId))->map(function ($item) use ($year, $month, $state_id) {
+                $item->monthly_start_date = \Carbon\Carbon::create($year, $month, 1)->format('Y-m-d');
+                $city = DB::table('cityes')->where('state_id', $state_id)->select('city_name')->first();
+                $item->city_name = $city->city_name ?? null;
+                return $item;
+            });
+        }
+
 
         // Get form info
         $form = $this->getFirstActiveAttendanceForm($state_id, "CL");
@@ -2136,6 +2179,9 @@ class AllPdfGenrationForms extends Controller
                 ]
             ], 'childlabourform', $branchId);
 
+            if ((int)$branch_wise_downoload === 1) {
+                    return $uploadedFiles;
+            }else{
             if (empty($uploadedFiles[0]['url'])) {
                 return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
             }
@@ -2182,6 +2228,7 @@ class AllPdfGenrationForms extends Controller
             'message' => 'Childlabour PDF generated successfully.',
         ];
     }
+}
 
 
 
@@ -2444,6 +2491,8 @@ class AllPdfGenrationForms extends Controller
 
     public function Processdfgeneratesuspension(Request $request)
     {
+        $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
+
         $suspensionDate = $request->month_year; // format: YYYY-MM
         $stateId = $request->state_id;
         $branchId = $request->branch_entity_id;
@@ -2486,6 +2535,9 @@ class AllPdfGenrationForms extends Controller
                 ]
             ], 'suspension', $branchId);
 
+                if ((int)$branch_wise_downoload === 1) {
+                    return $uploadedFiles;
+            }else{
             if (empty($uploadedFiles[0]['url'])) {
                 return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
             }
@@ -2529,7 +2581,7 @@ class AllPdfGenrationForms extends Controller
             'message' => 'Suspension PDF generated successfully',
         ];
     }
-
+}
 
 
 
@@ -2697,26 +2749,34 @@ class AllPdfGenrationForms extends Controller
 
     public function Processdfgenerateadvance(Request $request)
         {
+            $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
+
             $branchId = $request->branch_entity_id;
             $state_id = $request->state_id;
 
             // Validate
-            if (empty($branchId) || empty($state_id) || empty($request->start_date)) {
+            if (empty($branchId) || empty($state_id) ) {
                 return back()->withErrors(['error' => 'Branch, State, and Start Date are required.']);
             }
 
-            $advanceDate = Carbon::parse($request->start_date);
-            $year = $advanceDate->year;
-            $month = $advanceDate->format('m');  // "08"
-            $yearMonth = $advanceDate->format('Y-m');
+            $advanceDate = $request->start_date ? Carbon::parse($request->start_date) : null;
+            $year = $advanceDate ? $advanceDate->year : ($request->year ?? null);
+            $month = $advanceDate ? $advanceDate->format('m') : ($request->month ?? null);
+            $yearMonth = ($year && $month) ? $year . '-' . $month : null;
 
             // Fetch data
             $detailsData = $this->advanceAmountData($branchId, $yearMonth);
+      
+            if ((int)$branch_wise_downoload === 1 && empty($detailsData)) {
 
-               // Check if data is empty
-            if (empty($detailsData)) {
-                return back()->withErrors(['error' => 'No form data available for the given parameters.']);
-            }
+
+             $detailsData = collect($this->getCompanyDetails($state_id, $branchId))
+            ->map(fn($item) => array_merge((array) $item, [
+                'monthly_start_date' => \Carbon\Carbon::create($year, $month, 1)->format('Y-m-d')
+            ]))
+            ->toArray();
+
+          }
 
             // Get active template
             $form = $this->getFirstActiveAttendanceForm($state_id, "AD");
@@ -2748,6 +2808,9 @@ class AllPdfGenrationForms extends Controller
                     ]
                 ], 'AdvanceForm', $branchId);
 
+            if ((int)$branch_wise_downoload === 1) {
+                    return $uploadedFiles;
+            }else{
                 if (empty($uploadedFiles[0]['url'])) {
                     return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
                 }
@@ -2793,6 +2856,7 @@ class AllPdfGenrationForms extends Controller
                 'message' => 'Advance PDF generated successfully.',
             ];
         }
+    }
 
 
 
@@ -3066,53 +3130,76 @@ class AllPdfGenrationForms extends Controller
     }
 
 
-    public function MaternityPdf(Request $request)
-    {
-        $branch_entity_id = $request->input('branch_entity_id');
-        //echo $branch_entity_id
-        $stateId = $request->input('state_id');
-        $month = $request->input('month');
-        $year = $request->input('year');
-        $monthName = \Carbon\Carbon::createFromFormat('m', $month)->format('F');
+  public function MaternityPdf(Request $request)
+{
+    $branch_wise_downoload = $request->input('branch_wise_downoload', 0);
+    $branch_entity_id = $request->input('branch_entity_id');
+    $stateId = $request->input('state_id');
+    $month = $request->input('month');
+    $year = $request->input('year');
+    $monthName = \Carbon\Carbon::createFromFormat('m', $month)->format('F');
 
+    // Fetch maternity data
+    $detailsData = $this->MaternityBenifit($branch_entity_id, $year, $month);
 
-        // Fetch the maternity form data
-        $detailsData = $this->MaternityBenifit($branch_entity_id, $year, $month);
-        //dd($detailsData[0]);
-        // Get the active form for maternity
-        $form = $this->getFirstActiveAttendanceForm($stateId, "MF");
-        if (!$form) {
-            return back()->withErrors(['error' => 'No active forms found for this state.']);
+    if ((int)$branch_wise_downoload === 1 && (empty($detailsData) || $detailsData->isEmpty())) {
+        // Fallback: get company details
+        $detailsData = collect($this->getCompanyDetails($stateId, $branch_entity_id))
+            ->map(fn($item) => array_merge((array) $item, [
+                'state' => $item->state_name ?? 'NIL',
+                'monthly_attendance' => [], // ensure attendance exists
+            ]))
+            ->first();
+
+        // Normalize to array for Blade
+        $detailsData = [$detailsData];
+    }
+
+    // Ensure detailsData is always a collection of arrays
+    $detailsData = collect($detailsData)->map(function($item) {
+        if ($item instanceof \Illuminate\Support\Collection) {
+            $item = $item->toArray();
         }
+        if (!isset($item['monthly_attendance']) || !is_array($item['monthly_attendance'])) {
+            $item['monthly_attendance'] = [];
+        }
+        return $item;
+    });
 
-        $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+    // Get active form
+    $form = $this->getFirstActiveAttendanceForm($stateId, "MF");
+    if (!$form) {
+        return back()->withErrors(['error' => 'No active forms found for this state.']);
+    }
 
-        $data = [
-            'details' => $detailsData,
-            'month_name' => $monthName,
-            'year' => $year,
-            'title_name' => $form->form_name ?? '',
-            'is_pdf' => true,
-        ];
-       
-        if (!empty($pdfViewName)) {
-            // Generate PDF
-            $pdfContent = \PDF::loadView($pdfViewName, $data)
-                ->setPaper('a4', 'landscape')
-                ->output();
+    $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
 
-            $filename = "{$monthName}_{$year}.pdf";
-            $folderPath = "state/{$stateId}/{$branch_entity_id}/maternity/";
+    $data = [
+        'details' => $detailsData,
+        'month_name' => $monthName,
+        'year' => $year,
+        'title_name' => $form->form_name ?? '',
+        'is_pdf' => true,
+    ];
 
-            $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
-                [
-                    'content' => $pdfContent,
-                    'foldername' => $folderPath,
-                    'fileName' => $filename,
-                    'document_type' => 'maternity',
-                ]
-            ], 'maternity', $branch_entity_id);
+    if (!empty($pdfViewName)) {
+        $pdfContent = \PDF::loadView($pdfViewName, $data)
+            ->setPaper('a4', 'landscape')
+            ->output();
 
+        $filename = "{$monthName}_{$year}.pdf";
+        $folderPath = "state/{$stateId}/{$branch_entity_id}/maternity/";
+
+        $uploadedFiles = $this->S3FileUploadController->uploadRawFile([[
+            'content' => $pdfContent,
+            'foldername' => $folderPath,
+            'fileName' => $filename,
+            'document_type' => 'maternity',
+        ]], 'maternity', $branch_entity_id);
+
+        if ((int)$branch_wise_downoload === 1) {
+            return $uploadedFiles;
+        } else {
             if (empty($uploadedFiles[0]['url'])) {
                 return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
             }
@@ -3120,39 +3207,32 @@ class AllPdfGenrationForms extends Controller
             $pdfUrl = $uploadedFiles[0]['url'];
             $pdfPath = ltrim(parse_url($pdfUrl, PHP_URL_PATH), '/');
 
-            // Store as YYYY-MM-01 to mark day as N/A
             $formattedDate = "{$year}-{$month}-01";
-
             $formType = 'maternity';
 
-
-            // Prepare data to insert/update
             $registrationData = [
                 'branch_id' => $branch_entity_id,
                 'formtype' => $formType,
                 'registered_url' => $pdfPath,
                 'state_id' => $stateId,
-                'formdate' => $formattedDate, // Year only "YYYY-00-00"
-                'employee_id' => 0, // Year only "YYYY-00-00"
+                'formdate' => $formattedDate,
+                'employee_id' => 0,
                 'is_active' => 1,
                 'updated_at' => now(),
                 'update_record_date' => null,
                 'insert_record_date' => null,
             ];
 
-            // Insert new record
             DB::table('pdf_registrations')->insert($registrationData);
 
-            // Return success response
             return [
                 'status' => true,
                 'message' => 'Maternity PDF generated successfully',
             ];
-
         }
-
-
     }
+}
+
 
     /**
      * Get all female employees for a company/branch for a given year up to a specified month (inclusive).
@@ -4848,40 +4928,35 @@ class AllPdfGenrationForms extends Controller
 
     public function Processdfgeneratelwfmonthly(Request $request)
     {
+        $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
+
         $branchId = $request->branch_entity_id;
         $state_id = $request->state_id;
         $start_date = $request->start_date;
 
         // Validate inputs
-        if (!$branchId || !$state_id || !$start_date) {
+        if (!$branchId || !$state_id ) {
             return back()->withErrors(['error' => 'Branch, State, or Start Date missing.']);
         }
 
-        $lwfdate = Carbon::parse($start_date);
-        $year = $lwfdate->year;
-        $month = $lwfdate->format('m');  // "08"
-        $yearMonth = $lwfdate->format('Y-m');
+       
+
+           $lwfDate = $request->start_date ? Carbon::parse($request->start_date) : null;
+            $year = $lwfDate ? $lwfDate->year : ($request->year ?? null);
+            $month = $lwfDate ? $lwfDate->format('m') : ($request->month ?? null);
+            $yearMonth = ($year && $month) ? $year . '-' . $month : null;
+
 
         // Fetch LWF form data
         $detailsData = $this->lwfFormData($branchId, $year, $month, $state_id);
-
         // If no data found, fallback to basic branch/company info
         if ($detailsData->isEmpty()) {
-            $detailsData = DB::table('company_branch as cb')
-                ->join('company_entity as ce', 'cb.company_entity_id', '=', 'ce.company_entity_id')
-                ->join('company as c', 'ce.company_id', '=', 'c.company_id')
-                ->join('states as s', 'c.state_id', '=', 's.id')
-                ->where('cb.branch_entity_id', $branchId)
-                ->where('s.id', $state_id)
-                ->select(
-                    'c.company_name',
-                    'cb.branch_name',
-                    'cb.branch_address',
-                    'cb.location_code',
-                    's.state_name',
-                    'cb.reg_no'
-                )
-                ->get();
+          $detailsData = collect($this->getCompanyDetails($state_id, $branchId))
+            ->map(fn($item) => array_merge((array) $item, [
+                'year' => $year
+            ]))
+            ->toArray();  // convert to array if you want plain array
+
         }
 
         // Get active template
@@ -4912,6 +4987,10 @@ class AllPdfGenrationForms extends Controller
                     'document_type' => 'lwfform',
                 ]
             ], 'lwfform', $branchId);
+            
+            if ((int)$branch_wise_downoload === 1) {
+                    return $uploadedFiles;
+            }else{
 
             if (empty($uploadedFiles[0]['url'])) {
                 return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
@@ -4957,6 +5036,7 @@ class AllPdfGenrationForms extends Controller
             'message' => 'LWF PDF generated successfully.',
         ];
     }
+}
 
 
 
@@ -5006,9 +5086,10 @@ class AllPdfGenrationForms extends Controller
 
     public function Processdfgeneratelwfmonthlytn(Request $request)
     {
+         $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
         $branchId = $request->branch_entity_id;
         $state_id = $request->state_id;
-        $start_date = $request->start_date; // typically year like 2025
+        $start_date = $request->start_date ?? $request->year ?? null;
         $month_name = $request->month_name; // jan-june or july-dec
 
         // Parse year and month for PDF filename and DB storage
@@ -5022,8 +5103,28 @@ class AllPdfGenrationForms extends Controller
         }
 
         // Step 1: Fetch report data for Tamil Nadu PDF
-        $reportData = $this->generatelwfpdftn($branchId, $year, $month_name, $state_id);
+    $reportData = $this->generatelwfpdftn($branchId, $year, $month_name, $state_id);
 
+        // Ensure company info is filled
+        $companyInfo = $reportData['commonInfo'] ?? [];
+
+        // If branch-wise download is requested and monthData is empty or has only zeros, fetch fallback company details
+        if ((int)$branch_wise_downoload === 1) {
+            $monthData = $reportData['monthData'] ?? collect();
+
+            // Check if monthData is empty or all values are zero
+            $isMonthDataEmpty = $monthData->isEmpty() || collect($monthData->first())->sum() === 0;
+
+            if ($isMonthDataEmpty) {
+                $companyDetails = $this->getCompanyDetails($state_id, $branchId);
+
+                // Ensure it's an array
+                $companyDetails = is_array($companyDetails) ? $companyDetails : $companyDetails->toArray();
+
+                // Replace commonInfo in reportData
+                $reportData['commonInfo'] = array_merge($companyDetails[0] ?? [], ['year' => $year ?? null]);
+            }
+        }
         // Step 2: Get active template
         $form = $this->getFirstActiveAttendanceForm($state_id, "LW");
 
@@ -5056,7 +5157,10 @@ class AllPdfGenrationForms extends Controller
                 'document_type' => "lwfform_{$month_name}",
             ]
         ], "lwfform_{$month_name}", $branchId);
-
+   
+            if ((int)$branch_wise_downoload === 1) {
+                    return $uploadedFiles;
+            }else{
         if (empty($uploadedFiles[0]['url'])) {
             return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
         }
@@ -5101,6 +5205,7 @@ class AllPdfGenrationForms extends Controller
             'message' => "LWF {$month_name} PDF generated successfully.",
         ];
     }
+}
 
     public function generatelwfpdftn($branchId, $year, $month, $state_id)
     {
@@ -5454,9 +5559,12 @@ class AllPdfGenrationForms extends Controller
 
     public function Processdfgenerateformu(Request $request)
     {
+        $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
+
         $branchId = $request->branch_entity_id;
         $stateId = $request->state_id;
-        $year = $request->start_date; // This is actually the year
+       $yearstring = $request->start_date; // e.g., "2025-03-01"
+        $year = Carbon::parse($yearstring)->year; // returns integer 2025
 
         // ✅ Validate input
         if (empty($branchId) || empty($stateId) || empty($year)) {
@@ -5465,7 +5573,6 @@ class AllPdfGenrationForms extends Controller
 
         // Collect payroll + attendance + other data
         $collectedData = $this->formUData($stateId, $branchId, $year);
-
         // Count holidays
         $holidayCount = DB::table('company_holidays_list')
             ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
@@ -5483,7 +5590,6 @@ class AllPdfGenrationForms extends Controller
         $totalSaturdays = 0;
         $sundays = [];
         $saturdays = [];
-
         for ($month = 1; $month <= 12; $month++) {
             $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
             for ($day = 1; $day <= $daysInMonth; $day++) {
@@ -5632,7 +5738,11 @@ class AllPdfGenrationForms extends Controller
                 'fileName' => $filename,
                 'document_type' => 'formu',
             ]
-        ], 'WorkmenForm', $branchId);
+        ], 'formu', $branchId);
+
+               if ((int)$branch_wise_downoload === 1) {
+                    return $uploadedFiles;
+            }else{
 
         if (empty($uploadedFiles[0]['url'])) {
             return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
@@ -5673,17 +5783,18 @@ class AllPdfGenrationForms extends Controller
             'message' => ' Form-U PDF generated successfully.',
         ];
     }
-
+}
 
 
 
 
     public function Processdfgenerateformutn(Request $request)
     {
+        $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
+
         $branchId = $request->branch_entity_id;
         $stateId = $request->state_id;
-        $year = $request->start_date; // This is actually the year
-
+        $year = $request->start_date ?? ($request->year ?? null);
         // ✅ Validate input
         if (empty($branchId) || empty($stateId) || empty($year)) {
             return back()->withErrors(['error' => 'Missing required input parameters.']);
@@ -5743,8 +5854,11 @@ class AllPdfGenrationForms extends Controller
                 'fileName' => $filename,
                 'document_type' => 'formU',
             ]
-        ], 'WorkmenForm', $branchId);
+        ], 'formU', $branchId);
 
+            if ((int)$branch_wise_downoload === 1) {
+                return $uploadedFiles;
+        }else{
         if (empty($uploadedFiles[0]['url'])) {
             return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
         }
@@ -5784,6 +5898,7 @@ class AllPdfGenrationForms extends Controller
             'message' => 'Form-U TNFU PDF generated successfully.',
         ];
     }
+}
 
 
 
@@ -6823,25 +6938,39 @@ class AllPdfGenrationForms extends Controller
 
     public function Processdfgenerateotform(Request $request)
     {
+       $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
+
         $branchId = $request->branch_entity_id;
         $stateId = $request->state_id;
         $startDate = $request->start_date;
 
         // Validate
-        if (empty($branchId) || empty($stateId) || empty($startDate)) {
+        if (empty($branchId) || empty($stateId)) {
             return back()->withErrors(['error' => 'Branch, State, and Start Date are required.']);
         }
+        $dateObj = $startDate ? Carbon::parse($startDate) : null;
+        $year  = $dateObj ? $dateObj->year : $request->year;
+        $month = $dateObj ? $dateObj->format('m') : $request->month;
 
-        $dateObj = Carbon::parse($startDate);
-        $year = $dateObj->year;
-        $month = $dateObj->format('m');
 
-        // Fetch OT form data
+     // Fetch OT form data
         $detailsData = $this->otFormData($branchId, $year, $month, $stateId);
 
-        if ($detailsData->isEmpty()) {
-            return back()->withErrors(['error' => 'No form data available for the given parameters.']);
+        // Ensure $detailsData is an array (in case otFormData returns collection)
+        $detailsData = is_array($detailsData) ? $detailsData : $detailsData->toArray();
+
+        if ((int)$branch_wise_downoload === 1) {
+            // Safely get first item
+            $firstItem = $detailsData[0] ?? null;
+
+            if (isset($firstItem['ot_dates']) && empty($firstItem['ot_dates'])) {
+                // Fetch company details as fallback
+              $detailsData = collect($this->getCompanyDetails($stateId, $branchId))
+            ->map(fn($item) => array_merge((array) $item, ['monthly_start_date' => \Carbon\Carbon::create($year, $month, 1)->format('Y-m-d')]))
+            ->toArray();
+            }
         }
+
 
         // Get the first active attendance form for this state
         $form = $this->getFirstActiveAttendanceForm($stateId, "OT");
@@ -6868,6 +6997,11 @@ class AllPdfGenrationForms extends Controller
                 'document_type' => 'OTform',
             ]
         ], 'OTForm', $branchId);
+
+           
+            if ((int)$branch_wise_downoload === 1) {
+                    return $uploadedFiles;
+            }else{
 
         if (empty($uploadedFiles[0]['url'])) {
             return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
@@ -6910,68 +7044,91 @@ class AllPdfGenrationForms extends Controller
         ];
     }
 
+}
 
 
+public function Processdfgenerateformd(Request $request)
+{
+    $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
+    $branchEntityId = $request->input('branch_entity_id');
+    $stateId = $request->input('state_id');
+    $fromDate = $request->input('start_date');
+    $toDate = $request->input('end_date');
+    $year = $request->input('year');
+    $month = $request->input('month');
 
-    public function Processdfgenerateformd(Request $request)
-    {
-        $branchEntityId = $request->input('branch_entity_id');
-        $stateId = $request->input('state_id');
-        $fromDate = $request->input('start_date');
-        $toDate = $request->input('end_date');
+    // Validation
+    if (empty($branchEntityId) || empty($stateId)) {
+        return back()->withErrors([
+            'error' => 'Branch Entity, State, From Date, and To Date are required.'
+        ]);
+    }
 
-        // Validation
-        if (empty($branchEntityId) || empty($stateId) || empty($fromDate) || empty($toDate)) {
-            return back()->withErrors([
-                'error' => 'Branch Entity, State, From Date, and To Date are required.'
-            ]);
+    // Step 1: Fetch Form-D data
+    $detailsData = $this->collectFormddata($branchEntityId, $stateId, $fromDate, $toDate);
+    // Debug: inspect details data
+    // dd($detailsData);
+
+    if ((int)$branch_wise_downoload === 1) {
+        // Ensure company_info exists
+        if (!isset($detailsData['company_info'])) {
+            $detailsData['company_info'] = (object)[];
         }
+        // Add monthly start date inside company_info
+        $detailsData['company_info']->monthly_start_date = $year . '-' . str_pad($month, 2, '0', STR_PAD_LEFT) . '-01';
+    }
 
-        // Step 1: Fetch Form-D data
-        $detailsData = $this->collectFormddata($branchEntityId, $stateId, $fromDate, $toDate);
+    // Step 2: Fetch active Form-D template
+    $form = $this->getFirstActiveAttendanceForm($stateId, "FD");
+    if (!$form) {
+        return back()->withErrors(['error' => 'No active forms found for this state.']);
+    }
 
-        // Step 2: Fetch active Form-D template
-        $form = $this->getFirstActiveAttendanceForm($stateId, "FD");
-        if (!$form) {
-            return back()->withErrors(['error' => 'No active forms found for this state.']);
-        }
+    $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
 
-        $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+    // Step 3: Prepare data for the PDF view
+    $pdfData = [
+        'details' => $detailsData['company_info'],
+        'male_count' => $detailsData['male_count'],
+        'female_count' => $detailsData['female_count'],
+        'total_count' => $detailsData['total_count'],
+        'employment_summary' => $detailsData['employment_summary'],
+        'page' => $pdfViewName,
+        'is_pdf' => true,
+    ];
 
-        // Step 3: Prepare data for the PDF view
-        $pdfData = [
-            'details' => $detailsData['company_info'],
-            'male_count' => $detailsData['male_count'],
-            'female_count' => $detailsData['female_count'],
-            'total_count' => $detailsData['total_count'],
-            'employment_summary' => $detailsData['employment_summary'],
-            'page' => $pdfViewName,
-            'is_pdf' => true,
-        ];
+    // Debug: inspect PDF data
+    // dd($pdfData);
 
-        // Step 4: Generate PDF
-        if (!empty($pdfViewName)) {
-            $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-                ->setPaper('a3', 'landscape')
-                ->output();
+    // Step 4: Generate PDF
+    if (!empty($pdfViewName)) {
+        $pdfContent = PDF::loadView($pdfViewName, $pdfData)
+            ->setPaper('a3', 'landscape')
+            ->output();
 
-            // Extract Year & Month from start_date
-            $year = \Carbon\Carbon::parse($fromDate)->format('Y');
-            $month = \Carbon\Carbon::parse($fromDate)->format('m');
+        // Extract Year & Month from start_date
+        $year = \Carbon\Carbon::parse($fromDate)->format('Y');
+        $month = \Carbon\Carbon::parse($fromDate)->format('m');
 
-            $filename = "{$year}_{$month}.pdf";
-            $folderPath = "state/{$stateId}/{$branchEntityId}/regformd/";
+        $filename = "{$year}_{$month}.pdf";
+        $folderPath = "state/{$stateId}/{$branchEntityId}/regformd/";
 
-            // Step 5: Upload to S3
-            $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
-                [
-                    'content' => $pdfContent,
-                    'foldername' => $folderPath,
-                    'fileName' => $filename,
-                    'document_type' => 'regformd',
-                ]
-            ], 'RegFormdform', $branchEntityId);
+        // Step 5: Upload to S3
+        $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
+            [
+                'content' => $pdfContent,
+                'foldername' => $folderPath,
+                'fileName' => $filename,
+                'document_type' => 'regformd',
+            ]
+        ], 'RegFormdform', $branchEntityId);
 
+        // Debug: inspect uploaded file info
+        // dd($uploadedFiles);
+
+        if ((int)$branch_wise_downoload === 1) {
+            return $uploadedFiles;
+        } else {
             if (empty($uploadedFiles[0]['url'])) {
                 return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
             }
@@ -7010,6 +7167,8 @@ class AllPdfGenrationForms extends Controller
                 DB::table('pdf_registrations')->insert($registrationData);
             }
 
+            // Debug: inspect registration data
+            // dd($registrationData);
         }
 
         return [
@@ -7017,6 +7176,7 @@ class AllPdfGenrationForms extends Controller
             'message' => 'Form-D generated successfully',
         ];
     }
+}
 
 
     public function NFlist(Request $request)
@@ -7963,25 +8123,24 @@ class AllPdfGenrationForms extends Controller
 
     public function Processdfgeneratenfform(Request $request)
     {
-        // dd($request->all()); // For debugging
+        $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
 
         $branchId = $request->branch_entity_id;
         $stateId = $request->state_id;
         $startDate = $request->start_date;
 
         // Validate inputs
-        if (empty($branchId) || empty($stateId) || empty($startDate)) {
+        if (empty($branchId) || empty($stateId) ) {
             return back()->withErrors(['error' => 'Branch, State, and Start Date are required.']);
         }
 
-        $dateObj = Carbon::parse($startDate);
-        $year = $dateObj->year;
-        $month = $dateObj->format('m');
-        $yearMonth = $dateObj->format('Y-m');
+        $dateObj = $startDate ? Carbon::parse($startDate) : null;
+        $year  = $dateObj ? $dateObj->year : $request->year;
+        $month = $dateObj ? $dateObj->format('m') : $request->month;
+        $yearMonth = $dateObj ? $dateObj->format('Y-m') : $request->year . '-' . str_pad($request->month, 2, '0', STR_PAD_LEFT);
 
         // Fetch required data
         $detailsData = $this->nfFormData($branchId, $year, $month, $stateId);
-
         // Fetch the active form details
         $form = $this->getFirstActiveAttendanceForm($stateId, "NF");
         if (!$form) {
@@ -7996,7 +8155,7 @@ class AllPdfGenrationForms extends Controller
             ->output();
 
         $filename = "{$year}_{$month}.pdf";
-        $folderPath = "state/{$stateId}/{$branchId}/accident/";
+        $folderPath = "state/{$stateId}/{$branchId}/nfform/";
 
         // Upload PDF to S3
         $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
@@ -8008,6 +8167,10 @@ class AllPdfGenrationForms extends Controller
             ]
         ], 'NFForm', $branchId);
 
+           
+        if ((int)$branch_wise_downoload === 1) {
+                return $uploadedFiles;
+        }else{
         if (empty($uploadedFiles[0]['url'])) {
             return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
         }
@@ -8048,6 +8211,7 @@ class AllPdfGenrationForms extends Controller
             'message' => 'NF Form PDF generated successfully.',
         ];
     }
+}
 
 
 
@@ -8119,6 +8283,68 @@ class AllPdfGenrationForms extends Controller
 
         return "{$totalOvertimeHours} hours {$remainingMinutes} minutes";
     }
+
+
+
+    private function getCompanyData($stateId, $branchId)
+    {
+        return DB::table('company as c')
+            ->leftJoin('company_entity as ce', 'ce.company_id', '=', 'c.company_id')
+            ->leftJoin('company_branch as cb', 'cb.company_entity_id', '=', 'ce.company_entity_id')
+            ->leftJoin('states as st', 'st.id', '=', 'cb.branch_state_id')
+
+            ->where('c.is_active', 1)
+            ->where('st.id', $stateId)
+            ->where('cb.branch_entity_id', $branchId)
+
+            ->select('c.*', 'ce.*', 'cb.*', 'st.state_name')
+            ->get();
+
+
+    }
+
+
+    private function getCompanyDetails($stateId, $branchId)
+    {
+        $data = DB::table('company as c')
+            ->leftJoin('company_entity as ce', 'ce.company_id', '=', 'c.company_id')
+            ->leftJoin('company_branch as cb', 'cb.company_entity_id', '=', 'ce.company_entity_id')
+            ->leftJoin('states as st', 'st.id', '=', 'cb.branch_state_id')
+            ->where('c.is_active', 1)
+            ->where('st.id', $stateId)
+            ->where('cb.branch_entity_id', $branchId)
+
+            ->select('c.*', 'ce.*', 'cb.*', 'st.state_name')
+            ->get(); // returns collection
+
+        // Convert to array of arrays
+        return $data->map(fn($item) => (array) $item)->toArray();
+    }
+        private function prepareCompanyDetailsData($state_id, $branchId, $year, $month)
+        {
+            // Get company-level data
+            $detailsData = collect($this->getCompanyData($state_id, $branchId))
+                ->map(function ($item) use ($year, $month) {
+                    $item->monthly_start_date = \Carbon\Carbon::create($year, $month, 1)->format('Y-m-d');
+                    return $item;
+                });
+
+            // Generate date range for the month (1st to end)
+            $dates = array_map(
+                fn($d) => $d->format('Y-m-d'),
+                iterator_to_array(
+                    \Carbon\CarbonPeriod::create(
+                        \Carbon\Carbon::create($year, $month, 1),
+                        \Carbon\Carbon::create($year, $month, 1)->endOfMonth()
+                    )
+                )
+            );
+
+            return [
+                'detailsData' => $detailsData,
+                'dates' => $dates,
+            ];
+        }
 
 
 

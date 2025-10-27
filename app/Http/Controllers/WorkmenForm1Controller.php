@@ -326,12 +326,14 @@ class WorkmenForm1Controller extends Controller
 
     public function Processdfgenerateworkmen(Request $request)
     {
+        $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
+
         $branchId = $request->branch_entity_id;
         $stateId = $request->state_id;
-        $startDate = $request->start_date;
+        $startDate = $request->start_date ? $request->month_year : null;
 
         // Validate input
-        if (empty($branchId) || empty($stateId) || empty($startDate)) {
+        if (empty($branchId) || empty($stateId) ) {
             return back()->withErrors(['error' => 'Branch, State, and Start Date are required.']);
         }
 
@@ -341,10 +343,7 @@ class WorkmenForm1Controller extends Controller
 
         // Fetch data for Workmen form
         $detailsData = $this->workmenData($branchId, $startDate, $stateId);
-
-        if ($detailsData->isEmpty()) {
-            return back()->withErrors(['error' => 'No form data available for the given parameters.']);
-        }
+    
 
         // Get the first active Workmen form for this state
         $form = $this->getFirstActiveAttendanceForm($stateId, "WM");
@@ -371,6 +370,10 @@ class WorkmenForm1Controller extends Controller
                 'document_type' => 'workmen',
             ]
         ], 'WorkmenForm', $branchId);
+
+        if ((int)$branch_wise_downoload === 1) {
+                return $uploadedFiles;
+        }else{
 
         if (empty($uploadedFiles[0]['url'])) {
             return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
@@ -412,6 +415,7 @@ class WorkmenForm1Controller extends Controller
             'message' => 'Workmen PDF generated successfully.',
         ];
     }
+}
 
 
 

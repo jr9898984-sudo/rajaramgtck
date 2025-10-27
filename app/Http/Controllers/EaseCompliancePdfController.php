@@ -185,13 +185,12 @@ class EaseCompliancePdfController extends Controller
         $year = date('Y', strtotime($startDateCycle));
 
         $dailyAttendance = DB::table('daily_attendance_register')
-            ->whereIn('employee_id', $employeeIds)
-            ->whereMonth('attendance_date', $month)
-            ->whereYear('attendance_date', $year)
-            ->orderBy('employee_id')
-            ->orderBy('attendance_date')
-            ->get()
-            ->groupBy('employee_id');
+                        ->whereIn('employee_id', $employeeIds)
+                        ->whereBetween('attendance_date', [$startDateCycle, $endDateCycle])
+                        ->orderBy('employee_id')
+                        ->orderBy('attendance_date')
+                        ->get()
+                        ->groupBy('employee_id');
 
         $salaryData = DB::table('sub_pay_reg')
             ->join('pay_register', 'sub_pay_reg.pay_reg_id', '=', 'pay_register.pay_reg_id')
@@ -399,6 +398,7 @@ class EaseCompliancePdfController extends Controller
 
     public function Processdfgenerateeasecompliance(Request $request)
     {
+        $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
         $state_id = $request->state_id;
         $branchId = $request->branch_entity_id;
         $fullDate = $request->month_year;
@@ -411,10 +411,22 @@ class EaseCompliancePdfController extends Controller
         // Fetch compliance data
         $detailsData = $this->fetchPayData($branchId, $month_year, $state_id);
 
-        // fix: $detailsData is array with ['details' => collection]
-        if ($detailsData->isEmpty()) {
-            return back()->withErrors(['error' => 'No form data available for the given parameters.']);
+        if ((int)$branch_wise_downoload === 1 && $detailsData->isEmpty()) {
+      $detailsData = collect($this->getCompanyDetails($state_id, $branchId))
+                        ->map(function($item) use ($year, $month) {
+                            $monthName = \Carbon\Carbon::createFromDate($year, $month, 1)->format('F'); // e.g., "March"
+                            return array_merge((array) $item, [
+                                'month' => $monthName, // full month name
+                                'year' => $year,
+                                'monthly_start_date' => \Carbon\Carbon::create($year, $month, 1)->format('Y-m-d')
+                            ]);
+                        });
+
+
         }
+
+        // Ensure detailsData is always a collection
+        $detailsData = collect($detailsData);
 
         // Get form
         $form = $this->getFirstActiveAttendanceForm($state_id, "EC");
@@ -448,6 +460,10 @@ class EaseCompliancePdfController extends Controller
             if (empty($uploadedFiles[0]['url'])) {
                 return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
             }
+            
+            if ((int)$branch_wise_downoload === 1) {
+                    return $uploadedFiles;
+            }else{
 
             $pdfUrl = $uploadedFiles[0]['url'];
             $pdfPath = ltrim(parse_url($pdfUrl, PHP_URL_PATH), '/');
@@ -488,6 +504,69 @@ class EaseCompliancePdfController extends Controller
             ];
         }
     }
+
+    }
+
+    
+    private function getCompanyData($stateId, $branchId)
+    {
+        return DB::table('company as c')
+            ->leftJoin('company_entity as ce', 'ce.company_id', '=', 'c.company_id')
+            ->leftJoin('company_branch as cb', 'cb.company_entity_id', '=', 'ce.company_entity_id')
+            ->leftJoin('states as st', 'st.id', '=', 'cb.branch_state_id')
+
+            ->where('c.is_active', 1)
+            ->where('st.id', $stateId)
+            ->where('cb.branch_entity_id', $branchId)
+
+            ->select('c.*', 'ce.*', 'cb.*', 'st.state_name')
+            ->get();
+
+
+    }
+
+
+    private function getCompanyDetails($stateId, $branchId)
+    {
+        $data = DB::table('company as c')
+            ->leftJoin('company_entity as ce', 'ce.company_id', '=', 'c.company_id')
+            ->leftJoin('company_branch as cb', 'cb.company_entity_id', '=', 'ce.company_entity_id')
+            ->leftJoin('states as st', 'st.id', '=', 'cb.branch_state_id')
+            ->where('c.is_active', 1)
+            ->where('st.id', $stateId)
+            ->where('cb.branch_entity_id', $branchId)
+
+            ->select('c.*', 'ce.*', 'cb.*', 'st.state_name')
+            ->get(); // returns collection
+
+        // Convert to array of arrays
+        return $data->map(fn($item) => (array) $item)->toArray();
+    }
+        private function prepareCompanyDetailsData($state_id, $branchId, $year, $month)
+        {
+            // Get company-level data
+            $detailsData = collect($this->getCompanyData($state_id, $branchId))
+                ->map(function ($item) use ($year, $month) {
+                    $item->monthly_start_date = \Carbon\Carbon::create($year, $month, 1)->format('Y-m-d');
+                    return $item;
+                });
+
+            // Generate date range for the month (1st to end)
+            $dates = array_map(
+                fn($d) => $d->format('Y-m-d'),
+                iterator_to_array(
+                    \Carbon\CarbonPeriod::create(
+                        \Carbon\Carbon::create($year, $month, 1),
+                        \Carbon\Carbon::create($year, $month, 1)->endOfMonth()
+                    )
+                )
+            );
+
+            return [
+                'detailsData' => $detailsData,
+                'dates' => $dates,
+            ];
+        }
 
 
 }
