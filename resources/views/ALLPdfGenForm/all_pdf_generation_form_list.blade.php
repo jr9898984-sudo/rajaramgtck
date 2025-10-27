@@ -69,8 +69,8 @@
                                                     to
                                                     {{ \Carbon\Carbon::parse($register['end_date'])->format('d M Y') }}
                                                 </td>
-                                    
                                                 <td>
+
                                                 @php
                                                     $formData = [
                                                         'state_id' => $attendance['state_id'],

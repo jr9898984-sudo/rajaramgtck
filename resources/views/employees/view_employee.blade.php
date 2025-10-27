@@ -57,14 +57,27 @@
                                 <h5 class="fw-bold">{{ $employee_count ?? 'N/A' }}</h5>
                             </div>
 
+                             <div class="card shadow-sm p-3 flex-fill">
+                                <a href="{{ route('employee.download', [
+                                        'company_id' => request()->get('company_id'),
+                                        'company_entity_id' => request()->get('company_entity_id'),
+                                        'branch_entity_id' => request()->get('branch_entity_id'),
+                                    ]) }}" class="btn btn-primary shadow-sm mt-2">
+                                    <i class="ri-arrow-left-line"></i> Download Employee Details
+                                </a>
+                            </div>
 
                         </div>
 
-                        <div class="mb-3">
-                            <button type="button" class="btn btn-danger shadow-sm mt-2" onclick="window.location='{{ url('/company-wise-employee') }}'">
-                                <i class="ri-arrow-left-line"></i> Back
-                            </button>
-                        </div>
+                           <div class="mb-3">
+                                <!-- Back button -->
+                                <button type="button" class="btn btn-danger shadow-sm mt-2" onclick="window.location='{{ url('/company-wise-employee') }}'">
+                                    <i class="ri-arrow-left-line"></i> Back
+                                </button>
+                            </div>
+                            
+
+
                             <div class="card-body">
                                 <div class="row justify-content-between">
 

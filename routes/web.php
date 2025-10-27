@@ -847,6 +847,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     // Route::get('/employee', [EmployeeController::class, 'index']);
     Route::get('/view-employee', [EmployeeController::class, 'view'])->name('view-employee');
     Route::get('/company-wise-employee', [EmployeeController::class, 'companywiseemployee'])->name('file-display_view');
+    Route::get('/download-employee-details', [EmployeeController::class, 'downloadEmployeeExcel'])->name('employee.download');
 
 
     Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create'); // Route to show the form for creating a new employee
