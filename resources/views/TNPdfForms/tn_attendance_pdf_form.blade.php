@@ -153,12 +153,11 @@
                                 <tr>
                                     <th style="border: 1px solid black; text-align: left;" colspan="4">Registration Certificate No:</th>
                                     <td style="border: 1px solid black; text-align: left;" colspan="{{ $colspan - 4 }}">
-                                     @if (isset($details) && $details->count())
-                                                {{ isset($details[0]->reg_no) ? $details[0]->reg_no : 'Nil' }}
-                                            @else
-                                                Nil
-                                            @endif
-
+                                        @if (isset($details) && count($details))
+                                            {{ isset($details[0]->reg_no) ? $details[0]->reg_no : 'No registration Number available' }}
+                                        @else
+                                            Nil
+                                        @endif
                                     </td>
                                 </tr>
 
