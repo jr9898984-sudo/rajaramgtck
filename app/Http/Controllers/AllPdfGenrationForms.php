@@ -157,54 +157,62 @@ class AllPdfGenrationForms extends Controller
 
     private function checkDataExists($state, $branchSelect)
     {
+        // ✅ 1. Fetch all attendance records with relations
         $attendanceReg = DB::table('monthly_attendance_records as mar')
             ->join('company_branch as cb', 'cb.branch_entity_id', '=', 'mar.branch_entity_id')
             ->join('company as c', 'c.company_id', '=', 'cb.company_id')
             ->join('states as s', 'cb.branch_state_id', '=', 's.id')
-            ->leftJoin('pdf_registrations as pg', function ($join) {
-                $join->on('pg.branch_id', '=', 'cb.branch_entity_id')
-                    ->whereColumn('pg.formdate', '=', 'mar.monthly_start_date')
-                    ->whereColumn('pg.todate', '=', 'mar.monthly_end_date')
-                    ->where('pg.formtype', 'monthly_attendance')
-                    ->where('pg.is_active', 1);
-            })
-            ->where('mar.is_active', 1);
+            ->when($state, fn($q) => $q->where('cb.branch_state_id', $state))
+            ->when($branchSelect, fn($q) => $q->where('cb.branch_entity_id', $branchSelect))
+            ->where('mar.is_active', 1)
+            ->select([
+                'mar.employee_id',
+                'mar.monthly_start_date',
+                'mar.monthly_end_date',
+                'mar.branch_entity_id',
+                'cb.branch_name',
+                'cb.branch_prefix',
+                'c.company_name',
+                's.state_name',
+                's.id as state_id',
+            ])
+            ->get();
 
-        if (!empty($state)) {
-            $attendanceReg->where('cb.branch_state_id', $state);
+        // ✅ 2. Split irregular cycles into full months
+        $attendanceReg = $this->splitMonthlyCycles($attendanceReg);
+
+        // ✅ 3. Get all PDF registrations (monthly_attendance only)
+        $pdfRegistration = DB::table('pdf_registrations')
+            ->where('formtype', 'monthly_attendance')
+            ->where('is_active', 1)
+            ->select('branch_id', 'state_id', 'formdate', 'todate', 'registered_url')
+            ->get();
+
+        // ✅ 4. Match exact form date range (only exact match, no overlap)
+        foreach ($attendanceReg as $rec) {
+            $formMatch = $pdfRegistration->first(function ($f) use ($rec) {
+                return $f->formdate === $rec->monthly_start_date &&
+                    $f->todate === $rec->monthly_end_date &&
+                    $f->branch_id === $rec->branch_entity_id &&
+                    $f->state_id === $rec->state_id;
+            });
+
+            $rec->registered_url = $formMatch
+                ? ltrim(parse_url($formMatch->registered_url ?? '', PHP_URL_PATH), '/')
+                : null;
         }
 
-        if (!empty($branchSelect)) {
-            $attendanceReg->where('cb.branch_entity_id', $branchSelect);
-        }
-
-        $attendanceReg = $attendanceReg->select([
-            'mar.employee_id',
-            'mar.monthly_start_date',
-            'mar.monthly_end_date',
-            'mar.branch_entity_id',
-            'cb.branch_name',
-            'cb.branch_prefix',
-            'c.company_name',
-            's.state_name',
-            's.id as state_id',
-            'pg.registered_url',
-            'pg.update_record_date',
-            'pg.insert_record_date'
-
-        ])->get();
-
-
-        // Group by state_id
+        // ✅ 5. Group by state
         $grouped = $attendanceReg->groupBy('state_id');
-        // Fetch state-wise AR forms
+
+        // ✅ 6. Fetch forms per state
         $stateForms = StateWiseAllForms::whereIn('state_id', $grouped->keys())
             ->where('form_prefix', 'LIKE', '%__AR%')
             ->select('state_id', 'form_name', 'form_prefix')
             ->get()
             ->groupBy('state_id');
 
-        // Structure the final output
+        // ✅ 7. Structure final grouped output
         return $grouped->map(function ($stateGroup, $stateId) use ($stateForms) {
             return [
                 'state_id' => $stateId,
@@ -213,39 +221,46 @@ class AllPdfGenrationForms extends Controller
                     $first = $branchGroup->first();
                     $forms = $stateForms->get($stateId, collect());
 
-                    // MAR count = unique employees in this branch group
-                    $marCount = $branchGroup->pluck('employee_id')->unique()->count();
-
-                    // PDF count = directly from the `employee_record` column
-                    $update_record_date = $first->update_record_date;
-                    $insert_record_date = $first->insert_record_date;
-
-
-                    $allowRegisteredUrl = is_null($insert_record_date) && is_null($update_record_date);
-
                     return [
                         'branch_name' => $first->branch_name,
                         'branch_prefix' => $first->branch_prefix,
                         'branch_entity_id' => $first->branch_entity_id,
                         'company_name' => $first->company_name,
-                        'monthly_attendance_recordss' => $branchGroup->map(function ($item) use ($forms, $allowRegisteredUrl) {
-                            return [
-                                'start_date' => $item->monthly_start_date,
-                                'end_date' => $item->monthly_end_date,
-                                'forms' => $forms,
-                                'registered_url' => ($allowRegisteredUrl === true)
-                                    ? ltrim(parse_url($item->registered_url, PHP_URL_PATH), '/')
-                                    : null,
-
-
-                            ];
-                        })->unique(fn($item) => json_encode($item['forms']) . $item['start_date'])->values(),
+                        'monthly_attendance_recordss' => $branchGroup
+                            ->map(function ($item) use ($forms) {
+                                return [
+                                    'start_date' => $item->monthly_start_date,
+                                    'end_date' => $item->monthly_end_date,
+                                    'forms' => $forms,
+                                    'registered_url' => $item->registered_url,
+                                ];
+                            })
+                            ->unique(fn($item) => $item['start_date'] . $item['end_date'])
+                            ->sortBy('start_date')
+                            ->values(),
                     ];
                 })->values(),
             ];
         })->values();
     }
+    private function splitMonthlyCycles($records)
+    {
+        $result = collect();
 
+        foreach ($records as $rec) {
+            $start = Carbon::parse($rec->monthly_start_date)->startOfMonth();
+            $end   = Carbon::parse($rec->monthly_end_date)->endOfMonth();
+
+            for ($date = $start->copy(); $date <= $end; $date->addMonth()) {
+                $new = clone $rec;
+                $new->monthly_start_date = $date->copy()->startOfMonth()->toDateString();
+                $new->monthly_end_date   = $date->copy()->endOfMonth()->toDateString();
+                $result->push($new);
+            }
+        }
+
+        return $result;
+    }
 
     public function SetPayreg(Request $request)
     {
@@ -457,17 +472,18 @@ class AllPdfGenrationForms extends Controller
                     'todate' => $todate,
                     'employee_record' => $employee_record,
                     'is_active' => 1,
-                    'updated_at' => now(),
-                    'update_record_date' => null,
-                    'insert_record_date' => null
+                  
                 ];
 
-                if ($existingPdf) {
+                 if ($existingPdf) {
+                    $registrationData['update_record_date'] = Carbon::now()->format('Y-m-d');
+                      $registrationData['updated_at'] = now();
                     DB::table('pdf_registrations')
                         ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
                         ->update($registrationData);
                 } else {
                     $registrationData['created_at'] = now();
+                    $registrationData['insert_record_date'] = Carbon::now()->format('Y-m-d');
                     DB::table('pdf_registrations')->insert($registrationData);
                 }
             }
@@ -992,16 +1008,17 @@ class AllPdfGenrationForms extends Controller
             })
             ->where('ar.branch_entity_id', $branchSelect)
             ->where('ar.is_active', 1)
-            ->where('ar.monthly_start_date', $startDateCycle)
-            ->where('ar.monthly_end_date', $endDateCycle)
+            ->whereBetween('dar.attendance_date', [$startDateCycle, $endDateCycle])
+            // ->where('ar.monthly_start_date', $startDateCycle)
+            // ->where('ar.monthly_end_date', $endDateCycle)
             // ->where('cb.branch_prefix', $branchCode)
             ->select([
                 DB::raw("CONCAT(IFNULL(epd.first_name, ''), ' ', IFNULL(epd.middle_name, ''), ' ', IFNULL(epd.last_name, '')) AS fullname"),
                 'ect.employee_id',
                 'ect.employee_personal_id',
                 'ar.id as attendance_reg_id',
-                'ar.monthly_start_date',
-                'ar.monthly_end_date',
+                'dar.attendance_date as monthly_start_date',
+                // 'ar.monthly_end_date',
                 'c.company_name',
                 'cb.branch_name',
                 'cb.branch_address',
@@ -1040,7 +1057,6 @@ class AllPdfGenrationForms extends Controller
             ->orderBy('ej.group_date_of_joining', 'ASC')
             ->groupBy('ect.employee_id')
             ->get();
-
 
 
         $calculateTotalOvertime = $this->calculateTotalOvertime($attendanceData);
@@ -1148,7 +1164,6 @@ class AllPdfGenrationForms extends Controller
         $workingHoursPerDay = 8;
         $nonPayable = ['A', 'L', '0', 'E', '-'];
         $halfDayStatuses = ['P/A', 'A/P', 'H/P', 'P/H', 'P:A', 'A:P'];
-
         foreach ($dailyAttendance as $employeeId => $attendances) {
             $payable = 0;
 
