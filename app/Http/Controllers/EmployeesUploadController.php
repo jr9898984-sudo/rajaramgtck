@@ -269,15 +269,20 @@ class EmployeesUploadController extends Controller
                 'spouse_name' => $rowData['SPOUSE_NAME'],
                 'blood_group' => $rowData['BLOOD_GROUP'],
             ]);
+            $exists = $emp_personal_id && DB::table('employee_personal_details')->where('emp_per_id', $emp_personal_id)->exists();
 
-            insertOrUpdateFiltered('employee_personal_details', $emp_personal_details, ['emp_per_id' => $emp_personal_id]);
+            $emp_personal_details += ['updated_at' => now()];
 
+            $emp_personal_id = $exists
+                ? (DB::table('employee_personal_details')->where('emp_per_id', $emp_personal_id)
+                    ->update(array_filter($emp_personal_details, fn($v) => !is_null($v) && $v !== ''))) ? $emp_personal_id : null
+                : DB::table('employee_personal_details')->insertGetId($emp_personal_details + ['created_at' => now()]);
 
-            // Change 'emp_per_id' to the actual primary key column name
             if (!$emp_personal_id) {
-                $combinedResults[] = ['EMPLOYEE_ID' => $employeeId, 'status' => 'Failed to insert personal details'];
+                $combinedResults[] = ['EMPLOYEE_ID' => $employeeId, 'status' => 'Failed to save personal details'];
                 continue;
             }
+
             $emp_contact_table = cleanData([
                 'emp_personal_details_id' => $emp_personal_id,
                 'mobile_number' => strval($rowData['MOBILE_NUMBER']),
