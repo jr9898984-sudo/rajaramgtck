@@ -173,6 +173,115 @@
                                                 Company Wise Form
                                             </a>
 
+
+
+
+                                                                                <!-- SECTION: Andhra Pradesh Forms -->
+                                            <div class="sidebar-section-title">AP Forms</div>
+
+                                            <a class="nav-link toggle-section d-flex justify-content-between align-items-center"
+                                                href="javascript:void(0);" data-target="#ap-forms-section"
+                                                aria-expanded="false" aria-controls="ap-forms-section">
+                                                <span><i class="fas fa-file-pdf me-2"></i>Design Forms</span>
+                                                <i class="fas fa-chevron-down toggle-icon"></i>
+                                            </a>
+
+                                            <div id="ap-forms-section" class="submenu collapse-section d-none">
+
+                                                <a class="nav-link submenu-item {{ Request::is('form6') ? 'active parent-open' : '' }}" href="{{ url('/form6') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-list-ol"></i></div>
+                                                    Form 6
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('form11') ? 'active parent-open' : '' }}" href="{{ url('/form11') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-file-alt"></i></div>
+                                                    Form 11
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('formA') ? 'active parent-open' : '' }}" href="{{ url('/formA') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div>
+                                                    Form A
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('formB') ? 'active parent-open' : '' }}" href="{{ url('/formB') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div>
+                                                    Form B
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('formC') ? 'active parent-open' : '' }}" href="{{ url('/formC') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-money-bill-wave"></i></div>
+                                                    Form C
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('formD') ? 'active parent-open' : '' }}" href="{{ url('/formD') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-coins"></i></div>
+                                                    Form D
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('formE') ? 'active parent-open' : '' }}" href="{{ url('/formE') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-clipboard-check"></i></div>
+                                                    Form E
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('formI') ? 'active parent-open' : '' }}" href="{{ url('/formI') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-ban"></i></div>
+                                                    Form I
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('formII') ? 'active parent-open' : '' }}" href="{{ url('/formII') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-minus-circle"></i></div>
+                                                    Form II
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('formIII') ? 'active parent-open' : '' }}" href="{{ url('/formIII') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                                                    Form III
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('formIV') ? 'active parent-open' : '' }}" href="{{ url('/formIV') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-clock"></i></div>
+                                                    Form IV
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('formV') ? 'active parent-open' : '' }}" href="{{ url('/formV') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-list-alt"></i></div>
+                                                    Form V
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('formX') ? 'active parent-open' : '' }}" href="{{ url('/formX') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-file-contract"></i></div>
+                                                    Form X
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('formXI') ? 'active parent-open' : '' }}" href="{{ url('/formXI') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-file-invoice"></i></div>
+                                                    Form XI
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('formXII') ? 'active parent-open' : '' }}" href="{{ url('/formXII') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-clipboard-list"></i></div>
+                                                    Form XII
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('formXXII') ? 'active parent-open' : '' }}" href="{{ url('/formXXII') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-baby"></i></div>
+                                                    Form XXII
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('formXXIII') ? 'active parent-open' : '' }}" href="{{ url('/formXXIII') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-child"></i></div>
+                                                    Form XXIII
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('formXXV') ? 'active parent-open' : '' }}" href="{{ url('/formXXV') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                                                    Form XXV
+                                                </a>
+</div>
+
+
+
+
                                             <!-- SECTION: Registers -->
                                             <div class="sidebar-section-title">Registers</div>
                                             <a class="nav-link toggle-section d-flex justify-content-between align-items-center"
@@ -526,7 +635,6 @@
                         <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>Form D
                     </a>
                 </div>
-
 
             </div>
     </div>

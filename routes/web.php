@@ -1059,3 +1059,29 @@ Route::post('/download-pdfs-zip', [NilRegisterController::class, 'downloadPdfsAs
 Route::get('/nil-generation-pdflist', [NilRegisterController::class, 'index'])->name('nil-generation-pdflist');
 
 Route::post('/forms', [StateWiseFormDownloadController::class, 'downloadSelected'])->name('forms.downloadSelected');
+
+
+
+// Andhra Pradesh Forms
+Route::view('/form6', 'AndhraPradesh.Ap_form6');
+Route::view('/form11', 'AndhraPradesh.Ap_form11');
+
+Route::view('/formA', 'AndhraPradesh.Ap_formA');
+Route::view('/formB', 'AndhraPradesh.Ap_formB');
+Route::view('/formC', 'AndhraPradesh.Ap_formC');
+Route::view('/formD', 'AndhraPradesh.Ap_formD');
+Route::view('/formE', 'AndhraPradesh.Ap_formE');
+
+Route::view('/formI', 'AndhraPradesh.Ap_formI');
+Route::view('/formII', 'AndhraPradesh.Ap_formII');
+Route::view('/formIII', 'AndhraPradesh.Ap_formIII');
+Route::view('/formIV', 'AndhraPradesh.Ap_formIV');
+Route::view('/formV', 'AndhraPradesh.Ap_formV');
+
+Route::view('/formX', 'AndhraPradesh.Ap_formX');
+Route::view('/formXI', 'AndhraPradesh.Ap_formXI');
+Route::view('/formXII', 'AndhraPradesh.Ap_formXII');
+
+Route::view('/formXXII', 'AndhraPradesh.Ap_formXXII');
+Route::view('/formXXIII', 'AndhraPradesh.Ap_formXXIII');
+Route::view('/formXXV', 'AndhraPradesh.Ap_formXXV');
