@@ -26,72 +26,81 @@
                 <table border="1" style="width:100%; border-collapse:collapse;">
                   <thead>
 
-                    <!-- Header Title -->
-                    <tr>
-                      <th colspan="18" style="text-align:center; font-size:18px; font-weight:bold;">
-                        Form IV <br>
-                        [Rule 29(2)]<br>
-                        Minimum Wages Act <br>Overtime Register for workers								
-
-
-                     
-                      </th>
-                    </tr>
-
+                  
+                  <tr>
+                    <th colspan="18" style="text-align:center; font-size:18px; font-weight:bold;">
+                      FORM - IV<br>
+                      MINIMUM WAGES ACT<br>
+                      <span style="font-size:14px; font-weight:bold;">
+                        [See Rule 29 (2) – Andhra Pradesh Minimum Wages Rules, 1960]
+                      </span>
+                    </th>
+                  </tr>
                     <!-- Establishment Info -->
                     <tr>
-                      <th colspan="9" class="text-left">Name and Address of the Establishment</th>
-                      <th colspan="9" class="text-left">Branch Data: Name & Address of Establishment</th>
-                     
+                      <th colspan="9" class="text-left">Name and Address of the Establishment:</th>
+                      <th colspan="9" class="text-left"></th>
                     </tr>
 
                     <tr>
-                      <th colspan="9" class="text-left">Month	</th>
-                      <th colspan="9" class="text-left">Wage Month</th>
-                     
+                      <th colspan="9" class="text-left">Month:</th>
+                      <th colspan="9" class="text-left"></th>
                     </tr>
 
-                    <!-- Table Header Row 1 -->
+                    <!-- Table Header -->
                     <tr style="background-color:#f1f1f1;">
-                      <th rowspan="1">S.No</th>
-                      <th rowspan="1">Emp ID</th>
-                      <th rowspan="1">Name </th>
-                      <th rowspan="1">Father's / Husband' Name</th>
-                      <th rowspan="1">Sex</th>
-                      <th rowspan="1">Designation </th>
-                      <th rowspan="1"> Department</th>
-                      <th rowspan="1">Dates on which over time worked</th>
-                      <th rowspan="1">Extent of over-time on each occasion </th>
-                      <th rowspan="1">Total overtime worked of production in case of piece workers</th>
-                      <th rowspan="1">Normal hours</th>
-                      <th rowspan="1">Normal rate</th>
-                      <th rowspan="1">Over time rate</th>
-                      <th rowspan="1">Normal earnings</th>
-                      <th rowspan="1">Overtime earnings</th>
-                      <th rowspan="1">Total earnings</th>
-                      <th rowspan="1">Dates on which over time payments made</th>
-
+                      <th>S.No</th>
+                      <th>Emp ID</th>
+                      <th>Name</th>
+                      <th>Father's / Husband's Name</th>
+                      <th>Sex</th>
+                      <th>Designation</th>
+                      <th>Department</th>
+                      <th>Dates on which overtime worked</th>
+                      <th>Extent of overtime on each occasion</th>
+                      <th>Total overtime worked or production (in case of piece workers)</th>
+                      <th>Normal hours</th>
+                      <th>Normal rate</th>
+                      <th>Overtime rate</th>
+                      <th>Normal earnings</th>
+                      <th>Overtime earnings</th>
+                      <th>Total earnings</th>
+                      <th colspan = "2">Dates on which overtime payments made</th>
                     </tr>
-                  
 
                     <!-- Column Numbering -->
                     <tr>
                       <th>1</th>
                       <th>1A</th>
-                      @for ($i = 2; $i <= 16; $i++)
-                        <th>{{ $i }}</th>
+                      @for ($i = 2; $i <= 15; $i++)
+                        <th >{{ $i }}</th>
                       @endfor
+                      <th colspan = "2">16</th>
                     </tr>
 
                   </thead>
 
                   <!-- Table Body -->
                   <tbody>
-                    @for ($i = 1; $i <= 9; $i++)
+                    @for ($i = 1; $i <= 10; $i++)
                       <tr>
                         <td>{{ $i }}</td>
-                       <td></td><td></td><td></td> <td><td></td></td> <td></td> <td></td><td></td><td></td><td><td></td></td> <td></td> <td></td><td></td><td></td><td></td>
-                        
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td colspan = "2" ></td>
                       </tr>
                     @endfor
                   </tbody>
@@ -100,21 +109,20 @@
                   <tfoot>
                     <tr>
                       <td colspan="18" style="text-align:right; font-size:11px; padding-top:10px;">
-                        FOR Branch data : Name of the Establishment
-
-                       <br><br>
+                        FOR Branch data: Name of the Establishment
+                        <br><br>
                         <b>Authorized Signatory</b>
                       </td>
                     </tr>
                   </tfoot>
 
                 </table>
-              </div> <!-- table responsive -->
+              </div> <!-- /.table-responsive -->
 
-            </div> <!-- card-body -->
-          </div> <!-- card -->
-        </div> <!-- col -->
-      </div> <!-- row -->
-    </div> <!-- container -->
-  </div> <!-- content-page -->
-</div> <!-- wrapper -->
+            </div> <!-- /.card-body -->
+          </div> <!-- /.card -->
+        </div> <!-- /.col -->
+      </div> <!-- /.row -->
+    </div> <!-- /.container -->
+  </div> <!-- /.content-page -->
+</div> <!-- /.wrapper -->

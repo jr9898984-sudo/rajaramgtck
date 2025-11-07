@@ -25,32 +25,18 @@
               <div class="table-responsive">
                 <table border="1" style="width:100%; border-collapse:collapse;">
                   <thead>
-
-                    <!-- Header Title -->
                     <tr>
                       <th colspan="14" style="text-align:center; font-size:18px; font-weight:bold;">
-                        Form No. III<br>
-                        [See sub-rule (1) of rule 6]<br>
-                        Register of National and Festival Holidays
+                        FORM - III<br>
+                        REGISTER OF NATIONAL AND FESTIVAL HOLIDAYS<br>
+                          <span style="font-size:14px; font-weight:bold;">
+                          [See Rule 6(1) - Andhra Pradesh Factories and Establishments (National, Festival and Other Holidays) Rules, 1974]<br>
+                        </span>
                       </th>
                     </tr>
-
                     <tr>
-                      <th colspan="14" class="text-left">
-                        The Andhra Pradesh Factories & Establishments (National and Festival Holidays) Act, 1974
-                      </th>
-                    </tr>
-
-                    <tr>
-                      <th colspan="7" class="text-left">Name of the Establishment / Shop :</th>
-                      <th colspan="7" class="text-left">Branch Data: Name & Address of Establishment</th>
-                    </tr>
-
-                    <tr>
-                      <th colspan="7" class="text-left"></th>
-                      <th colspan="7" class="text-left">
-                        Days, dates and months of the year on which National and Festival Holidays are allowed under Section 3 of the Andhra Pradesh Factories & Establishments (National and Festival Holidays) Act, 1974
-                      </th>
+                      <th colspan="6" class="text-left">Name of the Establishment / Shop :</th>
+                      <th colspan="8" class="text-left"></th>
                     </tr>
 
                     <!-- Table Header Rows -->
@@ -69,7 +55,7 @@
 
                     <tr>
                       @for ($i = 1; $i <= 9; $i++)
-                        <th>Holiday Master: Holiday Date & Remarks</th>
+                        <th> Holiday Date & Remarks</th>
                       @endfor
                     </tr>
                   </thead>
@@ -104,12 +90,7 @@
                         <b>N/E:</b> Not eligible for wages.
                       </td>
                     </tr>
-                    <tr>
-                      <td colspan="14" style="text-align:right; font-size:11px; padding-top:10px;">
-                        FOR Branch Data : Name of the Establishment<br><br>
-                        <b>Authorized Signatory</b>
-                      </td>
-                    </tr>
+                  
                   </tfoot>
 
                 </table>

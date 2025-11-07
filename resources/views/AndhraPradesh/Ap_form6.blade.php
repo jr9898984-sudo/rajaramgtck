@@ -25,11 +25,14 @@
                 <table border="1" style="width:100%; border-collapse:collapse;">
                   <thead>
                     <tr>
-                      <th colspan="30" style="text-align:center; font-size:18px; font-weight:bold;">
+                     <th colspan="30" style="text-align:center; font-size:18px; font-weight:bold;">
                         FORM - 6<br>
                         REGISTER OF EMPLOYEES<br>
-                        (Regulation 32 (1) of ESIC Regulation 1950)
+                        <span style="font-size:14px; font-weight:bold;">
+                          [See Regulation (32) Employees State Insurance (General) Regulations, 1950]
+                        </span>
                       </th>
+
                     </tr>
 
                     <tr>
@@ -37,17 +40,15 @@
                         Name of the Factory/Establishment :
                       </th>
                       <th colspan="15" class="text-left">
-                        Branch Data : Name of the Establishment and Establishment Address
                       </th>
                     </tr>
 
                     <tr>
-                      <th colspan="3" class="text-left">ESI Code No.</th>
-                      <th colspan="3" class="text-left">Branch Data : ESIC Code</th>
-                      <th colspan="4" class="text-left">ESI Local Office :</th>
-                      <th colspan="8" class="text-left">Contribution Period From :</th>
-                      <th colspan="12" class="text-left">Logic : Financial Year (Half Year Month required to reflect)</th>
-                    </tr>
+                      <th colspan="8" class="text-left">ESI Code No.</th>
+                      <th colspan="7" class="text-left"></th>
+                  
+                      <th colspan="15" class="text-left">Contribution Period From : ...............  To : ..............</th>
+                      </tr>
 
                     <tr style="background-color:#f1f1f1;">
                       <th rowspan="2">Serial Number</th>
@@ -59,12 +60,12 @@
                       <th rowspan="2">Dept. and Shift, if any</th>
                       <th rowspan="2">If appointed during the contribution period<br>Date of Appointment</th>
 
-                      <th colspan="3">Month - Financial Year (Half Year First Month)</th>
-                      <th colspan="3">Month - Financial Year (Half Year Second Month)</th>
-                      <th colspan="3">Month - Financial Year (Half Year Third Month)</th>
-                      <th colspan="3">Month - Financial Year (Half Year Fourth Month)</th>
-                      <th colspan="3">Month - Financial Year (Half Year Fifth Month)</th>
-                      <th colspan="3">Month - Financial Year (Half Year Sixth Month)</th>
+                      <th colspan="3">Month - April / October</th>
+                      <th colspan="3">Month - May / November		</th>
+                      <th colspan="3">Month - June / December	</th>
+                      <th colspan="3">Month - July / January	</th>
+                      <th colspan="3">Month - August / February	</th>
+                      <th colspan="3">Month - September / March	</th>
 
                       <th rowspan="2">Total No. of days in contribution period for which wages paid/payable</th>
                       <th rowspan="2">Total Amount of wages paid/payable in the contribution period</th>
@@ -175,24 +176,32 @@
                       <td>1,184</td>
                       <td>3,480</td>
                     </tr>
+                  
+                  <tr>
+                  @php
+                      // total number of data columns after first 8 (6 months × 3 cols = 18 + 4 totals = 22)
+                      $totalCols = 22;
+                  @endphp
+
+                  @foreach (['Total', "Employers' Share", 'Grand Total'] as $label)
+                  <tr>
+                    <td colspan="8"><b>{{ $label }}</b></td>
+                    @for ($i = 1; $i <= $totalCols; $i++)
+                        @if ($i % 3 == 1 && $i <= 18)
+                            <td style="border:none;">&nbsp;</td> <!-- hide No. of days columns -->
+                        @else
+                            <td></td>
+                        @endif
+                    @endfor
+                  </tr>
+                  @endforeach
+
+
                   </tbody>
-                    <!-- Footer -->
-                  <tfoot>
-                    <tr>
-                      <td colspan="30" style="text-align:right; font-size:11px; padding-top:10px;">
-                        FOR Branch Data : Name of the Establishment
-                        <br><br>
-                        <b>Authorized Signatory</b>
-                      </td>
-                    </tr>
-                  </tfoot>
+                
 
                   
                 </table>
-
-
-                 
-
             </div> <!-- card-body -->
           </div> <!-- card -->
         </div> <!-- col -->

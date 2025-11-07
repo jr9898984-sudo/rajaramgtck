@@ -25,25 +25,26 @@
               <div class="table-responsive">
                 <table border="1" style="width:100%; border-collapse:collapse;">
                   <thead>
-
-                    <!-- Header Title -->
                     <tr>
                       <th colspan="21" style="text-align:center; font-size:18px; font-weight:bold;">
-                        FORM - D <br>
-                        [See Sub-Rule (1) of Rule 4] <br>
-                        REGISTER OF WAGES
+                        FORM - D<br>
+                      REGISTER OF WAGES<br>
+                        <span style="font-size:14px; font-weight:bold;">
+                       [See Rule 4(1)(a) Andhra Pradesh Labor Welfare Fund Rules,1988]
+                        </span>
                       </th>
                     </tr>
+
 
                     <!-- Establishment Info -->
                     <tr>
                       <th colspan="10" class="text-left">Name and Address of the Establishment</th>
-                      <th colspan="11" class="text-left">Branch Data: Name of the Establishment and Address</th>
+                      <th colspan="11" class="text-left"></th>
                     </tr>
 
                     <tr>
                       <th colspan="10" class="text-left">For the Month of</th>
-                      <th colspan="11" class="text-left">Wage Month</th>
+                      <th colspan="11" class="text-left"></th>
                     </tr>
 
                     <!-- Grouped Header Row -->
@@ -139,15 +140,6 @@
                     @endfor
                   </tbody>
 
-                  <!-- Footer -->
-                  <tfoot>
-                    <tr>
-                      <td colspan="21" style="text-align:right; font-size:12px; padding-top:20px;">
-                        FOR Branch data : Name of the Establishment<br><br>
-                        <b>Authorized Signatory</b>
-                      </td>
-                    </tr>
-                  </tfoot>
 
                 </table>
               </div>

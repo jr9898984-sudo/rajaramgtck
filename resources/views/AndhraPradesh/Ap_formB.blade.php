@@ -7,6 +7,10 @@
             <div class="card-body">
 
               <style>
+                body {
+                  font-family: 'DejaVu Sans', sans-serif;
+                  font-size: 11px;
+                }
                 table, th, td {
                   border: 1px solid black;
                   border-collapse: collapse;
@@ -16,19 +20,29 @@
                   text-align: center;
                   font-size: 11px;
                   vertical-align: middle;
+                  word-wrap: break-word;
                 }
-                .text-left { text-align: left; }
+                .text-left { text-align: left !important; }
                 .text-center { text-align: center; }
-                .table-responsive { overflow-x: auto; }
+                .table-responsive {
+                  width: 100%;
+                  overflow-x: auto;
+                }
+                th[colspan] {
+                  font-weight: bold;
+                }
               </style>
 
               <div class="table-responsive">
-                <table border="1" style="width:100%; border-collapse:collapse;">
+                <table style="width:100%; border-collapse:collapse;">
                   <thead>
                     <tr>
                       <th colspan="27" style="text-align:center; font-size:18px; font-weight:bold;">
-                        FORM B<br>
-                        FORMAT FOR WAGE REGISTER
+                        FORM - B<br>
+                        WAGE REGISTER<br>
+                        <span style="font-size:12px; font-weight:bold;">
+                          EASE OF COMPLIANCE TO MAINTAIN REGISTERS UNDER VARIOUS LABOUR LAWS RULES, 2017
+                        </span>
                       </th>
                     </tr>
 
@@ -64,39 +78,12 @@
                       <td colspan="7"></td>
                     </tr>
 
-                    <tr>
-                      <th colspan="13" class="text-left">
-                        Name and Address of the Employment
-                      </th>
-                      <th colspan="14" class="text-left">
-                        Branch data : Name of the Establishment and Establishment Address
-                      </th>
-                    </tr>
-
-                    <tr>
-                      <th colspan="13" class="text-left">Name of Owner</th>
-                      <th colspan="14" class="text-left">Branch data : Employer Name</th>
-                    </tr>
-
-                    <tr>
-                      <th colspan="13" class="text-left">LIN</th>
-                      <th colspan="14" class="text-left"></th>
-                    </tr>
-
-                    <tr>
-                      <th colspan="13" class="text-left">Name and Location of Work</th>
-                      <th colspan="14" class="text-left">Branch data : Branch Name</th>
-                    </tr>
-
-                    <tr>
-                      <th colspan="13" class="text-left">Month</th>
-                      <th colspan="14" class="text-left">Wage Month</th>
-                    </tr>
-
-                    <tr>
-                      <th colspan="13" class="text-left">Wage Period From</th>
-                      <th colspan="14" class="text-left">Wage Month</th>
-                    </tr>
+                    <tr><th colspan="27" class="text-left">Name and Address of the Employment:</th></tr>
+                    <tr><th colspan="27" class="text-left">Name of Owner:</th></tr>
+                    <tr><th colspan="27" class="text-left">LIN:</th></tr>
+                    <tr><th colspan="27" class="text-left">Name and Location of Work:</th></tr>
+                    <tr><th colspan="27" class="text-left">Month:</th></tr>
+                    <tr><th colspan="27" class="text-left">Wage Month:</th></tr>
 
                     <tr style="background-color:#f1f1f1;">
                       <th>S.No</th>
@@ -104,7 +91,7 @@
                       <th>Name</th>
                       <th>Father/Husband Name</th>
                       <th>Wages fixed including VDA</th>
-                      <th>No.of Days worked</th>
+                      <th>No. of Days worked</th>
                       <th>Overtime hours worked</th>
                       <th>Basic</th>
                       <th>Special Basic</th>
@@ -161,17 +148,9 @@
                       <td>Signed</td>
                     </tr>
                     @endfor
-
-                    <!-- Authorized Signatory row inside table -->
-                    <tr>
-                      <td colspan="27" style="text-align: right; font-size: 12px; padding: 10px;">
-                        FOR Branch Data : Name of the Establishment<br><br>
-                        <b>Authorized Signatory</b>
-                      </td>
-                    </tr>
                   </tbody>
                 </table>
-              </div> <!-- table responsive -->
+              </div> <!-- table-responsive -->
 
             </div> <!-- card-body -->
           </div> <!-- card -->

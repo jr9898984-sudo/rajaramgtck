@@ -25,29 +25,32 @@
               <div class="table-responsive">
                 <table border="1" style="width:100%; border-collapse:collapse;">
                   <thead>
+
+                   <tr>
+                     <th colspan="19" style="text-align:center; font-size:18px; font-weight:bold;">
+                        FORM - 11<br>
+                        ACCIDENT REGISTER<br>
+                        <span style="font-size:14px; font-weight:bold;">
+                        [See Regulation (66) Employees State Insurance (General) Regulations, 1950]
+                        </span>
+                      </th>
+
+                    </tr>
+
                     <tr>
-                      <th colspan="19" style="text-align:center; font-size:18px; font-weight:bold;">
-                        FORM-11<br>
-                        (Employees State Insurance - General Regulation 66)<br>
-                        ACCIDENT REGISTER																
+                      <th colspan="14" class="text-left">
+                        Name and Address of the Establishment:
+                      </th>
+                      <th colspan="5" class="text-left">
                       </th>
                     </tr>
 
                     <tr>
-                      <th colspan="10" class="text-left">
-                        Name and address of the establishment:
+                      <th colspan="14" class="text-left">
+                        Month :
                       </th>
-                      <th colspan="9" class="text-left">
-                        Branch Data : Name of the Establishment and Establishment Address
-                      </th>
-                    </tr>
-
-                    <tr>
-                      <th colspan="10" class="text-left">
-                        Month
-                      </th>
-                      <th colspan="9" class="text-left">
-                        Wage Month
+                      <th colspan="5" class="text-left">
+                        ESI code :
                       </th>
                     </tr>
 
@@ -88,7 +91,7 @@
                   </thead>
 
                   <tbody>
-                    @for ($i = 1; $i <= 30; $i++)
+                    @for ($i = 1; $i <= 10; $i++)
                     <tr>
                       <td>{{ $i }}</td>
                       <td>EMP00{{ $i }}</td>
@@ -112,17 +115,6 @@
                     </tr>
                     @endfor
                   </tbody>
-                    <!-- Footer -->
-                  <tfoot>
-                    <tr>
-                      <td colspan="19" style="text-align:right; font-size:11px; padding-top:10px;">
-                        FOR Branch Data : Name of the Establishment
-                        <br><br>
-                        <b>Authorized Signatory</b>
-                      </td>
-                    </tr>
-                  </tfoot>
-
                   
 
                 </table>

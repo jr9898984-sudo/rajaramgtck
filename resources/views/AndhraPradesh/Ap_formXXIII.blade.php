@@ -26,49 +26,50 @@
                 <table border="1" style="width:100%; border-collapse:collapse;">
                   <thead>
 
-                    <!-- Header Title -->
-                    <tr>
-                      <th colspan="12" style="text-align:center; font-size:18px; font-weight:bold;">
-                         Form XXIII <br>
-                        [See Rule 29 (2)]<br>
-                        Register of Wages																
-                      </th>
-                    </tr>
-
+                   <tr>
+                    <th colspan="12" style="text-align:center; font-size:18px; font-weight:bold;">
+                      FORM - XXIII<br>
+                      REGISTER OF WAGES<br>
+                      <span style="font-size:14px; font-weight:bold;">
+                        [See  Rule 29(2) - Andhra Pradesh Shops and Establishments Rules, 1990]
+                      </span>
+                    </th>
+                  </tr>
+                   
                     <tr>
                       <th colspan="7" class="text-left">Name and Address of the Establishment</th>
-                      <th colspan="5" class="text-left">Branch Data: Name & Address of Establishment</th>
+                      <th colspan="5" class="text-left"></th>
                     </tr>
 
                     <tr>
                       <th colspan="7" class="text-left">Wage period	</th>
-                      <th colspan="5" class="text-left">Wage Month</th>
+                      <th colspan="5" class="text-left"></th>
                     </tr>
 
                       <tr>
                       <th colspan="7" class="text-left">Address	</th>
-                      <th colspan="5" class="text-left">Branch data : Establishment Address</th>
+                      <th colspan="5" class="text-left"></th>
                     </tr>
 
                       <tr>
                       <th colspan="7" class="text-left">Registration No:</th>
-                      <th colspan="5" class="text-left">Branch data : Registeration Certificate No</th>
+                      <th colspan="5" class="text-left"></th>
                     </tr>
 
                     <!-- Table Header Row 1 -->
                     <tr style="background-color:#f1f1f1;">
-                        <th rowspan="2">S.No</th>
-                        <th rowspan="2">E.Code </th>
-                        <th rowspan="2">Name of the Employee</th>
-                        <th rowspan="2">Date of Appointment</th>
-                        <th rowspan="2">Rate of wages</th>
-                        <th  rowspan="2" >Normal wages earned</th>
-                        <th rowspan="2">Wages earned for overtime work</th>
-                        <th rowspan="2">Gross wages payable</th>
-                        <th rowspan="2">Deductions if any and reasons thereof</th>
-                        <th rowspan="2">Actual wages paid</th>
-                        <th rowspan="2">Date of payment</th>
-                        <th rowspan="2">Signature or thumb impressions of the employee</th>
+                        <th >S.No</th>
+                        <th >E.Code </th>
+                        <th >Name of the Employee</th>
+                        <th >Date of Appointment</th>
+                        <th >Rate of wages</th>
+                        <th   >Normal wages earned</th>
+                        <th >Wages earned for overtime work</th>
+                        <th >Gross wages payable</th>
+                        <th >Deductions if any and reasons thereof</th>
+                        <th >Actual wages paid</th>
+                        <th >Date of payment</th>
+                        <th >Signature or thumb impressions of the employee</th>
 
                     </tr>
 
@@ -95,16 +96,7 @@
                     @endfor
                   </tbody>
 
-                  <!-- Footer -->
-                  <tfoot>
-                    <tr>
-                      <td colspan="12" style="text-align:right; font-size:11px; padding-top:10px;">
-                        FOR Branch Data : Name of the Establishment
-                        <br><br>
-                        <b>Authorized Signatory</b>
-                      </td>
-                    </tr>
-                  </tfoot>
+                 
 
                 </table>
               </div> <!-- table responsive -->

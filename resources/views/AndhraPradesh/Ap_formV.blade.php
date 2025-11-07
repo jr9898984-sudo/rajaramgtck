@@ -6,136 +6,121 @@
           <div class="card">
             <div class="card-body">
 
-              <!-- Action Buttons -->
-              <div style="text-align: right; margin-top: 10px;">
-                <button type="button" class="btn btn-danger">Back</button>
-                <a href="#" class="btn btn-primary" target="_blank">Generate PDF</a>
-              </div>
+              <style>
+                table, th, td {
+                  border: 1px solid black;
+                  border-collapse: collapse;
+                }
+                th, td {
+                  padding: 4px;
+                  text-align: center;
+                  font-size: 11px;
+                  vertical-align: middle;
+                }
+                .text-left { text-align: left; }
+                .text-center { text-align: center; }
+                .table-responsive { overflow-x: auto; }
+              </style>
 
-              <br>
-
-              <!-- Form V Table -->
               <div class="table-responsive">
-                <table border="1" style="border-collapse: collapse; width: 100%; text-align: center;">
+                <table border="1" style="width:100%; border-collapse:collapse;">
                   <thead>
-                    <!-- Header Section -->
-                    <tr>
-                      <th colspan="40" style="font-weight: bold; font-size: 18px; line-height: 1.5;">
-                        FORM V <br>
-                        [Rule 30 (1)]<br>
-                        Muster Roll<br>
-                        Minimum Wages Rules, 1961<br>																																					 
-                      </th>
+
+                  <tr>
+                    <th colspan="40" style="text-align:center; font-size:18px; font-weight:bold;">
+                      FORM - V<br>
+                      MUSTER ROLL<br>
+                      <span style="font-size:14px; font-weight:bold;">
+                        [See Rule 30(1) – Andhra Pradesh Minimum Wages Rules, 1960]
+                      </span>
+                    </th>
+                  </tr>
+
+
+                    <!-- Establishment Info -->
+                    <tr style="text-align:left;">
+                      <th   style="text-align:left;" colspan="7">Name and Address of the Establishment:</th>
+                      <th colspan="33"></th>
                     </tr>
 
-                    <!-- Establishment & Employer Info -->
-                    <tr style="text-align: left;">
-                      <td colspan="20">Name and Address of the Establishment</td>
-                      <td colspan="20"></td>
+                    <!-- Table Header -->
+                    <tr>
+                      <th rowspan="2">S.No</th>
+                      <th rowspan="2">Emp Code</th>
+                      <th rowspan="2">Name</th>
+                      <th rowspan="2">Father's / Husband's Name</th>
+                      <th rowspan="2">Sex</th>
+                      <th rowspan="2">Location</th>
+                      <th rowspan="2">Nature of Work / Designation</th>
+                      <th colspan="31">For the period ending </th>
+                      <th rowspan="2" colspan = "2">Remarks - Resigned</th>
                     </tr>
 
-                    <!-- Column Headers -->
+                    <!-- Day Numbers -->
                     <tr>
-                      <td rowspan="3">S.No</td>
-                      <td rowspan="3">Emp. Code</td>
-                      <td rowspan="3">Name</td>
-                      <td rowspan="3">Father' S/Husband Name</td>
-                      <td rowspan="3">Sex</td>
-                      <td rowspan="3">Location</td>
-                      <td rowspan="3">Nature of Work/Designation</td>
-                      <td colspan="31">For the period ending</td>
-                      <td rowspan="3">Remarks-Resigned</td>
+                      @for ($i = 1; $i <= 31; $i++)
+                        <th>{{ $i }}</th>
+                      @endfor
                     </tr>
-                    <tr>
-                      <th>1</th>
-                      <th>2</th>
-                      <th>3</th>
-                      <th>4</th>
-                      <th>5</th>
-                      <th>6</th>
-                      <th>7</th>
-                      <th>8</th>
-                      <th>9</th>
-                      <th>10</th>
-                      <th>11</th>
-                      <th>12</th>
-                      <th>13</th>
-                      <th>14</th>
-                      <th>15</th>
-                      <th>16</th>
-                      <th>17</th>
-                      <th>18</th>
-                      <th>19</th>
-                      <th>20</th>
-                      <th>21</th>
-                      <th>22</th>
-                      <th>23</th>
-                      <th>24</th>
-                      <th>25</th>
-                      <th>26</th>
-                      <th>27</th>
-                      <th>28</th>
-                      <th>29</th>
-                      <th>30</th>
-                      <th>31</th>
-                    </tr>
-                    
                   </thead>
+
                   <tbody>
+                    <!-- Example Row 1 -->
                     <tr>
                       <td>1</td>
                       <td>E001</td>
-                      <td style="text-align:left;">Ravi Kumar</td>
-                      <td style="text-align:left;">S. Ramesh</td>
+                      <td class="text-left">Ravi Kumar</td>
+                      <td class="text-left">S. Ramesh</td>
                       <td>Male</td>
                       <td>Bangalore</td>
                       <td>Software Engineer</td>
-                      <td>P</td><td>P</td><td>A</td><td>P</td><td>P</td><td>P</td><td>P</td><td>P</td><td>A</td><td>P</td><td>P</td><td>P</td><td>P</td><td>P</td><td>A</td><td>P</td><td>P</td><td>P</td><td>P</td><td>P</td><td>A</td><td>P</td><td>P</td><td>P</td><td>P</td>
-                      <td>P</td>                
-                      <td>P</td>
-                      <td>P</td>
-                      <td>P</td>
-                      <td>P</td>
-                      <td>P</td>
-
-
-                      
-                      <td>Resigned</td>
+                      @for ($i = 1; $i <= 31; $i++)
+                        <td>{{ $i % 7 == 0 ? 'A' : 'P' }}</td>
+                      @endfor
+                      <td colspan = "2" >Resigned</td>
                     </tr>
+
+                    <!-- Example Row 2 -->
                     <tr>
                       <td>2</td>
                       <td>E002</td>
-                      <td style="text-align:left;">Priya Sharma</td>
-                      <td style="text-align:left;">K. Sharma</td>
+                      <td class="text-left">Priya Sharma</td>
+                      <td class="text-left">K. Sharma</td>
                       <td>Female</td>
                       <td>Mysore</td>
                       <td>Designer</td>
-                      <td>P</td><td>P</td><td>P</td><td>P</td><td>A</td><td>P</td><td>P</td><td>P</td><td>A</td><td>P</td><td>P</td><td>P</td><td>A</td><td>P</td><td>P</td><td>P</td><td>P</td><td>A</td><td>P</td><td>P</td><td>P</td><td>A</td><td>P</td><td>P</td><td>P</td>
-                      <td>P</td>                
-                      <td>P</td>
-                      <td>P</td>
-                      <td>P</td>
-                      <td>P</td>
-                      <td>P</td>
-
-                      <td>-</td>
+                      @for ($i = 1; $i <= 31; $i++)
+                        <td>{{ $i % 6 == 0 ? 'A' : 'P' }}</td>
+                      @endfor
+                      <td colspan = "2">-</td>
                     </tr>
+
+                    <!-- Empty Rows for future entries -->
+                    @for ($i = 3; $i <= 10; $i++)
+                      <tr>
+                        <td>{{ $i }}</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        @for ($d = 1; $d <= 31; $d++)
+                          <td></td>
+                        @endfor
+                        <td colspan = "2"></td>
+                      </tr>
+                    @endfor
                   </tbody>
-                   <tfoot>
-                    <tr>
-                      <td colspan="40" style="text-align:right; font-size:11px; padding-top:10px;">
-                        FOR Branch data : Name of the Establishment	<br><br>
-                        <b>Authorized Signatory</b>
-                      </td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div> <!-- Table Responsive -->
 
-            </div> <!-- Card Body -->
-          </div> <!-- Card -->
-        </div> <!-- Column -->
-      </div> <!-- Row -->
-    </div> <!-- Container -->
-  </div> <!-- Content Page -->
-</div> <!-- Wrapper -->
+                
+                </table>
+              </div> <!-- /.table-responsive -->
+
+            </div> <!-- /.card-body -->
+          </div> <!-- /.card -->
+        </div> <!-- /.col -->
+      </div> <!-- /.row -->
+    </div> <!-- /.container -->
+  </div> <!-- /.content-page -->
+</div> <!-- /.wrapper -->

@@ -26,37 +26,43 @@
                 <table border="1" style="width:100%; border-collapse:collapse;">
                   <thead>
 
-                    <!-- Header Title -->
-                    <tr>
-                      <th colspan="15" style="text-align:center; font-size:18px; font-weight:bold;">
-                        FORM-XXV<br>
-                        [See Rule 29(6)]<br>
-                        Register of Leave																
-                      </th>
-                    </tr>
+         
+
+
+                   <tr>
+                    <th colspan="15" style="text-align:center; font-size:18px; font-weight:bold;">
+                      FORM - XXV<br>
+                      REGISTER OF LEAVE<br>
+                      <span style="font-size:14px; font-weight:bold;">
+                       [See Rule 29(6)- Andhra Pradesh Shops and Establishments Rules, 1990]
+                      </span>
+                    </th>
+                  </tr>
+
+
 
                     <tr>
                       <th colspan="4" class="text-center">Name of the Establishment/Shop :</th>
-                      <th colspan="4" class="text-center">Branch Data: Name & Address of Establishment</th>
+                      <th colspan="4" class="text-center"></th>
                       <th colspan="4" class="text-center">Name of the Employee :</th>
-                      <th colspan="3" class="text-center">Employee Master : Employee Name	</th>
+                      <th colspan="3" class="text-center">	</th>
 
                     </tr>
 
 
                     <tr>
                       <th colspan="4" class="text-center">Address :</th>
-                      <th colspan="4" class="text-center">Branch data :  Establishment Address</th>
+                      <th colspan="4" class="text-center"></th>
                       <th colspan="4" class="text-center">Father’s /Husband’s Name :</th>
-                      <th colspan="3" class="text-center">Employee Master : Father Name</th>
+                      <th colspan="3" class="text-center"></th>
 
                     </tr>
 
                     <tr>
                       <th colspan="4" class="text-center">Registration No  :</th>
-                      <th colspan="4" class="text-center">Branch data : Registeration Certificate No</th>
+                      <th colspan="4" class="text-center"></th>
                       <th colspan="4" class="text-center">Date of appointment :</th>
-                      <th colspan="3" class="text-center">Employee Master : DOJ</th>
+                      <th colspan="3" class="text-center"></th>
 
                     </tr>
 
@@ -119,17 +125,7 @@
                     @endfor
                   </tbody>
 
-                  <!-- Footer -->
-                  <tfoot>
-                    <tr>
-                      <td colspan="15" style="text-align:right; font-size:11px; padding-top:10px;">
-                        FOR Branch Data : Name of the Establishment
-                        <br><br>
-                        <b>Authorized Signatory</b>
-                      </td>
-                    </tr>
-                  </tfoot>
-
+               
                 </table>
               </div> <!-- table responsive -->
 

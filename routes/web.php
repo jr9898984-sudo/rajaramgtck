@@ -128,6 +128,7 @@ use App\Exports\MismatchedEmployeeExport;
 use App\Mail\MyTestEmail;
 use App\Http\Controllers\MonthwiseBulkDownloadController;
 use App\Http\Controllers\AssignBranchLeaveController;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 use Illuminate\Support\Facades\Storage;
 Route::get('/test-s3-upload', function () {
@@ -1059,29 +1060,110 @@ Route::post('/download-pdfs-zip', [NilRegisterController::class, 'downloadPdfsAs
 Route::get('/nil-generation-pdflist', [NilRegisterController::class, 'index'])->name('nil-generation-pdflist');
 
 Route::post('/forms', [StateWiseFormDownloadController::class, 'downloadSelected'])->name('forms.downloadSelected');
+// FORM 6 → A1 sheet
+Route::get('/form6', function () {
+    $pdf = Pdf::loadView('AndhraPradesh.Ap_form6')->setPaper('a1', 'portrait');
+    return $pdf->download('Ap_form6.pdf');
+});
 
+// FORM 11 → A4 sheet
+Route::get('/form11', function () {
+    $pdf = Pdf::loadView('AndhraPradesh.Ap_form11')->setPaper('a1', 'portrait');
+    return $pdf->download('Ap_form11.pdf');
+});
 
+// FORM A → A4 sheet
+Route::get('/formA', function () {
+    $pdf = Pdf::loadView('AndhraPradesh.Ap_formA')->setPaper('a4', 'portrait');
+    return $pdf->download('Ap_formA.pdf');
+});
 
-// Andhra Pradesh Forms
-Route::view('/form6', 'AndhraPradesh.Ap_form6');
-Route::view('/form11', 'AndhraPradesh.Ap_form11');
+// FORM B → A4 sheet
+Route::get('/formB', function () {
+    $pdf = Pdf::loadView('AndhraPradesh.Ap_formB')->setPaper('a1', 'portrait');
+    return $pdf->download('Ap_formB.pdf');
+});
 
-Route::view('/formA', 'AndhraPradesh.Ap_formA');
-Route::view('/formB', 'AndhraPradesh.Ap_formB');
-Route::view('/formC', 'AndhraPradesh.Ap_formC');
-Route::view('/formD', 'AndhraPradesh.Ap_formD');
-Route::view('/formE', 'AndhraPradesh.Ap_formE');
+// FORM C → A4 sheet
+Route::get('/formC', function () {
+    $pdf = Pdf::loadView('AndhraPradesh.Ap_formC')->setPaper('a1', 'portrait');
+    return $pdf->download('Ap_formC.pdf');
+});
 
-Route::view('/formI', 'AndhraPradesh.Ap_formI');
-Route::view('/formII', 'AndhraPradesh.Ap_formII');
-Route::view('/formIII', 'AndhraPradesh.Ap_formIII');
-Route::view('/formIV', 'AndhraPradesh.Ap_formIV');
-Route::view('/formV', 'AndhraPradesh.Ap_formV');
+// FORM D → A4 sheet
+Route::get('/formD', function () {
+    $pdf = Pdf::loadView('AndhraPradesh.Ap_formD')->setPaper('a1', 'portrait');
+    return $pdf->download('Ap_formD.pdf');
+});
 
-Route::view('/formX', 'AndhraPradesh.Ap_formX');
-Route::view('/formXI', 'AndhraPradesh.Ap_formXI');
-Route::view('/formXII', 'AndhraPradesh.Ap_formXII');
+// FORM E → A4 sheet
+Route::get('/formE', function () {
+    $pdf = Pdf::loadView('AndhraPradesh.Ap_formE')->setPaper('a4', 'portrait');
+    return $pdf->download('Ap_formE.pdf');
+});
 
-Route::view('/formXXII', 'AndhraPradesh.Ap_formXXII');
-Route::view('/formXXIII', 'AndhraPradesh.Ap_formXXIII');
-Route::view('/formXXV', 'AndhraPradesh.Ap_formXXV');
+// FORM I → A4 sheet
+Route::get('/formI', function () {
+    $pdf = Pdf::loadView('AndhraPradesh.Ap_formI')->setPaper('a2', 'portrait');
+    return $pdf->download('Ap_formI.pdf');
+});
+
+// FORM II → A4 sheet
+Route::get('/formII', function () {
+    $pdf = Pdf::loadView('AndhraPradesh.Ap_formII')->setPaper('a2', 'portrait');
+    return $pdf->download('Ap_formII.pdf');
+});
+
+// FORM III → A4 sheet
+Route::get('/formIII', function () {
+    $pdf = Pdf::loadView('AndhraPradesh.Ap_formIII')->setPaper('a2', 'portrait');
+    return $pdf->download('Ap_formIII.pdf');
+});
+
+// FORM IV → A4 sheet
+Route::get('/formIV', function () {
+    $pdf = Pdf::loadView('AndhraPradesh.Ap_formIV')->setPaper('a2', 'portrait');
+    return $pdf->download('Ap_formIV.pdf');
+});
+
+// FORM V → A4 sheet
+Route::get('/formV', function () {
+    $pdf = Pdf::loadView('AndhraPradesh.Ap_formV')->setPaper('a2', 'portrait');
+    return $pdf->download('Ap_formV.pdf');
+});
+
+// FORM X → A4 sheet
+Route::get('/formX', function () {
+    $pdf = Pdf::loadView('AndhraPradesh.Ap_formX')->setPaper('a2', 'portrait');
+    return $pdf->download('Ap_formX.pdf');
+});
+
+// FORM XI → A4 sheet
+Route::get('/formXI', function () {
+    $pdf = Pdf::loadView('AndhraPradesh.Ap_formXI')->setPaper('a2', 'portrait');
+    return $pdf->download('Ap_formXI.pdf');
+});
+
+// FORM XII → A4 sheet
+Route::get('/formXII', function () {
+    $pdf = Pdf::loadView('AndhraPradesh.Ap_formXII')->setPaper('a2', 'portrait');
+    return $pdf->download('Ap_formXII.pdf');
+});
+
+// FORM XXII → A4 sheet
+Route::get('/formXXII', function () {
+    $pdf = Pdf::loadView('AndhraPradesh.Ap_formXXII')->setPaper('a2', 'portrait');
+    return $pdf->download('Ap_formXXII.pdf');
+});
+
+// FORM XXIII → A4 sheet
+Route::get('/formXXIII', function () {
+    $pdf = Pdf::loadView('AndhraPradesh.Ap_formXXIII')->setPaper('a2', 'portrait');
+    return $pdf->download('Ap_formXXIII.pdf');
+});
+
+// FORM XXV → A4 sheet
+Route::get('/formXXV', function () {
+    $pdf = Pdf::loadView('AndhraPradesh.Ap_formXXV')->setPaper('a2', 'portrait');
+    return $pdf->download('Ap_formXXV.pdf');
+});

@@ -26,25 +26,27 @@
                 <table border="1" style="width:100%; border-collapse:collapse;">
                   <thead>
 
-                    <!-- Header Title -->
-                    <tr>
-                      <th colspan="12" style="text-align:center; font-size:18px; font-weight:bold;">
-                        Form I <br>
-                        [See Rule 1(4) (iii)]<br>
-                        Register of Fines
-                      </th>
-                    </tr>
+                   <tr>
+                    <th colspan="12" style="text-align:center; font-size:18px; font-weight:bold;">
+                      FORM - I<br>
+                      REGISTER OF FINES<br>
+                      <span style="font-size:14px; font-weight:bold;">
+                        [See Rule 22 (4)(iii) Andhra Pradesh Minimum Wages Rules, 1960]
+                      </span>
+                    </th>
+                  </tr>
 
+                   
                     <!-- Establishment Info -->
                     <tr>
                       <th colspan="6" class="text-left">Name of the Establishment:</th>
-                      <th colspan="6" class="text-left">Branch Data: Name & Address of Establishment</th>
+                      <th colspan="6" class="text-left"></th>
                      
                     </tr>
 
                     <tr>
                       <th colspan="6" class="text-left">Month	</th>
-                      <th colspan="6" class="text-left">Wage Month</th>
+                      <th colspan="6" class="text-left"></th>
                      
                     </tr>
 
@@ -87,16 +89,7 @@
                     @endfor
                   </tbody>
 
-                  <!-- Footer -->
-                  <tfoot>
-                    <tr>
-                      <td colspan="12" style="text-align:right; font-size:11px; padding-top:10px;">
-                        FOR Name of the Establishment<br><br>
-                        <b>Authorized Signatory</b>
-                      </td>
-                    </tr>
-                  </tfoot>
-
+                
                 </table>
               </div> <!-- table responsive -->
 

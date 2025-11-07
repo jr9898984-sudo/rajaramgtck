@@ -26,21 +26,26 @@
                 <table border="1" style="width:100%; border-collapse:collapse;">
                   <thead>
 
-                    <!-- Header Title -->
+                  
+
+
                     <tr>
-                      <th colspan="16" style="text-align:center; font-size:18px; font-weight:bold;">
-                        FORM C<br>
-                        BONUS REGISTER<br>
-                        (See Rule 4(c))
-                      </th>
-                    </tr>
+                    <th colspan="16" style="text-align:center; font-size:18px; font-weight:bold;">
+                      FORM - C<br>
+                      BONUS REGISTER<br>
+                      <span style="font-size:14px; font-weight:bold;">
+                      [See Rule 4(c) – Bonus Paid to Employees for the Accounting Year Ending]
+                      </span>
+                    </th>
+                  </tr>
+
 
                     <!-- Establishment Info -->
                     <tr>
                       <th colspan="4" class="text-left">Name of the Establishment:</th>
-                      <th colspan="4" class="text-left">Branch Data: Name & Address of Establishment</th>
-                      <th colspan="4" class="text-left">No. of Working Days in Year:</th>
                       <th colspan="4" class="text-left"></th>
+                      <th colspan="3" class="text-left">No. of Working Days in Year:</th>
+                      <th colspan="5" class="text-left"></th>
                     </tr>
 
                     <!-- Table Header Row 1 -->
@@ -101,15 +106,7 @@
                     @endfor
                   </tbody>
 
-                  <!-- Footer -->
-                  <tfoot>
-                    <tr>
-                      <td colspan="16" style="text-align:right; font-size:12px; padding-top:20px;">
-                        FOR Name of the Establishment<br><br>
-                        <b>Authorized Signatory</b>
-                      </td>
-                    </tr>
-                  </tfoot>
+              
 
                 </table>
               </div> <!-- table responsive -->

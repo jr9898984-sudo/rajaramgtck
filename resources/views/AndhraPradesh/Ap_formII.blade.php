@@ -26,56 +26,59 @@
                 <table border="1" style="width:100%; border-collapse:collapse;">
                   <thead>
 
-                    <!-- Header Title -->
-                    <tr>
-                      <th colspan="12" style="text-align:center; font-size:18px; font-weight:bold;">
-                        Form II<br>
-                        [Rule 22(4) iii]<br>
-                        Register of deduction for damage or loss caused to the employer by the neglect or default of the employed persons								
+                  <tr>
+                    <th colspan="13" style="text-align:center; font-size:18px; font-weight:bold;">
+                      FORM - II<br>
+                       <span style="font-size:14px; font-weight:bold;">
+                      REGISTER OF DEDUCTIONS FOR DAMAGE OR LOSS CAUSED TO THE EMPLOYER BY THE NEGLECT OR DEFAULT OF THE EMPLOYED PERSONS<br>
+                      </span>
+                      <span style="font-size:14px; font-weight:bold;">
+                       [See Rule 22 (4)(iii)- Andhra Pradesh Minimum Wages Rules, 1960]
+                      </span>
+                    </th>
+                  </tr>
 
 
-                      </th>
-                    </tr>
+                  
+                  
+
 
                     <!-- Establishment Info -->
                     <tr>
-                      <th colspan="7" class="text-left">Name of the Establishment:</th>
-                      <th colspan="6" class="text-left">Branch Data: Name & Address of Establishment</th>
-                     
+                      <th colspan="7" class="text-left">Name and Address of the Establishment:	</th>
+                      <th colspan="6" class="text-left"></th>
                     </tr>
 
                     <tr>
-                      <th colspan="7" class="text-left">Month	</th>
-                      <th colspan="6" class="text-left">Wage Month</th>
-                     
+                      <th colspan="7" class="text-left">Month:</th>
+                      <th colspan="6" class="text-left"></th>
                     </tr>
 
-                    <!-- Table Header Row 1 -->
+                    <!-- Table Header -->
                     <tr style="background-color:#f1f1f1;">
-                      <th rowspan="1">S.No</th>
-                      <th rowspan="1">Emp ID</th>
-                      <th rowspan="1">Name</th>
-                      <th rowspan="1">Father's / Husband' Name</th>
-                      <th rowspan="1">Sex</th>
-                      <th rowspan="1">Damage or loss caused</th>
-                      <th rowspan="1">Whether worker against showed cause deduction or not, and if so date on which cause was shown</th>
-                      <th rowspan="1">Amount of deduction imposed</th>
-                      <th rowspan="1">Date on which deduction imposed</th>
-                      <th rowspan="1">Number of instalment, if any/th>
-                      <th rowspan="1">Date on which total amount realised</th>
-                      <th rowspan="1">Remarks</th>
+                      <th>S.No</th>
+                      <th>Emp ID</th>
+                      <th>Name</th>
+                      <th>Father's / Husband's Name</th>
+                      <th>Sex</th>
+                      <th>Department</th>
+                      <th>Damage or loss caused with date</th>
+                      <th>Whether worker against showed cause deduction or not, and if so date on which cause was shown</th>
+                      <th>Amount of deduction imposed</th>
+                      <th>Date on which deduction imposed</th>
+                      <th>Number of instalments, if any</th>
+                      <th>Date on which total amount realised</th>
+                      <th>Remarks</th>
                     </tr>
-                  
 
                     <!-- Column Numbering -->
                     <tr>
                       <th>1</th>
                       <th>1A</th>
-                      @for ($i = 2; $i <= 11; $i++)
+                      @for ($i = 2; $i <= 12; $i++)
                         <th>{{ $i }}</th>
                       @endfor
                     </tr>
-
                   </thead>
 
                   <!-- Table Body -->
@@ -83,30 +86,29 @@
                     @for ($i = 1; $i <= 10; $i++)
                       <tr>
                         <td>{{ $i }}</td>
-                       <td></td><td></td><td></td> <td><td></td></td> <td></td> <td></td><td></td><td></td><td></td><td></td>
-                        
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+
                       </tr>
                     @endfor
                   </tbody>
-
-                  <!-- Footer -->
-                  <tfoot>
-                    <tr>
-                      <td colspan="12" style="text-align:right; font-size:11px; padding-top:10px;">										
-
-                        FOR Branch data : Name of the Establishment<br><br>
-                        <b>Authorized Signatory</b>
-                      </td>
-                    </tr>
-                  </tfoot>
-
                 </table>
-              </div> <!-- table responsive -->
+              </div> <!-- /.table-responsive -->
 
-            </div> <!-- card-body -->
-          </div> <!-- card -->
-        </div> <!-- col -->
-      </div> <!-- row -->
-    </div> <!-- container -->
-  </div> <!-- content-page -->
-</div> <!-- wrapper -->
+            </div> <!-- /.card-body -->
+          </div> <!-- /.card -->
+        </div> <!-- /.col -->
+      </div> <!-- /.row -->
+    </div> <!-- /.container -->
+  </div> <!-- /.content-page -->
+</div> <!-- /.wrapper -->

@@ -6,58 +6,53 @@
           <div class="card">
             <div class="card-body">
 
-              <!-- Action Buttons -->
-              <div style="text-align: right; margin-top: 10px;">
-                <button type="button" class="btn btn-danger">Back</button>
-                <a href="#" class="btn btn-primary" target="_blank">Generate PDF</a>
-              </div>
 
-              <br>
 
               <!-- Form V Table -->
               <div class="table-responsive">
                 <table border="1" style="border-collapse: collapse; width: 100%; text-align: center;">
                   <thead>
-                    <!-- Header Section -->
-                    <tr>
-                      <th colspan="46" style="font-weight: bold; font-size: 18px; line-height: 1.5;">
-                         Form XXII <br>
-                        [See Rule 29 (1)]<br>
-                        Register of Employment																																												
-																																				 
-                      </th>
-                    </tr>
+
+                  <tr>
+                    <th colspan="46" style="text-align:center; font-size:18px; font-weight:bold;">
+                      FORM - XXII<br>
+                      REGISTER OF EMPLOYEMENT<br>
+                      <span style="font-size:14px; font-weight:bold;">
+                        [See Rule 29 - Andhra Pradesh Shops and Establishments Rules, 1990]
+                      </span>
+                    </th>
+                  </tr>
 
                     <!-- Establishment & Employer Info -->
                     <tr style="text-align: left;">
-                      <td colspan="23">Name and Address of the Establishment</td>
-                      <td colspan="23">Branch data : Name of the Establishment and Establishment Address</td>
+                      <td colspan="9">Name and Address of the Establishment</td>
+                      <td colspan="37"></td>
                     </tr>
 
                      <tr style="text-align: left;">
-                      <td colspan="23">For the month of:</td>
-                      <td colspan="23">Wage Month</td>
+                      <td colspan="9">For the month of:</td>
+                      <td colspan="37"></td>
                     </tr>
 
                      <tr style="text-align: left;">
-                      <td colspan="23">Registration No:</td>
-                      <td colspan="23">Branch data : Registeration Certificate No</td>
+                      <td colspan="9">Registration No:</td>
+                      <td colspan="37"></td>
                     </tr>
 
                     <!-- Column Headers -->
                     <tr>
-                      <td rowspan="3">S.No</td>
-                      <td rowspan="3">E. Code</td>
-                      <td rowspan="3">Name of the Employee</td>
-                      <td rowspan="3">Sex</td>
-                      <td rowspan="3">DOJ</td>
-                      <td rowspan="3">Age</td>
+                      <td rowspan = "2">S.No</td>
+                      <td rowspan = "2">E. Code</td>
+                      <td rowspan = "2">Name of the Employee</td>
+                      <td rowspan = "2">Sex</td>
+                      <td rowspan = "2">DOJ</td>
+                      <td rowspan = "2">Age</td>
                         <td colspan="3">Timings</td>
 
                       <td colspan="31">For the period ending</td>
-                      <td rowspan="3">Total</td>
+                      <td rowspan = "2">Total</td>
                      <td colspan="4">Days on which over time is done and extend of such over time work in each day</td>
-                     <td rowspan="3">Remarks</td>
+                     <td rowspan = "2">Remarks</td>
 
 
                     </tr>
@@ -163,14 +158,7 @@
                       <td>-</td>
                     </tr>
                   </tbody>
-                   <tfoot>
-                    <tr>
-                      <td colspan="46" style="text-align:right; font-size:11px; padding-top:10px;">
-                        FOR Branch data : Name of the Establishment	<br><br>
-                        <b>Authorized Signatory</b>
-                      </td>
-                    </tr>
-                  </tfoot>
+                  
                 </table>
               </div> <!-- Table Responsive -->
 
