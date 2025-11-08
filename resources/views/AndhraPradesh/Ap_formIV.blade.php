@@ -30,21 +30,19 @@
                   <tr>
                     <th colspan="18" style="text-align:center; font-size:18px; font-weight:bold;">
                       FORM - IV<br>
-                      MINIMUM WAGES ACT<br>
+                       OVERTIME REGISTER FOR WORKERS<br>
                       <span style="font-size:14px; font-weight:bold;">
-                        [See Rule 29 (2) – Andhra Pradesh Minimum Wages Rules, 1960]
+                        [ See Rule 29 (2) of Andhra Pradesh Minimum Wages Rules, 1960 ]
                       </span>
                     </th>
                   </tr>
                     <!-- Establishment Info -->
                     <tr>
-                      <th colspan="9" class="text-left">Name and Address of the Establishment:</th>
-                      <th colspan="9" class="text-left"></th>
+                      <th colspan="18" class="text-left">Name and Address of the Establishment:</th>
                     </tr>
 
                     <tr>
-                      <th colspan="9" class="text-left">Month:</th>
-                      <th colspan="9" class="text-left"></th>
+                      <th colspan="18" class="text-left">Month:</th>
                     </tr>
 
                     <!-- Table Header -->
@@ -105,17 +103,7 @@
                     @endfor
                   </tbody>
 
-                  <!-- Footer -->
-                  <tfoot>
-                    <tr>
-                      <td colspan="18" style="text-align:right; font-size:11px; padding-top:10px;">
-                        FOR Branch data: Name of the Establishment
-                        <br><br>
-                        <b>Authorized Signatory</b>
-                      </td>
-                    </tr>
-                  </tfoot>
-
+                 
                 </table>
               </div> <!-- /.table-responsive -->
 

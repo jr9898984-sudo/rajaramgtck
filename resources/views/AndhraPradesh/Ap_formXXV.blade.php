@@ -34,37 +34,33 @@
                       FORM - XXV<br>
                       REGISTER OF LEAVE<br>
                       <span style="font-size:14px; font-weight:bold;">
-                       [See Rule 29(6)- Andhra Pradesh Shops and Establishments Rules, 1990]
-                      </span>
+                       [See Rule 29(6) of Andhra Pradesh Shops and Establishments Rules, 1990]
+                      </span> 
                     </th>
                   </tr>
 
 
+                  <tr>
+                    <th colspan="4" style="text-align:left;">Name of the Establishment/Shop :</th>
+                    <th colspan="4" style="text-align:left;">&nbsp;</th>
+                    <th colspan="4" style="text-align:left;">Name of the Employee :</th>
+                    <th colspan="3" style="text-align:left;">&nbsp;</th>
+                  </tr>
 
-                    <tr>
-                      <th colspan="4" class="text-center">Name of the Establishment/Shop :</th>
-                      <th colspan="4" class="text-center"></th>
-                      <th colspan="4" class="text-center">Name of the Employee :</th>
-                      <th colspan="3" class="text-center">	</th>
+                  <tr>
+                    <th colspan="4" style="text-align:left;">Address :</th>
+                    <th colspan="4" style="text-align:left;">&nbsp;</th>
+                    <th colspan="4" style="text-align:left;">Father’s / Husband’s Name :</th>
+                    <th colspan="3" style="text-align:left;">&nbsp;</th>
+                  </tr>
 
-                    </tr>
+                  <tr>
+                    <th colspan="4" style="text-align:left;">Registration No :</th>
+                    <th colspan="4" style="text-align:left;">&nbsp;</th>
+                    <th colspan="4" style="text-align:left;">Date of Appointment :</th>
+                    <th colspan="3" style="text-align:left;">&nbsp;</th>
+                  </tr>
 
-
-                    <tr>
-                      <th colspan="4" class="text-center">Address :</th>
-                      <th colspan="4" class="text-center"></th>
-                      <th colspan="4" class="text-center">Father’s /Husband’s Name :</th>
-                      <th colspan="3" class="text-center"></th>
-
-                    </tr>
-
-                    <tr>
-                      <th colspan="4" class="text-center">Registration No  :</th>
-                      <th colspan="4" class="text-center"></th>
-                      <th colspan="4" class="text-center">Date of appointment :</th>
-                      <th colspan="3" class="text-center"></th>
-
-                    </tr>
 
                     <!-- Table Header Row 1 -->
                     <tr style="background-color:#f1f1f1;">
@@ -105,7 +101,7 @@
                   <tbody>
                     @for ($i = 1; $i <= 10; $i++)
                       <tr>
-                        <td>{{ $i }}</td>
+                        <td></td>
                         <td></td>
                         <td></td>
                         <td></td>

@@ -28,45 +28,42 @@ $unpaidTypes = [
     'iii' => ['label' => 'Dearness Allowance & Other Allowances', 'key' => 'total_DA_VDA'],
 ];
 
-// Helper function for display
+// Helper function
 function formatQuarterValue($value, $isFutureQuarter)
 {
     if (is_null($value) || $value === '') {
         return $isFutureQuarter ? '-' : 'NIL';
     }
 
-    if ($value > 0) {
-        return number_format($value, 2);
-    }
-
-    return $isFutureQuarter ? '-' : 'NIL';
+    return $value > 0 ? number_format($value, 2) : ($isFutureQuarter ? '-' : 'NIL');
 }
 @endphp
 
 <style>
   body {
     font-family: Arial, sans-serif;
-    font-size: 12px;
+    font-size: 11px;
+    margin: 15px;
   }
 
   .table-responsive {
-    overflow-x: auto;
     width: 100%;
+    overflow-x: auto;
   }
 
   table {
-    width: 100%;
+    width: 95%;
+    margin: auto;
     border-collapse: collapse;
-  }
-
-  table, th, td {
-    border: 1px solid black;
+    table-layout: fixed;
   }
 
   th, td {
-    padding: 5px;
+    border: 1px solid #000;
+    padding: 3px 5px;
     vertical-align: middle;
-    text-align: center;  /* ✅ Center align all cell content */
+    text-align: center;
+    word-wrap: break-word;
   }
 
   .text-left {
@@ -76,120 +73,121 @@ function formatQuarterValue($value, $isFutureQuarter)
   .header-title {
     text-align: center;
     font-weight: bold;
-    font-size: 18px;
-    line-height: 1.5;
+    font-size: 16px;
+    line-height: 1.4;
   }
 
-  .note-section {
+  .sub-header {
+    font-size: 12px;
+    font-weight: bold;
+  }
+
+  .section-title {
     font-weight: bold;
     text-align: left;
   }
 
-  .signature {
-    text-align: right;
-    font-weight: bold;
-    font-size: 14px;
-  }
-
   .no-border {
-    border: none;
+    border: none !important;
   }
 </style>
-
 
 <div class="table-responsive">
   <table>
     <thead>
       <tr>
-        <th colspan="7" style="text-align:center; font-size:18px; font-weight:bold;">
+        <th colspan="7" class="header-title">
           FORM - E<br>
-          REGISTER OF WAGES<br>
-          <span style="font-size:13px; font-weight:bold;">
-            [See Rule 4(1)(b) – Andhra Pradesh Labour Welfare Fund Rules, 1988]
+          REGISTER OF FINES AND UNPAID ACCUMULATIONS FOR THE YEAR 2024<br>
+          <span class="sub-header">
+            [See Rule 4(1)(b) of Andhra Pradesh Labour Welfare Fund Rules, 1988]
           </span>
         </th>
       </tr>
 
       <tr>
-        <th colspan="3" class="text-left">Name and Address of the Establishment</th>
-        <th colspan="4" class="text-left"></th>
+        <th colspan="7" class="text-left">Name and Address of the Establishment:</th>
       </tr>
 
-      <tr>
-        <th>Sl. No.</th>
-        <th colspan="2" class="text-left">Details of fines and unpaid accumulations</th>
-        <th>Quarter ending<br>31st March</th>
-        <th>Quarter ending<br>30th June</th>
-        <th>Quarter ending<br>30th September</th>
-        <th>Quarter ending<br>31st December</th>
+      <tr>   
+        <th style="width:5%;">Sl. No.</th>
+        <th colspan="2" style="width:30%;">Details of fines and unpaid accumulations</th>
+        <th style="width:16%;">Quarter ending<br>31st March</th>
+        <th style="width:16%;">Quarter ending<br>30th June</th>
+        <th style="width:16%;">Quarter ending<br>30th September</th>
+        <th style="width:16%;">Quarter ending<br>31st December</th>
       </tr>
 
-      <tr>
-        @for ($i = 1; $i <= 7; $i++)
-          <th>{{ $i }}</th>
-        @endfor
-      </tr>
+     <tr>
+      <th  style="width:5%;">1</th>
+       <th colspan="2" style="width:30%;">2</th>
+      <th  style="width:16%;">3</th>
+      <th  style="width:16%;">4</th>
+      <th  style="width:16%;">5</th>
+      <th  style="width:16%;">6</th>
+
+     </tr>
     </thead>
 
     <tbody>
-      {{-- Row 1: Fines --}}
+      {{-- (1) Fines --}}
       <tr>
         <td>1</td>
-        <td></td>
-        <td class="text-left">Total realisations under fines</td>
+        <td colspan="2" style="width:30%;" class="text-left ">Total realisations under fines</td>
         @foreach (['march', 'june', 'september', 'december'] as $month)
           @php
-              $quarterMonthLimit = $quarterMonthLimits[$month];
+              $limit = $quarterMonthLimits[$month];
               $qIndex = array_search($month, array_keys($quarterMonthLimits)) + 1;
               $q = ${'q' . $qIndex};
               $value = $q["Quarter_ending_{$month}_total_LWF"] ?? null;
-              $isFutureQuarter = isset($reportMonth)
-                  ? ($quarterMonthLimit > $reportMonth)
-                  : ($currentYear == $reportYear && $quarterMonthLimit > $currentMonth);
+              $isFuture = isset($reportMonth)
+                  ? ($limit > $reportMonth)
+                  : ($currentYear == $reportYear && $limit > $currentMonth);
           @endphp
-          <td class="text-center">{{ formatQuarterValue($value, $isFutureQuarter) }}</td>
+          <td>{{ formatQuarterValue($value, $isFuture) }}</td>
         @endforeach
       </tr>
 
-      {{-- Row 2 Heading --}}
+      {{-- (2) Unpaid Accumulations --}}
       <tr>
         <td>2</td>
-        <td colspan="6" class="text-left">Total amount being unpaid accumulations of:</td>
+        <td colspan="6" class="text-left section-title">
+          Total amount being unpaid accumulations of:
+        </td>
       </tr>
 
-      {{-- Row 2 Details --}}
-      @php $romanNumbers = ['i' => 'I', 'ii' => 'II', 'iii' => 'III']; @endphp
+      @php $roman = ['i'=>'I','ii'=>'II','iii'=>'III']; @endphp
       @foreach ($unpaidTypes as $sl => $type)
         <tr>
           <td></td>
-          <td class="text-left">({{ $romanNumbers[$sl] }})</td>
+          <td class="text-left">({{ $roman[$sl] }})</td>
           <td class="text-left">{{ $type['label'] }}</td>
           @foreach (['march', 'june', 'september', 'december'] as $month)
             @php
-                $quarterMonthLimit = $quarterMonthLimits[$month];
+                $limit = $quarterMonthLimits[$month];
                 $qIndex = array_search($month, array_keys($quarterMonthLimits)) + 1;
                 $q = ${'q' . $qIndex};
                 $value = $q["Quarter_ending_{$month}_{$type['key']}"] ?? null;
-                $isFutureQuarter = isset($reportMonth)
-                    ? ($quarterMonthLimit > $reportMonth)
-                    : ($currentYear == $reportYear && $quarterMonthLimit > $currentMonth);
+                $isFuture = isset($reportMonth)
+                    ? ($limit > $reportMonth)
+                    : ($currentYear == $reportYear && $limit > $currentMonth);
             @endphp
-            <td class="text-center">{{ formatQuarterValue($value, $isFutureQuarter) }}</td>
+            <td>{{ formatQuarterValue($value, $isFuture) }}</td>
           @endforeach
         </tr>
       @endforeach
 
-      {{-- Total of (1) and (2) --}}
-      <tr>
-        <td colspan="3" class="text-center" style="font-weight:bold;">Total of (1) and (2)</td>
+      {{-- Total (1)+(2) --}}
+      <tr style="font-weight:bold;">
+        <td colspan="3" class="text-center">Total of (1) and (2)</td>
         @foreach (['march', 'june', 'september', 'december'] as $month)
           @php
-              $quarterMonthLimit = $quarterMonthLimits[$month];
+              $limit = $quarterMonthLimits[$month];
               $qIndex = array_search($month, array_keys($quarterMonthLimits)) + 1;
               $q = ${'q' . $qIndex};
-              $isFutureQuarter = isset($reportMonth)
-                  ? ($quarterMonthLimit > $reportMonth)
-                  : ($currentYear == $reportYear && $quarterMonthLimit > $currentMonth);
+              $isFuture = isset($reportMonth)
+                  ? ($limit > $reportMonth)
+                  : ($currentYear == $reportYear && $limit > $currentMonth);
 
               $total = ($q["Quarter_ending_{$month}_total_LWF"] ?? 0);
               foreach ($unpaidTypes as $type) {
@@ -197,7 +195,7 @@ function formatQuarterValue($value, $isFutureQuarter)
                   $total += $q[$key] ?? 0;
               }
           @endphp
-          <td class="text-center">{{ formatQuarterValue($total, $isFutureQuarter) }}</td>
+          <td>{{ formatQuarterValue($total, $isFuture) }}</td>
         @endforeach
       </tr>
     </tbody>

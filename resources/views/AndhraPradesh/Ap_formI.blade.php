@@ -27,11 +27,11 @@
                   <thead>
 
                    <tr>
-                    <th colspan="12" style="text-align:center; font-size:18px; font-weight:bold;">
+                    <th colspan="13" style="text-align:center; font-size:18px; font-weight:bold;">
                       FORM - I<br>
                       REGISTER OF FINES<br>
                       <span style="font-size:14px; font-weight:bold;">
-                        [See Rule 22 (4)(iii) Andhra Pradesh Minimum Wages Rules, 1960]
+                        [See Rule 22 (4)(iii) of  Andhra Pradesh Minimum Wages Rules,  1960]
                       </span>
                     </th>
                   </tr>
@@ -39,14 +39,13 @@
                    
                     <!-- Establishment Info -->
                     <tr>
-                      <th colspan="6" class="text-left">Name of the Establishment:</th>
-                      <th colspan="6" class="text-left"></th>
+                      <th colspan="13" class="text-left">Name of the Establishment:</th>
                      
                     </tr>
 
                     <tr>
-                      <th colspan="6" class="text-left">Month	</th>
-                      <th colspan="6" class="text-left"></th>
+                      <th colspan="13" class="text-left">Month:</th>
+                     
                      
                     </tr>
 
@@ -57,6 +56,7 @@
                       <th rowspan="1">Name of the Employee</th>
                       <th rowspan="1">Father's / Husband' Name</th>
                       <th rowspan="1">Sex</th>
+                      <th rowspan="1">Department </th>
                       <th rowspan="1">Nature and date of the offence for which fine imposed</th>
                       <th rowspan="1">Whether show cause notice was served</th>
                       <th rowspan="1">Whether worker showed cause against fine or not, If so, enter date</th>
@@ -71,7 +71,7 @@
                     <tr>
                       <th>1</th>
                       <th>1A</th>
-                      @for ($i = 2; $i <= 11; $i++)
+                      @for ($i = 2; $i <= 12; $i++)
                         <th>{{ $i }}</th>
                       @endfor
                     </tr>
@@ -84,7 +84,7 @@
                       <tr>
                         <td>{{ $i }}</td>
                        <td></td><td></td><td></td> <td><td></td></td> <td></td> <td></td><td></td><td></td><td></td><td></td>
-                        
+                         <td></td>
                       </tr>
                     @endfor
                   </tbody>

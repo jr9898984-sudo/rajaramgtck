@@ -34,18 +34,16 @@
                       FORM - C<br>
                       BONUS REGISTER<br>
                       <span style="font-size:14px; font-weight:bold;">
-                      [See Rule 4(c) – Bonus Paid to Employees for the Accounting Year Ending]
-                      </span>
+                        [See Rule 4(c) of Bonus Paid to Employees for the Accounting Year Ending .............]
+                    </span>
                     </th>
                   </tr>
 
 
                     <!-- Establishment Info -->
                     <tr>
-                      <th colspan="4" class="text-left">Name of the Establishment:</th>
-                      <th colspan="4" class="text-left"></th>
-                      <th colspan="3" class="text-left">No. of Working Days in Year:</th>
-                      <th colspan="5" class="text-left"></th>
+                      <th colspan="8" class="text-left">Name of the Establishment:</th>
+                      <th colspan="8" class="text-left">No. of Working Days in Year:</th>
                     </tr>
 
                     <!-- Table Header Row 1 -->
@@ -58,7 +56,7 @@
                       <th rowspan="2">No. of days worked in the year</th>
                       <th rowspan="2">Total Salary or Wages in the year</th>
                       <th rowspan="2">Amt. of bonus payable under section 10 or Section 11 as the case may be (Ex-gratia)</th>
-                      <th colspan="3">DEDUCTIONS</th>
+                      <th colspan="3">Deductions</th>
                       <th rowspan="2">Total Sum Deducted (Col 9–11)</th>
                       <th rowspan="2">Net Amount Payable (Col 8 – 12)</th>
                       <th rowspan="2">Amount Actually Paid</th>

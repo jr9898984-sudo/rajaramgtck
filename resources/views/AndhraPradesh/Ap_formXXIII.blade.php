@@ -31,29 +31,25 @@
                       FORM - XXIII<br>
                       REGISTER OF WAGES<br>
                       <span style="font-size:14px; font-weight:bold;">
-                        [See  Rule 29(2) - Andhra Pradesh Shops and Establishments Rules, 1990]
+                        [See  Rule 29(2) of Andhra Pradesh Shops and Establishments Rules, 1990]
                       </span>
                     </th>
                   </tr>
                    
                     <tr>
-                      <th colspan="7" class="text-left">Name and Address of the Establishment</th>
-                      <th colspan="5" class="text-left"></th>
+                      <th colspan="12" class="text-left">Name and Address of the Establishment:</th>
                     </tr>
 
                     <tr>
-                      <th colspan="7" class="text-left">Wage period	</th>
-                      <th colspan="5" class="text-left"></th>
+                      <th colspan="12" class="text-left">Wage period:</th>
                     </tr>
 
                       <tr>
-                      <th colspan="7" class="text-left">Address	</th>
-                      <th colspan="5" class="text-left"></th>
+                      <th colspan="12" class="text-left">Address:</th>
                     </tr>
 
                       <tr>
-                      <th colspan="7" class="text-left">Registration No:</th>
-                      <th colspan="5" class="text-left"></th>
+                      <th colspan="12" class="text-left">Registration No:</th>
                     </tr>
 
                     <!-- Table Header Row 1 -->

@@ -29,25 +29,24 @@
                         FORM - 6<br>
                         REGISTER OF EMPLOYEES<br>
                         <span style="font-size:14px; font-weight:bold;">
-                          [See Regulation (32) Employees State Insurance (General) Regulations, 1950]
+                          [See Regulation (32) of Employees State Insurance (General) Regulations, 1950]
                         </span>
                       </th>
 
                     </tr>
 
                     <tr>
-                      <th colspan="15" class="text-left">
-                        Name of the Factory/Establishment :
+                      <th colspan="30" class="text-left">
+                        Name of the Factory/Establishment:
                       </th>
-                      <th colspan="15" class="text-left">
-                      </th>
+                   
                     </tr>
 
                     <tr>
-                      <th colspan="8" class="text-left">ESI Code No.</th>
-                      <th colspan="7" class="text-left"></th>
+                      <th colspan="11" class="text-left">ESI Code No:</th>
+                      <th colspan="9" class="text-left">ESI Local Office:</th>
                   
-                      <th colspan="15" class="text-left">Contribution Period From : ...............  To : ..............</th>
+                      <th colspan="10" class="text-left">Contribution Period From : ...............  To : ..............</th>
                       </tr>
 
                     <tr style="background-color:#f1f1f1;">

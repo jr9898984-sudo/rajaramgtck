@@ -18,25 +18,22 @@
                       FORM - XXII<br>
                       REGISTER OF EMPLOYEMENT<br>
                       <span style="font-size:14px; font-weight:bold;">
-                        [See Rule 29 - Andhra Pradesh Shops and Establishments Rules, 1990]
+                        [ See Rule 29 of Andhra Pradesh Shops and Establishments Rules, 1990 ]
                       </span>
                     </th>
                   </tr>
 
                     <!-- Establishment & Employer Info -->
                     <tr style="text-align: left;">
-                      <td colspan="9">Name and Address of the Establishment</td>
-                      <td colspan="37"></td>
+                      <td colspan="46">Name and Address of the Establishment:</td>
                     </tr>
 
                      <tr style="text-align: left;">
-                      <td colspan="9">For the month of:</td>
-                      <td colspan="37"></td>
+                      <td colspan="46">For the month of:</td>
                     </tr>
 
                      <tr style="text-align: left;">
-                      <td colspan="9">Registration No:</td>
-                      <td colspan="37"></td>
+                      <td colspan="46">Registration No:</td>
                     </tr>
 
                     <!-- Column Headers -->
@@ -49,7 +46,7 @@
                       <td rowspan = "2">Age</td>
                         <td colspan="3">Timings</td>
 
-                      <td colspan="31">For the period ending</td>
+                      <td colspan="31">For the period ending .............</td>
                       <td rowspan = "2">Total</td>
                      <td colspan="4">Days on which over time is done and extend of such over time work in each day</td>
                      <td rowspan = "2">Remarks</td>

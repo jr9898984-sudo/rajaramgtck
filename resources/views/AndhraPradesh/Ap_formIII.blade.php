@@ -30,13 +30,12 @@
                         FORM - III<br>
                         REGISTER OF NATIONAL AND FESTIVAL HOLIDAYS<br>
                           <span style="font-size:14px; font-weight:bold;">
-                          [See Rule 6(1) - Andhra Pradesh Factories and Establishments (National, Festival and Other Holidays) Rules, 1974]<br>
+                          [ See Rule 6 (1) of Andhra Pradesh Factories and Establishments (National, Festival and Other Holidays) Rules,  1974 ]<br>
                         </span>
                       </th>
                     </tr>
                     <tr>
-                      <th colspan="6" class="text-left">Name of the Establishment / Shop :</th>
-                      <th colspan="8" class="text-left"></th>
+                      <th colspan="14" class="text-left">Name of the Establishment / Shop :</th>
                     </tr>
 
                     <!-- Table Header Rows -->

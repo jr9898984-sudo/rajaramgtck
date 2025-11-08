@@ -31,7 +31,7 @@
                       FORM - V<br>
                       MUSTER ROLL<br>
                       <span style="font-size:14px; font-weight:bold;">
-                        [See Rule 30(1) – Andhra Pradesh Minimum Wages Rules, 1960]
+                        [ See Rule 30 (1) of Andhra Pradesh Minimum Wages Rules, 1960 ]
                       </span>
                     </th>
                   </tr>
@@ -39,8 +39,7 @@
 
                     <!-- Establishment Info -->
                     <tr style="text-align:left;">
-                      <th   style="text-align:left;" colspan="7">Name and Address of the Establishment:</th>
-                      <th colspan="33"></th>
+                      <th   style="text-align:left;" colspan="39">Name and Address of the Establishment:</th>
                     </tr>
 
                     <!-- Table Header -->
@@ -52,7 +51,7 @@
                       <th rowspan="2">Sex</th>
                       <th rowspan="2">Location</th>
                       <th rowspan="2">Nature of Work / Designation</th>
-                      <th colspan="31">For the period ending </th>
+                      <th colspan="31">For the period ending ..........</th>
                       <th rowspan="2" colspan = "2">Remarks - Resigned</th>
                     </tr>
 
@@ -69,8 +68,8 @@
                     <tr>
                       <td>1</td>
                       <td>E001</td>
-                      <td class="text-left">Ravi Kumar</td>
-                      <td class="text-left">S. Ramesh</td>
+                      <td class="text-center">Ravi Kumar</td>
+                      <td class="text-center">S. Ramesh</td>
                       <td>Male</td>
                       <td>Bangalore</td>
                       <td>Software Engineer</td>
@@ -84,8 +83,8 @@
                     <tr>
                       <td>2</td>
                       <td>E002</td>
-                      <td class="text-left">Priya Sharma</td>
-                      <td class="text-left">K. Sharma</td>
+                      <td class="text-center">Priya Sharma</td>
+                      <td class="text-center">K. Sharma</td>
                       <td>Female</td>
                       <td>Mysore</td>
                       <td>Designer</td>

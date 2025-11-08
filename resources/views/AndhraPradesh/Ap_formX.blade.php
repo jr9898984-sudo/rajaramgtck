@@ -31,7 +31,7 @@
                         FORM - X<br>
                         REGISTER OF FINES <br>
                         <span style="font-size:14px; font-weight:bold;">
-                          [See Rule 17(3) - Andhra Pradesh Shops and Establishments Rules, 1990]
+                          [ See Rule 17(3) of Andhra Pradesh Shops and Establishments Rules, 1990 ]
                         </span>
                       </th>
                     </tr>
@@ -39,14 +39,12 @@
                  
                     <!-- Establishment Info -->
                     <tr>
-                      <th colspan="6" class="text-left">Name and Address of the Establishment</th>
-                      <th colspan="6" class="text-left"></th>
+                      <th colspan="12" class="text-left">Name and Address of the Establishment:</th>
                      
                     </tr>
 
                     <tr>
-                      <th colspan="6" class="text-left">Month	</th>
-                      <th colspan="6" class="text-left"></th>
+                      <th colspan="12" class="text-left">Month:</th>
                      
                     </tr>
 

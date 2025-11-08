@@ -33,7 +33,7 @@
                         REGISTER OF DEDUCTIONS FOR DAMAGE OR LOSS CAUSED TO THE EMPLOYER BY THE NEGLECT OR DEFAULT OF THE EMPLOYED PERSONS<br>
                         </span>
                         <span style="font-size:14px; font-weight:bold;">
-                          [See Rule 17(4) -Andhra Pradesh Shops and Establishments Rules, 1990]
+                          [ See Rule 17(4) of Andhra Pradesh Shops and Establishments Rules, 1990 ]
                         </span>
                       </th>
                     </tr>
@@ -42,14 +42,12 @@
                  
 
                     <tr>
-                      <th colspan="6" class="text-left">Name and Address of the Establishment</th>
-                      <th colspan="6" class="text-left"></th>
+                      <th colspan="12" class="text-left">Name and Address of the Establishment:</th>
                      
                     </tr>
 
                     <tr>
-                      <th colspan="6" class="text-left">Month	</th>
-                      <th colspan="6" class="text-left"></th>
+                      <th colspan="12" class="text-left">Month:</th>
                      
                     </tr>
 

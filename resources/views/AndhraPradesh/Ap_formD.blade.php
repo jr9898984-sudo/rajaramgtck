@@ -30,7 +30,7 @@
                         FORM - D<br>
                       REGISTER OF WAGES<br>
                         <span style="font-size:14px; font-weight:bold;">
-                       [See Rule 4(1)(a) Andhra Pradesh Labor Welfare Fund Rules,1988]
+                       [See Rule 4(1)(a) of Andhra Pradesh Labor Welfare Fund Rules,  1988]
                         </span>
                       </th>
                     </tr>
@@ -38,13 +38,11 @@
 
                     <!-- Establishment Info -->
                     <tr>
-                      <th colspan="10" class="text-left">Name and Address of the Establishment</th>
-                      <th colspan="11" class="text-left"></th>
+                      <th colspan="21" class="text-left">Name and Address of the Establishment:</th>
                     </tr>
 
                     <tr>
-                      <th colspan="10" class="text-left">For the Month of</th>
-                      <th colspan="11" class="text-left"></th>
+                      <th colspan="21" class="text-left">For the Month of:</th>
                     </tr>
 
                     <!-- Grouped Header Row -->
@@ -58,7 +56,7 @@
                       <th colspan="5">Amount Payable During the Month</th>
 
                       <!-- Deductions -->
-                      <th colspan="3">Total Amount Deducted During </th>
+                      <th colspan="3">Total Amount Deducted During the Month</th>
 
                       <!-- Amount Actually Paid -->
                       <th colspan="5">Amount Actually Paid During the Month</th>
