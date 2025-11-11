@@ -161,7 +161,7 @@
 
                     @foreach (['Total', "Employers' Share", 'Grand Total'] as $label)
                     <tr>
-                      <td colspan="8"><b>{{ $label }}</b></td>
+                      <td colspan="8" class="text-left"><b>{{ $label }}</b></td>
                       @for ($i = 1; $i <= $totalCols; $i++)
                           @if ($i % 3 == 1 && $i <= 18)
                               <td style="border:none;">&nbsp;</td> <!-- hide No. of days columns -->
