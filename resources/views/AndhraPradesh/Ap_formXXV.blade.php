@@ -34,31 +34,25 @@
                       FORM - XXV<br>
                       REGISTER OF LEAVE<br>
                       <span style="font-size:14px; font-weight:bold;">
-                       [See Rule 29(6) of Andhra Pradesh Shops and Establishments Rules, 1990]
+                       [ See Rule 29(6) of Andhra Pradesh Shops and Establishments Rules, 1990 ]
                       </span> 
                     </th>
                   </tr>
 
 
                   <tr>
-                    <th colspan="4" style="text-align:left;">Name of the Establishment/Shop :</th>
-                    <th colspan="4" style="text-align:left;">&nbsp;</th>
-                    <th colspan="4" style="text-align:left;">Name of the Employee :</th>
-                    <th colspan="3" style="text-align:left;">&nbsp;</th>
+                    <th colspan="8" style="text-align:left;">Name of the Establishment/Shop :</th>
+                    <th colspan="7" style="text-align:left;">Name of the Employee :</th>
                   </tr>
 
                   <tr>
-                    <th colspan="4" style="text-align:left;">Address :</th>
-                    <th colspan="4" style="text-align:left;">&nbsp;</th>
-                    <th colspan="4" style="text-align:left;">Father’s / Husband’s Name :</th>
-                    <th colspan="3" style="text-align:left;">&nbsp;</th>
+                    <th colspan="8" style="text-align:left;">Address :</th>
+                    <th colspan="7" style="text-align:left;">Father’s / Husband’s Name :</th>
                   </tr>
 
                   <tr>
-                    <th colspan="4" style="text-align:left;">Registration No :</th>
-                    <th colspan="4" style="text-align:left;">&nbsp;</th>
-                    <th colspan="4" style="text-align:left;">Date of Appointment :</th>
-                    <th colspan="3" style="text-align:left;">&nbsp;</th>
+                    <th colspan="8" style="text-align:left;">Registration No :</th>
+                    <th colspan="7" style="text-align:left;">Date of Appointment :</th>
                   </tr>
 
 

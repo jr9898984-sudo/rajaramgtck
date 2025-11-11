@@ -32,7 +32,7 @@
                       FORM - IV<br>
                        OVERTIME REGISTER FOR WORKERS<br>
                       <span style="font-size:14px; font-weight:bold;">
-                        [ See Rule 29 (2) of Andhra Pradesh Minimum Wages Rules, 1960 ]
+                        [ See Rule 29(2) of Andhra Pradesh Minimum Wages Rules, 1960 ]
                       </span>
                     </th>
                   </tr>

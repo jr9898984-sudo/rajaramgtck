@@ -31,7 +31,7 @@
                       FORM - V<br>
                       MUSTER ROLL<br>
                       <span style="font-size:14px; font-weight:bold;">
-                        [ See Rule 30 (1) of Andhra Pradesh Minimum Wages Rules, 1960 ]
+                        [ See Rule 30(1) of Andhra Pradesh Minimum Wages Rules, 1960 ]
                       </span>
                     </th>
                   </tr>
@@ -39,27 +39,25 @@
 
                     <!-- Establishment Info -->
                     <tr style="text-align:left;">
-                      <th   style="text-align:left;" colspan="39">Name and Address of the Establishment:</th>
+                      <th   style="text-align:left;" colspan="40">Name and Address of the Establishment:</th>
+                    </tr>
+                     <tr style="text-align:left;">
+                      <th   style="text-align:left;" colspan="40">Month:</th>
                     </tr>
 
                     <!-- Table Header -->
                     <tr>
-                      <th rowspan="2">S.No</th>
-                      <th rowspan="2">Emp Code</th>
-                      <th rowspan="2">Name</th>
-                      <th rowspan="2">Father's / Husband's Name</th>
-                      <th rowspan="2">Sex</th>
-                      <th rowspan="2">Location</th>
-                      <th rowspan="2">Nature of Work / Designation</th>
-                      <th colspan="31">For the period ending ..........</th>
-                      <th rowspan="2" colspan = "2">Remarks - Resigned</th>
-                    </tr>
-
-                    <!-- Day Numbers -->
-                    <tr>
+                      <th >S.No</th>
+                      <th >Emp Code</th>
+                      <th >Name</th>
+                      <th >Father's / Husband's Name</th>
+                      <th >Sex</th>
+                      <th >Location</th>
+                      <th >Nature of Work / Designation</th>
                       @for ($i = 1; $i <= 31; $i++)
                         <th>{{ $i }}</th>
                       @endfor
+                       <th colspan = "2">Remarks - Resigned</th>
                     </tr>
                   </thead>
 

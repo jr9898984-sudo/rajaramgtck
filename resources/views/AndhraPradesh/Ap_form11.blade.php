@@ -31,7 +31,7 @@
                         FORM - 11<br>
                         ACCIDENT REGISTER<br>
                         <span style="font-size:14px; font-weight:bold;">
-                        [See Regulation (66) of Employees State Insurance (General) Regulations,  1950]
+                        [ See Regulation (66) of Employees State Insurance (General) Regulations,  1950 ]
                         </span>
                       </th>
 

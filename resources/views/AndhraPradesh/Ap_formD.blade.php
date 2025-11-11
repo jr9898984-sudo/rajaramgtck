@@ -30,7 +30,7 @@
                         FORM - D<br>
                       REGISTER OF WAGES<br>
                         <span style="font-size:14px; font-weight:bold;">
-                       [See Rule 4(1)(a) of Andhra Pradesh Labor Welfare Fund Rules,  1988]
+                       [ See Rule 4(1)(a) of Andhra Pradesh Labor Welfare Fund Rules,  1988 ]
                         </span>
                       </th>
                     </tr>
@@ -77,7 +77,7 @@
                       <!-- Deductions -->
                       <th>Fines</th>
                       <th>Other Deductions</th>
-                      <th>Total Amount Deducted</th>
+                      <th>Total Amount Deducted During the Month</th>
 
                       <!-- Amount Actually Paid -->
                       <th>Basic Wages</th>

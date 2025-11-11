@@ -31,7 +31,7 @@
                       FORM - XXIII<br>
                       REGISTER OF WAGES<br>
                       <span style="font-size:14px; font-weight:bold;">
-                        [See  Rule 29(2) of Andhra Pradesh Shops and Establishments Rules, 1990]
+                        [ See  Rule 29(2) of Andhra Pradesh Shops and Establishments Rules, 1990 ]
                       </span>
                     </th>
                   </tr>

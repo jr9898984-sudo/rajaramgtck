@@ -42,7 +42,7 @@
                         FORM - B<br>
                         WAGE REGISTER<br>
                         <span style="font-size:12px; font-weight:bold;">
-                          EASE OF COMPLIANCE TO MAINTAIN REGISTERS UNDER VARIOUS LABOUR LAWS RULES, 2017
+                        Ease of Compliance to Maintain Registers under Various Labour Laws Rules, 2017 
                         </span>
                       </th>
                     </tr>

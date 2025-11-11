@@ -95,12 +95,13 @@ function formatQuarterValue($value, $isFutureQuarter)
 <div class="table-responsive">
   <table>
     <thead>
-      <tr>
-        <th colspan="7" class="header-title">
+
+     <tr>
+        <th colspan="7" style="text-align:center; font-size:16px; font-weight:bold;">
           FORM - E<br>
-          REGISTER OF FINES AND UNPAID ACCUMULATIONS FOR THE YEAR 2024<br>
-          <span class="sub-header">
-            [See Rule 4(1)(b) of Andhra Pradesh Labour Welfare Fund Rules, 1988]
+         REGISTER OF FINES AND UNPAID ACCUMULATIONS FOR THE YEAR 2024<br>
+          <span style="font-size:12px; font-weight:bold;">
+           [ See Rule 4(1)(b) of Andhra Pradesh Labour Welfare Fund Rules, 1988 ]
           </span>
         </th>
       </tr>
@@ -150,7 +151,7 @@ function formatQuarterValue($value, $isFutureQuarter)
 
       {{-- (2) Unpaid Accumulations --}}
       <tr>
-        <td>2</td>
+        <td rowspan="4" style="text-align: center; vertical-align: top;">2</td>
         <td colspan="6" class="text-left section-title">
           Total amount being unpaid accumulations of:
         </td>
@@ -159,8 +160,7 @@ function formatQuarterValue($value, $isFutureQuarter)
       @php $roman = ['i'=>'I','ii'=>'II','iii'=>'III']; @endphp
       @foreach ($unpaidTypes as $sl => $type)
         <tr>
-          <td></td>
-          <td class="text-left">({{ $roman[$sl] }})</td>
+          <td class="text-center">({{ $roman[$sl] }})</td>
           <td class="text-left">{{ $type['label'] }}</td>
           @foreach (['march', 'june', 'september', 'december'] as $month)
             @php

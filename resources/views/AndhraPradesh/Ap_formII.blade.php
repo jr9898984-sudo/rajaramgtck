@@ -33,7 +33,7 @@
                       REGISTER OF DEDUCTIONS FOR DAMAGE OR LOSS CAUSED TO THE EMPLOYER BY THE NEGLECT OR DEFAULT OF THE EMPLOYED PERSONS<br>
                       </span>
                       <span style="font-size:14px; font-weight:bold;">
-                       [ See Rule 22 (4)(iii) of Andhra Pradesh Minimum Wages Rules, 1960 ]
+                       [ See Rule 22(4)(iii) of Andhra Pradesh Minimum Wages Rules, 1960 ]
                       </span>
                     </th>
                   </tr>

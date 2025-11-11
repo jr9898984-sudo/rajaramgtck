@@ -76,7 +76,7 @@
                         FORM - A<br>
                          MUSTER ROLL<br>
                         <span style="font-size:14px; font-weight:bold;">
-                       [See Rule 3 (1) of Andhra Pradesh Maternity Benefit Rules, 1966]
+                       [ See Rule 3(1) of Andhra Pradesh Maternity Benefit Rules, 1966 ]
                         </span>
                       </th>
 
@@ -86,8 +86,7 @@
 
                   <tbody>
                     <tr>
-                      <td colspan="3" class="text-left"><b>Name and Address of Establishment:</b></td>
-                      <td colspan="3" class="text-left">
+                      <td colspan="6" class="text-left"><b>Name and Address of Establishment:</b></td>
                       
                       </td>
                     </tr>

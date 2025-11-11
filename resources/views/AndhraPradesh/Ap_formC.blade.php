@@ -34,7 +34,7 @@
                       FORM - C<br>
                       BONUS REGISTER<br>
                       <span style="font-size:14px; font-weight:bold;">
-                        [See Rule 4(c) of Bonus Paid to Employees for the Accounting Year Ending .............]
+                        [ See Rule 4(c) of Bonus Paid to Employees for the Accounting Year Ending ............. ]
                     </span>
                     </th>
                   </tr>
