@@ -775,7 +775,7 @@ class AllPdfGenrationForms extends Controller
                 ->output();
 
             $filename = "monthly_payReg_{$branchId}_{$year}_{$month}.pdf";
-            $folderPath = " state/{$state_id}/{$branchId}/Pay_register/";
+            $folderPath = "state/{$state_id}/{$branchId}/Pay_register/";
 
             $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
                 [

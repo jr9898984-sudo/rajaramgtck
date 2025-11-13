@@ -44,7 +44,7 @@
                             <div class="card-body">
                                 <div class="row justify-content-between">
                                     <div class="col-sm-8 col-md-12">
-                                        <form action="{{ url('All-pdf-generation-forms-list') }}" method="GET">
+                                        <form action="{{ url('payroll-pdf-list') }}" method="GET">
                                             @include('states.state_wise_format')
                                         </form>
                                         <div id="user_list_datatable_info" class="dataTables_filter">
@@ -82,38 +82,47 @@
 
                                                                             <td>
 
-                                                                                @if (!empty($register['registered_url']))
-                                                                                    <button type="button"
-                                                                                        class="btn btn-outline-primary btn-sm"
-                                                                                        onclick="getS3FileUrl('{{ $register['registered_url'] }}')">
-                                                                                        View PDF
-                                                                                    </button>
-                                                                                @else
-                                                                                    <form action="{{ url('/save-pdf-data') }}" method="POST"
-                                                                                        enctype="multipart/form-data">
-                                                                                        @csrf
-                                                                                        <input type="hidden" name="state_id"
-                                                                                            value="{{ $form->state_id ?? '' }}">
-                                                                                        <input type="hidden" name="formtype"
-                                                                                            value="Pay_Register">
-                                                                                        <input type="hidden" name="fromDateCheck"
-                                                                                            value="{{ $register['start_date'] }}">
-                                                                                        <input type="hidden" name="controller"
-                                                                                            value="AllPdfGenrationForms">
-                                                                                        <input type="hidden" name="method"
-                                                                                            value="ProcessdfgeneratePayReg">
-                                                                                        <input type="hidden" name="branch_entity_id"
-                                                                                            value="{{ $branch['branch_entity_id'] ?? '' }}">
-                                                                                        <input type="hidden" name="start_date"
-                                                                                            value="{{ $register['start_date'] ?? '' }}">
-                                                                                        <input type="hidden" name="end_date"
-                                                                                            value="{{ $register['end_date'] ?? '' }}">
-                                                                                        <button type="submit"
-                                                                                            class="btn btn-primary btn-sm">View PDF</button>
-                                                                                    </form>
-                                                                                @endif
+                                                                               @php
+                                                                                    $formDataPayReg = [
+                                                                                        'state_id' => $attendance['state_id'],
+                                                                                        'controller' => 'AllPdfGenrationForms',
+                                                                                        'method' => 'ProcessdfgeneratePayReg',
+                                                                                        'formtype' => 'Pay_Register',
+                                                                                        'fromDateCheck' => $register['start_date'],
+                                                                                        'branch_entity_id' => $branch['branch_entity_id'],
+                                                                                        'start_date' => $register['start_date'],
+                                                                                        'end_date' => $register['end_date'],
+                                                                                    ];
+                                                                                @endphp
 
+                                                                                    @if (!empty($register['registered_url']))
+                                                                                        <div class="d-flex gap-2">
+                                                                                            <!-- View PDF button -->
+                                                                                            <button type="button" class="btn btn-outline-primary btn-sm"
+                                                                                                onclick="getS3FileUrl('{{ $register['registered_url'] }}')">
+                                                                                                View PDF
+                                                                                            </button>
 
+                                                                                            <!-- Regenerate PDF form -->
+                                                                                            <form action="{{ url('/save-pdf-data') }}" method="post" class="d-inline">
+                                                                                                @csrf
+                                                                                                @foreach($formDataPayReg as $name => $value)
+                                                                                                    <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+                                                                                                @endforeach
+                                                                                                <button type="submit" class="btn btn-warning btn-sm">Regenerate PDF</button>
+                                                                                            </form>
+                                                                                        </div>
+                                                                                    @else
+                                                                                        <!-- Generate PDF if not exists -->
+                                                                                        <form action="{{ url('/save-pdf-data') }}" method="post" class="d-inline">
+                                                                                            @csrf
+                                                                                            @foreach($formDataPayReg as $name => $value)
+                                                                                                <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+                                                                                            @endforeach
+                                                                                            <button type="submit" class="btn btn-primary btn-sm">Generate PDF</button>
+                                                                                        </form>
+                                                                                    @endif
+                                                                                </td>
                                                                             </td>
                                                                         </tr>
                                                                     @endforeach
@@ -144,14 +153,6 @@
 @push('scripts')
 <script>queueScript(function(){ /* auto-init */ });</script>
 @endpush
-
-
-
-    {{-- Scripts and DataTable --}}
-
-
-    <!
-        crossorigin="anonymous"></script>
 
     <script>
         function getS3FileUrl(filePath) {
