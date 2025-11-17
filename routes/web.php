@@ -1080,3 +1080,10 @@ Route::post('/forms', [StateWiseFormDownloadController::class, 'downloadSelected
     Route::view('/formXXII', 'AndhraPradesh.Ap_formXXII');
     Route::view('/formXXIII', 'AndhraPradesh.Ap_formXXIII');
     Route::view('/formXXV', 'AndhraPradesh.Ap_formXXV');
+
+     
+
+
+
+
+Route::view('/haryanfromII', 'HaryanaForms.haryan_formB_reg_fes_hol');
