@@ -42,7 +42,7 @@
                         FORM - B<br>
                         WAGE REGISTER<br>
                         <span style="font-size:12px; font-weight:bold;">
-                        [ See Rule 6 of Equal Remuneration Rules, 1976 and Ease of Compliance to Maintain Registers under various Labor Laws Rules, 2017 ]
+                        [ Ease of Compliance to Maintain Registers under various Labor Laws Rules, 2017 ]
                         </span>
                       </th>
                     </tr>

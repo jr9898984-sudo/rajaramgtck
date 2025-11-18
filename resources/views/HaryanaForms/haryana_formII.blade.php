@@ -27,7 +27,7 @@
                   <thead>
 
                   <tr>
-                    <th colspan="13" style="text-align:center; font-size:18px; font-weight:bold;">
+                    <th colspan="12" style="text-align:center; font-size:18px; font-weight:bold;">
                       FORM - II<br>
                        <span style="font-size:14px; font-weight:bold;">
                       REGISTER OF DEDUCTIONS FOR DAMAGE OR LOSS CAUSED TO THE EMPLOYER BY THE NEGLECT OR DEFAULT OF THE EMPLOYED PERSONS<br>
@@ -40,26 +40,26 @@
 
                     <!-- Establishment Info -->
                     <tr>
-                      <th colspan="13" class="text-left">Name and Address of the Establishment:	</th>
+                      <th colspan="12" class="text-left">Name and Address of the Establishment:	</th>
                     </tr>
 
                     <tr>
-                      <th colspan="13" class="text-left">Month:</th>
+                      <th colspan="12" class="text-left">Month:</th>
                     </tr>
 
                     <!-- Table Header -->
                     <tr style="background-color:#f1f1f1;">
                       <th>S.No</th>
                       <th>Emp ID</th>
-                      <th>Name</th>
+                      <th>Name of the employee</th>
                       <th>Father's / Husband's Name</th>
                       <th>Sex</th>
                       <th>Department</th>
                       <th>Damage or loss caused with date</th>
-                      <th>Whether worker against showed cause deduction or not, and if so date on which cause was shown</th>
-                      <th>Date and amount of deduction imposed</th>
-                      <th>Number of instalment, if any</th>
-                      <th>Date on which total amount realised</th>
+                      <th>Whether worker showed cause against deductions, if so, enter <br>date & particulars of persons in whose presence the cause was shown </th>
+                      <th>Date and amount of deductions imposed</th>
+                      <th>Date and amount of fine imposed</th>
+                      <th>Date on which fine realised </th>
                       <th>Remarks</th>
                     </tr>
 

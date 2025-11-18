@@ -27,11 +27,11 @@
                   <thead>
 
                    <tr>
-                    <th colspan="13" style="text-align:center; font-size:18px; font-weight:bold;">
+                    <th colspan="12" style="text-align:center; font-size:18px; font-weight:bold;">
                       FORM - I<br>
                       REGISTER OF FINES<br>
                       <span style="font-size:14px; font-weight:bold;">
-                        [ See Rule 21 (4)(viii) of  Punjab Minimum Wage Rules, 1950  ]
+                        [ See Rule 21(4)(viii) of  Punjab Minimum Wage Rules, 1950  ]
                       </span>
                     </th>
                   </tr>
@@ -39,12 +39,12 @@
                    
                     <!-- Establishment Info -->
                     <tr>
-                      <th colspan="13" class="text-left">Name of the Establishment:</th>
+                      <th colspan="12" class="text-left">Name of the Establishment:</th>
                      
                     </tr>
 
                     <tr>
-                      <th colspan="13" class="text-left">Month:</th>
+                      <th colspan="12" class="text-left">Month:</th>
                      
                      
                     </tr>

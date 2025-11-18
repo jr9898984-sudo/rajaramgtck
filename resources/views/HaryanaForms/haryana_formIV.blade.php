@@ -49,7 +49,7 @@
                     <tr style="background-color:#f1f1f1;">
                       <th>S.No</th>
                       <th>Emp ID</th>
-                      <th>Name</th>
+                      <th>Name of the employee</th>
                       <th>Father's / Husband Name</th>
                       <th>Sex</th>
                       <th>Designation</th>

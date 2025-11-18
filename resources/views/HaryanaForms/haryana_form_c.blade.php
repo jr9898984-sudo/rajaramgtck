@@ -9,45 +9,38 @@
                                 <table border="1" style="border-collapse: collapse; width: 100%; text-align: center; font-size: 14px;">
                                     <thead>
                                         <tr>
-                                            <th colspan="24" style="font-weight: bold; font-size: 18px; padding: 10px;">
+                                            <th colspan="22" style="font-weight: bold; font-size: 18px; padding: 10px;">
                                                 FORM 'C'<br>
                                                 REGISTER OF EMPLOYEES<br>
                                                 <span style="font-size: 14px;">
-                                                    (Rule 5 of the Punjab Shops and Commercial Establishments Rules, 1958)
+                                                    [ See Rule 5 of the Punjab Shops and Commercial Establishments Rules, 1958 ]
                                                 </span>
                                             </th>
                                         </tr>
                                         <tr>
-                                            <th colspan="5" style="text-align: left; padding: 10px;">Name of Establishment</th>
-                                            <th colspan="19" style="text-align: left; font-weight: bold; padding: 10px;">
+                                            <th colspan="22" style="text-align: left; padding: 10px;">Name of Establishment:</th>
                                                 @if (isset($details) && count($details) > 0)
                                                     {{ $details[0]['company_name'] ?? 'Nil' }},<br>
                                                     {{ $details[0]['branch_address'] ?? 'Nil' }} - {{ $details[0]['location_code'] ?? 'Nil' }},
                                                     {{ $details[0]['state_name'] ?? 'Nil' }}
                                                 @endif
-                                            </th>
                                         </tr>
                                         <tr>
-                                            <th colspan="5" style="text-align: left; padding: 10px;">Month and Year</th>
-                                            <th colspan="19" style="text-align: left; padding: 10px;">
+                                            <th colspan="22" style="text-align: left; padding: 10px;">Month and Year:</th>
                                                 @if (isset($details) && count($details))
                                                     {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'] ?? '')->format('F-Y') }}
                                                 @endif
-                                            </th>
                                         </tr>
                                         <tr>
-                                            <th colspan="5" style="text-align: left; padding: 10px;">Nature of Work</th>
-                                            <th colspan="19" style="text-align: left; padding: 10px;">
+                                            <th colspan="22" style="text-align: left; padding: 10px;">Nature of Work:</th>
                                                 @if (isset($details) && count($details) > 0)
                                                     {{ $details[0]['nature_of_work'] ?? 'Nil' }}
                                                 @endif
-                                            </th>
                                         </tr>
                                         <tr>
-                                            <th colspan="5" style="text-align: left; padding: 10px;">
-                                                Whether employed on daily, monthly, contract or piece-rate wages, with rate
+                                            <th colspan="22" style="text-align: left; padding: 10px;">
+                                                Whether employed on daily, monthly, contract or piece-rate wages, with rate:
                                             </th>
-                                            <th colspan="19" style="text-align: left; padding: 10px;">monthly</th>
                                         </tr>
                                         <!-- Column headers -->
                                         <tr>
@@ -59,7 +52,7 @@
 
                                             <th colspan="3">Spread Over</th>
                                             <th colspan="3">Interval for Rest & Meals</th>
-                                            <th colspan="3">Total Working Hours</th>
+                                            <th rowspan="2">Total Working Hours</th>
                                             <th colspan="3">Overtime</th>
                                             <th colspan="4">Leave</th>
                                             <th colspan="3">Signature of</th>
@@ -74,7 +67,6 @@
                                             <th>To</th>
                                             <th>Total</th>
 
-                                            <th colspan="3"></th>
 
 
                                             <th>From</th>
@@ -93,6 +85,41 @@
             
                                     </thead>                                   
                                         <tbody>
+
+
+                                        
+                                                        @for ($i = 1; $i <=10; $i++)
+                                            <tr>
+                                                <td>{{ $i }}</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                              
+                                                
+
+                                            </tr>
+                                            @endfor
+
+
                                             @php
                                                 use Carbon\Carbon;
                                                 use Carbon\CarbonInterval;
@@ -195,8 +222,8 @@
                                             {{-- Summary Rows --}}
                                             <tr>
                                                 <td></td>
-                                                <td colspan="7" style="text-align: left;">
-                                                    1. Total hours of over-time employment during the month
+                                                <td colspan="5" style="text-align: left;">
+                                                    1. Total hours of over-time employment during the month:
                                                 </td>
                                                 <td colspan="16" style="text-align: left;">
                                                 
@@ -207,7 +234,7 @@
 
                                             <tr>
                                                 <td></td>
-                                                <td colspan="7" style="text-align: left;">2. Leave availed during the month</td>
+                                                <td colspan="5" style="text-align: left;">2. Leave availed during the month:</td>
                                                 <td colspan="16" style="text-align: left;">
                                                     {{ isset($totalLeaveCount) && !empty($totalLeaveCount) ? $totalLeaveCount : 'NULL' }}
                                                 </td>
@@ -215,7 +242,7 @@
 
                                             <tr>
                                                 <td></td>
-                                                <th colspan="23" style="text-align: left;">
+                                                <th colspan="21" style="text-align: left;">
                                                     Note: If an employee has worked with a previous employer,
                                                     the hours worked with him may be shown in the ‘Remarks’ column.
                                                 </th>

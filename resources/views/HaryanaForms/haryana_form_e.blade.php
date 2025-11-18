@@ -12,7 +12,7 @@
                                             <th colspan="15" style="font-weight: bold; font-size: 18px; padding: 10px;">
                                                 FORM 'E'<br>
                                                 REGISTER OF DEDUCTIONS<br>
-                                                <span style="font-size: 14px;">(Rule 5 of the Punjab Shops and Commercial Establishments Rules, 1958)</span>
+                                                <span style="font-size: 14px;">[ See Rule 5 of the Punjab Shops and Commercial Establishments Rules, 1958 ]</span>
                                             </th>
                                         </tr>
                                         <tr>

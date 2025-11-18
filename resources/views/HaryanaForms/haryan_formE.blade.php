@@ -26,7 +26,7 @@
                   <thead>
 
                     <tr>
-                      <th colspan="17" style="text-align:center; font-size:18px; font-weight:bold;">
+                      <th colspan="16" style="text-align:center; font-size:18px; font-weight:bold;">
                         FORM - E<br>
                         <span style="font-size:14px; font-weight:bold;">REGISTER OF DEDUCTIONS</span><br>
                         <span style="font-size:14px; font-weight:bold;">
@@ -36,30 +36,34 @@
                     </tr>
 
                     <tr>
-                      <th colspan="17" class="text-left">Name and Address of the Establishment:</th>
+                      <th colspan="12" class="text-left">Name and Address of the Establishment:</th>
+                      <th colspan="4" class="text-left">Month:</th>
+
                     </tr>
 
                     <tr>
-                      <th colspan="17" class="text-left">Month:</th>
+                     <th colspan="16" class="text-left">Acts and Omissions approved by the authorities:</th>
+
                     </tr>
 
                     <!-- Header Titles -->
                     <tr style="background-color:#f1f1f1;">
                       <th>S.No.</th>
                       <th>Emp. ID</th>
-                      <th>Name of the Employee</th>
+                      <th>Name of the employee</th>
                       <th>Parentage</th>
-                      <th>Wage Period</th>
-                      <th>Wages Payable</th>
-                      <th>Amount</th>
+                      <th>Wage period</th>
+                      <th>Wages payable</th>
+                      <th>Amount deducted</th>
                       <th>Fault for which deduction made</th>
                       <th>Date of deduction</th>
                       <th>Whether employee showed cause against deduction</th>
                       <th>Amount of deduction & purpose utilized</th>
                       <th>Date of utilization</th>
                       <th>Balance with employer</th>
-                      <th>Signature of employer</th>
                       <th>Signature of employee</th>
+                       <th>Signature of employer</th>
+
                       <th>Remarks</th>
                     </tr>
 

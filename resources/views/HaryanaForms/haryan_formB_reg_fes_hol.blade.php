@@ -26,7 +26,7 @@
 
                     <!-- Main title -->
                     <tr>
-                      <th colspan="10" style="text-align:center; font-size:18px; font-weight:bold;">
+                      <th colspan="9" style="text-align:center; font-size:18px; font-weight:bold;">
                         FORM - B<br>
                         REGISTER OF FESTIVAL HOLIDAYS<br>
                         <span style="font-size:14px; font-weight:bold;">
@@ -39,12 +39,12 @@
                     <!-- Establishment -->
                     <tr>
                       <th colspan="5" style="text-align:left;">Name and Address of Establishment :</th>
-                      <th colspan="5" style="text-align:left;"></th>
+                      <th colspan="4" style="text-align:left;"></th>
                     </tr>
 
                     <tr>
                       <th colspan="5" style="text-align:left;">Month :</th>
-                      <th colspan="5" style="text-align:left;"></th>
+                      <th colspan="4" style="text-align:left;"></th>
                     </tr>
 
                     <!-- Header row -->

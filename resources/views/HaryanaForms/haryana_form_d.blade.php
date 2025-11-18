@@ -12,7 +12,7 @@
                                             <th colspan="12" style="font-weight: bold; font-size: 18px; padding: 10px;">
                                                 FORM 'D'<br>
                                                 REGISTER OF WAGES OF EMPLOYEES<br>
-                                                <span style="font-size: 14px;">(Rule 5 of the Punjab Shops and Commercial Establishments Rules, 1958)</span>
+                                                <span style="font-size: 14px;">[ See Rule 5 of the Punjab Shops and Commercial Establishments Rules, 1958 ]</span>
                                             </th>
                                         </tr>
                                         <tr>
@@ -39,7 +39,7 @@
 
 
                                             <!-- <th colspan="7" style="text-align: left; padding: 10px;">Rs. 20,000/-</th> -->
-                                            <th colspan="7" style="text-align: left; padding: 10px;">    {{ $totalalleployeeEARNED_WAGES_TOTAL }}</th><!-- //For each employee. -->
+                                            <th colspan="7" style="text-align: left; padding: 10px;">  </th><!-- //For each employee. -->
 
                                         </tr>
                                         <tr>
@@ -61,6 +61,26 @@
                                         </tr>
                                     </thead>
                                     <tbody>
+
+                                                        @for ($i = 1; $i <= 12; $i++)
+                                            <tr>
+                                                <td>{{ $i }}</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+
+                                            </tr>
+                                            @endfor
+
+
                                     @if (isset($details) && !empty($details))
                                             @foreach ($details as $index => $item)
                                                 <tr>

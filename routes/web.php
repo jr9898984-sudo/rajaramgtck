@@ -130,6 +130,8 @@ use App\Http\Controllers\MonthwiseBulkDownloadController;
 use App\Http\Controllers\AssignBranchLeaveController;
 use Barryvdh\DomPDF\Facade\Pdf;
 
+
+
 use Illuminate\Support\Facades\Storage;
 Route::get('/test-s3-upload', function () {
     $testContent = 'This is a test file.';
@@ -1080,10 +1082,19 @@ Route::post('/forms', [StateWiseFormDownloadController::class, 'downloadSelected
     Route::view('/formXXII', 'AndhraPradesh.Ap_formXXII');
     Route::view('/formXXIII', 'AndhraPradesh.Ap_formXXIII');
     Route::view('/formXXV', 'AndhraPradesh.Ap_formXXV');
+// HARYANA — EXACT 14 ROUTES
 
-     
-
-
-
-
-Route::view('/haryanfromII', 'HaryanaForms.haryan_formB_reg_fes_hol');
+Route::view('/haryana/form6', 'HaryanaForms.haryan_form6');                            // 1
+Route::view('/haryana/form11', 'HaryanaForms.haryan_form11');                          // 2
+Route::view('/haryana/formA_reg_wage', 'HaryanaForms.haryan_formA_reg_wage');          // 3
+Route::view('/haryana/formB_fines', 'HaryanaForms.haryan_formB_fines');                // 4
+Route::view('/haryana/formI', 'HaryanaForms.haryana_formI');                           // 5
+Route::view('/haryana/formII', 'HaryanaForms.haryana_formII');                         // 6
+Route::view('/haryana/formIV', 'HaryanaForms.haryana_formIV');                         // 7
+Route::view('/haryana/formC_reg_emp', 'HaryanaForms.haryan_formC_reg_emp');            // 8
+Route::view('/haryana/formE', 'HaryanaForms.haryan_formE');                            // 9
+Route::view('/haryana/formX', 'HaryanaForms.haryan_formX');                            // 10
+Route::view('/haryana/form_c_bonus', 'HaryanaForms.haryana_form_c_bonus');             // 11
+Route::view('/haryana/formA_maternity', 'HaryanaForms.haryana_formA_maternity');       // 12
+Route::view('/haryana/formB_reg_wage', 'HaryanaForms.haryana_formB_reg_wage');         // 13
+Route::view('/haryana/formB_reg_fh', 'HaryanaForms.haryan_form_B');                    // 14

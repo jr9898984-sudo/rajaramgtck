@@ -277,8 +277,105 @@
                                                     <div class="sb-nav-link-icon"><i class="fas fa-exclamation-triangle"></i></div>
                                                     Form XXV
                                                 </a>
-</div>
+                                                    </div>
 
+                                                    <!-- SECTION: Haryana Forms -->
+                                                    <div class="sidebar-section-title">Haryana Forms</div>
+
+                                                    <a class="nav-link toggle-section d-flex justify-content-between align-items-center"
+                                                        href="javascript:void(0);" data-target="#haryana-forms-section"
+                                                        aria-expanded="false" aria-controls="haryana-forms-section">
+                                                        <span><i class="fas fa-file-pdf me-2"></i>Design Forms</span>
+                                                        <i class="fas fa-chevron-down toggle-icon"></i>
+                                                    </a>
+
+                                                    <div id="haryana-forms-section" class="submenu collapse-section d-none">
+
+                                                        <a class="nav-link submenu-item {{ Request::is('haryana/form6') ? 'active parent-open' : '' }}"
+                                                            href="{{ url('/haryana/form6') }}">
+                                                            <div class="sb-nav-link-icon"><i class="fas fa-list-ol"></i></div>
+                                                            Form 6
+                                                        </a>
+
+                                                        <a class="nav-link submenu-item {{ Request::is('haryana/form11') ? 'active parent-open' : '' }}"
+                                                            href="{{ url('/haryana/form11') }}">
+                                                            <div class="sb-nav-link-icon"><i class="fas fa-file-alt"></i></div>
+                                                            Form 11
+                                                        </a>
+
+                                                        <a class="nav-link submenu-item {{ Request::is('haryana/formA_reg_wage') ? 'active parent-open' : '' }}"
+                                                            href="{{ url('/haryana/formA_reg_wage') }}">
+                                                            <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div>
+                                                            Form A (Reg Wage)
+                                                        </a>
+
+                                                        <a class="nav-link submenu-item {{ Request::is('haryana/formB_fines') ? 'active parent-open' : '' }}"
+                                                            href="{{ url('/haryana/formB_fines') }}">
+                                                            <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div>
+                                                            Form B (Fines)
+                                                        </a>
+
+                                                        <a class="nav-link submenu-item {{ Request::is('haryana/formI') ? 'active parent-open' : '' }}"
+                                                            href="{{ url('/haryana/formI') }}">
+                                                            <div class="sb-nav-link-icon"><i class="fas fa-ban"></i></div>
+                                                            Form I
+                                                        </a>
+
+                                                        <a class="nav-link submenu-item {{ Request::is('haryana/formII') ? 'active parent-open' : '' }}"
+                                                            href="{{ url('/haryana/formII') }}">
+                                                            <div class="sb-nav-link-icon"><i class="fas fa-minus-circle"></i></div>
+                                                            Form II
+                                                        </a>
+
+                                                        <a class="nav-link submenu-item {{ Request::is('haryana/formIV') ? 'active parent-open' : '' }}"
+                                                            href="{{ url('/haryana/formIV') }}">
+                                                            <div class="sb-nav-link-icon"><i class="fas fa-clock"></i></div>
+                                                            Form IV
+                                                        </a>
+
+                                                        <a class="nav-link submenu-item {{ Request::is('haryana/formC_reg_emp') ? 'active parent-open' : '' }}"
+                                                            href="{{ url('/haryana/formC_reg_emp') }}">
+                                                            <div class="sb-nav-link-icon"><i class="fas fa-money-bill-wave"></i></div>
+                                                            Form C (Reg Employee)
+                                                        </a>
+
+                                                        <a class="nav-link submenu-item {{ Request::is('haryana/formE') ? 'active parent-open' : '' }}"
+                                                            href="{{ url('/haryana/formE') }}">
+                                                            <div class="sb-nav-link-icon"><i class="fas fa-clipboard-check"></i></div>
+                                                            Form E
+                                                        </a>
+
+                                                        <a class="nav-link submenu-item {{ Request::is('haryana/formX') ? 'active parent-open' : '' }}"
+                                                            href="{{ url('/haryana/formX') }}">
+                                                            <div class="sb-nav-link-icon"><i class="fas fa-file-contract"></i></div>
+                                                            Form X
+                                                        </a>
+
+                                                        <a class="nav-link submenu-item {{ Request::is('haryana/form_c_bonus') ? 'active parent-open' : '' }}"
+                                                            href="{{ url('/haryana/form_c_bonus') }}">
+                                                            <div class="sb-nav-link-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                                                            Form C Bonus
+                                                        </a>
+
+                                                        <a class="nav-link submenu-item {{ Request::is('haryana/formA_maternity') ? 'active parent-open' : '' }}"
+                                                            href="{{ url('/haryana/formA_maternity') }}">
+                                                            <div class="sb-nav-link-icon"><i class="fas fa-baby"></i></div>
+                                                            Form A Maternity
+                                                        </a>
+
+                                                        <a class="nav-link submenu-item {{ Request::is('haryana/formB_reg_wage') ? 'active parent-open' : '' }}"
+                                                            href="{{ url('/haryana/formB_reg_wage') }}">
+                                                            <div class="sb-nav-link-icon"><i class="fas fa-file-invoice"></i></div>
+                                                            Form B (Reg Wage)
+                                                        </a>
+
+                                                        <a class="nav-link submenu-item {{ Request::is('haryana/formB_reg_fh') ? 'active parent-open' : '' }}"
+                                                            href="{{ url('/haryana/formB_reg_fh') }}">
+                                                            <div class="sb-nav-link-icon"><i class="fas fa-clipboard-list"></i></div>
+                                                            Form B (Reg Festival Holiday)
+                                                        </a>
+
+                                                    </div>
 
 
 

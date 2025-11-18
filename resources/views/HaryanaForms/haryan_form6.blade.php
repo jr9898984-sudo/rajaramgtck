@@ -29,7 +29,7 @@
                           FORM - 6<br>
                           REGISTER OF EMPLOYEES<br>
                           <span style="font-size:14px; font-weight:bold;">
-                            [ See Regulation 32, of Employees' State Insurance (General) Regulations, 1950 ]
+                            [ See Regulation 32 of Employees' State Insurance (General) Regulations, 1950 ]
                           </span>
                         </th>
 
@@ -59,12 +59,12 @@
                         <th rowspan="2">Dept. and Shift, if any</th>
                         <th rowspan="2">If appointed during the contribution period<br>Date of Appointment</th>
 
-                        <th colspan="3">Month - October</th>
-                        <th colspan="3">Month - November		</th>
-                        <th colspan="3">Month - December	</th>
-                        <th colspan="3">Month - January	</th>
-                        <th colspan="3">Month - February	</th>
-                        <th colspan="3">Month - March	</th>
+                        <th colspan="3">Month - April / October</th>
+                        <th colspan="3">Month - May / November		</th>
+                        <th colspan="3">Month - June / December	</th>
+                        <th colspan="3">Month - July / January	</th>
+                        <th colspan="3">Month - August / February	</th>
+                        <th colspan="3">Month - September / March	</th>
 
                         <th rowspan="2">Total No. of days in contribution period for which wages paid/payable</th>
                         <th rowspan="2">Total Amount of wages paid/payable in the contribution period</th>

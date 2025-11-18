@@ -99,7 +99,7 @@ function formatQuarterValue($value, $isFutureQuarter)
      <tr>
         <th colspan="7" style="text-align:center; font-size:16px; font-weight:bold;">
           FORM - B<br>
-          REGISTER OF FINES AND UNPAID ACCUMULATIONS FOR THE YEAR..........<br>
+          REGISTER OF FINES  REALISED AND UNPAID ACCUMULATIONS FOR THE YEAR..........<br>
           <span style="font-size:12px; font-weight:bold;">
            [ See Rule 22(b)  of Haryana Labour Welfare Fund Rules, 1966 ]
           </span>

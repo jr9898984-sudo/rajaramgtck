@@ -76,7 +76,7 @@
                         FORM - A<br>
                          MUSTER ROLL<br>
                         <span style="font-size:14px; font-weight:bold;">
-                       [ See Rule 3,14 of Haryana Maternity Benefit Rules, 1967 ]
+                       [ See Rule 3 of Haryana Maternity Benefit Rules, 1967 ]
                         </span>
                       </th>
 

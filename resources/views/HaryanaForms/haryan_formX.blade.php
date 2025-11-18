@@ -26,94 +26,83 @@
 
                     <!-- Main Heading -->
                     <tr>
-                      <th colspan="23" style="text-align:center; font-size:18px; font-weight:bold;">
+                      <th colspan="10" style="text-align:center; font-size:18px; font-weight:bold;">
                         FORM - X<br>
-                        REGISTER OF EMPLOYEES<br>
+                        REGISTER OF WAGES<br>
                         <span style="font-size:14px; font-weight:bold;">
-                          [ See Rule 21(4), 26(5) of Punjab Minimum Wages Rules, 1950 ]
+                          [ See Rule 26(1) of Punjab Minimum Wages Rules, 1950 ]
                         </span>
                       </th>
                     </tr>
+                   
 
                     <!-- Establishment Details -->
                     <tr>
-                      <th colspan="12" style="text-align:left;">Name and Address of the Establishment:</th>
-                      <th colspan="11" style="text-align:left;"></th>
+                      <th colspan="10" style="text-align:left;">Name and Address of the Establishment:</th>
                     </tr>
 
                     <tr>
-                      <th colspan="12" style="text-align:left;">Month:</th>
-                      <th colspan="11" style="text-align:left;"></th>
+                      <th colspan="10" style="text-align:left;">Month:</th>
                     </tr>
 
-                    <!-- Header Main Row -->
+
+
+                    <!-- Main Column Headers (9 Columns) -->
                     <tr style="background-color:#f1f1f1; text-align:center;">
-
-                      <th rowspan="2">Sl No</th>
-                      <th rowspan="2">Employee ID</th>
-                      <th rowspan="2">Name</th>
-                      <th rowspan="2">Father's Name</th>
-                      <th rowspan="2">Rank</th>
-                      <th rowspan="2">Sex</th>
-                      <th rowspan="2">Department</th>
-                      <th rowspan="2">Actual Days Worked</th>
-                      <th rowspan="2">Basic Pay per Month / Wages</th>
-                      <th rowspan="2">Amount Piece Work</th>
-                      <th rowspan="2">Due Holidays with Pay</th>
-                      <th rowspan="2">Casual/Sick/National Festival Holiday</th>
-                      <th rowspan="2">Total Amount Dues (10 to 13)</th>
-                      <th rowspan="2">Advance</th>
-                      <th rowspan="2">Fine</th>
-                      <th rowspan="2">Damage</th>
-
-                      <th colspan="3">Deductions</th>
-
-                      <th rowspan="2">Total Deductions (15 to 20)</th>
-                      <th rowspan="2">Net Amount Payable (14 to 21)</th>
-                      <th rowspan="2">Signature</th>
-                      <th rowspan="2">Remarks</th>
-
-                    </tr>
-
-                    <!-- Deductions Sub-Headers -->
-                    <tr style="background-color:#f1f1f1; text-align:center;">
-                      <th>Provident Fund</th>
-                      <th>Family Pension Fund</th>
-                      <th>Employee State Insurance</th>
-                    </tr>
-
+                      <th>S.No.</th>
+                       <th>Emp ID</th>
+                      <th>Name of employee</th>
+                      <th>Wage
+                      period</th>
+                   <th>Minimum
+                      rates of
+                      wages
+                      payable</th>
+                  <th>Dates
+                      on
+                      which
+                      overtime
+                      worked</th>
+                  <th>Gross
+                      wages
+                      payable</th>
+                  <th>Deductions,
+                      if any</th>
+                  <th>Actual
+                      wages
+                      paid</th>
+                  <th>Signature
+                      or thumb
+                      impression
+                      of the
+                      employee</th>
+                </tr>
                   </thead>
 
                   <tbody>
+                    
+                 <tr>
+                      <th>1</th>
+                      <th>1A</th>
+                      @for ($i = 2; $i <= 9; $i++)
+                        <th>{{ $i }}</th>
+                      @endfor
+                    </tr>
+
                     @for ($i = 1; $i <= 10; $i++)
-                      <tr>
-                        <td>{{ $i }}</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
+                    <tr>
+                      <td>{{ $i }}</td>
+                      <td></td>
+                      <td></td>
+                      <td></td>
+                      <td></td>
+                      <td></td>
+                      <td></td> <!-- Deductions single column -->
+                      <td></td>
+                      <td></td>
+                       <td></td>
 
-                        <!-- 3 Deductions -->
-                        <td></td>
-                        <td></td>
-                        <td></td>
-
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                      </tr>
+                    </tr>
                     @endfor
                   </tbody>
 
