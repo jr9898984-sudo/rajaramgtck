@@ -105,6 +105,14 @@ public function storeOrUpdate(Request $request)
                 'nullable',
                 Rule::in(['monthly','quarterly','half_yearly','yearly'])
             ],
+              'paper_size' => [
+                'nullable',
+                Rule::in(['A1','A2','A3','A4'])
+            ],
+            'orientation' => [
+                'nullable',
+                Rule::in(['Portrait','Landscape'])
+            ],
     ]);
 
     if ($id) {
