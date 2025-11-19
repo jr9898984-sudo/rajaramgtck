@@ -38,8 +38,17 @@
                     <!-- Establishment Info -->
                     <tr>
                       <th colspan="18" class="text-left">
-                        Name and Address of the Establishment: {{ $details[0]['establishment_name'] ?? 'Nil' }}
-                      </th>
+                      <strong>Name and Address of the Establishment:</strong>
+
+                        @if(!empty($details) && isset($details[0]))
+                            {{ $details[0]['branch_name'] ?? 'NIL' }},
+                            {{ $details[0]['branch_address'] ?? 'NIL' }} -
+                            {{ $details[0]['location_code'] ?? 'NIL' }},
+                            {{ $details[0]['state'] ?? 'NIL' }}
+                        @else
+                            NIL
+                        @endif         
+                     </th>
                     </tr>
                     <tr>
                       <th colspan="18" class="text-left">
@@ -80,40 +89,52 @@
                   </thead>
 
                   <tbody>
-                    @if(isset($details) && count($details) > 0)
-                      @foreach($details as $index => $item)
-                        <tr>
-                          <td>{{ $index + 1 }}</td>
-                          <td>{{ $item['emp_id'] ?? 'Nil' }}</td>
-                          <td>{{ $item['name'] ?? 'Nil' }}</td>
-                          <td>{{ $item['father_husband_name'] ?? 'Nil' }}</td>
-                          <td>{{ $item['sex'] ?? 'Nil' }}</td>
-                          <td>{{ $item['designation'] ?? 'Nil' }}</td>
-                          <td>{{ $item['department'] ?? 'Nil' }}</td>
-                          <td>{{ $item['overtime_dates'] ?? 'Nil' }}</td>
-                          <td>{{ $item['overtime_extent'] ?? 'Nil' }}</td>
-                          <td>{{ $item['total_overtime'] ?? 'Nil' }}</td>
-                          <td>{{ $item['normal_hours'] ?? 'Nil' }}</td>
-                          <td>{{ $item['normal_rate'] ?? 'Nil' }}</td>
-                          <td>{{ $item['overtime_rate'] ?? 'Nil' }}</td>
-                          <td>{{ $item['normal_earnings'] ?? 'Nil' }}</td>
-                          <td>{{ $item['overtime_earnings'] ?? 'Nil' }}</td>
-                          <td>{{ $item['total_earnings'] ?? 'Nil' }}</td>
-                          <td colspan="2">{{ $item['payment_dates'] ?? 'Nil' }}</td>
-                        </tr>
-                      @endforeach
+                    @php
+                        // Check if at least ONE employee id exists
+                        $hasEmployee = isset($details) && collect($details)->contains(function ($item) {
+                            return !empty($item['emp_id']);
+                        });
+                    @endphp
+
+                    @if($hasEmployee)
+                        {{-- Show actual data --}}
+                        @foreach($details as $index => $item)
+                            <tr>
+                                <td>{{ $index + 1 }}</td>
+                                <td>{{ $item['emp_id'] ?? 'Nil' }}</td>
+                                <td>{{ $item['name'] ?? 'Nil' }}</td>
+                                <td>{{ $item['father_husband_name'] ?? 'Nil' }}</td>
+                                <td>{{ $item['sex'] ?? 'Nil' }}</td>
+                                <td>{{ $item['designation'] ?? 'Nil' }}</td>
+                                <td>{{ $item['department'] ?? 'Nil' }}</td>
+                                <td>{{ $item['overtime_dates'] ?? 'Nil' }}</td>
+                                <td>{{ $item['overtime_extent'] ?? 'Nil' }}</td>
+                                <td>{{ $item['total_overtime'] ?? 'Nil' }}</td>
+                                <td>{{ $item['normal_hours'] ?? 'Nil' }}</td>
+                                <td>{{ $item['normal_rate'] ?? 'Nil' }}</td>
+                                <td>{{ $item['overtime_rate'] ?? 'Nil' }}</td>
+                                <td>{{ $item['normal_earnings'] ?? 'Nil' }}</td>
+                                <td>{{ $item['overtime_earnings'] ?? 'Nil' }}</td>
+                                <td>{{ $item['total_earnings'] ?? 'Nil' }}</td>
+                                <td colspan="2">{{ $item['payment_dates'] ?? 'Nil' }}</td>
+                            </tr>
+                        @endforeach
                     @else
-                      @for($i = 1; $i <= 1; $i++)
+                        {{-- Show one NIL row only --}}
                         <tr>
-                          <td>{{ $i }}</td>
-                          @for($j = 1; $j <= 17; $j++)
-                            <td>Nil</td>
-                          @endfor
-                          <td colspan="2">Nil</td>
+                            <td>1</td>
+
+                            {{-- 17 NIL columns --}}
+                            @for($j = 1; $j <= 16; $j++)
+                                <td>Nil</td>
+                            @endfor
+
+                            {{-- Last column with colspan="2" --}}
+                            <td colspan="2">Nil</td>
                         </tr>
-                      @endfor
                     @endif
-                  </tbody>
+                </tbody>
+
 
                 </table>
               </div> <!-- /.table-responsive -->

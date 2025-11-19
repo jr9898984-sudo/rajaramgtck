@@ -39,7 +39,13 @@
                     <!-- Establishment Info -->
                     <tr>
                       <th colspan="16" class="text-left">
-                        Name of the Establishment/Shop: {{ $details[0]->branch_name ?? 'NIL' }}
+                         <strong>    Name of the Establishment/Shop: </strong>
+                                  
+                            @if(!empty($details) && isset($details[0]))
+                                {{ $details[0]['branch_name'] ?? 'NIL' }}.
+                            @else
+                                NIL
+                            @endif
                       </th>
                     </tr>
 
@@ -60,7 +66,7 @@
 
                     <tr>
                       <th colspan="8" class="text-left">Whether employed on daily, monthly, contract or piece-rate wages, with rate :</th>
-                      <th colspan="8" class="text-left">Year & Month :</th>
+                      <th colspan="8" class="text-left">Year & Month :    {{ $year ?? 'NIL' }} - {{ $month ?? 'NIL' }}</th>
                     </tr>
 
                     <!-- Header Rows -->

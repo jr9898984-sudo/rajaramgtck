@@ -86,10 +86,17 @@
                     <!-- Establishment Name -->
                     <tr>
                       <td colspan="6" class="text-left">
-                        <b>Name and Address of Establishment:</b> 
-                        {{ $details[0]->branch_name ?? 'NIL' }},
-                        {{ $details[0]->branch_address ?? 'NIL' }},
-                        {{ $details[0]->state_name ?? 'NIL' }}
+                        <strong> Name and Address of the Establishment: </strong>
+
+                        @if(!empty($details) && isset($details[0]))
+                            {{ $details[0]['branch_name'] ?? 'NIL' }},
+                            {{ $details[0]['branch_address'] ?? 'NIL' }} -
+                            {{ $details[0]['location_code'] ?? 'NIL' }},
+                            {{ $details[0]['state'] ?? 'NIL' }}
+                        @else
+                            NIL
+                        @endif
+
                       </td>
                     </tr>
 

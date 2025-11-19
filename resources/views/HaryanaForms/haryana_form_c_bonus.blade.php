@@ -22,7 +22,16 @@
                     <!-- Establishment Info -->
                     <tr>
                       <th colspan="9" class="text-left" style="padding:5px;">
-                        Name of the Establishment: {{ $details[0]->branch_name ?? 'NIL' }}
+                          <strong> Name and Address of the Establishment: </strong>
+
+                        @if(!empty($details) && isset($details[0]))
+                            {{ $details[0]['branch_name'] ?? 'NIL' }},
+                            {{ $details[0]['branch_address'] ?? 'NIL' }} -
+                            {{ $details[0]['location_code'] ?? 'NIL' }},
+                            {{ $details[0]['state'] ?? 'NIL' }}
+                        @else
+                            NIL
+                        @endif
                       </th>
                       <th colspan="9" class="text-left" style="padding:5px;">
                         No. of Working Days in Year: {{ $workingDays ?? 'NIL' }}
@@ -64,40 +73,45 @@
                     </tr>
                   </thead>
 
-                  <tbody>
-                    @if(!empty($details))
-                      @foreach($details as $index => $item)
-                        <tr>
-                          <td>{{ $loop->iteration }}</td>
-                          <td>{{ $item->emp_id ?? 'NIL' }}</td>
-                          <td>{{ $item->fullname ?? 'NIL' }}</td>
-                          <td>{{ $item->father_name ?? 'NIL' }} / {{ $item->spouse_name ?? 'NIL' }}</td>
-                          <td>{{ $item->age >= 15 ? 'Yes' : 'No' }}</td>
-                          <td>{{ $item->designation ?? 'NIL' }}</td>
-                          <td>{{ $item->days_worked ?? 'NIL' }}</td>
-                          <td>{{ $item->total_salary ?? 'NIL' }}</td>
-                          <td>{{ $item->bonus_payable ?? 'NIL' }}</td>
-                          <td>{{ $item->puja_bonus ?? 'NIL' }}</td>
-                          <td>{{ $item->interim_bonus ?? 'NIL' }}</td>
-                          <td>{{ $item->income_tax ?? 'NIL' }}</td>
-                          <td>{{ $item->misconduct_deduction ?? 'NIL' }}</td>
-                          <td>{{ $item->total_deductions ?? 'NIL' }}</td>
-                          <td>{{ $item->net_payable ?? 'NIL' }}</td>
-                          <td>{{ $item->amount_paid ?? 'NIL' }}</td>
-                          <td>{{ isset($item->date_paid) ? \Carbon\Carbon::parse($item->date_paid)->format('d-m-Y') : 'NIL' }}</td>
-                          <td>{{ $item->employee_signature ?? 'NIL' }}</td>
-                        </tr>
+                 <tbody>
+                  @php
+                      // Check if there is at least one record with emp_id
+                      $hasEmployee = collect($details)->contains(fn($item) => !empty($item->emp_id));
+                  @endphp
+
+                  @if(!empty($details) && $hasEmployee)
+                      @foreach($details as $item)
+                          <tr>
+                              <td>{{ $loop->iteration }}</td>
+                              <td>{{ $item->emp_id ?? 'NIL' }}</td>
+                              <td>{{ $item->fullname ?? 'NIL' }}</td>
+                              <td>{{ $item->father_name ?? 'NIL' }} / {{ $item->spouse_name ?? 'NIL' }}</td>
+                              <td>{{ isset($item->age) && $item->age >= 15 ? 'Yes' : 'No' }}</td>
+                              <td>{{ $item->designation ?? 'NIL' }}</td>
+                              <td>{{ $item->days_worked ?? 'NIL' }}</td>
+                              <td>{{ $item->total_salary ?? 'NIL' }}</td>
+                              <td>{{ $item->bonus_payable ?? 'NIL' }}</td>
+                              <td>{{ $item->puja_bonus ?? 'NIL' }}</td>
+                              <td>{{ $item->interim_bonus ?? 'NIL' }}</td>
+                              <td>{{ $item->income_tax ?? 'NIL' }}</td>
+                              <td>{{ $item->misconduct_deduction ?? 'NIL' }}</td>
+                              <td>{{ $item->total_deductions ?? 'NIL' }}</td>
+                              <td>{{ $item->net_payable ?? 'NIL' }}</td>
+                              <td>{{ $item->amount_paid ?? 'NIL' }}</td>
+                              <td>{{ isset($item->date_paid) ? \Carbon\Carbon::parse($item->date_paid)->format('d-m-Y') : 'NIL' }}</td>
+                              <td>{{ $item->employee_signature ?? 'NIL' }}</td>
+                          </tr>
                       @endforeach
-                    @else
-                      @for($i = 1; $i <= 1; $i++)
-                        <tr>
+                  @else
+                      {{-- Render one empty NIL row --}}
+                      <tr>
                           @for($j = 1; $j <= 18; $j++)
-                            <td>NIL</td>
+                              <td>NIL</td>
                           @endfor
-                        </tr>
-                      @endfor
-                    @endif
-                  </tbody>
+                      </tr>
+                  @endif
+              </tbody>
+
                 </table>
               </div> <!-- /.table-responsive -->
             </div> <!-- /.card-body -->

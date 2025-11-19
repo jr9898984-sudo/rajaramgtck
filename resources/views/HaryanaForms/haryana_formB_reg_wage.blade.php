@@ -27,11 +27,59 @@
                     </tr>
 
                     <!-- Static Sections -->
-                    <tr><th colspan="30" class="text-left">Name and Address of the Establishment: Nil</th></tr>
-                    <tr><th colspan="30" class="text-left">Name of Owner: Nil</th></tr>
-                    <tr><th colspan="30" class="text-left">LIN: Nil</th></tr>
-                    <tr><th colspan="30" class="text-left">Name and Location of Work: Nil</th></tr>
-                    <tr><th colspan="30" class="text-left">Month: Nil</th></tr>
+                   <tr>
+                  <th colspan="30" class="text-left">
+                      <strong>Name and Address of the Establishment:</strong>
+                      @if(!empty($details) && isset($details[0]))
+                          {{ $details[0]['branch_name'] ?? 'NIL' }},
+                          {{ $details[0]['branch_address'] ?? 'NIL' }} -
+                          {{ $details[0]['location_code'] ?? 'NIL' }},
+                          {{ $details[0]['state'] ?? 'NIL' }}
+                      @else
+                          NIL
+                      @endif
+                  </th>
+              </tr>
+
+              <tr>
+                  <th colspan="30" class="text-left">
+                      <strong>Name of Owner:</strong>
+                      @if(!empty($details) && isset($details[0]))
+                          {{ $details[0]['owner_name'] ?? 'NIL' }}
+                      @else
+                          NIL
+                      @endif
+                  </th>
+              </tr>
+
+              <tr>
+                  <th colspan="30" class="text-left">
+                      <strong>LIN:</strong>
+                      @if(!empty($details) && isset($details[0]))
+                          {{ $details[0]['lin'] ?? 'NIL' }}
+                      @else
+                          NIL
+                      @endif
+                  </th>
+              </tr>
+
+              <tr>
+                  <th colspan="30" class="text-left">
+                      <strong>Name and Location of Work:</strong>
+                      @if(!empty($details) && isset($details[0]))
+                          {{ $details[0]['branch_name'] ?? 'NIL' }},
+                          {{ $details[0]['branch_address'] ?? 'NIL' }}
+                      @else
+                          NIL
+                      @endif
+                  </th>
+              </tr>
+
+              <tr>
+                  <th colspan="30" class="text-left">
+                      <strong>Month:</strong> {{ $month ?? 'NIL' }}
+                  </th>
+              </tr>
 
                     <!-- Column Headers -->
                     <tr style="background-color:#f1f1f1;">

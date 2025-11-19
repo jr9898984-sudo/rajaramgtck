@@ -39,9 +39,16 @@
                     <!-- Establishment & Month -->
                     <tr>
                       <th colspan="19" class="text-left">
-                        Name and Address of the Establishment: 
-                        {{ $details[0]->branch_name ?? 'NIL' }},
-                        {{ $details[0]->branch_address ?? 'NIL' }}
+                         <strong>Name and Address of the Establishment: </strong>
+
+                        @if(!empty($details) && isset($details[0]))
+                            {{ $details[0]['branch_name'] ?? 'NIL' }},
+                            {{ $details[0]['branch_address'] ?? 'NIL' }} -
+                            {{ $details[0]['location_code'] ?? 'NIL' }},
+                            {{ $details[0]['state'] ?? 'NIL' }}
+                        @else
+                            NIL
+                        @endif
                       </th>
                     </tr>
 
@@ -50,7 +57,7 @@
                         Month: {{ $monthName ?? 'NIL' }}
                       </th>
                       <th colspan="5" class="text-left">
-                        ESI code: {{ $details[0]->esi_code ?? 'NIL' }}
+                        ESI code: {{ $details['esi_code'] ?? 'NIL' }}
                       </th>
                     </tr>
 

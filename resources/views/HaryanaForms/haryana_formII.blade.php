@@ -38,7 +38,16 @@
                     <!-- Establishment Info -->
                     <tr>
                       <th colspan="12" class="text-left">
-                        Name and Address of the Establishment: {{ $details[0]['establishment_name'] ?? 'Nil' }}
+                         <strong>Name and Address of the Establishment:</strong>
+
+                        @if(!empty($details) && isset($details[0]))
+                            {{ $details[0]['branch_name'] ?? 'NIL' }},
+                            {{ $details[0]['branch_address'] ?? 'NIL' }} -
+                            {{ $details[0]['location_code'] ?? 'NIL' }},
+                            {{ $details[0]['state'] ?? 'NIL' }}
+                        @else
+                            NIL
+                        @endif
                       </th>
                     </tr>
                     <tr>
@@ -64,35 +73,43 @@
                     </tr>
                   </thead>
 
-                  <tbody>
-                    @if(isset($details) && count($details) > 0)
-                      @foreach($details as $index => $item)
-                        <tr>
-                          <td>{{ $index + 1 }}</td>
-                          <td>{{ $item['emp_id'] ?? 'Nil' }}</td>
-                          <td>{{ $item['name'] ?? 'Nil' }}</td>
-                          <td>{{ $item['father_husband_name'] ?? 'Nil' }}</td>
-                          <td>{{ $item['sex'] ?? 'Nil' }}</td>
-                          <td>{{ $item['department'] ?? 'Nil' }}</td>
-                          <td>{{ $item['damage_loss_details'] ?? 'Nil' }}</td>
-                          <td>{{ $item['cause_shown'] ?? 'Nil' }}</td>
-                          <td>{{ $item['deduction_date_amount'] ?? 'Nil' }}</td>
-                          <td>{{ $item['fine_date_amount'] ?? 'Nil' }}</td>
-                          <td>{{ $item['fine_realised_date'] ?? 'Nil' }}</td>
-                          <td>{{ $item['remarks'] ?? 'Nil' }}</td>
-                        </tr>
-                      @endforeach
-                    @else
-                      @for($i = 1; $i <= 1; $i++)
-                        <tr>
-                          <td>{{ $i }}</td>
-                          @for($j = 1; $j <= 11; $j++)
-                            <td>Nil</td>
-                          @endfor
-                        </tr>
-                      @endfor
-                    @endif
+                 <tbody>
+                      @php
+                          // Check if at least one employee_id exists
+                          $hasEmployee = isset($details) && collect($details)->contains(function ($item) {
+                              return !empty($item['emp_id']);
+                          });
+                      @endphp
+
+                      @if($hasEmployee)
+                          {{-- Show all available records --}}
+                          @foreach($details as $index => $item)
+                              <tr>
+                                  <td>{{ $index + 1 }}</td>
+                                  <td>{{ $item['emp_id'] ?? 'Nil' }}</td>
+                                  <td>{{ $item['name'] ?? 'Nil' }}</td>
+                                  <td>{{ $item['father_husband_name'] ?? 'Nil' }}</td>
+                                  <td>{{ $item['sex'] ?? 'Nil' }}</td>
+                                  <td>{{ $item['department'] ?? 'Nil' }}</td>
+                                  <td>{{ $item['damage_loss_details'] ?? 'Nil' }}</td>
+                                  <td>{{ $item['cause_shown'] ?? 'Nil' }}</td>
+                                  <td>{{ $item['deduction_date_amount'] ?? 'Nil' }}</td>
+                                  <td>{{ $item['fine_date_amount'] ?? 'Nil' }}</td>
+                                  <td>{{ $item['fine_realised_date'] ?? 'Nil' }}</td>
+                                  <td>{{ $item['remarks'] ?? 'Nil' }}</td>
+                              </tr>
+                          @endforeach
+                      @else
+                          {{-- No valid employee → show 1 NIL row --}}
+                          <tr>
+                              <td>1</td>
+                              @for($j = 1; $j <= 11; $j++)
+                                  <td>Nil</td>
+                              @endfor
+                          </tr>
+                      @endif
                   </tbody>
+
 
                 </table>
               </div> <!-- /.table-responsive -->

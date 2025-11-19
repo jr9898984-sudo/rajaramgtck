@@ -67,14 +67,16 @@ th, td { border: 1px solid #000; padding: 3px 5px; vertical-align: middle; text-
       <!-- Establishment info -->
       <tr>
         <th colspan="7" class="text-left">
-          Name and Address of the Establishment:
-          @if(!empty($details) && isset($details[0]))
-            {{ $details[0]->branch_name ?? 'NIL' }},<br>
-            {{ $details[0]->branch_address ?? 'NIL' }} - {{ $details[0]->location_code ?? 'NIL' }},
-            {{ $details[0]->state_name ?? 'NIL' }}
-          @else
-            NIL
-          @endif
+          <strong>Name and Address of the Establishment:</strong>
+    
+    @if(!empty($details) && isset($details[0]))
+        {{ $details[0]['branch_name'] ?? 'NIL' }},
+        {{ $details[0]['branch_address'] ?? 'NIL' }} -
+        {{ $details[0]['location_code'] ?? 'NIL' }},
+        {{ $details[0]['state_name'] ?? 'NIL' }}
+    @else
+        NIL
+    @endif
         </th>
       </tr>
 

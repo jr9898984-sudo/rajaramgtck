@@ -37,22 +37,24 @@
 
                     <!-- Factory Details -->
                     <tr>
-                      <th colspan="30" class="text-left">
-                        Name of the Factory/Establishment:
+                     <td colspan="30" class="text-left">
+                        <strong>Name of the Factory/Establishment:</strong>
+
                         @if(!empty($details) && isset($details[0]))
-                          {{ $details[0]->branch_name ?? 'NIL' }}, 
-                          {{ $details[0]->branch_address ?? 'NIL' }} - {{ $details[0]->location_code ?? 'NIL' }},
-                          {{ $details[0]->state_name ?? 'NIL' }}
+                            {{ $details[0]['branch_name'] ?? 'NIL' }},
+                            {{ $details[0]['branch_address'] ?? 'NIL' }} -
+                            {{ $details[0]['location_code'] ?? 'NIL' }},
+                            {{ $details[0]['state'] ?? 'NIL' }}
                         @else
-                          NIL
+                            NIL
                         @endif
-                      </th>
+                    </td>
                     </tr>
 
                     <!-- ESI Details -->
                     <tr>
-                      <th colspan="11" class="text-left">ESI Code No: {{ $details[0]->esi_code ?? 'NIL' }}</th>
-                      <th colspan="9" class="text-left">ESI Local Office: {{ $details[0]->esi_office ?? 'NIL' }}</th>
+                      <th colspan="11" class="text-left">ESI Code No: {{ $details[0]['esi_code'] ?? 'NIL' }}</th>
+                      <th colspan="9" class="text-left">ESI Local Office: {{ $details[0]['esi_office'] ?? 'NIL' }}</th>
                       <th colspan="10" class="text-left">Contribution Period From: {{ $fromDate ?? '...............' }} To: {{ $toDate ?? '..............' }}</th>
                     </tr>
 
@@ -98,39 +100,49 @@
 
                   </thead>
 
-                  <tbody>
-                    @if(!empty($details))
+                 <tbody>
+                  @php
+                      // Check if ANY employee has emp_id
+                      $hasEmployee = !empty($details) && collect($details)->contains(function($item){
+                          return !empty($item->emp_id);
+                      });
+                  @endphp
+
+                  @if($hasEmployee)
+                      {{-- Show all employee records --}}
                       @foreach($details as $index => $emp)
-                        <tr>
-                          <td>{{ $loop->iteration }}</td>
-                          <td>{{ $emp->emp_id ?? 'NIL' }}</td>
-                          <td>{{ $emp->insurance_no ?? 'NIL' }}</td>
-                          <td>{{ $emp->fullname ?? 'NIL' }}</td>
-                          <td>{{ $emp->dispensary ?? 'NIL' }}</td>
-                          <td>{{ $emp->occupation ?? 'NIL' }}</td>
-                          <td>{{ $emp->department_shift ?? 'NIL' }}</td>
-                          <td>{{ !empty($emp->date_of_joining) ? \Carbon\Carbon::parse($emp->date_of_joining)->format('d-m-Y') : 'NIL' }}</td>
+                          <tr>
+                              <td>{{ $loop->iteration }}</td>
+                              <td>{{ $emp->emp_id ?? 'NIL' }}</td>
+                              <td>{{ $emp->insurance_no ?? 'NIL' }}</td>
+                              <td>{{ $emp->fullname ?? 'NIL' }}</td>
+                              <td>{{ $emp->dispensary ?? 'NIL' }}</td>
+                              <td>{{ $emp->occupation ?? 'NIL' }}</td>
+                              <td>{{ $emp->department_shift ?? 'NIL' }}</td>
+                              <td>{{ !empty($emp->date_of_joining) ? \Carbon\Carbon::parse($emp->date_of_joining)->format('d-m-Y') : 'NIL' }}</td>
 
-                          @for($i=1;$i<=18;$i++)
-                            <td>{{ $emp->{'month_'.$i} ?? 'NIL' }}</td>
-                          @endfor
+                              @for($i=1;$i<=18;$i++)
+                                  <td>{{ $emp->{'month_'.$i} ?? 'NIL' }}</td>
+                              @endfor
 
-                          <td>{{ $emp->total_days ?? 'NIL' }}</td>
-                          <td>{{ $emp->total_wages ?? 'NIL' }}</td>
-                          <td>{{ $emp->employee_share ?? 'NIL' }}</td>
-                          <td>{{ $emp->daily_wages ?? 'NIL' }}</td>
-                        </tr>
+                              <td>{{ $emp->total_days ?? 'NIL' }}</td>
+                              <td>{{ $emp->total_wages ?? 'NIL' }}</td>
+                              <td>{{ $emp->employee_share ?? 'NIL' }}</td>
+                              <td>{{ $emp->daily_wages ?? 'NIL' }}</td>
+                          </tr>
                       @endforeach
-                    @else
-                      @for ($i = 1; $i <= 1; $i++)
-                        <tr>
-                          <td>{{ $i }}</td>
-                          @for ($j = 1; $j <= 29; $j++)
-                            <td>NIL</td>
+
+                  @else
+                      {{-- No employee present → show one NIL row --}}
+                      <tr>
+                          <td>1</td>
+                          @for($j = 1; $j <= 29; $j++)
+                              <td>NIL</td>
                           @endfor
-                        </tr>
-                      @endfor
-                    @endif
+                      </tr>
+                  @endif
+              </tbody>
+
 
                     <!-- Summary Rows -->
                     @foreach (['Total', "Employers' Share", 'Grand Total'] as $label)
