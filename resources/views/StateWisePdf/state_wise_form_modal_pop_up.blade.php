@@ -20,6 +20,8 @@
                             <th>Function URL Name</th>
                             <th>Bulk pdf save function</th>
                             <th>Occurrence</th>
+                            <th>Paper Size</th>
+                            <th>Orientation</th>
 
                             <th>Actions</th>
                         </tr>

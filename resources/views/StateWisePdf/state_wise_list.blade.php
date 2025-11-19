@@ -148,6 +148,9 @@ $(document).ready(function () {
                             <td><span class="editable-text" data-field="function_url_name">${form.function_url_name || ""}</span></td>
                             <td><span class="editable-text" data-field="bulkss3pdfsave_functions">${form.bulkss3pdfsave_functions || ""}</span></td>
                             <td><span class="editable-text" data-field="occurrence">${form.occurrence || ""}</span></td>
+                            <td><span class="editable-text" data-field="paper_size">${form.paper_size || ""}</span></td>
+                            <td><span class="editable-text" data-field="orientation">${form.orientation || ""}</span></td>
+
                             <td>
                                 <button class="btn btn-success btn-sm edit-form" data-form-id="${formId}">Edit</button>
                                 <button class="btn btn-primary btn-sm save-form d-none" data-form-id="${formId}">Save</button>
@@ -195,6 +198,21 @@ $(document).ready(function () {
             return;
         }
 
+        if(field === 'paper_size'){
+            const opts = ['', 'A1','A2','A3','A4'];
+            const select = `<select class="form-control edit-input" data-field="paper_size">${opts.map(o=>`<option value="${o}" ${o===value? 'selected':''}>${o? o.replace('_',' ') : 'Select'}</option>`).join('')}</select>`;
+            $(this).replaceWith(select);
+            return;
+        }
+
+        if(field === 'orientation'){
+            const opts = ['', 'Portrait','Landscape'];
+            const select = `<select class="form-control edit-input" data-field="orientation">${opts.map(o=>`<option value="${o}" ${o===value? 'selected':''}>${o? o.replace('_',' ') : 'Select'}</option>`).join('')}</select>`;
+            $(this).replaceWith(select);
+            return;
+        }
+
+
         $(this).replaceWith(`<input type="text" class="form-control edit-input" data-field="${field}" value="${value}">`);
     });
 
@@ -219,6 +237,8 @@ $(document).on("click", ".save-form", function () {
         function_url_name: row.find(".edit-input[data-field='function_url_name']").val().trim(),
     bulkss3pdfsave_functions: row.find(".edit-input[data-field='bulkss3pdfsave_functions']").val().trim(),
     occurrence: row.find(".edit-input[data-field='occurrence']").val(),
+     paper_size: row.find(".edit-input[data-field='paper_size']").val(),
+     orientation: row.find(".edit-input[data-field='orientation']").val(),
         _token: "{{ csrf_token() }}",
     };
 
