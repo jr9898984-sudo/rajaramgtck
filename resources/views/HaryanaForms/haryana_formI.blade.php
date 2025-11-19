@@ -18,7 +18,6 @@
                   vertical-align: middle;
                 }
                 .text-left { text-align: left; }
-                .text-center { text-align: center; }
                 .table-responsive { overflow-x: auto; }
               </style>
 
@@ -26,71 +25,94 @@
                 <table border="1" style="width:100%; border-collapse:collapse;">
                   <thead>
 
-                   <tr>
-                    <th colspan="12" style="text-align:center; font-size:18px; font-weight:bold;">
-                      FORM - I<br>
-                      REGISTER OF FINES<br>
-                      <span style="font-size:14px; font-weight:bold;">
-                        [ See Rule 21(4)(viii) of  Punjab Minimum Wage Rules, 1950  ]
-                      </span>
-                    </th>
-                  </tr>
+                    <tr>
+                      <th colspan="12" style="text-align:center; font-size:18px; font-weight:bold;">
+                        FORM - I<br>
+                        REGISTER OF FINES<br>
+                        <span style="font-size:14px; font-weight:bold;">
+                          [ See Rule 21(4)(viii) of Punjab Minimum Wage Rules, 1950 ]
+                        </span>
+                      </th>
+                    </tr>
 
-                   
                     <!-- Establishment Info -->
                     <tr>
-                      <th colspan="12" class="text-left">Name of the Establishment:</th>
-                     
+                      <th colspan="12" class="text-left">
+                        Name of the Establishment: {{ $details[0]['establishment_name'] ?? 'Nil' }}
+                      </th>
                     </tr>
-
                     <tr>
-                      <th colspan="12" class="text-left">Month:</th>
-                     
-                     
+                      <th colspan="12" class="text-left">
+                        Month: {{ $details[0]['month'] ?? 'Nil' }}
+                      </th>
                     </tr>
 
-                    <!-- Table Header Row 1 -->
+                    <!-- Table Header -->
                     <tr style="background-color:#f1f1f1;">
-                      <th rowspan="1">S.No</th>
-                      <th rowspan="1">Emp ID</th>
-                      <th rowspan="1">Name of the Employee</th>
-                      <th rowspan="1">Father's / Husband' Name</th>
-                      <th rowspan="1">Sex</th>
-                      <th rowspan="1">Department </th>
-                      <th rowspan="1">Nature and date of the offence for which fine imposed</th>
-                      <th rowspan="1">Whether worker showed cause against fine or not, If so, enter date</th>
-                      <th rowspan="1">Rate of wages </th>
-                      <th rowspan="1">Date and amount of fine imposed</th>
-                      <th rowspan="1">Date on which fine realised</th>
-                      <th rowspan="1">Remarks</th>
+                      <th>S.No</th>
+                      <th>Emp ID</th>
+                      <th>Name of the Employee</th>
+                      <th>Father's / Husband' Name</th>
+                      <th>Sex</th>
+                      <th>Department</th>
+                      <th>Nature and date of the offence for which fine imposed</th>
+                      <th>Whether worker showed cause against fine or not, If so, enter date</th>
+                      <th>Rate of wages</th>
+                      <th>Date and amount of fine imposed</th>
+                      <th>Date on which fine realised</th>
+                      <th>Remarks</th>
                     </tr>
-                  
 
                     <!-- Column Numbering -->
                     <tr>
                       <th>1</th>
                       <th>1A</th>
-                      @for ($i = 2; $i <= 11; $i++)
-                        <th>{{ $i }}</th>
-                      @endfor
+                      <th>2</th>
+                      <th>3</th>
+                      <th>4</th>
+                      <th>5</th>
+                      <th>6</th>
+                      <th>7</th>
+                      <th>8</th>
+                      <th>9</th>
+                      <th>10</th>
+                      <th>11</th>
                     </tr>
 
                   </thead>
 
-                  <!-- Table Body -->
                   <tbody>
-                    @for ($i = 1; $i <= 9; $i++)
-                      <tr>
-                        <td>{{ $i }}</td>
-                       <td></td><td></td><td></td> <td><td></td></td> <td></td> <td></td><td></td><td></td><td></td><td></td>
-                      </tr>
-                    @endfor
+                    @if(isset($details) && count($details) > 0)
+                      @foreach($details as $index => $item)
+                        <tr>
+                          <td>{{ $index + 1 }}</td>
+                          <td>{{ $item['emp_id'] ?? 'Nil' }}</td>
+                          <td>{{ $item['name'] ?? 'Nil' }}</td>
+                          <td>{{ $item['father_husband_name'] ?? 'Nil' }}</td>
+                          <td>{{ $item['sex'] ?? 'Nil' }}</td>
+                          <td>{{ $item['department'] ?? 'Nil' }}</td>
+                          <td>{{ $item['offence_details'] ?? 'Nil' }}</td>
+                          <td>{{ $item['show_cause_date'] ?? 'Nil' }}</td>
+                          <td>{{ $item['rate_of_wages'] ?? 'Nil' }}</td>
+                          <td>{{ $item['fine_imposed_date'] ?? 'Nil' }}</td>
+                          <td>{{ $item['fine_realised_date'] ?? 'Nil' }}</td>
+                          <td>{{ $item['remarks'] ?? 'Nil' }}</td>
+                        </tr>
+                      @endforeach
+                    @else
+                      @for ($i = 1; $i <= 1; $i++)
+                        <tr>
+                          <td>{{ $i }}</td>
+                          @for ($j = 1; $j <= 11; $j++)
+                            <td>Nil</td>
+                          @endfor
+                        </tr>
+                      @endfor
+                    @endif
                   </tbody>    
-
-                
                 </table>
-              </div> <!-- table responsive -->
- 
+              </div> <!-- table-responsive -->
+
             </div> <!-- card-body -->
           </div> <!-- card -->
         </div> <!-- col -->

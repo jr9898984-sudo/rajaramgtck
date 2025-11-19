@@ -18,7 +18,6 @@
                   vertical-align: middle;
                 }
                 .text-left { text-align: left; }
-                .text-center { text-align: center; }
                 .table-responsive { overflow-x: auto; }
               </style>
 
@@ -26,34 +25,36 @@
                 <table border="1" style="width:100%; border-collapse:collapse;">
                   <thead>
 
-                   <tr>
-                     <th colspan="19" style="text-align:center; font-size:18px; font-weight:bold;">
+                    <!-- Main Title -->
+                    <tr>
+                      <th colspan="19" style="text-align:center; font-size:18px; font-weight:bold;">
                         FORM - 11<br>
                         ACCIDENT REGISTER<br>
                         <span style="font-size:14px; font-weight:bold;">
-                        [ See Regulation 66 of Employees' State Insurance (General) Regulations, 1950 ]
+                          [ See Regulation 66 of Employees' State Insurance (General) Regulations, 1950 ]
                         </span>
                       </th>
-
                     </tr>
 
+                    <!-- Establishment & Month -->
                     <tr>
                       <th colspan="19" class="text-left">
-                        Name and Address of the Establishment:
+                        Name and Address of the Establishment: 
+                        {{ $details[0]->branch_name ?? 'NIL' }},
+                        {{ $details[0]->branch_address ?? 'NIL' }}
                       </th>
-                      
                     </tr>
 
                     <tr>
                       <th colspan="14" class="text-left">
-                        Month:
+                        Month: {{ $monthName ?? 'NIL' }}
                       </th>
                       <th colspan="5" class="text-left">
-                        ESI code:
+                        ESI code: {{ $details[0]->esi_code ?? 'NIL' }}
                       </th>
                     </tr>
 
-                    <!-- Main header row -->
+                    <!-- Main Header -->
                     <tr>
                       <th rowspan="2">Serial No.</th>
                       <th rowspan="2">Emp Code</th>
@@ -72,7 +73,7 @@
                       <th rowspan="2">Remarks (if any)</th>
                     </tr>
 
-                    <!-- Injury subcolumns -->
+                    <!-- Injury Subcolumns -->
                     <tr>
                       <th>Cause</th>
                       <th>Nature</th>
@@ -87,38 +88,47 @@
                         <th>{{ $i }}</th>
                       @endfor
                     </tr>
+
                   </thead>
 
                   <tbody>
-                    @for ($i = 1; $i <= 10; $i++)
-                    <tr>
-                      <td>{{ $i }}</td>
-                      <td>EMP00{{ $i }}</td>
-                      <td>—</td>
-                      <td>—</td>
-                      <td>—</td>
-                      <td>—</td>
-                      <td>—</td>
-                      <td>—</td>
-                      <td>—</td>
-                      <td>—</td>
-                      <td>—</td>
-                      <td>—</td>
-                      <td>—</td>
-                      <td>—</td>
-                      <td>—</td>
-                      <td>—</td>
-                      <td>—</td>
-                      <td>—</td>
-                      <td>—</td>
-                    </tr>
-                    @endfor
+                    @if(!empty($details))
+                      @foreach($details as $index => $accident)
+                        <tr>
+                          <td>{{ $loop->iteration }}</td>
+                          <td>{{ $accident->emp_code ?? 'NIL' }}</td>
+                          <td>{{ $accident->injured_person_name ?? 'NIL' }}</td>
+                          <td>{{ !empty($accident->date_of_notice) ? \Carbon\Carbon::parse($accident->date_of_notice)->format('d-m-Y') : 'NIL' }}</td>
+                          <td>{{ $accident->time_of_notice ?? 'NIL' }}</td>
+                          <td>{{ $accident->sex ?? 'NIL' }}</td>
+                          <td>{{ $accident->age ?? 'NIL' }}</td>
+                          <td>{{ $accident->insurance_no ?? 'NIL' }}</td>
+                          <td>{{ $accident->shift_department ?? 'NIL' }}</td>
+                          <td>{{ $accident->injury_cause ?? 'NIL' }}</td>
+                          <td>{{ $accident->injury_nature ?? 'NIL' }}</td>
+                          <td>{{ !empty($accident->injury_date) ? \Carbon\Carbon::parse($accident->injury_date)->format('d-m-Y') : 'NIL' }}</td>
+                          <td>{{ $accident->injury_time ?? 'NIL' }}</td>
+                          <td>{{ $accident->injury_place ?? 'NIL' }}</td>
+                          <td>{{ $accident->activity_at_accident ?? 'NIL' }}</td>
+                          <td>{{ $accident->notifier_info ?? 'NIL' }}</td>
+                          <td>{{ $accident->entry_by ?? 'NIL' }}</td>
+                          <td>{{ $accident->witnesses ?? 'NIL' }}</td>
+                          <td>{{ $accident->remarks ?? 'NIL' }}</td>
+                        </tr>
+                      @endforeach
+                    @else
+                      @for ($i = 1; $i <= 1; $i++)
+                        <tr>
+                          <td>{{ $i }}</td>
+                          @for ($j = 1; $j <= 18; $j++)
+                            <td>NIL</td>
+                          @endfor
+                        </tr>
+                      @endfor
+                    @endif
                   </tbody>
-                  
 
                 </table>
-
-               
               </div>
 
             </div>

@@ -18,31 +18,33 @@
                   vertical-align: middle;
                 }
                 .text-left { text-align: left; }
-                .text-center { text-align: center; }
                 .table-responsive { overflow-x: auto; }
               </style>
 
               <div class="table-responsive">
                 <table border="1" style="width:100%; border-collapse:collapse;">
-                  <thead>
 
-                  
-                  <tr>
-                    <th colspan="18" style="text-align:center; font-size:18px; font-weight:bold;">
-                      FORM - IV<br>
-                       OVERTIME REGISTER FOR WORKERS<br>
-                      <span style="font-size:14px; font-weight:bold;">
-                        [ See Rule 25(3) of Punjab Minimum Wage Rules, 1950 ]
-                      </span>
-                    </th>
-                  </tr>
-                    <!-- Establishment Info -->
+                  <thead>
                     <tr>
-                      <th colspan="18" class="text-left">Name and Address of the Establishment:</th>
+                      <th colspan="18" style="text-align:center; font-size:18px; font-weight:bold;">
+                        FORM - IV<br>
+                        OVERTIME REGISTER FOR WORKERS<br>
+                        <span style="font-size:14px; font-weight:bold;">
+                          [ See Rule 25(3) of Punjab Minimum Wage Rules, 1950 ]
+                        </span>
+                      </th>
                     </tr>
 
+                    <!-- Establishment Info -->
                     <tr>
-                      <th colspan="18" class="text-left">Month:</th>
+                      <th colspan="18" class="text-left">
+                        Name and Address of the Establishment: {{ $details[0]['establishment_name'] ?? 'Nil' }}
+                      </th>
+                    </tr>
+                    <tr>
+                      <th colspan="18" class="text-left">
+                        Month: {{ $details[0]['month'] ?? 'Nil' }}
+                      </th>
                     </tr>
 
                     <!-- Table Header -->
@@ -56,14 +58,14 @@
                       <th>Department</th>
                       <th>Dates on which overtime worked</th>
                       <th>Extent of overtime on each occasion</th>
-                      <th>Total overtime worked or production (in case of piece workers)</th>
+                      <th>Total overtime worked or production (piece workers)</th>
                       <th>Normal hours</th>
                       <th>Normal rate</th>
                       <th>Overtime rate</th>
                       <th>Normal earnings</th>
                       <th>Overtime earnings</th>
                       <th>Total earnings</th>
-                      <th colspan = "2">Dates on which overtime payments made</th>
+                      <th colspan="2">Dates on which overtime payments made</th>
                     </tr>
 
                     <!-- Column Numbering -->
@@ -71,39 +73,48 @@
                       <th>1</th>
                       <th>1A</th>
                       @for ($i = 2; $i <= 15; $i++)
-                        <th >{{ $i }}</th>
+                        <th>{{ $i }}</th>
                       @endfor
-                      <th colspan = "2">16</th>
+                      <th colspan="2">16</th>
                     </tr>
-
                   </thead>
 
-                  <!-- Table Body -->
                   <tbody>
-                    @for ($i = 1; $i <= 10; $i++)
-                      <tr>
-                        <td>{{ $i }}</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td colspan = "2" ></td>
-                      </tr>
-                    @endfor
+                    @if(isset($details) && count($details) > 0)
+                      @foreach($details as $index => $item)
+                        <tr>
+                          <td>{{ $index + 1 }}</td>
+                          <td>{{ $item['emp_id'] ?? 'Nil' }}</td>
+                          <td>{{ $item['name'] ?? 'Nil' }}</td>
+                          <td>{{ $item['father_husband_name'] ?? 'Nil' }}</td>
+                          <td>{{ $item['sex'] ?? 'Nil' }}</td>
+                          <td>{{ $item['designation'] ?? 'Nil' }}</td>
+                          <td>{{ $item['department'] ?? 'Nil' }}</td>
+                          <td>{{ $item['overtime_dates'] ?? 'Nil' }}</td>
+                          <td>{{ $item['overtime_extent'] ?? 'Nil' }}</td>
+                          <td>{{ $item['total_overtime'] ?? 'Nil' }}</td>
+                          <td>{{ $item['normal_hours'] ?? 'Nil' }}</td>
+                          <td>{{ $item['normal_rate'] ?? 'Nil' }}</td>
+                          <td>{{ $item['overtime_rate'] ?? 'Nil' }}</td>
+                          <td>{{ $item['normal_earnings'] ?? 'Nil' }}</td>
+                          <td>{{ $item['overtime_earnings'] ?? 'Nil' }}</td>
+                          <td>{{ $item['total_earnings'] ?? 'Nil' }}</td>
+                          <td colspan="2">{{ $item['payment_dates'] ?? 'Nil' }}</td>
+                        </tr>
+                      @endforeach
+                    @else
+                      @for($i = 1; $i <= 1; $i++)
+                        <tr>
+                          <td>{{ $i }}</td>
+                          @for($j = 1; $j <= 17; $j++)
+                            <td>Nil</td>
+                          @endfor
+                          <td colspan="2">Nil</td>
+                        </tr>
+                      @endfor
+                    @endif
                   </tbody>
 
-                 
                 </table>
               </div> <!-- /.table-responsive -->
 

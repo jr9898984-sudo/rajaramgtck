@@ -5,45 +5,28 @@
         <div class="col-sm-12">
           <div class="card">
             <div class="card-body">
-
-              <style>
-                table, th, td {
-                  border: 1px solid black;
-                  border-collapse: collapse;
-                }
-                th, td {
-                  padding: 4px;
-                  text-align: center;
-                  font-size: 11px;
-                  vertical-align: middle;
-                }
-                .text-left { text-align: left; }
-                .text-center { text-align: center; }
-                .table-responsive { overflow-x: auto; }
-              </style>
-
               <div class="table-responsive">
-                <table border="1" style="width:100%; border-collapse:collapse;">
+                <table border="1" style="width:100%; border-collapse:collapse; text-align:center; font-size:11px;">
                   <thead>
-
-                  
-
-
+                    <!-- Main Title -->
                     <tr>
-                    <th colspan="18" style="text-align:center; font-size:18px; font-weight:bold;">
-                      FORM - C<br>
-                      BONUS REGISTER<br>
-                      <span style="font-size:14px; font-weight:bold;">
-                        [ See Rule 4(c) of Payment of Bonus Rules, 1975 ]
-                    </span>
-                    </th>
-                  </tr>
-
+                      <th colspan="18" style="font-size:18px; font-weight:bold; padding:5px;">
+                        FORM - C<br>
+                        BONUS REGISTER<br>
+                        <span style="font-size:14px; font-weight:bold;">
+                          [ See Rule 4(c) of Payment of Bonus Rules, 1975 ]
+                        </span>
+                      </th>
+                    </tr>
 
                     <!-- Establishment Info -->
                     <tr>
-                      <th colspan="9" class="text-left">Name of the Establishment:</th>
-                      <th colspan="9" class="text-left">No. of Working Days in Year:</th>
+                      <th colspan="9" class="text-left" style="padding:5px;">
+                        Name of the Establishment: {{ $details[0]->branch_name ?? 'NIL' }}
+                      </th>
+                      <th colspan="9" class="text-left" style="padding:5px;">
+                        No. of Working Days in Year: {{ $workingDays ?? 'NIL' }}
+                      </th>
                     </tr>
 
                     <!-- Table Header Row 1 -->
@@ -56,76 +39,71 @@
                       <th rowspan="2">Designation</th>
                       <th rowspan="2">No. of days worked in the year</th>
                       <th rowspan="2">Total Salary or Wages in respect of the accounting year</th>
-                      <th rowspan="2">Amt. of bonus payable under section 10 or Section 11 as the case may be (Ex-gratia)</th>
+                      <th rowspan="2">Amt. of bonus payable under section 10 or 11 (Ex-gratia)</th>
                       <th colspan="4">Deductions</th>
-                      <th rowspan="2">Total Sum Deducted (Col.9,10, and 11.)</th>
-                      <th rowspan="2">Net Amount Payable (Col.8 minus col.12.)</th>
+                      <th rowspan="2">Total Sum Deducted (Col.9-12)</th>
+                      <th rowspan="2">Net Amount Payable (Col.8 minus Col.13)</th>
                       <th rowspan="2">Amount Actually Paid</th>
                       <th rowspan="2">Date on Which Paid</th>
                       <th rowspan="2">Signature / Thumb Impression of Employee</th>
                     </tr>
 
-                    <!-- Table Header Row 2 (Deductions Subheaders) -->
+                    <!-- Deductions Subheader -->
                     <tr style="background-color:#f9f9f9;">
-                      <th>Puja Bonus or  other customarybonus paid during the accounting year</th>
-                      <th>Interim bonus / Bonus paid in advance</th>
-                       <th>Amount of income-tax deducted</th>
-
-                      <th>Deduction on  account of  financial loss if any caused by misconduct of the employee </th>
+                      <th>Puja Bonus / Other Customary Bonus Paid</th>
+                      <th>Interim Bonus / Paid in Advance</th>
+                      <th>Income Tax Deducted</th>
+                      <th>Deduction on Account of Misconduct</th>
                     </tr>
 
                     <!-- Column Numbering -->
                     <tr>
-                      @for ($i = 1; $i <= 11; $i++)
+                      @for ($i = 1; $i <= 18; $i++)
                         <th>{{ $i }}</th>
                       @endfor
-                      <th>11(A)</th>
-                      <th>12</th>
-                      <th>13</th>
-                      <th>14</th>
-                      <th>15</th>
-                      <th>16</th>
-                      <th>17</th>
                     </tr>
-
                   </thead>
 
-                  <!-- Table Body -->
                   <tbody>
-                    @for ($i = 1; $i <= 10; $i++)
-                      <tr>
-                        <td>{{ $i }}</td>
-                      <td></td>
-                                            <td></td>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-
-                      </tr>
-                    @endfor
+                    @if(!empty($details))
+                      @foreach($details as $index => $item)
+                        <tr>
+                          <td>{{ $loop->iteration }}</td>
+                          <td>{{ $item->emp_id ?? 'NIL' }}</td>
+                          <td>{{ $item->fullname ?? 'NIL' }}</td>
+                          <td>{{ $item->father_name ?? 'NIL' }} / {{ $item->spouse_name ?? 'NIL' }}</td>
+                          <td>{{ $item->age >= 15 ? 'Yes' : 'No' }}</td>
+                          <td>{{ $item->designation ?? 'NIL' }}</td>
+                          <td>{{ $item->days_worked ?? 'NIL' }}</td>
+                          <td>{{ $item->total_salary ?? 'NIL' }}</td>
+                          <td>{{ $item->bonus_payable ?? 'NIL' }}</td>
+                          <td>{{ $item->puja_bonus ?? 'NIL' }}</td>
+                          <td>{{ $item->interim_bonus ?? 'NIL' }}</td>
+                          <td>{{ $item->income_tax ?? 'NIL' }}</td>
+                          <td>{{ $item->misconduct_deduction ?? 'NIL' }}</td>
+                          <td>{{ $item->total_deductions ?? 'NIL' }}</td>
+                          <td>{{ $item->net_payable ?? 'NIL' }}</td>
+                          <td>{{ $item->amount_paid ?? 'NIL' }}</td>
+                          <td>{{ isset($item->date_paid) ? \Carbon\Carbon::parse($item->date_paid)->format('d-m-Y') : 'NIL' }}</td>
+                          <td>{{ $item->employee_signature ?? 'NIL' }}</td>
+                        </tr>
+                      @endforeach
+                    @else
+                      @for($i = 1; $i <= 1; $i++)
+                        <tr>
+                          @for($j = 1; $j <= 18; $j++)
+                            <td>NIL</td>
+                          @endfor
+                        </tr>
+                      @endfor
+                    @endif
                   </tbody>
-
-              
-
                 </table>
-              </div> <!-- table responsive -->
-
-            </div> <!-- card-body -->
-          </div> <!-- card -->
-        </div> <!-- col -->
-      </div> <!-- row -->
-    </div> <!-- container -->
-  </div> <!-- content-page -->
-</div> <!-- wrapper -->
+              </div> <!-- /.table-responsive -->
+            </div> <!-- /.card-body -->
+          </div> <!-- /.card -->
+        </div> <!-- /.col -->
+      </div> <!-- /.row -->
+    </div> <!-- /.container-fluid -->
+  </div> <!-- /.content-page -->
+</div> <!-- /.wrapper -->

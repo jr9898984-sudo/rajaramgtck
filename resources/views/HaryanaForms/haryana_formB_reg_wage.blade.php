@@ -7,85 +7,31 @@
             <div class="card-body">
 
               <style>
-                body {
-                  font-family: 'DejaVu Sans', sans-serif;
-                  font-size: 11px;
-                }
-                table, th, td {
-                  border: 1px solid black;
-                  border-collapse: collapse;
-                }
-                th, td {
-                  padding: 4px;
-                  text-align: center;
-                  font-size: 11px;
-                  vertical-align: middle;
-                  word-wrap: break-word;
-                }
+                body { font-family: 'DejaVu Sans', sans-serif; font-size: 11px; }
+                table, th, td { border: 1px solid black; border-collapse: collapse; }
+                th, td { padding: 4px; text-align: center; font-size: 11px; vertical-align: middle; word-wrap: break-word; }
                 .text-left { text-align: left !important; }
-                .text-center { text-align: center; }
-                .table-responsive {
-                  width: 100%;
-                  overflow-x: auto;
-                }
-                th[colspan] {
-                  font-weight: bold;
-                }
+                .table-responsive { width: 100%; overflow-x: auto; }
               </style>
 
               <div class="table-responsive">
                 <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
                   <thead>
-                    <!-- Header Title -->
+                    <!-- Header -->
                     <tr>
                       <th colspan="30" style="text-align:center; font-size:18px; font-weight:bold;">
                         FORM - B<br>
                         WAGE REGISTER<br>
-                        <span style="font-size:12px; font-weight:bold;">
-                        [ Ease of Compliance to Maintain Registers under various Labor Laws Rules, 2017 ]
-                        </span>
+                        <span style="font-size:12px;">[ Ease of Compliance to Maintain Registers under various Labor Laws Rules, 2017 ]</span>
                       </th>
                     </tr>
 
-                    <!-- Wage Rate Section -->
-                    <tr>
-                      <th colspan="6" style="text-align:center; border:1px solid black;">Rate of Minimum Wages and Since the Date</th>
-                      <th colspan="6" style="text-align:center; border:1px solid black;">Highly Skilled</th>
-                      <th colspan="6" style="text-align:center; border:1px solid black;">Skilled</th>
-                      <th colspan="6" style="text-align:center; border:1px solid black;">Semi-Skilled</th>
-                      <th colspan="6" style="text-align:center; border:1px solid black;">Un-Skilled</th>
-                    </tr>
-
-                    <tr>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">Minimum Basic</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                    </tr>
-
-                    <tr>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">DA</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                    </tr>
-
-                    <tr>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">Over Time</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                    </tr>
-
-                    <!-- Establishment Details -->
-                    <tr><th colspan="30" class="text-left">Name and Address of the Establishment:</th></tr>
-                    <tr><th colspan="30" class="text-left">Name of Owner:</th></tr>
-                    <tr><th colspan="30" class="text-left">LIN:</th></tr>
-                    <tr><th colspan="30" class="text-left">Name and Location of Work:</th></tr>
-                    <tr><th colspan="30" class="text-left">Month:</th></tr>
+                    <!-- Static Sections -->
+                    <tr><th colspan="30" class="text-left">Name and Address of the Establishment: Nil</th></tr>
+                    <tr><th colspan="30" class="text-left">Name of Owner: Nil</th></tr>
+                    <tr><th colspan="30" class="text-left">LIN: Nil</th></tr>
+                    <tr><th colspan="30" class="text-left">Name and Location of Work: Nil</th></tr>
+                    <tr><th colspan="30" class="text-left">Month: Nil</th></tr>
 
                     <!-- Column Headers -->
                     <tr style="background-color:#f1f1f1;">
@@ -120,37 +66,51 @@
                   </thead>
 
                   <tbody>
-                    @for ($i = 1; $i <= 6; $i++)
-                    <tr>
-                      <td>{{ $i }}</td>
-                      <td>EMP00{{ $i }}</td>
-                      <td>Ravi Kumar</td>
-                      <td>K. Suresh</td>
-                      <td>16,000</td>
-                      <td>26</td>
-                      <td>10</td>
-                      <td>8,000</td>
-                      <td>2,000</td>
-                      <td>1,600</td>
-                      <td>800</td>
-                      <td>1,000</td>
-                      <td>300</td>
-                      <td>13,600</td>
-                      <td>196</td>
-                      <td>1,200</td>
-                      <td>300</td>
-                      <td>100</td>
-                      <td>200</td>
-                      <td>160</td>
-                      <td>60</td>
-                      <td>2,196</td>
-                      <td>11,406</td>
-                      <td>1,800</td>
-                      <td>TXN{{ $i }}</td>
-                      <td colspan="2" >01-04-2024</td>
-                      <td colspan="3">Signed</td>
-                    </tr>
-                    @endfor
+                    @if(isset($details) && !empty($details))
+                      @foreach($details as $index => $item)
+                        <tr>
+                          <td>{{ $loop->iteration }}</td>
+                          <td>{{ $item['employee_id'] ?? 'Nil' }}</td>
+                          <td>{{ $item['fullname'] ?? 'Nil' }}</td>
+                          <td>{{ $item['father_name'] ?? ($item['spouse_name'] ?? 'Nil') }}</td>
+                          <td>{{ $item['wages_fixed'] ?? 'Nil' }}</td>
+                          <td>{{ $item['days_worked'] ?? 'Nil' }}</td>
+                          <td>{{ $item['overtime_hours'] ?? 'Nil' }}</td>
+                          <td>{{ $item['basic'] ?? 'Nil' }}</td>
+                          <td>{{ $item['special_basic'] ?? 'Nil' }}</td>
+                          <td>{{ $item['da_vda'] ?? 'Nil' }}</td>
+                          <td>{{ $item['payment_overtime'] ?? 'Nil' }}</td>
+                          <td>{{ $item['hra'] ?? 'Nil' }}</td>
+                          <td>{{ $item['others'] ?? 'Nil' }}</td>
+                          <td>{{ $item['gross_total'] ?? 'Nil' }}</td>
+                          <td>{{ $item['esi'] ?? 'Nil' }}</td>
+                          <td>{{ $item['pf'] ?? 'Nil' }}</td>
+                          <td>{{ $item['income_tax'] ?? 'Nil' }}</td>
+                          <td>{{ $item['society'] ?? 'Nil' }}</td>
+                          <td>{{ $item['insurance'] ?? 'Nil' }}</td>
+                          <td>{{ $item['recoveries'] ?? 'Nil' }}</td>
+                          <td>{{ $item['others_deductions'] ?? 'Nil' }}</td>
+                          <td>{{ $item['total_deductions'] ?? 'Nil' }}</td>
+                          <td>{{ $item['net_payable'] ?? 'Nil' }}</td>
+                          <td>{{ $item['employer_pf'] ?? 'Nil' }}</td>
+                          <td>{{ $item['receipt_bank_txn'] ?? 'Nil' }}</td>
+                          <td colspan="2">{{ $item['date_of_payment'] ?? 'Nil' }}</td>
+                          <td colspan="3">{{ $item['employee_signature'] ?? 'Nil' }}</td>
+                        </tr>
+                      @endforeach
+                    @else
+                    @for($i = 1; $i <= 1; $i++)
+                      <tr>
+                          <td>{{ $i }}</td> <!-- Serial Number -->
+                          @for($j = 1; $j <= 24; $j++) <!-- First 24 individual columns -->
+                              <td>NIL</td>
+                          @endfor
+                          <td colspan="2">NIL</td> <!-- Date of Payment (2 columns) -->
+                          <td colspan="3">NIL</td> <!-- Employee Signature / Thumb Impression (3 columns) -->
+                      </tr>
+                  @endfor
+
+                    @endif
                   </tbody>
                 </table>
               </div> <!-- table-responsive -->

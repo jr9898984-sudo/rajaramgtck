@@ -517,7 +517,7 @@ class AllPdfGenrationForms extends Controller
                 // Create list of dates between fromdate and todate
                 $period = CarbonPeriod::create(Carbon::parse($fromdate), Carbon::parse($todate));
                 $dates = [];
-                foreach ($period as $date) {
+                foreach ($period as $date) {    
                     $dates[] = $date->format('Y-m-d');
                 }
                 // Get daily attendance grouped by employee
