@@ -52,41 +52,46 @@ class NilRegisterController extends Controller
             ->join('states as s', 's.id', '=', 'cb.branch_state_id')
             ->where('cb.is_active', 1)
             ->whereNotNull('cb.registration_date')
-            ->whereIN('s.state_name', ['Karnataka','Haryana']) // <- only Karnataka
+            ->whereIn('s.state_name', ['Karnataka', 'Haryana'])
             ->when($companyId, fn($q) => $q->where('c.company_id', $companyId))
             ->when($entityId, fn($q) => $q->where('ce.company_entity_id', $entityId))
             ->when($branchId, fn($q) => $q->where('cb.branch_entity_id', $branchId))
             ->select('cb.*', 'ce.entity_name', 'c.company_name', 's.id as state_id', 's.state_name')
             ->get();
 
-        // 2. Fetch all active PDF registrations grouped by branch-month
+        // 2. Fetch PDF registrations
         $pdfRegistrations = DB::table('pdf_registrations')
             ->where('formtype', 'nill_generation')
             ->where('is_active', 1)
             ->get()
             ->groupBy(fn($item) => $item->branch_id . '-' . substr($item->formdate, 0, 7));
 
-        $now = Carbon::now();
+        // STOP AT LAST COMPLETED MONTH (No November because not completed)
+        $lastCompletedMonth = Carbon::now()->subMonth()->startOfMonth();
 
-        // 3. Generate month-wise branch data safely
-        $monthWiseBranches = $branches->flatMap(function ($branch) use ($now, $pdfRegistrations) {
+        // 3. Generate months
+        $monthWiseBranches = $branches->flatMap(function ($branch) use ($lastCompletedMonth, $pdfRegistrations) {
+
             $start = Carbon::parse($branch->registration_date)->startOfMonth();
             $months = [];
 
-            while ($start <= $now) {
+            // from registration_date → last completed month
+            while ($start <= $lastCompletedMonth) {
+
                 $key = $branch->branch_entity_id . '-' . $start->format('Y-m');
 
                 $copy = (object) array_merge((array) $branch, [
-                    'year' => $start->year,
-                    'month' => $start->month,
-                    'month_name' => $start->format('F'),
-                    'display_month' => $start->format('M, Y'),
+                    'year'         => $start->year,
+                    'month'        => $start->month,
+                    'month_name'   => $start->format('F'),
+                    'display_month'=> $start->format('M, Y'),
                     'registered_urls' => isset($pdfRegistrations[$key])
                         ? $pdfRegistrations[$key]->pluck('registered_url')->toArray()
                         : []
                 ]);
 
                 $months[] = $copy;
+
                 $start->addMonth();
             }
 
@@ -103,6 +108,7 @@ class NilRegisterController extends Controller
 
         return view('admin-main-view', $data);
     }
+
 
 
     public function generateAttendancePdf($stateId, $branchId, $month, $year)
@@ -461,194 +467,219 @@ class NilRegisterController extends Controller
             ->first();
     }
 
+          public function HaryanaGenerateNil($stateId, $branchId, $month, $year)
+            {
+                // Fetch all active forms for the state
+                $forms = DB::table('state_wise_forms as swf')
+                    ->join('states as s', 's.id', '=', 'swf.state_id')
+                    ->select('swf.*', 's.state_name')
+                    ->where('swf.state_id', $stateId)
+                    ->where('swf.is_active', 1)
+                    ->get();
+
+                if ($forms->isEmpty()) {
+                    return response()->json(['error' => 'No forms found'], 404);
+                }
+
+                // Company info
+                $company = DB::table('company_branch as cb')
+                    ->join('company_entity as ce', 'ce.company_entity_id', '=', 'cb.company_entity_id')
+                    ->join('company as c', 'c.company_id', '=', 'ce.company_id')
+                    ->select('c.*', 'ce.*', 'cb.*')
+                    ->where('cb.branch_entity_id', $branchId)
+                    ->where('cb.branch_state_id', $stateId)
+                    ->first();
+
+                if (!$company) {
+                    return response()->json(['error' => 'Company/branch not found'], 404);
+                }
+
+                // Date list
+                $fromdate = Carbon::create($year, $month, 1);
+                $todate = $fromdate->copy()->endOfMonth();
+                $period = CarbonPeriod::create($fromdate, $todate);
+
+                $dates = [];
+                foreach ($period as $date) {
+                    $dates[] = $date->format('Y-m-d');
+                }
+
+                // Details array
+                $details = [[
+                    'company_name'     => $company->company_name ?? 'NIL',
+                    'entity_name'      => $company->entity_name ?? 'NIL',
+                    'branch_name'      => $company->branch_name ?? 'NIL',
+                    'branch_address'   => $company->branch_address ?? 'NIL',
+                    'location_code'    => $company->location_code ?? 'NIL',
+                    'state_name'       => $forms[0]->state_name,
+                    'esi_code'         => $company->esic_number ?? 'NIL',
+                    'esi_local_office' => $company->esi_local_office ?? 'NIL',
+                    'year'             => $year,
+                    'month'            => $fromdate->format('F'),
+                ]];
+
+                // Temp folder
+                $folderName = 'all_forms_' . time();
+                $folderPath = storage_path('app/' . $folderName);
+                mkdir($folderPath, 0777, true);
+
+                // Generate all forms
+                foreach ($forms as $form) {
+
+                    // ❌ SKIP HARYANA BONUS FORM unless month is 11 or 12
+                    if ($form->html_form_name === 'haryana_form_c_bonus' && !in_array((int)$month, [11, 12])) {
+                        continue; // skip it
+                    }
+
+                    $viewPath = $form->directory_name . '.' . $form->html_form_name;
+
+                    $pdf = PDF::loadView($viewPath, [
+                        'stateId'  => $stateId,
+                        'branchId' => $branchId,
+                        'month'    => $fromdate->format('F'),
+                        'year'     => $year,
+                        'company'  => $company,
+                        'details'  => $details,
+                        'dates'    => $dates
+                    ])->setPaper($form->paper_size ?? 'A4', $form->orientation ?? 'portrait');
+
+                    $fileName = strtoupper($form->html_form_name) . "_" . $fromdate->format('F_Y') . ".pdf";
+                    file_put_contents($folderPath . '/' . $fileName, $pdf->output());
+                }
+
+                // Create ZIP
+                $zipName = $forms[0]->state_name . "_FORMS_{$month}_{$year}_" . time() . ".zip";
+                $zipPath = storage_path("app/$zipName");
+
+                $zip = new ZipArchive;
+                if ($zip->open($zipPath, ZipArchive::CREATE) === TRUE) {
+                    foreach (scandir($folderPath) as $file) {
+                        if ($file !== '.' && $file !== '..') {
+                            $zip->addFile($folderPath . '/' . $file, $file);
+                        }
+                    }
+                    $zip->close();
+                }
+
+                // Cleanup temporary folder
+                foreach (scandir($folderPath) as $file) {
+                    if ($file !== '.' && $file !== '..') {
+                        unlink($folderPath . '/' . $file);
+                    }
+                }
+                rmdir($folderPath);
+
+                // Download ZIP and delete after sending
+                return response()->download($zipPath)->deleteFileAfterSend(true);
+            }
+
+    public function Processdfgeneratenil($stateId, $branchId, $month, $year)
+    {
 
 
+        if (!$branchId || !$stateId || !$month || !$year) {
+            return back()->withErrors(['error' => 'Branch, State, or Month/Year missing.']);
+        }
 
-public function Processdfgeneratenil($stateId, $branchId, $month, $year)
-{
-    // Fetch forms for the state
-    $forms = DB::table('state_wise_forms as swf')
-        ->join('states as s', 's.id', '=', 'swf.state_id')
-        ->select('swf.html_form_name', 'swf.directory_name', 's.state_name', 'swf.paper_size', 'swf.orientation')
-        ->where('swf.state_id', $stateId)
-        ->where('swf.is_active', 1)
-        ->get();
-
-    if ($forms->isEmpty()) {
-        return "No forms found for this state.";
-    }
-
-    // Fetch company + entity + branch data
-    $companyData = DB::table('company_branch as cb')
-        ->join('company_entity as ce', 'ce.company_entity_id', '=', 'cb.company_entity_id')
-        ->join('company as c', 'c.company_id', '=', 'ce.company_id')
-        ->select('c.*', 'ce.*', 'cb.*')
-        ->where('cb.branch_entity_id', $branchId)
-        ->where('cb.branch_state_id', $stateId)
-        ->first();
-
-    if (!$companyData) {
-        return "Branch/company data not found.";
-    }
-
-    // Prepare details array
-    $stateName = $forms[0]->state_name;
-
-    // Period (example: full month)
-    $fromdate = Carbon::createFromDate($year, $month, 1);
-    $todate = $fromdate->copy()->endOfMonth();
-    $period = CarbonPeriod::create($fromdate, $todate);
-
-    $dates = [];
-    foreach ($period as $date) {
-        $dates[] = $date->format('Y-m-d');
-    }
-        $details = [
-            0 => [
-                'company_name'     => $companyData->company_name ?? 'NIL',
-                'entity_name'      => $companyData->entity_name ?? 'NIL',
-                'branch_name'      => $companyData->branch_name ?? 'NIL',
-                'branch_address'   => $companyData->branch_address ?? 'NIL',
-                'location_code'    => $companyData->location_code ?? 'NIL',
-                'state'            => $stateName,
-                'esi_code'         => $companyData->esi_code ?? 'NIL',
-                'esi_local_office' => $companyData->esi_local_office ?? 'NIL',
-                'year'             => $year,
-                'month'            => $month,
-                'dates'            => $dates,
-            ]
+        $pdfFunctions = [
+            'generateAttendancePdf',
+            'generateAdvance',
+            'generateSuspension',
+            'generatePayRegisterPdf',
+            'generatechildLabour',
+            'generateFORMBLWFList',
+            'generateMaternity',
+            'generateFormD',
+            'generateAccident',
+            'generateFormU',
+            'generateLeavelistformF',
+            'generateLeavelistformH',
+            'generateEaseofcompliance',
+            'generatelwfmonthly',
         ];
 
-    // Create temp zip folder
-    $cleanStateName = str_replace(' ', '', $stateName);
-    $zipFolder = $cleanStateName . '_forms_zip_' . time();
-    $tempPath = storage_path('app/' . $zipFolder);
+        $savedFiles = []; // store URLs of successfully saved PDFs
 
-    if (!file_exists($tempPath)) {
-        mkdir($tempPath, 0777, true);
-    }
+        foreach ($pdfFunctions as $func) {
+            try {
+                $pdfContent = $this->$func($stateId, $branchId, $month, $year);
 
-    // Generate each PDF
-    foreach ($forms as $form) {
-        $viewPath = $form->directory_name . '.' . $form->html_form_name;
-        $pdfName  = $form->html_form_name . '.pdf';
+                if (!is_string($pdfContent) || empty($pdfContent))
+                    continue;
 
-        $pdf = PDF::loadView($viewPath, [
-            'stateId'  => $stateId,
-            'branchId' => $branchId,
-            'month'    => $month,
-            'year'     => $year,
-            'company'  => $companyData,
-            'details'  => $details
-        ])
-        ->setPaper($form->paper_size ?? 'A4', $form->orientation ?? 'portrait'); // <-- paper size & orientation
+                $fileType = strtolower($func);
+                $filename = "{$year}_{$month}_{$fileType}.pdf";
+                $folderPath = "state/{$stateId}/{$branchId}/nillgeneration/";
 
-        $pdf->save($tempPath . '/' . $pdfName);
-    }
+                $uploaded = $this->S3FileUploadController->uploadRawFile([
+                    [
+                        'content' => $pdfContent,
+                        'foldername' => $folderPath,
+                        'fileName' => $filename,
+                        'document_type' => 'nill_generation',
+                    ]
+                ], 'lwfform', $branchId);
+                if (!empty($uploaded[0]['url'])) {
+                    $registeredUrl = ltrim(parse_url($uploaded[0]['url'], PHP_URL_PATH), '/');
 
-    // Create zip
-    $zipName = $cleanStateName . '_All_Forms_' . time() . '.zip';
-    $zipPath = storage_path('app/' . $zipName);
+                    // Save each PDF as a separate DB record
+                    $formType = 'nill_generation';
+                    $formDate = "{$year}-{$month}-00";
 
-    $zip = new \ZipArchive();
-    if ($zip->open($zipPath, \ZipArchive::CREATE) === TRUE) {
-        foreach (scandir($tempPath) as $file) {
-            if ($file != "." && $file != "..") {
-                $zip->addFile($tempPath . '/' . $file, $file);
+                    $data = [
+                        'branch_id' => $branchId,
+                        'formtype' => $formType,
+                        'registered_url' => $registeredUrl,
+                        'state_id' => $stateId,
+                        'formdate' => $formDate,
+                        'is_active' => 1,
+                        'updated_at' => now(),
+                        'insert_record_date' => now(),
+                    ];
+
+                    DB::table('pdf_registrations')->insert($data);
+                    $savedFiles[] = $registeredUrl;
+                }
+
+            } catch (\Throwable $e) {
+                continue; // skip errors and continue
             }
         }
-        $zip->close();
+
+        if (empty($savedFiles)) {
+            return back()->withErrors(['error' => 'No PDFs generated.']);
+        }
+
+        return back()->with(['success' => 'Nil Generation completed successfully. The download option is now available.']);
+
+
     }
 
-    // Return download and delete after send
-    return response()->download($zipPath)->deleteFileAfterSend(true);
-}
 
+            public function AutoGenerateNil($stateId, $branchId, $month, $year)
+        {
+            // Get the state name
+            $stateName = DB::table('states')
+                ->where('id', $stateId)
+                ->value('state_name');
 
+            if (!$stateName) {
+                return "Invalid State ID";
+            }
 
+            // State-wise function selection
+            if (strtolower($stateName) === 'haryana') {
 
+                // CALL HARYANA SPECIFIC GENERATION
+                return $this->HaryanaGenerateNil($stateId, $branchId, $month, $year);
 
-    // public function Processdfgeneratenil($stateId, $branchId, $month, $year)
-    // {
+            } else {
 
+                // CALL DEFAULT NIL GENERATION
+                return $this->Processdfgeneratenil($stateId, $branchId, $month, $year);
+            }
+        }
 
-    //     if (!$branchId || !$stateId || !$month || !$year) {
-    //         return back()->withErrors(['error' => 'Branch, State, or Month/Year missing.']);
-    //     }
-
-    //     $pdfFunctions = [
-    //         'generateAttendancePdf',
-    //         'generateAdvance',
-    //         'generateSuspension',
-    //         'generatePayRegisterPdf',
-    //         'generatechildLabour',
-    //         'generateFORMBLWFList',
-    //         'generateMaternity',
-    //         'generateFormD',
-    //         'generateAccident',
-    //         'generateFormU',
-    //         'generateLeavelistformF',
-    //         'generateLeavelistformH',
-    //         'generateEaseofcompliance',
-    //         'generatelwfmonthly',
-    //     ];
-
-    //     $savedFiles = []; // store URLs of successfully saved PDFs
-
-    //     foreach ($pdfFunctions as $func) {
-    //         try {
-    //             $pdfContent = $this->$func($stateId, $branchId, $month, $year);
-
-    //             if (!is_string($pdfContent) || empty($pdfContent))
-    //                 continue;
-
-    //             $fileType = strtolower($func);
-    //             $filename = "{$year}_{$month}_{$fileType}.pdf";
-    //             $folderPath = "state/{$stateId}/{$branchId}/nillgeneration/";
-
-    //             $uploaded = $this->S3FileUploadController->uploadRawFile([
-    //                 [
-    //                     'content' => $pdfContent,
-    //                     'foldername' => $folderPath,
-    //                     'fileName' => $filename,
-    //                     'document_type' => 'nill_generation',
-    //                 ]
-    //             ], 'lwfform', $branchId);
-    //             if (!empty($uploaded[0]['url'])) {
-    //                 $registeredUrl = ltrim(parse_url($uploaded[0]['url'], PHP_URL_PATH), '/');
-
-    //                 // Save each PDF as a separate DB record
-    //                 $formType = 'nill_generation';
-    //                 $formDate = "{$year}-{$month}-00";
-
-    //                 $data = [
-    //                     'branch_id' => $branchId,
-    //                     'formtype' => $formType,
-    //                     'registered_url' => $registeredUrl,
-    //                     'state_id' => $stateId,
-    //                     'formdate' => $formDate,
-    //                     'is_active' => 1,
-    //                     'updated_at' => now(),
-    //                     'insert_record_date' => now(),
-    //                 ];
-
-    //                 DB::table('pdf_registrations')->insert($data);
-    //                 $savedFiles[] = $registeredUrl;
-    //             }
-
-    //         } catch (\Throwable $e) {
-    //             continue; // skip errors and continue
-    //         }
-    //     }
-
-    //     if (empty($savedFiles)) {
-    //         return back()->withErrors(['error' => 'No PDFs generated.']);
-    //     }
-
-    //     return back()->with(['success' => 'Nil Generation completed successfully. The download option is now available.']);
-
-
-    // }
 
 
     public function downloadPdfsAsZip(Request $request)

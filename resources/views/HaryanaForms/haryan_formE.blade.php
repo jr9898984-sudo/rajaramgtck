@@ -36,30 +36,32 @@
                       </th>
                     </tr>
 
-                    <!-- Establishment & Month -->
-                    <tr>
-                      <th colspan="12" class="text-left">
+                                              <!-- Establishment & Month -->
+                         <tr>
+                          <td colspan="12" class="text-left" style="font-weight: normal;">
+                              <strong>Name and Address of the Establishment:</strong>
+                              @if(isset($details[0]) && !empty($details[0]))
+                                  {{ isset($details[0]['branch_name']) && !empty($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }},
+                                  {{ isset($details[0]['branch_address']) && !empty($details[0]['branch_address']) ? $details[0]['branch_address'] : 'NIL' }} -
+                                  {{ isset($details[0]['location_code']) && !empty($details[0]['location_code']) ? $details[0]['location_code'] : 'NIL' }},
+                                  {{ isset($details[0]['state_name']) && !empty($details[0]['state_name']) ? $details[0]['state_name'] : 'NIL' }}
+                              @else
+                                  NIL
+                              @endif
+                          </td>
 
-                       <strong> Name and Address of the Establishment: </strong>
+                          <td colspan="4" class="text-left" style="font-weight: normal;">
+                              <strong>Month:</strong>
+                              {{ isset($month) && !empty($month) ? $month : 'NIL' }}
+                          </td>
+                      </tr>
 
-                        @if(!empty($details) && isset($details[0]))
-                            {{ $details[0]['branch_name'] ?? 'NIL' }},
-                            {{ $details[0]['branch_address'] ?? 'NIL' }} -
-                            {{ $details[0]['location_code'] ?? 'NIL' }},
-                            {{ $details[0]['state'] ?? 'NIL' }}
-                        @else
-                            NIL
-                        @endif
+                      <tr>
+                          <td colspan="16" class="text-left" style="font-weight: normal;">
+                              <strong>Acts and Omissions approved by the authorities:</strong> NIL
+                          </td>
+                      </tr>
 
-                        
-                      </th>
-                      <th colspan="4" class="text-left">Month: {{ $month ?? 'NIL' }}</th>
-                    </tr>
-
-                    <!-- Acts & Omissions -->
-                    <tr>
-                      <th colspan="16" class="text-left">Acts and Omissions approved by the authorities:</th>
-                    </tr>
 
                     <!-- Header Row -->
                     <tr style="background-color:#f1f1f1;">
@@ -99,7 +101,12 @@
                           <td>{{ $loop->iteration }}</td>
                           <td>{{ $item->emp_id ?? 'NIL' }}</td>
                           <td>{{ $item->fullname ?? 'NIL' }}</td>
-                          <td>{{ $item->father_name ?? 'NIL' }} / {{ $item->spouse_name ?? 'NIL' }}</td>
+                          <td>
+                              {{ !empty($item->father_name) 
+                                  ? $item->father_name 
+                                  : (!empty($item->spouse_name) ? $item->spouse_name : 'NIL') 
+                              }}
+                          </td>
                           <td>{{ $item->wage_period ?? 'NIL' }}</td>
                           <td>{{ $item->wages_payable ?? 'NIL' }}</td>
                           <td>{{ $item->amount_deducted ?? 'NIL' }}</td>

@@ -37,29 +37,33 @@
                     </tr>
 
                     <!-- Establishment & Month -->
-                    <tr>
-                      <th colspan="19" class="text-left">
-                         <strong>Name and Address of the Establishment: </strong>
+                 <tr>
+                    <th colspan="19" class="text-left" style="font-weight: normal;">
+                      <strong>Name and Address of the Establishment:</strong>
 
-                        @if(!empty($details) && isset($details[0]))
-                            {{ $details[0]['branch_name'] ?? 'NIL' }},
-                            {{ $details[0]['branch_address'] ?? 'NIL' }} -
-                            {{ $details[0]['location_code'] ?? 'NIL' }},
-                            {{ $details[0]['state'] ?? 'NIL' }}
-                        @else
-                            NIL
-                        @endif
-                      </th>
-                    </tr>
+                      @if(isset($details[0]) && !empty($details[0]))
+                          {{ isset($details[0]['branch_name']) && !empty($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }},
+                          {{ isset($details[0]['branch_address']) && !empty($details[0]['branch_address']) ? $details[0]['branch_address'] : 'NIL' }} -
+                          {{ isset($details[0]['location_code']) && !empty($details[0]['location_code']) ? $details[0]['location_code'] : 'NIL' }},
+                          {{ isset($details[0]['state_name']) && !empty($details[0]['state_name']) ? $details[0]['state_name'] : 'NIL' }}
+                      @else
+                          NIL
+                      @endif
+                  </th>
 
-                    <tr>
-                      <th colspan="14" class="text-left">
-                        Month: {{ $monthName ?? 'NIL' }}
-                      </th>
-                      <th colspan="5" class="text-left">
-                        ESI code: {{ $details['esi_code'] ?? 'NIL' }}
-                      </th>
-                    </tr>
+                </tr>
+
+
+                  <tr>
+                    <th colspan="14" class="text-left" style="font-weight: normal;">
+                        <strong>Month:</strong>
+                        {{ isset($month) && !empty($month) ? $month : 'NIL' }}
+                    </th>
+                    <th colspan="5" class="text-left" style="font-weight: normal;">
+                        <strong>ESI code:</strong>
+                        {{ isset($details[0]['esi_code']) && !empty($details[0]['esi_code']) ? $details[0]['esi_code'] : 'NIL' }}
+                    </th>
+                </tr>
 
                     <!-- Main Header -->
                     <tr>

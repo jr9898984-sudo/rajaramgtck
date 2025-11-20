@@ -36,25 +36,27 @@
                     </tr>
 
                     <!-- Establishment Info -->
-                    <tr>
-                      <th colspan="12" class="text-left">
-                         <strong>Name and Address of the Establishment:</strong>
+                  <tr>
+                    <th colspan="12" class="text-left" style="font-weight: normal;">
+                        <strong>Name and Address of the Establishment:</strong>
 
-                        @if(!empty($details) && isset($details[0]))
-                            {{ $details[0]['branch_name'] ?? 'NIL' }},
-                            {{ $details[0]['branch_address'] ?? 'NIL' }} -
-                            {{ $details[0]['location_code'] ?? 'NIL' }},
-                            {{ $details[0]['state'] ?? 'NIL' }}
+                        @if(isset($details[0]) && !empty($details[0]))
+                            {{ isset($details[0]['branch_name']) && !empty($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }},
+                            {{ isset($details[0]['branch_address']) && !empty($details[0]['branch_address']) ? $details[0]['branch_address'] : 'NIL' }} -
+                            {{ isset($details[0]['location_code']) && !empty($details[0]['location_code']) ? $details[0]['location_code'] : 'NIL' }},
+                            {{ isset($details[0]['state_name']) && !empty($details[0]['state_name']) ? $details[0]['state_name'] : 'NIL' }}
                         @else
                             NIL
                         @endif
-                      </th>
-                    </tr>
-                    <tr>
-                      <th colspan="12" class="text-left">
-                        Month: {{ $details[0]['month'] ?? 'Nil' }}
-                      </th>
-                    </tr>
+                    </th>
+                </tr>
+
+                  <tr>
+                    <th colspan="12" class="text-left" style="font-weight: normal;">
+                        <strong>Month:</strong> {{ isset($details[0]['month']) && !empty($details[0]['month']) ? $details[0]['month'] : 'NIL' }}
+                    </th>
+                </tr>
+
 
                     <!-- Table Header -->
                     <tr style="background-color:#f1f1f1;">

@@ -37,25 +37,40 @@
 
                     <!-- Factory Details -->
                     <tr>
-                     <td colspan="30" class="text-left">
+                    <td colspan="30" class="text-left">
                         <strong>Name of the Factory/Establishment:</strong>
 
-                        @if(!empty($details) && isset($details[0]))
-                            {{ $details[0]['branch_name'] ?? 'NIL' }},
-                            {{ $details[0]['branch_address'] ?? 'NIL' }} -
-                            {{ $details[0]['location_code'] ?? 'NIL' }},
-                            {{ $details[0]['state'] ?? 'NIL' }}
+                        @if(isset($details[0]) && !empty($details[0]))
+                            {{ isset($details[0]['branch_name']) && !empty($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }},
+                            {{ isset($details[0]['branch_address']) && !empty($details[0]['branch_address']) ? $details[0]['branch_address'] : 'NIL' }} -
+                            {{ isset($details[0]['location_code']) && !empty($details[0]['location_code']) ? $details[0]['location_code'] : 'NIL' }},
+                            {{ isset($details[0]['state_name']) && !empty($details[0]['state_name']) ? $details[0]['state_name'] : 'NIL' }}
                         @else
                             NIL
                         @endif
                     </td>
+
                     </tr>
 
                     <!-- ESI Details -->
-                    <tr>
-                      <th colspan="11" class="text-left">ESI Code No: {{ $details[0]['esi_code'] ?? 'NIL' }}</th>
-                      <th colspan="9" class="text-left">ESI Local Office: {{ $details[0]['esi_office'] ?? 'NIL' }}</th>
-                      <th colspan="10" class="text-left">Contribution Period From: {{ $fromDate ?? '...............' }} To: {{ $toDate ?? '..............' }}</th>
+                        <tr>
+                        <th colspan="11" class="text-left" style="font-weight: normal;">
+                            <strong>ESI Code No: </strong> 
+                            {{ $details[0]['esi_code'] ?? 'NIL' }}
+                        </th>
+
+                        <th colspan="9" class="text-left" style="font-weight: normal;">
+                            <strong>ESI Local Office:</strong>
+                          {{ $details[0]['esi_office'] ?? 'NIL' }}
+                        </th>
+
+                      <th colspan="10" class="text-left" style="font-weight: normal;">
+                        <strong>Contribution Period From:</strong>
+                        {{ isset($fromDate) && !empty($fromDate) ? $fromDate : 'NIL' }}
+                        <strong> To: </strong>
+                        {{ isset($toDate) && !empty($toDate) ? $toDate : 'NIL' }}
+                    </th>
+
                     </tr>
 
                     <!-- Header Row 1 -->

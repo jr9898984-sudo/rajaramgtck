@@ -36,25 +36,23 @@
                     </tr>
 
                     <!-- Establishment Info -->
-                    <tr>
-                      <th colspan="12" class="text-left">
-
-                  <strong> Name of the Establishment:</strong>
-
-                        @if(!empty($details) && isset($details[0]))
-                            {{ $details[0]['branch_name'] ?? 'NIL' }},
-                           
-                        @else
-                            NIL
-                        @endif
-                  
+                   <tr>
+                      <th colspan="12" class="text-left" style="font-weight: normal;">
+                          <strong>Name of the Establishment:</strong>
+                          @if(isset($details[0]) && !empty($details[0]))
+                              {{ isset($details[0]['branch_name']) && !empty($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }}
+                          @else
+                              NIL
+                          @endif
                       </th>
-                    </tr>
-                    <tr>
-                      <th colspan="12" class="text-left">
-                        Month: {{ $details[0]['month'] ?? 'Nil' }}
+                  </tr>
+
+                 <tr>
+                      <th colspan="12" class="text-left" style="font-weight: normal;">
+                          <strong>Month:</strong> {{ isset($details[0]['month']) && !empty($details[0]['month']) ? $details[0]['month'] : 'NIL' }}
                       </th>
-                    </tr>
+                  </tr>
+
 
                     <!-- Table Header -->
                     <tr style="background-color:#f1f1f1;">

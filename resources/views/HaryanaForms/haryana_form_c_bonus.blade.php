@@ -20,23 +20,25 @@
                     </tr>
 
                     <!-- Establishment Info -->
-                    <tr>
-                      <th colspan="9" class="text-left" style="padding:5px;">
-                          <strong> Name and Address of the Establishment: </strong>
+                    <<tr>
+                      <th colspan="9" class="text-left" style="padding:5px; font-weight: normal;">
+                          <strong>Name and Address of the Establishment:</strong>
+                          @if(isset($details[0]) && !empty($details[0]))
+                              {{ isset($details[0]['branch_name']) && !empty($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }},
+                              {{ isset($details[0]['branch_address']) && !empty($details[0]['branch_address']) ? $details[0]['branch_address'] : 'NIL' }} -
+                              {{ isset($details[0]['location_code']) && !empty($details[0]['location_code']) ? $details[0]['location_code'] : 'NIL' }},
+                              {{ isset($details[0]['state_name']) && !empty($details[0]['state_name']) ? $details[0]['state_name'] : 'NIL' }}
+                          @else
+                              NIL
+                          @endif
+                      </th>
 
-                        @if(!empty($details) && isset($details[0]))
-                            {{ $details[0]['branch_name'] ?? 'NIL' }},
-                            {{ $details[0]['branch_address'] ?? 'NIL' }} -
-                            {{ $details[0]['location_code'] ?? 'NIL' }},
-                            {{ $details[0]['state'] ?? 'NIL' }}
-                        @else
-                            NIL
-                        @endif
-                      </th>
-                      <th colspan="9" class="text-left" style="padding:5px;">
-                        No. of Working Days in Year: {{ $workingDays ?? 'NIL' }}
-                      </th>
-                    </tr>
+                    <th colspan="9" class="text-left" style="padding:5px; font-weight: normal;">
+                        <strong>No. of Working Days in Year:</strong> {{ isset($workingDays) && !empty($workingDays) ? $workingDays : 'NIL' }}
+                    </th>
+
+                  </tr>
+
 
                     <!-- Table Header Row 1 -->
                     <tr style="background-color:#f1f1f1;">

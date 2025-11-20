@@ -40,22 +40,24 @@
                     </tr>
 
                     <!-- Establishment Details -->
-                    <tr>
-                      <th colspan="3" class="text-left">
-                        Date of Joining Service: 
+                   <tr>
+                    <th colspan="3" class="text-left" style="font-weight: normal;">
+                        <strong>Date of Joining Service:</strong>
                         {{ !empty($details[0]->date_of_joining) ? \Carbon\Carbon::parse($details[0]->date_of_joining)->format('d-m-Y') : 'NIL' }}
-                      </th>
-                      <th colspan="2" class="text-left">
-                        Emp ID: {{ $details[0]->emp_id ?? 'NIL' }}
-                      </th>
-                    </tr>
+                    </th>
+                    <th colspan="2" class="text-left" style="font-weight: normal;">
+                        <strong>Emp ID:</strong>
+                        {{ $details[0]->emp_id ?? 'NIL' }}
+                    </th>
+                </tr>
 
-                    <tr>
-                      <th colspan="5" class="text-left">
-                        Whether covered by the Employees State Insurance Scheme: 
+                <tr>
+                    <th colspan="5" class="text-left" style="font-weight: normal;">
+                        <strong>Whether covered by the Employees State Insurance Scheme:</strong>
                         {{ $details[0]->esi_covered ?? 'NIL' }}
-                      </th>
-                    </tr>
+                    </th>
+                </tr>
+
 
                     <!-- Table Headers -->
                     <tr style="background-color:#f1f1f1; text-align:center;">

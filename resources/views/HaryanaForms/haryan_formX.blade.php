@@ -38,25 +38,27 @@
 
                     <!-- Establishment Details -->
                     <tr>
-                      <th colspan="10" class="text-left">
-                  <strong> Name and Address of the Establishment: </strong>
+                    <th colspan="10" class="text-left" style="font-weight: normal;">
+                        <strong>Name and Address of the Establishment:</strong>
 
-                        @if(!empty($details) && isset($details[0]))
-                            {{ $details[0]['branch_name'] ?? 'NIL' }},
-                            {{ $details[0]['branch_address'] ?? 'NIL' }} -
-                            {{ $details[0]['location_code'] ?? 'NIL' }},
-                            {{ $details[0]['state'] ?? 'NIL' }}
+                        @if(isset($details[0]) && !empty($details[0]))
+                            {{ isset($details[0]['branch_name']) && !empty($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }},
+                            {{ isset($details[0]['branch_address']) && !empty($details[0]['branch_address']) ? $details[0]['branch_address'] : 'NIL' }} -
+                            {{ isset($details[0]['location_code']) && !empty($details[0]['location_code']) ? $details[0]['location_code'] : 'NIL' }},
+                            {{ isset($details[0]['state_name']) && !empty($details[0]['state_name']) ? $details[0]['state_name'] : 'NIL' }}
                         @else
                             NIL
                         @endif
-                      </th>
-                    </tr>
+                    </th>
+                </tr>
 
-                    <tr>
-                      <th colspan="10" class="text-left">
-                        Month: {{ $month ?? 'NIL' }}
-                      </th>
-                    </tr>
+
+                 <tr>
+                  <th colspan="10" class="text-left" style="font-weight: normal;">
+                      <strong>Month:</strong> {{ isset($month) && !empty($month) ? $month : 'NIL' }}
+                  </th>
+              </tr>
+
 
                     <!-- Column Headers -->
                     <tr style="background-color:#f1f1f1;">
@@ -79,7 +81,6 @@
                       @for ($i = 2; $i <= 9; $i++)
                         <th>{{ $i }}</th>
                       @endfor
-                      <th>10</th>
                     </tr>
                   </thead>
 

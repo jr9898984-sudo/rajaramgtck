@@ -37,37 +37,63 @@
                     </tr>
 
                     <!-- Establishment Info -->
-                    <tr>
-                      <th colspan="16" class="text-left">
-                         <strong>    Name of the Establishment/Shop: </strong>
-                                  
-                            @if(!empty($details) && isset($details[0]))
-                                {{ $details[0]['branch_name'] ?? 'NIL' }}.
+                 <tr>
+                        <th colspan="16" class="text-left" style="font-weight: normal;">
+                            <strong>Name of the Establishment/Shop:</strong>
+
+                            @if(isset($details[0]) && !empty($details[0]))
+                                {{ isset($details[0]['branch_name']) && !empty($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }}
                             @else
                                 NIL
                             @endif
-                      </th>
+                        </th>
                     </tr>
 
-                    <tr>
-                      <th colspan="8" class="text-left">Name of the Employee :</th>
-                      <th colspan="8" class="text-left">E.Code :</th>
-                    </tr>
+               <tr>
+                  <td colspan="8" class="text-left">
+                      <strong>Name of the Employee :</strong> 
+                      {{ isset($details[0]['employee_name']) && !empty($details[0]['employee_name']) ? $details[0]['employee_name'] : 'NIL' }}
+                  </td>
+                  <td colspan="8" class="text-left">
+                      <strong>E.Code :</strong> 
+                      {{ isset($details[0]['employee_code']) && !empty($details[0]['employee_code']) ? $details[0]['employee_code'] : 'NIL' }}
+                  </td>
+              </tr>
 
-                    <tr>
-                      <th colspan="8" class="text-left">Father’s / Husband’s Name :</th>
-                      <th colspan="8" class="text-left">Age :</th>
-                    </tr>
+              <tr>
+                  <td colspan="8" class="text-left">
+                      <strong>Father’s / Husband’s Name :</strong> 
+                      {{ isset($details[0]['father_name']) && !empty($details[0]['father_name']) ? $details[0]['father_name'] : 'NIL' }}
+                  </td>
+                  <td colspan="8" class="text-left">
+                      <strong>Age :</strong> 
+                      {{ isset($details[0]['age']) && !empty($details[0]['age']) ? $details[0]['age'] : 'NIL' }}
+                  </td>
+              </tr>
 
-                    <tr>
-                      <th colspan="8" class="text-left">Nature of work :</th>
-                      <th colspan="8" class="text-left">Date of Appointment :</th>
-                    </tr>
+              <tr>
+                  <td colspan="8" class="text-left">
+                      <strong>Nature of work :</strong> 
+                      {{ isset($details[0]['work_nature']) && !empty($details[0]['work_nature']) ? $details[0]['work_nature'] : 'NIL' }}
+                  </td>
+                  <td colspan="8" class="text-left">
+                      <strong>Date of Appointment :</strong> 
+                      {{ isset($details[0]['appointment_date']) && !empty($details[0]['appointment_date']) ? $details[0]['appointment_date'] : 'NIL' }}
+                  </td>
+              </tr>
 
-                    <tr>
-                      <th colspan="8" class="text-left">Whether employed on daily, monthly, contract or piece-rate wages, with rate :</th>
-                      <th colspan="8" class="text-left">Year & Month :    {{ $year ?? 'NIL' }} - {{ $month ?? 'NIL' }}</th>
-                    </tr>
+              <tr>
+                  <td colspan="8" class="text-left">
+                      <strong>Whether employed on daily, monthly, contract or piece-rate wages, with rate :</strong>
+                      {{ isset($details[0]['employment_type']) && !empty($details[0]['employment_type']) ? $details[0]['employment_type'] : 'NIL' }}
+                  </td>
+                  <td colspan="8" class="text-left">
+                      <strong>Year & Month :</strong> 
+                      {{ isset($year) && !empty($year) ? $year : 'NIL' }} - {{ isset($month) && !empty($month) ? $month : 'NIL' }}
+                  </td>
+              </tr>
+
+
 
                     <!-- Header Rows -->
                     <tr style="background-color:#f1f1f1;">

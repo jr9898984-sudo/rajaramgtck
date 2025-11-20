@@ -22,9 +22,10 @@
               </style>
 
               <div class="table-responsive">
-                <table border="1" style="width:100%; border-collapse:collapse;">
+                <table style="width:100%; border-collapse:collapse;">
 
                   <thead>
+                    <!-- TITLE ROW -->
                     <tr>
                       <th colspan="18" style="text-align:center; font-size:18px; font-weight:bold;">
                         FORM - IV<br>
@@ -35,28 +36,31 @@
                       </th>
                     </tr>
 
-                    <!-- Establishment Info -->
-                    <tr>
-                      <th colspan="18" class="text-left">
-                      <strong>Name and Address of the Establishment:</strong>
-
-                        @if(!empty($details) && isset($details[0]))
-                            {{ $details[0]['branch_name'] ?? 'NIL' }},
-                            {{ $details[0]['branch_address'] ?? 'NIL' }} -
-                            {{ $details[0]['location_code'] ?? 'NIL' }},
-                            {{ $details[0]['state'] ?? 'NIL' }}
+                    <!-- ESTABLISHMENT INFO -->
+                  <tr>
+                    <th colspan="18" class="text-left" style="font-weight: normal;">
+                        <strong>Name and Address of the Establishment:</strong>
+                        @if(isset($details[0]) && !empty($details[0]))
+                            {{ isset($details[0]['branch_name']) && !empty($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }},
+                            {{ isset($details[0]['branch_address']) && !empty($details[0]['branch_address']) ? $details[0]['branch_address'] : 'NIL' }} -
+                            {{ isset($details[0]['location_code']) && !empty($details[0]['location_code']) ? $details[0]['location_code'] : 'NIL' }},
+                            {{ isset($details[0]['state_name']) && !empty($details[0]['state_name']) ? $details[0]['state_name'] : 'NIL' }}
                         @else
                             NIL
-                        @endif         
-                     </th>
-                    </tr>
-                    <tr>
-                      <th colspan="18" class="text-left">
-                        Month: {{ $details[0]['month'] ?? 'Nil' }}
-                      </th>
-                    </tr>
+                        @endif
+                    </th>
+                </tr>
 
-                    <!-- Table Header -->
+
+
+
+                 <tr>
+                      <th colspan="18" class="text-left">
+                          Month: {{ isset($details[0]['month']) && !empty($details[0]['month']) ? $details[0]['month'] : 'NIL' }}
+                      </th>
+                  </tr>
+
+                    <!-- TABLE HEADER -->
                     <tr style="background-color:#f1f1f1;">
                       <th>S.No</th>
                       <th>Emp ID</th>
@@ -77,7 +81,7 @@
                       <th colspan="2">Dates on which overtime payments made</th>
                     </tr>
 
-                    <!-- Column Numbering -->
+                    <!-- COLUMN NUMBERS ROW -->
                     <tr>
                       <th>1</th>
                       <th>1A</th>
@@ -90,59 +94,54 @@
 
                   <tbody>
                     @php
-                        // Check if at least ONE employee id exists
-                        $hasEmployee = isset($details) && collect($details)->contains(function ($item) {
-                            return !empty($item['emp_id']);
-                        });
+                      $hasEmployee = isset($details) && collect($details)->contains(function ($item) {
+                          return !empty($item['emp_id']);
+                      });
                     @endphp
 
                     @if($hasEmployee)
-                        {{-- Show actual data --}}
-                        @foreach($details as $index => $item)
-                            <tr>
-                                <td>{{ $index + 1 }}</td>
-                                <td>{{ $item['emp_id'] ?? 'Nil' }}</td>
-                                <td>{{ $item['name'] ?? 'Nil' }}</td>
-                                <td>{{ $item['father_husband_name'] ?? 'Nil' }}</td>
-                                <td>{{ $item['sex'] ?? 'Nil' }}</td>
-                                <td>{{ $item['designation'] ?? 'Nil' }}</td>
-                                <td>{{ $item['department'] ?? 'Nil' }}</td>
-                                <td>{{ $item['overtime_dates'] ?? 'Nil' }}</td>
-                                <td>{{ $item['overtime_extent'] ?? 'Nil' }}</td>
-                                <td>{{ $item['total_overtime'] ?? 'Nil' }}</td>
-                                <td>{{ $item['normal_hours'] ?? 'Nil' }}</td>
-                                <td>{{ $item['normal_rate'] ?? 'Nil' }}</td>
-                                <td>{{ $item['overtime_rate'] ?? 'Nil' }}</td>
-                                <td>{{ $item['normal_earnings'] ?? 'Nil' }}</td>
-                                <td>{{ $item['overtime_earnings'] ?? 'Nil' }}</td>
-                                <td>{{ $item['total_earnings'] ?? 'Nil' }}</td>
-                                <td colspan="2">{{ $item['payment_dates'] ?? 'Nil' }}</td>
-                            </tr>
-                        @endforeach
-                    @else
-                        {{-- Show one NIL row only --}}
+                      @foreach($details as $index => $item)
                         <tr>
-                            <td>1</td>
-
-                            {{-- 17 NIL columns --}}
-                            @for($j = 1; $j <= 16; $j++)
-                                <td>Nil</td>
-                            @endfor
-
-                            {{-- Last column with colspan="2" --}}
-                            <td colspan="2">Nil</td>
+                          <td>{{ $index + 1 }}</td>
+                          <td>{{ $item['emp_id'] ?? 'Nil' }}</td>
+                          <td>{{ $item['name'] ?? 'Nil' }}</td>
+                          <td>{{ $item['father_husband_name'] ?? 'Nil' }}</td>
+                          <td>{{ $item['sex'] ?? 'Nil' }}</td>
+                          <td>{{ $item['designation'] ?? 'Nil' }}</td>
+                          <td>{{ $item['department'] ?? 'Nil' }}</td>
+                          <td>{{ $item['overtime_dates'] ?? 'Nil' }}</td>
+                          <td>{{ $item['overtime_extent'] ?? 'Nil' }}</td>
+                          <td>{{ $item['total_overtime'] ?? 'Nil' }}</td>
+                          <td>{{ $item['normal_hours'] ?? 'Nil' }}</td>
+                          <td>{{ $item['normal_rate'] ?? 'Nil' }}</td>
+                          <td>{{ $item['overtime_rate'] ?? 'Nil' }}</td>
+                          <td>{{ $item['normal_earnings'] ?? 'Nil' }}</td>
+                          <td>{{ $item['overtime_earnings'] ?? 'Nil' }}</td>
+                          <td>{{ $item['total_earnings'] ?? 'Nil' }}</td>
+                          <td colspan="2">{{ $item['payment_dates'] ?? 'Nil' }}</td>
                         </tr>
-                    @endif
-                </tbody>
+                      @endforeach
+                    @else
+                      <!-- SHOW ONE NIL ROW -->
+                      <tr>
+                        <td>1</td>
 
+                        @for($j = 1; $j <= 15; $j++)
+                          <td>Nil</td>
+                        @endfor
+
+                        <td colspan="2">Nil</td>
+                      </tr>
+                    @endif
+                  </tbody>
 
                 </table>
-              </div> <!-- /.table-responsive -->
+              </div>
 
-            </div> <!-- /.card-body -->
-          </div> <!-- /.card -->
-        </div> <!-- /.col -->
-      </div> <!-- /.row -->
-    </div> <!-- /.container -->
-  </div> <!-- /.content-page -->
-</div> <!-- /.wrapper -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
