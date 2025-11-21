@@ -34,81 +34,91 @@ class NilRegisterController extends Controller
         $this->S3FileUploadController = $S3FileUploadController;
 
     }
-    public function index(Request $request)
+        public function index(Request $request)
     {
-        $stateId = $request->query('state');
+        $stateId   = $request->query('state');
         $companyId = $request->query('company');
-        $entityId = $request->query('entity');
-        $branchId = $request->query('branch');
+        $entityId  = $request->query('entity');
+        $branchId  = $request->query('branch');
 
-        // Get companies and states hierarchy
-        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+        // Get states and company hierarchy
         $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+        $data['companies']  = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+        // Define which states allow direct batch download
+        $directDownloadStates = ['Haryana']; // add more states if needed
 
         // 1. Fetch active branches with optional filters
-        $branches = DB::table('company_branch as cb')
-            ->join('company_entity as ce', 'cb.company_entity_id', '=', 'ce.company_entity_id')
-            ->join('company as c', 'ce.company_id', '=', 'c.company_id')
-            ->join('states as s', 's.id', '=', 'cb.branch_state_id')
-            ->where('cb.is_active', 1)
-            ->whereNotNull('cb.registration_date')
-            ->whereIn('s.state_name', ['Karnataka', 'Haryana'])
-            ->when($companyId, fn($q) => $q->where('c.company_id', $companyId))
-            ->when($entityId, fn($q) => $q->where('ce.company_entity_id', $entityId))
-            ->when($branchId, fn($q) => $q->where('cb.branch_entity_id', $branchId))
-            ->select('cb.*', 'ce.entity_name', 'c.company_name', 's.id as state_id', 's.state_name')
-            ->get();
+       $branches = DB::table('company_branch as cb')
+                    ->join('company_entity as ce', 'cb.company_entity_id', '=', 'ce.company_entity_id')
+                    ->join('company as c', 'ce.company_id', '=', 'c.company_id')
+                    ->join('states as s', 's.id', '=', 'cb.branch_state_id')
+                    ->where('cb.is_active', 1)
+                    ->whereNotNull('cb.registration_date')
+                    ->whereIn('s.state_name', ['Karnataka', 'Haryana']) // only these 2 states
+                    ->when($companyId, fn($q) => $q->where('c.company_id', $companyId))
+                    ->when($entityId, fn($q) => $q->where('ce.company_entity_id', $entityId))
+                    ->when($branchId, fn($q) => $q->where('cb.branch_entity_id', $branchId))
+                    ->select('cb.*', 'ce.entity_name', 'c.company_name', 's.id as state_id', 's.state_name')
+                    ->get();
 
-        // 2. Fetch PDF registrations
+        // 2. Fetch existing PDF registrations
         $pdfRegistrations = DB::table('pdf_registrations')
             ->where('formtype', 'nill_generation')
             ->where('is_active', 1)
             ->get()
             ->groupBy(fn($item) => $item->branch_id . '-' . substr($item->formdate, 0, 7));
 
-        // STOP AT LAST COMPLETED MONTH (No November because not completed)
+        // 3. Last completed month
         $lastCompletedMonth = Carbon::now()->subMonth()->startOfMonth();
 
-        // 3. Generate months
-        $monthWiseBranches = $branches->flatMap(function ($branch) use ($lastCompletedMonth, $pdfRegistrations) {
+        // 4. Generate months & URLs
+        $monthWiseBranches = $branches->flatMap(function ($branch) use ($lastCompletedMonth, $pdfRegistrations, $directDownloadStates) {
 
             $start = Carbon::parse($branch->registration_date)->startOfMonth();
             $months = [];
 
-            // from registration_date → last completed month
+            // Flag to check direct download
+            $isDirectDownload = in_array($branch->state_name, $directDownloadStates);
+
             while ($start <= $lastCompletedMonth) {
 
                 $key = $branch->branch_entity_id . '-' . $start->format('Y-m');
 
+                // If state allows direct download → ignore whether PDF exists
+                $registeredUrls = $isDirectDownload
+                    ? [] // always empty → direct download button will be shown
+                    : (isset($pdfRegistrations[$key]) ? $pdfRegistrations[$key]->pluck('registered_url')->toArray() : []);
+
                 $copy = (object) array_merge((array) $branch, [
-                    'year'         => $start->year,
-                    'month'        => $start->month,
-                    'month_name'   => $start->format('F'),
-                    'display_month'=> $start->format('M, Y'),
-                    'registered_urls' => isset($pdfRegistrations[$key])
-                        ? $pdfRegistrations[$key]->pluck('registered_url')->toArray()
-                        : []
+                    'year'           => $start->year,
+                    'month'          => $start->month,
+                    'month_name'     => $start->format('F'),
+                    'display_month'  => $start->format('M, Y'),
+                    'registered_urls'=> $registeredUrls,
+                    'direct_download'=> $isDirectDownload, // used in Blade
                 ]);
 
                 $months[] = $copy;
-
                 $start->addMonth();
             }
 
             return $months;
         });
 
-        // 4. Group by state
+        // 5. Group by state
         $data['states'] = $monthWiseBranches->groupBy('state_id')->map(fn($branches) => [
             'state_name' => $branches->first()->state_name,
-            'branches' => $branches->map(fn($b) => (array) $b)->values()->toArray()
+            'branches'   => $branches->map(fn($b) => (array) $b)->values()->toArray()
         ])->toArray();
 
         $data['page'] = "NillGeneration.nil_generation_pdf_list";
 
+        // Debug
+        // dd($data['states']); // optional
+
         return view('admin-main-view', $data);
     }
-
 
 
     public function generateAttendancePdf($stateId, $branchId, $month, $year)
