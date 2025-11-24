@@ -39,15 +39,15 @@
 
                     <!-- Establishment Info -->
                     <tr>
-                      <th colspan="12" class="text-left"  style="font-weight: normal;">
+                      <th colspan="12" class="text-left" style="font-weight: normal;">
                         <strong>Name and Address of the Establishment:</strong>
 
                         @if(isset($details[0]))
 
-                          {{ $details[0]['branch_name'] ?? 'NIL' }},
-                          {{ $details[0]['branch_address'] ?? 'NIL' }} -
-                          {{ $details[0]['location_code'] ?? 'NIL' }},
-                          {{ $details[0]['state_name'] ?? 'NIL' }}
+                          {{ isset($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }},
+                          {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : 'NIL' }} -
+                          {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : 'NIL' }},
+                          {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : 'NIL' }}
 
                         @else
                           NIL
@@ -57,9 +57,9 @@
 
                     <!-- Month -->
                     <tr>
-                      <th colspan="12" class="text-left"  style="font-weight: normal;" >
+                      <th colspan="12" class="text-left" style="font-weight: normal;">
                         <strong>Month:</strong>
-                        {{ $month ?? 'NIL' }} 
+                        {{ isset($month) ? $month : 'NIL' }}
                       </th>
                     </tr>
 
@@ -71,11 +71,11 @@
                       <th>Father's / Husband's Name</th>
                       <th>Sex</th>
                       <th>Department</th>
-                      <th>Nature & date of offence</th>
-                      <th>Whether worker showed cause</th>
+                      <th>Nature and date of the offence for which fine imposed</th>
+                      <th>Whether workman showed cause against fine or not, if so, enter date</th>
                       <th>Rate of wages</th>
-                      <th>Date & amount of fine</th>
-                      <th>Date fine realised</th>
+                      <th>Date and amount of fine imposed</th>
+                      <th>Date on which fine realised</th>
                       <th>Remarks</th>
                     </tr>
 
@@ -103,17 +103,17 @@
                         <tr>
                           <td>{{ $index + 1 }}</td>
 
-                          <td>{{ $row['emp_id'] ?? 'NIL' }}</td>
-                          <td>{{ $row['emp_name'] ?? 'NIL' }}</td>
-                          <td>{{ $row['father_name'] ?? 'NIL' }}</td>
-                          <td>{{ $row['gender'] ?? 'NIL' }}</td>
-                          <td>{{ $row['department'] ?? 'NIL' }}</td>
-                          <td>{{ $row['offence_details'] ?? 'NIL' }}</td>
-                          <td>{{ $row['cause_details'] ?? 'NIL' }}</td>
-                          <td>{{ $row['wage_rate'] ?? 'NIL' }}</td>
-                          <td>{{ $row['fine_amount'] ?? 'NIL' }}</td>
-                          <td>{{ $row['fine_realised_date'] ?? 'NIL' }}</td>
-                          <td>{{ $row['remarks'] ?? 'NIL' }}</td>
+                          <td>{{ isset($row['emp_id']) ? $row['emp_id'] : 'NIL' }}</td>
+                          <td>{{ isset($row['emp_name']) ? $row['emp_name'] : 'NIL' }}</td>
+                          <td>{{ isset($row['father_name']) ? $row['father_name'] : 'NIL' }}</td>
+                          <td>{{ isset($row['gender']) ? $row['gender'] : 'NIL' }}</td>
+                          <td>{{ isset($row['department']) ? $row['department'] : 'NIL' }}</td>
+                          <td>{{ isset($row['offence_details']) ? $row['offence_details'] : 'NIL' }}</td>
+                          <td>{{ isset($row['cause_details']) ? $row['cause_details'] : 'NIL' }}</td>
+                          <td>{{ isset($row['wage_rate']) ? $row['wage_rate'] : 'NIL' }}</td>
+                          <td>{{ isset($row['fine_amount']) ? $row['fine_amount'] : 'NIL' }}</td>
+                          <td>{{ isset($row['fine_realised_date']) ? $row['fine_realised_date'] : 'NIL' }}</td>
+                          <td>{{ isset($row['remarks']) ? $row['remarks'] : 'NIL' }}</td>
                         </tr>
                       @endforeach
 

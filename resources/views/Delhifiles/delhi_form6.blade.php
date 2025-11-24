@@ -147,15 +147,15 @@
                           </tr>
                       @endforeach
 
-                  @else
-                      {{-- No employee present → show one NIL row --}}
-                      <tr>
-                          <td>1</td>
-                          @for($j = 1; $j <= 29; $j++)
-                              <td>NIL</td>
-                          @endfor
-                      </tr>
-                  @endif
+                      @else
+                          {{-- No employee present → show one NIL row --}}
+                          <tr>
+                              <td>1</td>
+                              @for($j = 1; $j <= 29; $j++)
+                                  <td>NIL</td>
+                              @endfor
+                          </tr>
+                      @endif
               </tbody>
 
 
