@@ -379,6 +379,120 @@
 
 
 
+                                            <div class="sidebar-section-title">Delhi Forms</div>
+
+                                            <a class="nav-link toggle-section d-flex justify-content-between align-items-center"
+                                                href="javascript:void(0);" data-target="#delhi-forms-section"
+                                                aria-expanded="false" aria-controls="delhi-forms-section">
+                                                <span><i class="fas fa-file-pdf me-2"></i>Delhi Design Forms</span>
+                                                <i class="fas fa-chevron-down toggle-icon"></i>
+                                            </a>
+
+                                            <div id="delhi-forms-section" class="submenu collapse-section d-none">
+
+                                                <a class="nav-link submenu-item {{ Request::is('delhi_form6') ? 'active parent-open' : '' }}" href="{{ url('/delhi_form6') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-list-ol"></i></div>
+                                                    Delhi Form 6
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('delhi_form11') ? 'active parent-open' : '' }}" href="{{ url('/delhi_form11') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-file-alt"></i></div>
+                                                    Delhi Form 11
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('delhi_formB') ? 'active parent-open' : '' }}" href="{{ url('/delhi_formB') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div>
+                                                    Delhi Form B
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('delhi_formB_FH') ? 'active parent-open' : '' }}" href="{{ url('/delhi_formB_FH') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-female"></i></div>
+                                                    Delhi Form B – FH
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('delhi_formB_MB') ? 'active parent-open' : '' }}" href="{{ url('/delhi_formB_MB') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-baby"></i></div>
+                                                    Delhi Form B – MB
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('delhi_form_C_Bonus') ? 'active parent-open' : '' }}" href="{{ url('/delhi_form_C_Bonus') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-gift"></i></div>
+                                                    Delhi Form C – Bonus
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('delhi_form_D') ? 'active parent-open' : '' }}" href="{{ url('/delhi_form_D') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-coins"></i></div>
+                                                    Delhi Form D
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('delhi_formE_Fines') ? 'active parent-open' : '' }}" href="{{ url('/delhi_formE_Fines') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-clipboard-check"></i></div>
+                                                    Delhi Form E – Fines
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('delhi_formG') ? 'active parent-open' : '' }}" href="{{ url('/delhi_formG') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                                                    Delhi Form G
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('delhi_formH') ? 'active parent-open' : '' }}" href="{{ url('/delhi_formH') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-clock"></i></div>
+                                                    Delhi Form H
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('delhi_formI') ? 'active parent-open' : '' }}" href="{{ url('/delhi_formI') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-ban"></i></div>
+                                                    Delhi Form I
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('delhi_formI_rg_pay') ? 'active parent-open' : '' }}" href="{{ url('/delhi_formI_rg_pay') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-money-bill-wave"></i></div>
+                                                    Delhi Form I – Pay Register
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('delhi_formII') ? 'active parent-open' : '' }}" href="{{ url('/delhi_formII') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-minus-circle"></i></div>
+                                                    Delhi Form II
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('delhi_formII_rg_de_pay') ? 'active parent-open' : '' }}" href="{{ url('/delhi_formII_rg_de_pay') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-receipt"></i></div>
+                                                    Delhi Form II – Deduction Pay Register
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('delhi_formIII') ? 'active parent-open' : '' }}" href="{{ url('/delhi_formIII') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                                                    Delhi Form III
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('delhi_formIV') ? 'active parent-open' : '' }}" href="{{ url('/delhi_formIV') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-clipboard-list"></i></div>
+                                                    Delhi Form IV
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('delhi_formV_mustrer_roll') ? 'active parent-open' : '' }}" href="{{ url('/delhi_formV_mustrer_roll') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-list-alt"></i></div>
+                                                    Delhi Form V – Muster Roll
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('delhi_form_leave_reg') ? 'active parent-open' : '' }}" href="{{ url('/delhi_form_leave_reg') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-plane"></i></div>
+                                                    Leave Register
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('delhi_form_payreg') ? 'active parent-open' : '' }}" href="{{ url('/delhi_form_payreg') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-rupee-sign"></i></div>
+                                                    Pay Register
+                                                </a>
+
+                                                <a class="nav-link submenu-item {{ Request::is('delhi_formX') ? 'active parent-open' : '' }}" href="{{ url('/delhi_formX') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-file-contract"></i></div>
+                                                    Delhi Form X
+                                                </a>
+
+                                            </div>
+
+
                                             <!-- SECTION: Registers -->
                                             <div class="sidebar-section-title">Registers</div>
                                             <a class="nav-link toggle-section d-flex justify-content-between align-items-center"
