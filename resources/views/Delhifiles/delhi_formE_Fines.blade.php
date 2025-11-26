@@ -56,7 +56,7 @@ th, td { border: 1px solid #000; padding: 3px 5px; vertical-align: middle; text-
       <!-- Header with year -->
       <tr>
         <th colspan="7" class="header-title">
-          FORM - B<br>
+          FORM - E<br>
           REGISTER OF FINES REALISED AND UNPAID ACCUMULATIONS FOR THE YEAR {{ $reportYear }}<br>
           <span style="font-size:12px; font-weight:bold;">
             [ See Rule 27(1)(b) of Delhi Labour Welfare Fund Rules, 1997 ]
@@ -66,19 +66,19 @@ th, td { border: 1px solid #000; padding: 3px 5px; vertical-align: middle; text-
 
       <!-- Establishment info -->
     <tr>
-    <th colspan="7" class="text-left" style="font-weight: normal;">
-        <strong>Name and Address of the Establishment:</strong>
+        <th colspan="7" class="text-left" style="font-weight: normal;">
+            <strong>Name and Address of the Establishment:</strong>
 
-        @if(isset($details[0]) && !empty($details[0]))
-            {{ isset($details[0]['branch_name']) && !empty($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }},
-            {{ isset($details[0]['branch_address']) && !empty($details[0]['branch_address']) ? $details[0]['branch_address'] : 'NIL' }} -
-            {{ isset($details[0]['location_code']) && !empty($details[0]['location_code']) ? $details[0]['location_code'] : 'NIL' }},
-            {{ isset($details[0]['state_name']) && !empty($details[0]['state_name']) ? $details[0]['state_name'] : 'NIL' }}
-        @else
-            NIL
-        @endif
-    </th>
-</tr>
+            @if(isset($details[0]) && !empty($details[0]))
+                {{ isset($details[0]['branch_name']) && !empty($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }},
+                {{ isset($details[0]['branch_address']) && !empty($details[0]['branch_address']) ? $details[0]['branch_address'] : 'NIL' }} -
+                {{ isset($details[0]['location_code']) && !empty($details[0]['location_code']) ? $details[0]['location_code'] : 'NIL' }},
+                {{ isset($details[0]['state_name']) && !empty($details[0]['state_name']) ? $details[0]['state_name'] : 'NIL' }}
+            @else
+                NIL
+            @endif
+        </th>
+    </tr>
 
 
 

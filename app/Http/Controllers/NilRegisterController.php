@@ -55,7 +55,7 @@ class NilRegisterController extends Controller
                     ->join('states as s', 's.id', '=', 'cb.branch_state_id')
                     ->where('cb.is_active', 1)
                     ->whereNotNull('cb.registration_date')
-                    ->whereIn('s.state_name', ['Karnataka', 'Haryana']) // only these 2 states
+                    ->whereIn('s.state_name', ['Karnataka', 'Haryana','Delhi']) // only these 2 states
                     ->when($companyId, fn($q) => $q->where('c.company_id', $companyId))
                     ->when($entityId, fn($q) => $q->where('ce.company_entity_id', $entityId))
                     ->when($branchId, fn($q) => $q->where('cb.branch_entity_id', $branchId))
@@ -477,14 +477,19 @@ class NilRegisterController extends Controller
             ->first();
     }
 
-          public function HaryanaGenerateNil($stateId, $branchId, $month, $year)
+          public function CommonGenerateNil($stateId, $branchId, $month, $year)
             {
                 // Fetch all active forms for the state
-                $forms = DB::table('state_wise_forms as swf')
+            $forms = DB::table('state_wise_forms as swf')
                     ->join('states as s', 's.id', '=', 'swf.state_id')
-                    ->select('swf.*', 's.state_name')
+                    ->select('swf.*', 's.state_name','swf.form_name')
                     ->where('swf.state_id', $stateId)
                     ->where('swf.is_active', 1)
+                    ->where(function ($q) {
+                        foreach (['paper_size', 'orientation'] as $col) {
+                            $q->whereNotNull("swf.$col")->where("swf.$col", '!=', '');
+                        }
+                    })   
                     ->get();
 
                 if ($forms->isEmpty()) {
@@ -515,18 +520,30 @@ class NilRegisterController extends Controller
                 }
 
                 // Details array
-                $details = [[
-                    'company_name'     => $company->company_name ?? 'NIL',
-                    'entity_name'      => $company->entity_name ?? 'NIL',
-                    'branch_name'      => $company->branch_name ?? 'NIL',
-                    'branch_address'   => $company->branch_address ?? 'NIL',
-                    'location_code'    => $company->location_code ?? 'NIL',
-                    'state_name'       => $forms[0]->state_name,
-                    'esi_code'         => $company->esic_number ?? 'NIL',
-                    'esi_local_office' => $company->esi_local_office ?? 'NIL',
-                    'year'             => $year,
-                    'month'            => $fromdate->format('F'),
-                ]];
+              $details = [[
+                            'form_name'          => $forms[0]->form_name ?? 'NIL',
+                            'company_name'       => $company->company_name ?? 'NIL',
+                            'company_address'    => $company->company_address ?? 'NIL',
+                            'nature_of_work'    => $company->nature_of_work ?? 'NIL',
+                            'reg_no'             => $company->reg_no ?? 'NIL',
+                            'entity_name'        => $company->entity_name ?? 'NIL',
+                            'lin_number'        => $company->lin_number ?? 'NIL',
+                            // Added Time Fields
+                            'working_from_time'  => $company->working_from_time ?? 'NIL',
+                            'working_to_time'    => $company->working_to_time ?? 'NIL',
+                            'interval_from_time' => $company->interval_from_time ?? 'NIL',
+                            'interval_to_time'   => $company->interval_to_time ?? 'NIL',
+
+                            'branch_name'        => $company->branch_name ?? 'NIL',
+                            'branch_address'     => $company->branch_address ?? 'NIL',
+                            'location_code'      => $company->location_code ?? 'NIL',
+                            'state_name'         => $forms[0]->state_name ?? 'NIL',
+                            'esi_code'           => $company->esic_number ?? 'NIL',
+                            'esi_local_office'   => $company->esi_local_office ?? 'NIL',
+                            'year'               => $year,
+                            'month'              => $fromdate->format('F'),
+                        ]];
+
 
                 // Temp folder
                 $folderName = 'all_forms_' . time();
@@ -666,30 +683,19 @@ class NilRegisterController extends Controller
     }
 
 
-            public function AutoGenerateNil($stateId, $branchId, $month, $year)
-        {
-            // Get the state name
-            $stateName = DB::table('states')
-                ->where('id', $stateId)
-                ->value('state_name');
+    public function AutoGenerateNil($stateId, $branchId, $month, $year)
+    {
+        $stateName = DB::table('states')->where('id', $stateId)->value('state_name');
+        if (!$stateName) return "Invalid State ID";
+        // States using CommonGenerateNil
+        $commonStates = ['haryana', 'delhi'];
 
-            if (!$stateName) {
-                return "Invalid State ID";
-            }
-
-            // State-wise function selection
-            if (strtolower($stateName) === 'haryana') {
-
-                // CALL HARYANA SPECIFIC GENERATION
-                return $this->HaryanaGenerateNil($stateId, $branchId, $month, $year);
-
-            } else {
-
-                // CALL DEFAULT NIL GENERATION
-                return $this->Processdfgeneratenil($stateId, $branchId, $month, $year);
-            }
+        if (in_array(strtolower($stateName), $commonStates)) {
+            return $this->CommonGenerateNil($stateId, $branchId, $month, $year);
         }
 
+        return $this->Processdfgeneratenil($stateId, $branchId, $month, $year);
+    }
 
 
     public function downloadPdfsAsZip(Request $request)

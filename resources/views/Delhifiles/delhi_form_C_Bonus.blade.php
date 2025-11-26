@@ -21,23 +21,24 @@
 
                     <!-- Establishment Info -->
                     <tr>
-                      <th colspan="8" class="text-left" style="padding:5px; font-weight: normal;">
+                      <th colspan="12" style="font-weight: normal; text-align:left;">
                         <strong>Name and Address of the Establishment:</strong>
                         @if(isset($details[0]) && !empty($details[0]))
-                          {{ isset($details[0]['branch_name']) && !empty($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }},
-                          {{ isset($details[0]['branch_address']) && !empty($details[0]['branch_address']) ? $details[0]['branch_address'] : 'NIL' }} -
-                          {{ isset($details[0]['location_code']) && !empty($details[0]['location_code']) ? $details[0]['location_code'] : 'NIL' }},
-                          {{ isset($details[0]['state_name']) && !empty($details[0]['state_name']) ? $details[0]['state_name'] : 'NIL' }}
+                          {{ $details[0]['branch_name'] ?? 'NIL' }},
+                          {{ $details[0]['branch_address'] ?? 'NIL' }} -
+                          {{ $details[0]['location_code'] ?? 'NIL' }},
+                          {{ $details[0]['state_name'] ?? 'NIL' }}
                         @else
                           NIL
                         @endif
                       </th>
 
-                      <th colspan="9" class="text-left" style="padding:5px; font-weight: normal;">
+                      <th colspan="5" style="font-weight: normal; text-align:left;">
                         <strong>No. of Working Days in Year:</strong>
-                        {{ isset($workingDays) && !empty($workingDays) ? $workingDays : 'NIL' }}
+                        {{ $workingDays ?? 'NIL' }}
                       </th>
                     </tr>
+
 
                     <!-- Table Header Row 1 -->
                     <tr style="background-color:#f1f1f1;">
@@ -45,50 +46,18 @@
                       <th rowspan="2">Emp ID</th>
                       <th rowspan="2">Name of the Employee</th>
                       <th rowspan="2">Father's / Husband's Name</th>
-                      <th rowspan="2">Whether he has
-                        completed 15
-                        yrs. of age at
-                        the beginning
-                        of the 
-                        accounting year
-                        </th>
-                        <th rowspan="2">Designation</th>
-                        <th rowspan="2">No. of 
-                        days
-                        worked
-                        in the
-                        year
-                        </th>
-                        <th rowspan="2">Total salary
-                        or wages
-                        in the year
-                        </th>
-                        <th rowspan="2">Amt. of bonus
-                        payable under
-                        section 10 or
-                        Section 11
-                        as the
-                        case may be
-                        Ex-gratia
-                        </th>
-                        <th colspan="3">Deductions</th>
-                        <th rowspan="2">Total sum 
-                        deducted
-                        (Col.9,10,
-                        and 11.)
-                        </th>
-                        <th rowspan="2">Net amount 
-                        payable
-                        (Col. 8 
-                        minus
-                        Col. 12.)
-                        </th>
-                        <th rowspan="2">Amount Actually Paid</th>
-                        <th rowspan="2">Date on Which Paid</th>
-                        <th rowspan="2">Signature/thumb
-                        Impression of 
-                        the employee
-                        </th>
+                      <th rowspan="2">Whether he has completed 15 yrs. of age at the beginning of the accounting year</th>
+                      <th rowspan="2">Designation</th>
+                      <th rowspan="2">No. of days worked in the year</th>
+                      <th rowspan="2">Total salary or wages in the year</th>
+                      <th rowspan="2">Amt. of bonus payable under section 10 or Section 11 as the case may be Ex-gratia</th>
+                      <th colspan="3">Deductions</th>
+                      <th rowspan="2">Total sum deducted (Col. 9, 10, and 11.)</th>
+                      <th rowspan="2">Net amount payable (Col. 8 minus Col. 12.)</th>
+                      <th rowspan="2">Amount Actually Paid</th>
+                      <th rowspan="2">Date on Which Paid</th>
+                      <th rowspan="2">Signature/thumb Impression of the employee</th>
+
                         </tr>
 
                         <!-- Deductions Subheader -->

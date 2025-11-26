@@ -29,7 +29,7 @@
                     <tr>
                       <th colspan="9" style="text-align:center; font-size:18px; font-weight:bold;">
                         FORM - B<br>
-                        Register of Festival Holidays, Casual and Sick Leave Under <br>
+                        Register of Festival Holidays, Casual and Sick Leave <br>
                         <span style="font-size:12px; font-weight:bold;">
                           [ See Rule 7(2) of the Punjab Industrial Establishments 
                           (National and Festival Holidays and Casual and Sick Leave) Rules, 1966 ]
@@ -37,34 +37,45 @@
                       </th>
                     </tr>
 
-                    <!-- Establishment Details -->
+                                      <!-- Establishment Details -->
                     <tr>
                       <th colspan="9" class="text-left" style="font-weight: normal;">
-                        <strong>Name and address of Establishment:</strong>
-                        {{ isset($details[0]->esi_covered) ? $details[0]->esi_covered : 'NIL' }}
+                          <strong>Name and address of Establishment:</strong>
+                          @if(isset($details[0]))
+                              {{ isset($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }},
+                              {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : 'NIL' }} -
+                              {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : 'NIL' }},
+                              {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : 'NIL' }}
+                          @else
+                              NIL
+                          @endif
                       </th>
-                    </tr>
+                  </tr>
 
-                    <tr>
+                  <tr>
                       <th colspan="9" class="text-left" style="font-weight: normal;">
-                        <strong>Name and Location of Work:</strong>
-                        {{ isset($details[0]->location) ? $details[0]->location : 'NIL' }}
-                      </th>
-                    </tr>
+                          <strong>Name and Location of Work:</strong>
+                              {{ isset($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }},
+                              {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : 'NIL' }}                       </th>
+                  </tr>
 
-                    <tr>
+                  <tr>
                       <th colspan="9" class="text-left" style="font-weight: normal;">
-                        <strong>Month:</strong>
-                        {{ isset($details[0]->month) ? $details[0]->month : 'NIL' }}
+                          <strong>Month:</strong>
+                          {{ isset($month) ? $month : 'NIL' }}
                       </th>
-                    </tr>
+                  </tr>
 
-                    <tr>
+                  <tr>
                       <th colspan="9" class="text-left" style="font-weight: normal;">
-                        <strong>Wage Period From:</strong>
-                        {{ isset($details[0]->wage_period_from) ? $details[0]->wage_period_from : 'NIL' }}
+                          <strong>Wage Period From:</strong>
+                          {{ isset($details[0]['wage_period_from']) ? $details[0]['wage_period_from'] : 'NIL' }}
+
+                          &nbsp;&nbsp; <strong>To:</strong>
+                          {{ isset($details[0]['wage_period_to']) ? $details[0]['wage_period_to'] : 'NIL' }}
                       </th>
-                    </tr>
+                  </tr>
+
 
                     <!-- Table Headers -->
                     <tr style="background-color:#f1f1f1; text-align:center;">

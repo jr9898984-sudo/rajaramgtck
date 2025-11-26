@@ -30,7 +30,7 @@
                     <tr>
                       <th colspan="12" style="text-align:center; font-size:18px; font-weight:bold;">
                         FORM - II<br>
-REGISTER OF DEDUCTIONS FOR ABSENCE FROM DUTY OR FOR DAMAGES OR LOSS CAUSED TO THE EMPLOYER <br> BY THE NEGLECT OR DEFAULT OF EMPLOYED PERSONS <br>
+                          REGISTER OF DEDUCTIONS FOR ABSENCE FROM DUTY OR FOR DAMAGES OR LOSS CAUSED TO THE EMPLOYER <br> BY THE NEGLECT OR DEFAULT OF EMPLOYED PERSONS <br>
                         <span style="font-size:14px; font-weight:bold;">
                           [ See Rule 21(4) of Delhi Minimum Wage Rules, 1950 ]
                         </span>

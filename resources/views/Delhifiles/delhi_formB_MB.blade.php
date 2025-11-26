@@ -102,54 +102,54 @@
 
 
                     <!-- Columns 1-4 -->
-                    <tr>
-                      <td>1</td>
-                      <td colspan="2" class="text-left">Serial Number</td>
-                      <td colspan="3" class="text-left">{{ $details[0]->serial_number ?? 'NIL' }}</td>
+                   <tr>
+                        <td>1</td>
+                        <td colspan="2" class="text-left">Serial Number</td>
+                        <td colspan="3" class="text-left">{{ isset($details[0]['serial_number']) ? $details[0]['serial_number'] : 'NIL' }}</td>
                     </tr>
 
                     <tr>
-                      <td>2</td>
-                      <td colspan="2" class="text-left">Name of woman and her father's / husband's name</td>
-                      <td colspan="3" class="text-left">{{ $details[0]->employee_name ?? 'NIL' }}</td>
+                        <td>2</td>
+                        <td colspan="2" class="text-left">Name of woman and her father's / husband's name</td>
+                        <td colspan="3" class="text-left">{{ isset($details[0]['employee_name']) ? $details[0]['employee_name'] : 'NIL' }}</td>
                     </tr>
 
                     <tr>
-                      <td>3</td>
-                      <td colspan="2" class="text-left">Date of work</td>
-                      <td colspan="3" class="text-left">{{ $details[0]->date_of_work ?? 'NIL' }}</td>
+                        <td>3</td>
+                        <td colspan="2" class="text-left">Date of work</td>
+                        <td colspan="3" class="text-left">{{ isset($details[0]['date_of_work']) ? $details[0]['date_of_work'] : 'NIL' }}</td>
                     </tr>
 
                     <tr>
-                      <td>4</td>
-                      <td colspan="2" class="text-left">Nature of work</td>
-                      <td colspan="3" class="text-left">{{ $details[0]->nature_of_work ?? 'NIL' }}</td>
+                        <td>4</td>
+                        <td colspan="2" class="text-left">Nature of work</td>
+                        <td colspan="3" class="text-left">{{ isset($details[0]['nature_of_work']) ? $details[0]['nature_of_work'] : 'NIL' }}</td>
                     </tr>
 
                     <!-- Section 5 Table -->
                     <tr>
-                      <td rowspan="3">5</td>
-                      <td style="text-align:center;"><b>Month</b></td>
-                      <td style="text-align:center;"><b>No. of days employed</b></td>
-                      <td style="text-align:center;"><b>No. of days laid off</b></td>
-                      <td style="text-align:center;"><b>No. of days not employed</b></td>
-                      <td style="text-align:center;"><b>Remarks</b></td>
+                        <td rowspan="3">5</td>
+                        <td style="text-align:center;"><b>Month</b></td>
+                        <td style="text-align:center;"><b>No. of days employed</b></td>
+                        <td style="text-align:center;"><b>No. of days laid off</b></td>
+                        <td style="text-align:center;"><b>No. of days not employed</b></td>
+                        <td style="text-align:center;"><b>Remarks</b></td>
                     </tr>
 
                     <tr>
-                      <td style="text-align:center">{{ $details[0]->month1 ?? 'NIL' }}</td>
-                      <td style="text-align:center">{{ $details[0]->days_employed1 ?? 'NIL' }}</td>
-                      <td style="text-align:center">{{ $details[0]->days_laidoff1 ?? 'NIL' }}</td>
-                      <td style="text-align:center">{{ $details[0]->days_not_employed1 ?? 'NIL' }}</td>
-                      <td style="text-align:center">{{ $details[0]->remarks1 ?? 'NIL' }}</td>
+                        <td style="text-align:center">{{ isset($details[0]['month1']) ? $details[0]['month1'] : 'NIL' }}</td>
+                        <td style="text-align:center">{{ isset($details[0]['days_employed1']) ? $details[0]['days_employed1'] : 'NIL' }}</td>
+                        <td style="text-align:center">{{ isset($details[0]['days_laidoff1']) ? $details[0]['days_laidoff1'] : 'NIL' }}</td>
+                        <td style="text-align:center">{{ isset($details[0]['days_not_employed1']) ? $details[0]['days_not_employed1'] : 'NIL' }}</td>
+                        <td style="text-align:center">{{ isset($details[0]['remarks1']) ? $details[0]['remarks1'] : 'NIL' }}</td>
                     </tr>
 
                     <tr>
-                      <td style="text-align:center">{{ $details[0]->month2 ?? 'NIL' }}</td>
-                      <td style="text-align:center">{{ $details[0]->days_employed2 ?? 'NIL' }}</td>
-                      <td style="text-align:center">{{ $details[0]->days_laidoff2 ?? 'NIL' }}</td>
-                      <td style="text-align:center">{{ $details[0]->days_not_employed2 ?? 'NIL' }}</td>
-                      <td style="text-align:center">{{ $details[0]->remarks2 ?? 'NIL' }}</td>
+                        <td style="text-align:center">{{ isset($details[0]['month2']) ? $details[0]['month2'] : 'NIL' }}</td>
+                        <td style="text-align:center">{{ isset($details[0]['days_employed2']) ? $details[0]['days_employed2'] : 'NIL' }}</td>
+                        <td style="text-align:center">{{ isset($details[0]['days_laidoff2']) ? $details[0]['days_laidoff2'] : 'NIL' }}</td>
+                        <td style="text-align:center">{{ isset($details[0]['days_not_employed2']) ? $details[0]['days_not_employed2'] : 'NIL' }}</td>
+                        <td style="text-align:center">{{ isset($details[0]['remarks2']) ? $details[0]['remarks2'] : 'NIL' }}</td>
                     </tr>
 
                     <!-- Sections 6-21 -->

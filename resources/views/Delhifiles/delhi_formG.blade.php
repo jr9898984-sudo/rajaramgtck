@@ -28,62 +28,82 @@
                     </tr>
 
                     <!-- Row 1 -->
-                    <tr>
-                      <td colspan="13" class="text-left">
-                        <strong>Name of the Establishment / Shop:</strong>
-                        <span style="font-weight: normal;">
-                          @if(isset($details[0]))
-                            {{ $details[0]['branch_name'] ?? 'NIL' }}, <br>
-                            {{ $details[0]['branch_address'] ?? 'NIL' }} -
-                            {{ $details[0]['location_code'] ?? 'NIL' }},
-                            {{ $details[0]['state_name'] ?? 'NIL' }}
-                          @else
-                            NIL
-                          @endif
-                        </span>
-                      </td>
+                   <tr>
+                    <td colspan="13" class="text-left">
+                      <strong>Name of the Establishment / Shop:</strong>
+                      <span style="font-weight: normal;">
+                        @if(isset($details[0]['branch_name']))
+                          {{ $details[0]['branch_name'] }}
+                        @else
+                          NIL
+                        @endif
+                        
+                      </span>
+                    </td>
 
-                      <td colspan="12" class="text-left">
-                        <strong>Company Name:</strong>
-                        <span style="font-weight: normal;">
-                          {{ isset($details[0]) ? ($details[0]['employee_code'] ?? 'NIL') : 'NIL' }}
-                        </span>
-                      </td>
-                    </tr>
+                    <td colspan="12" class="text-left">
+                      <strong>Company Name:</strong>
+                      <span style="font-weight: normal;">
+                        @if(isset($details[0]['company_name']))
+                          {{ $details[0]['company_name'] }}
+                        @else
+                          NIL
+                        @endif
+                      </span>
+                    </td>
+                  </tr>
 
-                    <!-- Row 2 -->
-                    <tr>
-                      <td colspan="13" class="text-left">
-                        <strong>Address of Establishment / Shop:</strong>
-                        <span style="font-weight: normal;">
-                          {{ $details[0]['address'] ?? 'NIL' }}
-                        </span>
-                      </td>
+                  <!-- Row 2 -->
+                  <tr>
+                    <td colspan="13" class="text-left">
+                      <strong>Address of Establishment / Shop:</strong>
+                      <span style="font-weight: normal;">
+                        @if(isset($details[0]['branch_address']))
+                          {{ $details[0]['branch_address'] }}
+                        @else
+                          NIL
+                        @endif
+                        -
+                      </span>
+                    </td>
 
-                      <td colspan="12" class="text-left">
-                        <strong>Company Address:</strong>
-                        <span style="font-weight: normal;">
-                          {{ $details[0]['company_address'] ?? 'NIL' }}
-                        </span>
-                      </td>
-                    </tr>
+                    <td colspan="12" class="text-left">
+                      <strong>Company Address:</strong>
+                      <span style="font-weight: normal;">
+                        @if(isset($details[0]['company_address']))
+                          {{ $details[0]['company_address'] }}
+                        @else
+                          NIL
+                        @endif
+                      </span>
+                    </td>
+                  </tr>
 
-                    <!-- Row 3 -->
-                    <tr>
-                      <td colspan="13" class="text-left">
-                        <strong>Nature of Establishment / Manufacturing Process / Business etc:</strong>
-                        <span style="font-weight: normal;">
-                          {{ $details[0]['work_nature'] ?? 'NIL' }}
-                        </span>
-                      </td>
+                  <!-- Row 3 -->
+                  <tr>
+                    <td colspan="13" class="text-left">
+                      <strong>Nature of Establishment / Manufacturing Process / Business etc:</strong>
+                      <span style="font-weight: normal;">
+                        @if(isset($details[0]['nature_of_work']))
+                          {{ $details[0]['nature_of_work'] }}
+                        @else
+                          NIL
+                        @endif
+                      </span>
+                    </td>
 
-                      <td colspan="12" class="text-left">
-                        <strong>For the Month:</strong>
-                        <span style="font-weight: normal;">
-                          {{ $month ?? 'NIL' }} - {{ $year ?? 'NIL' }}
-                        </span>
-                      </td>
-                    </tr>
+                    <td colspan="12" class="text-left">
+                      <strong>For the Month:</strong>
+                      <span style="font-weight: normal;">
+                        @if(isset($month))
+                          {{ $month }}
+                        @else
+                          NIL
+                        @endif
+                      </span>
+                    </td>
+                  </tr>
+
 
                     <!-- Column Headers -->
                     <tr style="background-color:#f1f1f1;">

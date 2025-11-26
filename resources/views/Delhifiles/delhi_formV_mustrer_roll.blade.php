@@ -32,24 +32,30 @@
                         FORM - V<br>
                         MUSTER ROLL<br>
                         <span style="font-size:14px; font-weight:bold;">
-                          [ See Rule 30(1) of Andhra Pradesh Minimum Wages Rules, 1960 ]
+                          [ See Rule 26(5) of Delhi Minimum Wage Rules, 1950 ]
                         </span>
                       </th>
                     </tr>
 
                     <!-- Establishment Info -->
                     <tr>
-                      <th colspan="40" class="text-left">
+                      <th colspan="40" class="text-left" style="font-weight: normal;">
                         <strong>Name and Address of the Establishment:</strong>
-                        {{ isset($details[0]['establishment_name']) ? $details[0]['establishment_name'] : 'NIL' }},
-                        {{ isset($details[0]['establishment_address']) ? $details[0]['establishment_address'] : 'NIL' }}
+                         @if(isset($details[0]))
+                            {{ isset($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }},
+                            {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : 'NIL' }} -
+                            {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : 'NIL' }},
+                            {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : 'NIL' }}
+                        @else
+                            NIL
+                        @endif
                       </th>
                     </tr>
 
                     <tr>
-                      <th colspan="40" class="text-left">
+                      <th colspan="40" class="text-left" style="font-weight: normal;">
                         <strong>Month:</strong>
-                        {{ isset($month) ? $month : 'NIL' }} - {{ isset($year) ? $year : 'NIL' }}
+                        {{ isset($month) ? $month : 'NIL' }}
                       </th>
                     </tr>
 
@@ -106,7 +112,14 @@
                       <!-- NO EMPLOYEES - SHOW ONE EMPTY ROW -->
                       <tr>
                         <td>1</td>
-                        <td colspan="6">NIL</td>
+                        <td>NIL</td>
+                        <td>NIL</td>
+                        <td>NIL</td>
+                        <td>NIL</td>
+                        <td>NIL</td>
+                        <td>NIL</td>
+
+
                         @for ($i = 1; $i <= 31; $i++)
                           <td>NIL</td>
                         @endfor

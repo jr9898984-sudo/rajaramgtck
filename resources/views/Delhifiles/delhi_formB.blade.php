@@ -35,145 +35,176 @@
 
               <div class="table-responsive">
                 <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
-                  <thead>
-                    <!-- Header Title -->
-                    <tr>
-                      <th colspan="30" style="text-align:center; font-size:18px; font-weight:bold;">
-                        FORM - B<br>
-                        FORMAT FOR WAGE REGISTER<br>																
 
+                  <thead>
+
+                    <!-- MAIN TITLE -->
+                    <tr>
+                      <th colspan="25" style="text-align:center; font-size:18px; font-weight:bold;">
+                        FORM - B<br>
+                        FORMAT FOR WAGE REGISTER<br>
                         <span style="font-size:12px; font-weight:bold;">
-                        Equal Remuneration Rules, 1976 and Ease of Compliance to Maintain Registers under various Labor Laws Rules, 2017                        </span>
+                          Equal Remuneration Rules, 1976 and Ease of Compliance to Maintain Registers under various Labor Laws Rules, 2017
+                        </span>
                       </th>
                     </tr>
 
-                    <!-- Wage Rate Section -->
+                    <!-- WAGE RATE SECTION -->
                     <tr>
-                      <th colspan="6" style="text-align:center; border:1px solid black;">Rate of Minimum Wages and Since the Date</th>
-                      <th colspan="6" style="text-align:center; border:1px solid black;">Highly Skilled</th>
-                      <th colspan="6" style="text-align:center; border:1px solid black;">Skilled</th>
-                      <th colspan="6" style="text-align:center; border:1px solid black;">Semi-Skilled</th>
-                      <th colspan="6" style="text-align:center; border:1px solid black;">Un-Skilled</th>
+                      <th colspan="5">Rate of Minimum Wages and Since the Date</th>
+                      <th colspan="5">Highly Skilled</th>
+                      <th colspan="5">Skilled</th>
+                      <th colspan="5">Semi-Skilled</th>
+                      <th colspan="5">Un-Skilled</th>
                     </tr>
 
                     <tr>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">Minimum Basic</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
+                      <td colspan="5">Minimum Basic</td>
+                      <td colspan="5">&nbsp;</td>
+                      <td colspan="5">&nbsp;</td>
+                      <td colspan="5">&nbsp;</td>
+                      <td colspan="5">&nbsp;</td>
                     </tr>
 
                     <tr>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">DA</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
+                      <td colspan="5">DA</td>
+                      <td colspan="5">&nbsp;</td>
+                      <td colspan="5">&nbsp;</td>
+                      <td colspan="5">&nbsp;</td>
+                      <td colspan="5">&nbsp;</td>
                     </tr>
 
                     <tr>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">Over Time</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
-                      <td colspan="6" style="text-align:center; border:1px solid black;">&nbsp;</td>
+                      <td colspan="5">Over Time</td>
+                      <td colspan="5">&nbsp;</td>
+                      <td colspan="5">&nbsp;</td>
+                      <td colspan="5">&nbsp;</td>
+                      <td colspan="5">&nbsp;</td>
+                    </tr>
+                      <!-- ESTABLISHMENT DETAILS -->
+                      <tr>
+                          <th colspan="25" class="text-left" style="font-weight: normal;">
+                              <strong>Name and Address of the Establishment: </strong>
+                              @if(isset($details[0]))
+                                  {{ isset($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }},
+                                  {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : 'NIL' }} -
+                                  {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : 'NIL' }},
+                                  {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : 'NIL' }}
+                              @else
+                                  NIL
+                              @endif
+                          </th>
+                      </tr>
+
+                      <tr>
+                          <th colspan="25" class="text-left" style="font-weight: normal;">
+                              <strong>Name of Owner: </strong>
+                              {{ isset($details[0]['emp_name']) ? $details[0]['emp_name'] : 'NIL' }}
+                          </th>
+                      </tr>
+
+                      <tr>
+                          <th colspan="25" class="text-left" style="font-weight: normal;">
+                              <strong>LIN: </strong>
+                              {{ isset($details[0]['lin_number']) ? $details[0]['lin_number'] : 'NIL' }}
+                          </th>
+                      </tr>
+
+                      <tr>
+                          <th colspan="25" class="text-left" style="font-weight: normal;">
+                              <strong>Name and Location of Work: </strong>
+                                  {{ isset($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }},
+                                  {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : 'NIL' }}                           </th>
+                      </tr>
+
+                      <tr>
+                          <th colspan="25" class="text-left" style="font-weight: normal;">
+                              <strong>Month: </strong>
+                              {{ isset($month) ? $month : 'NIL' }}
+                          </th>
+                      </tr>
+
+                    <!-- COLUMN HEADERS (EXACT 25 COLUMNS) -->
+                    <tr style="background-color:#f1f1f1;">
+                      <th>S.No</th>
+                      <th>Employee Id</th>
+                      <th>Name</th>
+                      <th>Father/Husband Name</th>
+                      <th>Wages fixed incl. VDA</th>
+                      <th>No. of Days worked</th>
+                      <th>OT hours worked</th>
+                      <th>Basic</th>
+                      <th>Special Basic</th>
+                      <th>DA / VDA</th>
+                      <th>OT Payments</th>
+                      <th>HRA</th>
+                      <th>Others</th>
+                      <th>Gross Total</th>
+                      <th>ESI</th>
+                      <th>PF</th>
+                      <th>Income Tax</th>
+                      <th>Society</th>
+                      <th>Insurance</th>
+                      <th>Recoveries</th>
+                      <th>Others</th>
+                      <th>Total Deductions</th>
+                      <th>Net Payable</th>
+                      <th>Employer PF Fund</th>
+                      <th>Receipt / Bank Txn ID</th>
                     </tr>
 
-                    <!-- Establishment Details -->
-                    <tr><th colspan="30" class="text-left">Name and Address of the Establishment:</th></tr>
-                    <tr><th colspan="30" class="text-left">Name of Owner:</th></tr>
-                    <tr><th colspan="30" class="text-left">LIN:</th></tr>
-                    <tr><th colspan="30" class="text-left">Name and Location of Work:</th></tr>
-                    <tr><th colspan="30" class="text-left">Month:</th></tr>
+                  </thead>
 
-                    <table class="table table-bordered">
-                        <thead>
-                            <!-- Column Headers -->
-                            <tr style="background-color:#f1f1f1;">
-                                <th>S.No</th>
-                                <th>Employee Id</th>
-                                <th>Name</th>
-                                <th>Father/Husband Name</th>
-                                <th>Wages fixed including VDA</th>
-                                <th>No. of Days worked</th>
-                                <th>Overtime hours worked</th>
-                                <th>Basic</th>
-                                <th>Special Basic</th>
-                                <th>DA / VDA</th>
-                                <th>Payments Overtime</th>
-                                <th>HRA</th>
-                                <th>Others</th>
-                                <th>Gross Total</th>
-                                <th>ESI</th>
-                                <th>PF</th>
-                                <th>Income Tax</th>
-                                <th>Society</th>
-                                <th>Insurance</th>
-                                <th>Recoveries</th>
-                                <th>Others</th>
-                                <th>Total Deductions</th>
-                                <th>Net Payable</th>
-                                <th>Employer share PF Welfare Fund</th>
-                                <th>Receipt by Employee / Bank Transaction id</th>
-                                <th colspan="2">Date of Payment</th>
-                                <th colspan="3">Employee Signature / Thumb Impression</th>
-                            </tr>
-                        </thead>
+                  <tbody>
 
-                        <tbody>
-                            @if(isset($details) && !empty($details))
-                                @foreach($details as $index => $item)
-                                    <tr>
-                                        <td>{{ $loop->iteration }}</td>
-                                        <td>{{ isset($item['employee_id']) && !empty($item['employee_id']) ? $item['employee_id'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['fullname']) && !empty($item['fullname']) ? $item['fullname'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['father_name']) && !empty($item['father_name']) ? $item['father_name'] : (isset($item['spouse_name']) && !empty($item['spouse_name']) ? $item['spouse_name'] : 'Nil') }}</td>
-                                        <td>{{ isset($item['wages_fixed']) && !empty($item['wages_fixed']) ? $item['wages_fixed'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['days_worked']) && !empty($item['days_worked']) ? $item['days_worked'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['overtime_hours']) && !empty($item['overtime_hours']) ? $item['overtime_hours'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['basic']) && !empty($item['basic']) ? $item['basic'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['special_basic']) && !empty($item['special_basic']) ? $item['special_basic'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['da_vda']) && !empty($item['da_vda']) ? $item['da_vda'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['payment_overtime']) && !empty($item['payment_overtime']) ? $item['payment_overtime'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['hra']) && !empty($item['hra']) ? $item['hra'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['others']) && !empty($item['others']) ? $item['others'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['gross_total']) && !empty($item['gross_total']) ? $item['gross_total'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['esi']) && !empty($item['esi']) ? $item['esi'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['pf']) && !empty($item['pf']) ? $item['pf'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['income_tax']) && !empty($item['income_tax']) ? $item['income_tax'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['society']) && !empty($item['society']) ? $item['society'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['insurance']) && !empty($item['insurance']) ? $item['insurance'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['recoveries']) && !empty($item['recoveries']) ? $item['recoveries'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['others_deductions']) && !empty($item['others_deductions']) ? $item['others_deductions'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['total_deductions']) && !empty($item['total_deductions']) ? $item['total_deductions'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['net_payable']) && !empty($item['net_payable']) ? $item['net_payable'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['employer_pf']) && !empty($item['employer_pf']) ? $item['employer_pf'] : 'Nil' }}</td>
-                                        <td>{{ isset($item['receipt_bank_txn']) && !empty($item['receipt_bank_txn']) ? $item['receipt_bank_txn'] : 'Nil' }}</td>
-                                        <td colspan="2">{{ isset($item['date_of_payment']) && !empty($item['date_of_payment']) ? $item['date_of_payment'] : 'Nil' }}</td>
-                                        <td colspan="3">{{ isset($item['employee_signature']) && !empty($item['employee_signature']) ? $item['employee_signature'] : 'Nil' }}</td>
-                                    </tr>
-                                @endforeach
-                            @else
-                                <!-- If no records exist, show one row with all Nil -->
-                                <tr>
-                                    <td>1</td>
-                                    @for($i = 1; $i <= 24; $i++)
-                                        <td>Nil</td>
-                                    @endfor
-                                    <td colspan="2">Nil</td>
-                                    <td colspan="3">Nil</td>
-                                </tr>
-                            @endif
-                        </tbody>
+                    @if(isset($details) && !empty($details))
+                      @foreach($details as $index => $item)
+                        <tr>
+                          <td>{{ $loop->iteration }}</td>
+                          <td>{{ $item['employee_id'] ?? 'Nil' }}</td>
+                          <td>{{ $item['fullname'] ?? 'Nil' }}</td>
+                          <td>{{ $item['father_name'] ?? ($item['spouse_name'] ?? 'Nil') }}</td>
+                          <td>{{ $item['wages_fixed'] ?? 'Nil' }}</td>
+                          <td>{{ $item['days_worked'] ?? 'Nil' }}</td>
+                          <td>{{ $item['overtime_hours'] ?? 'Nil' }}</td>
+                          <td>{{ $item['basic'] ?? 'Nil' }}</td>
+                          <td>{{ $item['special_basic'] ?? 'Nil' }}</td>
+                          <td>{{ $item['da_vda'] ?? 'Nil' }}</td>
+                          <td>{{ $item['payment_overtime'] ?? 'Nil' }}</td>
+                          <td>{{ $item['hra'] ?? 'Nil' }}</td>
+                          <td>{{ $item['others'] ?? 'Nil' }}</td>
+                          <td>{{ $item['gross_total'] ?? 'Nil' }}</td>
+                          <td>{{ $item['esi'] ?? 'Nil' }}</td>
+                          <td>{{ $item['pf'] ?? 'Nil' }}</td>
+                          <td>{{ $item['income_tax'] ?? 'Nil' }}</td>
+                          <td>{{ $item['society'] ?? 'Nil' }}</td>
+                          <td>{{ $item['insurance'] ?? 'Nil' }}</td>
+                          <td>{{ $item['recoveries'] ?? 'Nil' }}</td>
+                          <td>{{ $item['others_deductions'] ?? 'Nil' }}</td>
+                          <td>{{ $item['total_deductions'] ?? 'Nil' }}</td>
+                          <td>{{ $item['net_payable'] ?? 'Nil' }}</td>
+                          <td>{{ $item['employer_pf'] ?? 'Nil' }}</td>
+                          <td>{{ $item['receipt_bank_txn'] ?? 'Nil' }}</td>
+                        </tr>
+                      @endforeach
+                    @else
+                      <tr>
+                        <td>1</td>
+                        @for($i = 1; $i <= 24; $i++)
+                          <td>Nil</td>
+                        @endfor
+                      </tr>
+                    @endif
+
+                  </tbody>
 
                 </table>
-              </div> <!-- table-responsive -->
+              </div>
 
-            </div> <!-- card-body -->
-          </div> <!-- card -->
-        </div> <!-- col -->
-      </div> <!-- row -->
-    </div> <!-- container -->
-  </div> <!-- content-page -->
-</div> <!-- wrapper -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
