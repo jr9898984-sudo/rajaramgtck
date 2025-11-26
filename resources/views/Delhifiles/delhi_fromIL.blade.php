@@ -49,7 +49,6 @@
                               @endif
                           </th>
 
-                            <tr>
                                 <th colspan="5" class="text-left" style="font-weight: normal;">
                                     <strong>Date of Employment: </strong> 
                                     {{ isset($details['date_of_joining']) ? $details['date_of_joining'] : 'NIL' }}

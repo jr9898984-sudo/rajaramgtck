@@ -50,7 +50,7 @@
 
                       <!-- ESTABLISHMENT INFO -->
                       <tr>
-                        <th colspan="8" class="text-left">
+                        <th colspan="8" class="text-left" style="font-weight: normal;">
                           <strong>Name & Address:</strong>
 
                           @if(isset($details[0]))
@@ -63,7 +63,7 @@
                           @endif
                         </th>
 
-                        <th colspan="8" class="text-left">
+                        <th colspan="8" class="text-left" style="font-weight: normal;">
                           <strong>Working Hours:</strong>
                           {{ isset($details[0]['working_from_time']) ? $details[0]['working_from_time'] : 'NIL' }}
                           <strong>to</strong>
@@ -72,7 +72,7 @@
                       </tr>
 
                       <tr>
-                        <th colspan="16" class="text-left">
+                        <th colspan="16" class="text-left" style="font-weight: normal;">
                           <strong>Registration No:</strong>
                           {{ isset($details[0]['reg']) ? $details[0]['reg'] : 'NIL' }}
                         </th>

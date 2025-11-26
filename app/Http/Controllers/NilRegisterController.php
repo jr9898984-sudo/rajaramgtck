@@ -46,7 +46,7 @@ class NilRegisterController extends Controller
         $data['companies']  = $this->CompanyHierarchyController->getCompanyHierarchy();
 
         // Define which states allow direct batch download
-        $directDownloadStates = ['Haryana']; // add more states if needed
+        $directDownloadStates = ['Haryana','Delhi']; // add more states if needed
 
         // 1. Fetch active branches with optional filters
        $branches = DB::table('company_branch as cb')
@@ -62,7 +62,7 @@ class NilRegisterController extends Controller
                     ->select('cb.*', 'ce.entity_name', 'c.company_name', 's.id as state_id', 's.state_name')
                     ->get();
 
-        // 2. Fetch existing PDF registrations
+        // 2. Fetch existing PDF registration
         $pdfRegistrations = DB::table('pdf_registrations')
             ->where('formtype', 'nill_generation')
             ->where('is_active', 1)
