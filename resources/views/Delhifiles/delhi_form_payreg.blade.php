@@ -5,76 +5,72 @@
                 <div class="col-sm-12">
                     <div class="card">
                         <div class="card-body">
+                                <!-- Action Buttons -->
+                                <div class="text-end">
+                                    @if(!isset($is_pdf))
+                                        <button type="button" class="btn btn-danger" onclick="window.location='{{ url('/All-pdf-generation-forms') }}'">Back</button>
+                                        <a href="{{ url('pdf-generate') }}" class="btn btn-primary" target="_blank">Generate PDF</a>
+                                    @endif
+                                </div>
 
-                            <!-- Action Buttons -->
-                            <div class="text-end">
-                                @if(!isset($is_pdf))
-                                    <button type="button" class="btn btn-danger" onclick="window.location='{{ url('/All-pdf-generation-forms') }}'">Back</button>
-                                    <a href="{{ url('pdf-generate') }}" class="btn btn-primary" target="_blank">Generate PDF</a>
-                                @endif
-                            </div>
+                                <br>
 
-                            <br>
+                                <!-- Register Table -->
+                                <div class="table-responsive">
+                                    <table border="1" style="border-collapse: collapse; width: 100%; text-align: center;">
+                                        <thead>
+                                            <tr>
+                                                <th colspan="16"  style="font-size: 18px; font-weight: bold;">
+                                                    FORM 'H' <br>
+                                                    Register of Employment and Remuneration of Employees <br>
+                                                    [See Rule 14 of Delhi Shops and Establishments Rules, 1954] <br>
+                                                    <span style="font-weight: normal;">(Part II)</span>
+                                                </th>
+                                            </tr>
 
-                            <!-- Register Table -->
-                            <div class="table-responsive">
-                                <table border="1" style="border-collapse: collapse; width: 100%; text-align: center;">
-                                    <thead>
-                                        <tr>
-                                            <th colspan="16"  style="font-size: 18px; font-weight: bold;">
-                                                FORM 'H' <br>
-                                                Register of Employment and Remuneration of Employees <br>
-                                                [See Rule 14 of Delhi Shops and Establishments Rules, 1954] <br>
-                                                <span style="font-weight: normal;">(Part II)</span>
-                                            </th>
+                                            <tr style="text-align: left;">
+                                            <td colspan="6" rowspan = "2" >Name and Address of the Establishment</td>
+                                            <td colspan="6"  rowspan = "2" style="font-weight: bold;">
+                                                @if (isset($details) && isset($details[0]))
+                                                    {{ isset($details[0]['branch_name']) ? $details[0]['branch_name'] : '' }}, <br>
+                                                    {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : '' }} - 
+                                                    {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : '' }}, 
+                                                    {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : '' }}
+                                                @else
+                                                    Nil
+                                                @endif
+                                            </td>
+                                            <td colspan="2" >Registration Num</td>
+                                            <td colspan="2">
+                                                @if (isset($details) && isset($details[0]))
+                                                    {{ isset($details[0]['emp_name']) ? $details[0]['emp_name'] : '' }}, Director <br>
+                                                    {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : '' }} - 
+                                                    {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : '' }}, 
+                                                    {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : '' }}
+                                                @else
+                                                    Nil
+                                                @endif
+                                            </td>
                                         </tr>
-
-                                        <tr style="text-align: left;">
-                                        <td colspan="6" rowspan = "2" >Name and Address of the Establishment</td>
-                                        <td colspan="6"  rowspan = "2" style="font-weight: bold;">
-                                            @if (isset($details) && isset($details[0]))
-                                                {{ isset($details[0]['branch_name']) ? $details[0]['branch_name'] : '' }}, <br>
-                                                {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : '' }} - 
-                                                {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : '' }}, 
-                                                {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : '' }}
-                                            @else
-                                                Nil
-                                            @endif
-                                        </td>
-                                        <td colspan="2" >Registration Num</td>
-                                        <td colspan="2">
-                                            @if (isset($details) && isset($details[0]))
-                                                {{ isset($details[0]['emp_name']) ? $details[0]['emp_name'] : '' }}, Director <br>
-                                                {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : '' }} - 
-                                                {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : '' }}, 
-                                                {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : '' }}
-                                            @else
-                                                Nil
-                                            @endif
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan="2" style="text-align: left;">Month&Year</td>
-                                        <td colspan="2" style="text-align: left;">
-                                            @if (isset($details) && isset($details[0]) && isset($details[0]['monthly_start_date']))
-                                            {{ isset($details[0]['monthly_start_date']) ? \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('F-Y') : 'Nill' }}
-                                            @else
-                                                Nil
-                                            @endif
-                                        </td>
-                                    </tr>
+                                        <tr>
+                                            <td colspan="2" style="text-align: left;">Month&Year</td>
+                                            <td colspan="2" style="text-align: left;">
+                                                @if (isset($details) && isset($details[0]) && isset($details[0]['monthly_start_date']))
+                                                {{ isset($details[0]['monthly_start_date']) ? \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('F-Y') : 'Nill' }}
+                                                @else
+                                                    Nil
+                                                @endif
+                                            </td>
+                                        </tr>
 
                                         <!-- Table Headers -->
-                                        <tr>
-                                            <th colspan="4"></th>
-                                            <th colspan="5">Remuneration Due</th>
-                                            <th colspan="5">Less Deductions</th>
-                                            <th colspan="2"></th>
-
-                                  
-
-                                        </tr>
-                                        <tr>
+                                            <tr>
+                                                <th colspan="4"></th>
+                                                <th colspan="5">Remuneration Due</th>
+                                                <th colspan="5">Less Deductions</th>
+                                                <th colspan="2"></th>
+                                            </tr>
+                                            <tr>
                                             <th>SL.No</th>
                                             <th>Emp ID</th>
                                             <th>Name</th>

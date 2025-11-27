@@ -41,8 +41,9 @@
                                             <th>Action</th>
                                         </tr>
                                     </thead>
-                                    <tbody>
+                                  <tbody>
                                         @php $serialNumber = 1; @endphp
+
                                         @foreach($states as $state)
                                             @foreach($state['branches'] as $branch)
                                                 <tr>
@@ -51,46 +52,61 @@
                                                     <td>{{ $branch['branch_prefix'] ?? 'N/A' }}</td>
                                                     <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
                                                     <td>{{ $branch['display_month'] ?? 'N/A' }}</td>
-
-                                                        <td>
-                                                            @if(!empty($branch['registered_urls']))
-                                                                <form method="POST" action="{{ route('nil.downloadZip') }}" style="display:inline-block;">
-                                                                    @csrf
-                                                                    @foreach($branch['registered_urls'] as $url)
-                                                                        <input type="hidden" name="state_name" value="{{ $state['state_name'] }}">
-                                                                        <input type="hidden" name="branch_name" value="{{ $branch['branch_name'] }}">
-                                                                        <input type="hidden" name="month_year" value="{{ $branch['display_month'] }}">
-                                                                        <input type="hidden" name="urls[]" value="{{ $url }}">
-                                                                    @endforeach
-                                                                    <button type="submit" class="btn btn-success btn-sm">Download</button>
-                                                                </form>
-
-                                                                <a class="btn btn-primary btn-sm"
-                                                                    href="{{ route('nilGeneration.generate', [
-                                                                        $branch['state_id'],
-                                                                        $branch['branch_entity_id'],
-                                                                        $branch['month'],
-                                                                        $branch['year']
-                                                                    ]) }}" style="display:inline-block; margin-left: 5px;">
-                                                                    Generate Update
-                                                                    </a>
-                                                                @else
-                                                                <a class="btn btn-primary btn-sm"
-                                                                href="{{ route('nilGeneration.generate', [
+                                                    <td>
+                                                        {{-- If this branch is in a direct download state (e.g., Haryana) --}}
+                                                        @if(!empty($branch['direct_download']) && empty($branch['registered_urls']))
+                                                            <a href="{{ route('nilGeneration.generate', [
                                                                     $branch['state_id'],
                                                                     $branch['branch_entity_id'],
                                                                     $branch['month'],
                                                                     $branch['year']
-                                                                ]) }}">
-                                                                    Generate
-                                                                </a>
-                                                            @endif
-                                                        </td>
+                                                                ]) }}" 
+                                                                class="btn btn-success btn-sm">
+                                                                 Download Zip
+                                                            </a>
 
+                                                        {{-- If PDFs exist → show Download ZIP + Generate Update --}}
+                                                        @elseif(!empty($branch['registered_urls']))
+                                                            <form method="POST" action="{{ route('nil.downloadZip') }}" style="display:inline-block;">
+                                                                @csrf
+                                                                <input type="hidden" name="state_name" value="{{ $state['state_name'] }}">
+                                                                <input type="hidden" name="branch_name" value="{{ $branch['branch_name'] }}">
+                                                                <input type="hidden" name="month_year" value="{{ $branch['display_month'] }}">
+                                                                @foreach($branch['registered_urls'] as $url)
+                                                                    <input type="hidden" name="urls[]" value="{{ $url }}">
+                                                                @endforeach
+                                                                <button type="submit" class="btn btn-success btn-sm">Download ZIP</button>
+                                                            </form>
+
+                                                            <a class="btn btn-primary btn-sm" 
+                                                            href="{{ route('nilGeneration.generate', [
+                                                                    $branch['state_id'],
+                                                                    $branch['branch_entity_id'],
+                                                                    $branch['month'],
+                                                                    $branch['year']
+                                                            ]) }}" 
+                                                            style="margin-left: 5px;">
+                                                            Generate Update
+                                                            </a>
+
+                                                        {{-- Otherwise → just show Generate --}}
+                                                        @else
+                                                            <a class="btn btn-primary btn-sm"
+                                                            href="{{ route('nilGeneration.generate', [
+                                                                    $branch['state_id'],
+                                                                    $branch['branch_entity_id'],
+                                                                    $branch['month'],
+                                                                    $branch['year']
+                                                            ]) }}">
+                                                            Generate
+                                                            </a>
+                                                        @endif
+                                                    </td>
                                                 </tr>
                                             @endforeach
                                         @endforeach
-                                    </tbody>
+                                        </tbody>
+
                                 </table>
                             </div> {{-- /table-responsive --}}
                         </div> {{-- /card-body --}}

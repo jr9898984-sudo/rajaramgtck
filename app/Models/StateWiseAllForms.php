@@ -22,6 +22,8 @@ class StateWiseAllForms extends Model
         'function_url_name',
     'bulkss3pdfsave_functions',
     'occurrence',
+    'paper_size',
+    'orientation'
 
     ];
     public function state()
