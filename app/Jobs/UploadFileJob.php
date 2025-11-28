@@ -22,8 +22,6 @@ class UploadFileJob implements ShouldQueue
     protected $controllerClass;
     protected $controllerMethod;
 
-    public $tries = 3;       // Max number of retry attempts
-    public $timeout = 120;   // Timeout in seconds
 
     /**
      * Create a new job instance.
