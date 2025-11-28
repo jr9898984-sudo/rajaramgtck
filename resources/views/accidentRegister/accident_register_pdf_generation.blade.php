@@ -110,7 +110,7 @@
                                                     </td>
 
 
-<!--
+
                                                     <td>
                                                     <a class="btn btn-primary btn-sm"
                                                         href="{{ route('accident.form.generate', [
@@ -122,7 +122,7 @@
                                                         </a>
 
 
-                                                        </td> -->
+                                                        </td> 
                                                 </tr>
                                             @endforeach
                                         @endforeach

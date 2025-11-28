@@ -352,52 +352,67 @@ class AccidentController extends Controller
 
         return view('admin-main-view')->with($data);
     }
+        public function accidentData($branchSelect, $monthYear)
+        {
+            // -----------------------------------------
+            // MAIN RESULT QUERY
+            // -----------------------------------------
+            $result = AccidentRegister::with(['company', 'companyEntity', 'branchEntity'])
+                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'accident_register.branch_entity_id')
+                ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
+                ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'accident_register.employee_id')
+                ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+                ->leftJoin('monthly_attendance_records', 'monthly_attendance_records.employee_id', '=', 'emp_company_table.employee_personal_id')
+                ->leftJoin('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+                ->leftJoin('address_details', 'address_details.emp_personal_details_id', '=', 'emp_company_table.employee_personal_id')
+                ->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')
+                ->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')
+                ->where('accident_register.branch_entity_id', $branchSelect)
+                ->whereRaw("DATE_FORMAT(accident_register.date_of_notice, '%Y-%m') = ?", [$monthYear])
+                ->whereRaw("CAST(monthly_attendance_records.EAGES_FIXED_INCLUDING_VDA AS UNSIGNED) < 21000")
+                ->where('accident_register.is_active', 1)
+                ->select(
+                    'accident_register.*',
+                    DB::raw("CONCAT(IFNULL(employee_personal_details.first_name, ''), ' ', 
+                            IFNULL(employee_personal_details.middle_name, ''), ' ', 
+                            IFNULL(employee_personal_details.last_name, '')) as fullname"),
+                    'employee_personal_details.gender',
+                    'employee_personal_details.date_of_birth',
+                    'ej.shift_start_time',
+                    'ej.shift_end_time',
+                    'ed.department_name',
+                    'des.designation_name',
+                    'emp_company_table.employee_id',
+                    'states.id',
+                    'address_details.current_address_line1',
+                    'address_details.current_zip_code',
+                    'states.state_name',
+                    'company_branch.branch_prefix',
+                    'monthly_attendance_records.EAGES_FIXED_INCLUDING_VDA',
+                    DB::raw("TIMESTAMPDIFF(YEAR, employee_personal_details.date_of_birth, CURDATE()) as age")
+                )
+                ->groupBy('monthly_attendance_records.employee_id')
+                ->get();
 
-    public function accidentData($branchSelect, $monthYear)
-    {
-        $result = AccidentRegister::with(['company', 'companyEntity', 'branchEntity'])
-            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'accident_register.branch_entity_id')
-            ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
-            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'accident_register.employee_id')
-            ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-            ->leftJoin('monthly_attendance_records', 'monthly_attendance_records.employee_id', '=', 'emp_company_table.employee_personal_id')
-            ->leftJoin('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
-            ->leftJoin('address_details', 'address_details.emp_personal_details_id', '=', 'emp_company_table.employee_personal_id')
-            ->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')
-            ->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')
-            ->where('accident_register.branch_entity_id', $branchSelect)
-            ->whereRaw("DATE_FORMAT(accident_register.date_of_notice, '%Y-%m') = ?", [$monthYear])
-            ->whereRaw("CAST(monthly_attendance_records.EAGES_FIXED_INCLUDING_VDA AS UNSIGNED) < 21000")
-            ->where('accident_register.is_active', 1)
-            ->select(
-                'accident_register.*',
-                DB::raw("CONCAT(IFNULL(employee_personal_details.first_name, ''), ' ', IFNULL(employee_personal_details.middle_name, ''), ' ', IFNULL(employee_personal_details.last_name, '')) as fullname"),
-                'employee_personal_details.gender',
-                'employee_personal_details.date_of_birth',
-                'ej.shift_start_time',
-                'ej.shift_end_time',
-                'ed.department_name',
-                'des.designation_name',
-                'emp_company_table.employee_id',
-                'states.id',
-                'address_details.current_address_line1',
-                'address_details.current_zip_code',
-                'states.state_name',
-                'company_branch.branch_prefix',
-                'monthly_attendance_records.EAGES_FIXED_INCLUDING_VDA',
-                DB::raw("TIMESTAMPDIFF(YEAR, employee_personal_details.date_of_birth, CURDATE()) as age")
-            )
-            ->groupBy('monthly_attendance_records.employee_id')
-            ->get();
+            // -----------------------------------------
+            // IF RESULT EXISTS → RETURN AS NORMAL ARRAY
+            // -----------------------------------------
+            if (!$result->isEmpty()) {
+                return $result->toArray();   // Clean array output
+            }
 
-        if ($result->isEmpty()) {
+            // -----------------------------------------
+            // FALLBACK IF NO DATA FOUND FOR MONTH
+            // -----------------------------------------
             $branchDetails = DB::table('company_branch as cb')
-                ->join('company as com', 'com.company_id', '=', 'cb.company_id')
+                ->join('company_entity as ce', 'ce.company_entity_id', '=', 'cb.company_entity_id')
+                ->join('company as com', 'com.company_id', '=', 'ce.company_id')
                 ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
                 ->where('cb.branch_entity_id', $branchSelect)
                 ->select(
                     'cb.branch_name',
                     'cb.branch_prefix',
+                    'ce.esic_number as esi_code',
                     'com.company_name',
                     'sta.state_name',
                     'cb.branch_address',
@@ -405,11 +420,11 @@ class AccidentController extends Controller
                     'sta.id'
                 )
                 ->first();
-
             if ($branchDetails) {
-                return collect([
-                    (object) array_merge((array) $branchDetails, [
+                return [
+                    array_merge((array) $branchDetails, [
                         'fullname' => null,
+                        'month' => Carbon::parse($monthYear)->format('F'),
                         'gender' => null,
                         'age' => null,
                         'time_of_notice' => null,
@@ -430,73 +445,57 @@ class AccidentController extends Controller
                         'witness_two' => null,
                         'remarks' => null,
                     ])
-                ]);
+                ];
             }
+
+            // -----------------------------------------
+            // DEFAULT EMPTY ARRAY
+            // -----------------------------------------
+            return [];
         }
 
-        return $result;
+
+   public function generateAccidentRegister($branchId, $month, $prefix)
+{
+    $detailsData = $this->accidentData($branchId, $month);
+
+    if (empty($detailsData)) {
+        return back()->withErrors(['error' => 'No form data available for the given parameters.']);
     }
 
+    $data = $detailsData[0];
 
-    public function generateAccidentRegister($branchId, $month, $prefix)
-    {
-
-
-
-        // Fetch data based on form name
-        $detailsData = $this->accidentData($branchId, $month);
-        if ($detailsData->isEmpty()) {
-            return back()->withErrors(['error' => 'No form data available for the given parameters.']);
-        }
-
-        $data = $detailsData->first();
-
-        if (!isset($data->id)) {
-            return back()->withErrors(['error' => 'Invalid data received.']);
-        }
-
-        // Fetch state-wise forms for the given state ID
-        $stwa = StateWiseAllForms::where('state_id', $data->id)
-            ->where('form_prefix', $prefix)
-            ->where('is_active', 1)
-            ->first();
-
-        if (!$stwa) { // Check if no active form exists
-            return back()->withErrors(['error' => 'No active forms found for this state.']);
-        }
-
-        $pdfViewName = null;
-
-        $form_name = $stwa->html_form_name;
-        $directory_name = $stwa->directory_name;
-
-        $pdfViewName = "{$directory_name}.{$form_name}";
-
-
-
-        if (!$pdfViewName) {
-            return back()->withErrors(['error' => 'No matching form found.']);
-        }
-
-        // Convert detailsData to collection if it's an array
-        $detailsData = collect($detailsData);
-
-        if ($detailsData->isEmpty()) {
-            return back()->withErrors(['error' => 'No records found for the given date range.']);
-        }
-
-        // Prepare data for the PDF view
-        $data = [
-            'details' => $detailsData,
-            'page' => $pdfViewName,
-            'is_pdf' => true,
-        ];
-        // Generate PDF using DomPDF
-        $pdf = PDF::loadView($pdfViewName, $data)->setPaper('a3', 'landscape');
-
-        // Return PDF as a stream
-        return $pdf->stream('pdf-generation.pdf');
+    if (!isset($data['id'])) {
+        return back()->withErrors(['error' => 'Invalid data received.']);
     }
+
+    $stwa = StateWiseAllForms::where('state_id', $data['id'])
+        ->where('form_prefix', $prefix)
+        ->where('is_active', 1)
+        ->first();
+
+    if (!$stwa) {
+        return back()->withErrors(['error' => 'No active forms found for this state.']);
+    }
+
+    $pdfViewName = "{$stwa->directory_name}.{$stwa->html_form_name}";
+
+    $detailsData = collect($detailsData);
+
+    if ($detailsData->isEmpty()) {
+        return back()->withErrors(['error' => 'No records found for the given date range.']);
+    }
+
+    $data = [
+        'details' => $detailsData,
+        'page' => $pdfViewName,
+        'is_pdf' => true,
+    ];
+
+    $pdf = PDF::loadView($pdfViewName, $data)->setPaper('a3', 'landscape');
+
+    return $pdf->stream('pdf-generation.pdf');
+}
 
 
     public function Processdfgenerateaccident(Request $request)
