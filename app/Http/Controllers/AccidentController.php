@@ -424,7 +424,6 @@ class AccidentController extends Controller
                 return [
                     array_merge((array) $branchDetails, [
                         'fullname' => null,
-                        'month' => Carbon::parse($monthYear)->format('F'),
                         'gender' => null,
                         'age' => null,
                         'time_of_notice' => null,
@@ -459,6 +458,7 @@ class AccidentController extends Controller
 {
     $detailsData = $this->accidentData($branchId, $month);
 
+
     if (empty($detailsData)) {
         return back()->withErrors(['error' => 'No form data available for the given parameters.']);
     }
@@ -488,6 +488,7 @@ class AccidentController extends Controller
 
     $data = [
         'details' => $detailsData,
+        'month' => Carbon::parse($month)->format('F'),
         'page' => $pdfViewName,
         'is_pdf' => true,
     ];
@@ -521,6 +522,8 @@ class AccidentController extends Controller
 
         // Fetch accident data
         $detailsData = $this->accidentData($branchId, $month);
+
+
         if ($detailsData->isEmpty()) {
             return back()->withErrors(['error' => 'No form data available for the given parameters.']);
         }
