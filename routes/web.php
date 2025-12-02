@@ -492,7 +492,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/get-branch-code-by-branch', [ChildLabourController::class, 'getBranchCodesByBranch']);
 
     Route::get('/ot-register-list', [AllPdfGenrationForms::class, 'otlist']);
-    Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}/{stateid}', [AllPdfGenrationForms::class, 'generateotpdf']);
+Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}/{stateid}', [AllPdfGenrationForms::class, 'generateotpdf']);
 
 
 

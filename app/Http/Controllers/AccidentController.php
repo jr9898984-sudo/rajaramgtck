@@ -180,23 +180,25 @@ class AccidentController extends Controller
             $month = $noticeDate->month;
             $year = $noticeDate->year;
 
-            $salary = DB::table('pay_register')
-                ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
-                ->where('pay_register.employee_id', $validated['employee_id'])
-                ->whereYear('pay_register.pay_month', $year)
-                ->whereMonth('pay_register.pay_month', $month)
-                ->value('spr.EAGES_FIXED_INCLUDING_VDA');
+            // dd($validated['employee_id'], $month, $year);
+                $salary = DB::table('monthly_attendance_records as mar')
+                    ->where('mar.employee_id', $validated['employee_id'])
+                    ->whereYear('mar.monthly_start_date', $year)
+                    ->whereMonth('mar.monthly_start_date', $month)
+                    ->value('mar.eages_fixed_including_vda'); 
+                if (is_null($salary)) {
+                    return back()->withErrors([
+                        'error' => 'No monthly attendance record found for the selected notice date.'
+                    ]);
+                }
 
-            if (is_null($salary)) {
-                return back()->withErrors(['error' => 'No payroll record found for the selected notice date.']);
-            }
+                if ($salary >= 21000) {
+                    return back()->withErrors([
+                        'error' => 'This employee is not eligible for the ESI Accident Register as their fixed wages including VDA is ₹' . $salary . '.'
+                    ]);
+                }
 
-            if ($salary >= 21000) {
-                return back()->withErrors(['error' => 'This employee is not eligible for the ESI Accident Register as their EAGES_FIXED_INCLUDING_VDA is ₹' . $salary . '.']);
-            }
         }
-
-
         // Create or update the accident register entry
         if ($id) {
             $report = AccidentRegister::findOrFail($id);
@@ -356,43 +358,59 @@ class AccidentController extends Controller
         {
             // -----------------------------------------
             // MAIN RESULT QUERY
-            // -----------------------------------------
-            $result = AccidentRegister::with(['company', 'companyEntity', 'branchEntity'])
-                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'accident_register.branch_entity_id')
-                ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
-                ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'accident_register.employee_id')
-                ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-                ->leftJoin('monthly_attendance_records', 'monthly_attendance_records.employee_id', '=', 'emp_company_table.employee_personal_id')
-                ->leftJoin('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
-                ->leftJoin('address_details', 'address_details.emp_personal_details_id', '=', 'emp_company_table.employee_personal_id')
+       $result = AccidentRegister::with(['company', 'companyEntity', 'branchEntity'])
+                ->join('company_branch as cb', 'cb.branch_entity_id', '=', 'accident_register.branch_entity_id')
+                ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
+                ->join('emp_company_table as ect', 'ect.employee_personal_id', '=', 'accident_register.employee_id')
+                ->join('employee_personal_details as epd', 'epd.emp_per_id', '=', 'ect.employee_personal_id')
+                ->leftJoin('monthly_attendance_records as mar', 'mar.employee_id', '=', 'ect.employee_personal_id')
+                ->leftJoin('emp_jobs_dept_detail as ej', 'ect.employee_personal_id', '=', 'ej.employee_personal_id')
+                ->leftJoin('address_details as ad', 'ad.emp_personal_details_id', '=', 'ect.employee_personal_id')
                 ->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')
                 ->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')
+                ->join('company as com', 'com.company_id', '=', 'cb.company_id')
+                ->join('company_entity as ce', 'ce.company_entity_id', '=', 'cb.company_entity_id')
+
                 ->where('accident_register.branch_entity_id', $branchSelect)
                 ->whereRaw("DATE_FORMAT(accident_register.date_of_notice, '%Y-%m') = ?", [$monthYear])
-                ->whereRaw("CAST(monthly_attendance_records.EAGES_FIXED_INCLUDING_VDA AS UNSIGNED) < 21000")
+
+                // ESI eligibility: salary < 21000
+                ->whereRaw("CAST(mar.EAGES_FIXED_INCLUDING_VDA AS UNSIGNED) < 21000")
+
                 ->where('accident_register.is_active', 1)
+
                 ->select(
+                    'cb.branch_name',
+                    'cb.branch_prefix',
+                    'ce.esic_number as esi_code',
+                    'com.company_name',
+                    'sta.state_name',
+                    'cb.branch_address',
+                    'cb.location_code',
+                    'sta.id as state_id',
                     'accident_register.*',
-                    DB::raw("CONCAT(IFNULL(employee_personal_details.first_name, ''), ' ', 
-                            IFNULL(employee_personal_details.middle_name, ''), ' ', 
-                            IFNULL(employee_personal_details.last_name, '')) as fullname"),
-                    'employee_personal_details.gender',
-                    'employee_personal_details.date_of_birth',
+
+                    DB::raw("CONCAT(
+                        IFNULL(epd.first_name, ''), ' ',
+                        IFNULL(epd.middle_name, ''), ' ',
+                        IFNULL(epd.last_name, '')
+                    ) as fullname"),
+
+                    'epd.gender',
+                    'epd.date_of_birth',
                     'ej.shift_start_time',
                     'ej.shift_end_time',
                     'ed.department_name',
                     'des.designation_name',
-                    'emp_company_table.employee_id',
-                    'states.id',
-                    'address_details.current_address_line1',
-                    'address_details.current_zip_code',
-                    'states.state_name',
-                    'company_branch.branch_prefix',
-                    'monthly_attendance_records.EAGES_FIXED_INCLUDING_VDA',
-                    DB::raw("TIMESTAMPDIFF(YEAR, employee_personal_details.date_of_birth, CURDATE()) as age")
+                    'ect.employee_id',
+                    'ad.current_address_line1',
+                    'ad.current_zip_code',
+                    'mar.EAGES_FIXED_INCLUDING_VDA',
+
+                    DB::raw("TIMESTAMPDIFF(YEAR, epd.date_of_birth, CURDATE()) as age")
                 )
-                ->groupBy('monthly_attendance_records.employee_id')
                 ->get();
+
 
             // -----------------------------------------
             // IF RESULT EXISTS → RETURN AS NORMAL ARRAY
@@ -457,23 +475,20 @@ class AccidentController extends Controller
    public function generateAccidentRegister($branchId, $month, $prefix)
 {
     $detailsData = $this->accidentData($branchId, $month);
-
-
     if (empty($detailsData)) {
         return back()->withErrors(['error' => 'No form data available for the given parameters.']);
     }
 
     $data = $detailsData[0];
 
-    if (!isset($data['id'])) {
+    if (!isset($data['state_id'])) {
         return back()->withErrors(['error' => 'Invalid data received.']);
     }
 
-    $stwa = StateWiseAllForms::where('state_id', $data['id'])
+    $stwa = StateWiseAllForms::where('state_id', $data['state_id'])
         ->where('form_prefix', $prefix)
         ->where('is_active', 1)
         ->first();
-
     if (!$stwa) {
         return back()->withErrors(['error' => 'No active forms found for this state.']);
     }
@@ -486,12 +501,14 @@ class AccidentController extends Controller
         return back()->withErrors(['error' => 'No records found for the given date range.']);
     }
 
-    $data = [
-        'details' => $detailsData,
-        'month' => Carbon::parse($month)->format('F'),
-        'page' => $pdfViewName,
-        'is_pdf' => true,
-    ];
+        $data = [
+            'stwa' => $stwa,  // ← REMOVE SPACE
+            'details' => $detailsData,
+            'month' => Carbon::parse($month)->format('F'),
+            'year' => Carbon::parse($month)->format('Y'),
+            'page' => $pdfViewName,
+            'is_pdf' => true,
+        ];
 
     $pdf = PDF::loadView($pdfViewName, $data)->setPaper('a3', 'landscape');
 
