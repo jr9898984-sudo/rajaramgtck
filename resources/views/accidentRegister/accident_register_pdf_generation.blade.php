@@ -111,7 +111,7 @@
 
 
 
-                                                    <td>
+                                                    <!-- <td>
                                                     <a class="btn btn-primary btn-sm"
                                                         href="{{ route('accident.form.generate', [
                                                             'branchEntityId' => $branch['branch_entity_id'],
@@ -122,7 +122,7 @@
                                                         </a>
 
 
-                                                        </td> 
+                                                        </td>  -->
                                                 </tr>
                                             @endforeach
                                         @endforeach
