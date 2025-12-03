@@ -464,6 +464,13 @@
                                                     Form D
                                                 </a>
 
+                                                <a class="nav-link submenu-item {{ Request::is('festival-casual-sick-leave-list') ? 'active parent-open' : '' }}"
+                                                    href="{{ url('/festival-casual-sick-leave-list') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                                                    Form B – FC/S 
+                                                </a>
+
+
                                                 <a class="nav-link submenu-item {{ Request::is('formD-register-list') ? 'active parent-open' : '' }}" href="{{ url('/nil-generation-pdflist') }}">
                                                     <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
                                                     Nil Generation

@@ -110,6 +110,7 @@ use App\Http\Controllers\AttendanceByEmployeeController;
 use App\Http\Controllers\PayrollByEmployeeController;
 use App\Http\Controllers\PayrollByMonthController;
 use App\Http\Controllers\StateWiseFormDownloadController;
+use App\Http\Controllers\HaryanaController;
 
 
 
@@ -128,6 +129,7 @@ use App\Exports\MismatchedEmployeeExport;
 use App\Mail\MyTestEmail;
 use App\Http\Controllers\MonthwiseBulkDownloadController;
 use App\Http\Controllers\AssignBranchLeaveController;
+
 use Barryvdh\DomPDF\Facade\Pdf;
 
 
@@ -1083,3 +1085,16 @@ Route::post('/forms', [StateWiseFormDownloadController::class, 'downloadSelected
     Route::view('/formXXIII', 'AndhraPradesh.Ap_formXXIII');
     Route::view('/formXXV', 'AndhraPradesh.Ap_formXXV');
 
+
+
+    Route::get('/festival-casual-sick-leave-list', 
+        [HaryanaController::class, 'FestivalCausalSickLeaveList']
+    )->name('FestivalCausalSickLeaveList');
+
+
+    Route::get('/process-pdf-fsfc/{state_id}/{branch_entity_id}/{month}/{year}', 
+        [HaryanaController::class, 'generateFomBSFC'])
+        ->name('process.pdf.fsfc');
+            
+    Route::get('festival-casual-sick-leave-list', [HaryanaController::class, 'FestivalCausalSickLeaveList'])
+        ->name('festival-casual-sick-leave-list');

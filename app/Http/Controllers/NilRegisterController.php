@@ -14,7 +14,7 @@ use Aws\S3\S3Client;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
-
+use App\Models\EmpCompanyTable; 
 use Carbon\CarbonPeriod;
 
 class NilRegisterController extends Controller
@@ -477,7 +477,8 @@ class NilRegisterController extends Controller
             ->first();
     }
 
-          public function CommonGenerateNil($stateId, $branchId, $month, $year)
+
+    public function CommonGenerateNil($stateId, $branchId, $month, $year)
             {
                 // Fetch all active forms for the state
             $forms = DB::table('state_wise_forms as swf')

@@ -36,6 +36,7 @@ class FileUploadSaveDataS3Controller extends Controller
             'WorkmenForm1Controller',
             'LeaveRegisterController',
             'NilRegisterController',
+            'HaryanaController'
         ];
 
         if (!in_array($controllerShort, $allowedControllers)) {
@@ -64,6 +65,23 @@ class FileUploadSaveDataS3Controller extends Controller
         logger()->info("PDF generation request", [
             'All' => $request->all(),
         ]);
+
+
+
+//           $controllerClass = "App\\Http\\Controllers\\{$controllerShort}";
+
+
+    
+//     // // //     // // ✅ Use app() to resolve controller with dependencies
+//      $controllerInstance = app($controllerClass);
+
+//             $response = call_user_func_array([$controllerInstance, $method], [
+// $request        ]);
+
+ 
+//         dd($response); 
+
+
 
         // Dispatch the job for PDF generation & S3 upload
         CommonS3FileUploadJob::dispatch(
