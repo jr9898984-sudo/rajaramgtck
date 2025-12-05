@@ -1086,6 +1086,22 @@ Route::post('/forms', [StateWiseFormDownloadController::class, 'downloadSelected
     Route::view('/formXXV', 'AndhraPradesh.Ap_formXXV');
 
 
+    
+    Route::get('/festival-casual-sick-leave-list', 
+        [HaryanaController::class, 'FestivalCausalSickLeaveList']
+    )->name('FestivalCausalSickLeaveList');
+
+
+        
+    Route::get('/employee_register_listing', 
+        [HaryanaController::class, 'EmployeeRegListingForm6List']
+    )->name('EmployeeRegListingForm6List');
+
+    
+    Route::get('/employee-pdf-f6/{state_id}/{branch_entity_id}/{month}/{year}', 
+        [HaryanaController::class, 'generateFom6'])
+        ->name('employee.pdf.f6'); 
+
 
     Route::get('/festival-casual-sick-leave-list', 
         [HaryanaController::class, 'FestivalCausalSickLeaveList']
