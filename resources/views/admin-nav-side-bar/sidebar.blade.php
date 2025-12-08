@@ -470,7 +470,14 @@
                                                     Form B – FC/S 
                                                 </a>
 
+                                                  <a class="nav-link submenu-item {{ Request::is('employee_register_listing') ? 'active parent-open' : '' }}"
+                                                    href="{{ url('/employee_register_listing') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                                                        Form-6 Emp Register (Qtr-Wise)
+                                                </a>
 
+
+                                                
                                                 <a class="nav-link submenu-item {{ Request::is('formD-register-list') ? 'active parent-open' : '' }}" href="{{ url('/nil-generation-pdflist') }}">
                                                     <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
                                                     Nil Generation

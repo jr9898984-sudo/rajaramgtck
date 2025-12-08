@@ -520,6 +520,32 @@ class NilRegisterController extends Controller
                     $dates[] = $date->format('Y-m-d');
                 }
 
+
+
+                            // Contribution period
+                    $fromValue = $month == 4 ? "April {$year}" :
+                                ($month == 10 ? "October {$year}" :
+                                Carbon::parse("{$year}-{$month}-01")->format('F Y'));
+
+                    $toValue   = $month == 4 ? "September {$year}" :
+                                ($month == 10 ? "March " . ($year + 1) :
+                                Carbon::parse("{$year}-{$month}-01")->format('F Y'));
+
+                    // Period months array
+                    $fromMonth = Carbon::parse($fromValue)->month;
+                    $toMonth   = Carbon::parse($toValue)->month;
+                    $fromYear  = Carbon::parse($fromValue)->year;
+                    $toYear    = Carbon::parse($toValue)->year;
+
+                    $periodMonths = [];
+                    $current = Carbon::create($fromYear, $fromMonth, 1);
+
+                    while ($current->lessThanOrEqualTo(Carbon::create($toYear, $toMonth, 1))) {
+                        $periodMonths[] = $current->format('F');
+                        $current->addMonth();
+                    }
+
+
                 // Details array
               $details = [[
                             'form_name'          => $forms[0]->form_name ?? 'NIL',
@@ -534,7 +560,9 @@ class NilRegisterController extends Controller
                             'working_to_time'    => $company->working_to_time ?? 'NIL',
                             'interval_from_time' => $company->interval_from_time ?? 'NIL',
                             'interval_to_time'   => $company->interval_to_time ?? 'NIL',
-
+                            'periodMonths'       => $periodMonths ?? 'NIL',
+                            'Contribution_Period_From' => $fromValue ?? 'NIL',
+                            'Contribution_Period_To'   => $toValue ?? 'NIL',
                             'branch_name'        => $company->branch_name ?? 'NIL',
                             'branch_address'     => $company->branch_address ?? 'NIL',
                             'location_code'      => $company->location_code ?? 'NIL',

@@ -85,111 +85,138 @@ class HaryanaController extends Controller
         $state     = $request->input('state');
         $branch    = $request->input('branch');
         // Check if monthly attendance exists
-        $attendanceRegExists = $this->QueterlycheckDataExists($state, $branch);
-
+    $groupedDataWithPdf = $this->getQuarterlyDataWithPDFs($stateId ?? null, $branchId ?? null);
+    //dd($groupedDataWithPdf);
         return view('admin-main-view')->with([
-            'attendanceRegExists' => $attendanceRegExists,
+            'attendanceRegExists' => $groupedDataWithPdf,
             'StatesData'          => $StatesData,
             'page'                => "HaryanaForms.Haryan_Form6_listing",
             'selectedState'       => $state,
             'selectedBranch'      => $branch,
         ]);
     }
-    
-private function QueterlycheckDataExists($state = null, $branchSelect = null)
-    {
-        $rows = DB::table('monthly_attendance_records as mar')
-            ->join('company_branch as cb', 'cb.branch_entity_id', '=', 'mar.branch_entity_id')
-            ->join('company as c', 'c.company_id', '=', 'cb.company_id')
-            ->join('states as s', 'cb.branch_state_id', '=', 's.id')
-            ->join('state_wise_forms as swf', function($j) {
-                $j->on('swf.state_id', '=', 's.id')
-                ->where('swf.form_prefix', 'like', '%F6%');
-            })
-            ->leftJoin('pdf_registrations as pg', function ($join) {
-                $join->on('pg.branch_id', '=', 'cb.branch_entity_id')
-                    ->where('pg.formtype', 'Haryan_Form6')
-                    ->where('pg.is_active', 1);
-            })
-            ->when($state, fn($q) => $q->where('cb.branch_state_id', $state))
-            ->when($branchSelect, fn($q) => $q->where('cb.branch_entity_id', $branchSelect))
-            ->where('mar.is_active', 1)
-            ->select([
-                'mar.monthly_start_date',
-                'mar.branch_entity_id',
-                'cb.branch_name',
-                'cb.branch_prefix',
-                'c.company_name',
-                's.id as state_id',
-                'swf.form_name',
-                'pg.registered_url',
-                'pg.formdate',
-                'pg.update_record_date',
-                'pg.insert_record_date',
-            ])
-            ->get()
-            ->map(function($r){
-                $c = Carbon::parse($r->monthly_start_date);
-                $r->year     = $c->year;
-                $r->month_no = $c->month;
-                return $r;
-            });
 
-        $rows = $rows->unique(fn($i) => $i->branch_entity_id.'-'.$i->year.'-'.$i->month_no);
+    public function getQuarterlyDataWithPDFs($state = null, $branchSelect = null)
+{
+    // Step 1: Fetch monthly attendance records
+    $rows = DB::table('monthly_attendance_records as mar')
+        ->join('company_branch as cb', 'cb.branch_entity_id', '=', 'mar.branch_entity_id')
+        ->join('company as c', 'c.company_id', '=', 'cb.company_id')
+        ->join('states as s', 'cb.branch_state_id', '=', 's.id')
+        ->join('state_wise_forms as swf', function($j) {
+            $j->on('swf.state_id', '=', 's.id')
+              ->where('swf.form_prefix', 'like', '%F6%');
+        })
+        ->when($state, fn($q) => $q->where('cb.branch_state_id', $state))
+        ->when($branchSelect, fn($q) => $q->where('cb.branch_entity_id', $branchSelect))
+        ->where('mar.is_active', 1)
+        ->select([
+            'mar.monthly_start_date',
+            'mar.branch_entity_id',
+            'cb.branch_name',
+            'cb.branch_prefix',
+            'c.company_name',
+            's.id as state_id',
+            'swf.form_name',
+        ])
+        ->get()
+        ->map(function($r){
+            $c = Carbon::parse($r->monthly_start_date);
+            $r->year     = $c->year;
+            $r->month_no = $c->month;
 
-        $grouped = $rows->groupBy(['year','state_id','company_name','branch_entity_id']);
-
-        $result = [];
-
-        foreach ($grouped as $year => $states) {
-            foreach ($states as $stateId => $companies) {
-                foreach ($companies as $companyName => $branches) {
-                    foreach ($branches as $branchId => $items) {
-                        $first = $items->first();
-
-                        $aprToSepUrl = null;
-                        $octToMarUrl = null;
-
-                    
-                            if ($first->month_no >= 4 && $first->month_no <= 9) {
-                                $aprToSepUrl = $first->registered_url;
-                            } elseif ($first->month_no == 10 || $first->month_no <= 3) {
-                                $octToMarUrl = $first->registered_url;
-                            }
-                        
-
-                             // ✔ APRIL → SEPTEMBER (4–9)
-                            $aprilSep = $items->contains(fn($r) => $r->month_no >= 4 && $r->month_no <= 9)
-                                ? 4
-                                : null;
-
-                            // ✔ OCTOBER → MARCH (10–12 or 1–3)
-                            $octMar = $items->contains(fn($r) => $r->month_no >= 10 || $r->month_no <= 3)
-                                ? 10
-                                : null;
-
-                            // ✔ separate year variable
-                            $finalYear = $year;
-
-                        $result[$year][$companyName][$branchId] = [
-                            'state_id'         => $stateId,
-                            'branch_id'        => $branchId,
-                            'branch_name'      => $first->branch_name,
-                            'branch_prefix'    => $first->branch_prefix,
-                            'form_name'        => $first->form_name,
-                            'april_to_sep'   => $aprilSep,
-                            'oct_to_mar'     => $octMar,
-                            'april_to_sep_url' => $aprToSepUrl,
-                            'oct_to_mar_url'   => $octToMarUrl,
-                            'year'             => $year,
-                        ];
-                    }
+            // Determine quarter part
+            if($r->month_no >= 4 && $r->month_no <= 9){
+                $r->quarter_part = 'Apr-Sep';
+            } else {
+                $r->quarter_part = 'Oct-Mar';
+                if($r->month_no >= 1 && $r->month_no <= 3){
+                    $r->year -= 1; // Jan-Mar belongs to previous year quarter
                 }
             }
-        }
 
-        return $result;
-    }
+            return $r;
+        });
+
+    // Ensure uniqueness by branch, year, month
+    $rows = $rows->unique(fn($i) => $i->branch_entity_id.'-'.$i->year.'-'.$i->month_no);
+
+    // Step 2: Group by year → quarter → state → company → branch
+    $grouped = $rows->groupBy([
+        'year',
+        'quarter_part',
+        'state_id',
+        'company_name',
+        'branch_entity_id'
+    ])->map(function($yearGroups){
+        return $yearGroups->map(function($quarterGroups){
+            return $quarterGroups->map(function($stateGroups){
+                return $stateGroups->map(function($companyGroups){
+                    return $companyGroups->map(function($branchRecords){
+                        $record = $branchRecords->first();
+                        $record->all_months = $branchRecords->pluck('monthly_start_date')->values();
+                        return $record;
+                    });
+                });
+            });
+        });
+    });
+
+    // Step 3: Fetch PDF registrations separately
+    $pdfs = DB::table('pdf_registrations')
+        ->when($branchSelect, fn($q) => $q->where('branch_id', $branchSelect))
+        ->when($state, fn($q) => $q->where('state_id', $state))
+        ->where('formtype', 'Haryan_Form6')
+        ->where('is_active', 1)
+        ->get()
+        ->map(function($pdf){
+            // Handle zero-date safely
+            $date = $pdf->formdate && $pdf->formdate != '0000-00-00' ? Carbon::parse($pdf->formdate) : null;
+            $pdf->month = $date ? $date->month : null;
+            $pdf->year = $date ? $date->year : null;
+
+            // Determine quarter
+            if($pdf->month >= 4 && $pdf->month <= 9){
+                $pdf->quarter = 'Apr-Sep';
+            } elseif($pdf->month >= 10 && $pdf->month <= 12){
+                $pdf->quarter = 'Oct-Mar';
+            } elseif($pdf->month >= 1 && $pdf->month <= 3){
+                $pdf->quarter = 'Oct-Mar';
+                $pdf->year -= 1; // Jan-Mar belongs to previous year
+            } else {
+                $pdf->quarter = null; // Invalid month
+            }
+
+            return $pdf;
+        });
+
+    // Step 4: Map PDFs into grouped structure
+    $grouped->map(function($yearGroups) use ($pdfs) {
+        $yearGroups->map(function($quarterGroups, $quarter) use ($pdfs) {
+            $quarterGroups->map(function($stateGroups) use ($pdfs, $quarter) {
+                $stateGroups->map(function($companyGroups) use ($pdfs, $quarter) {
+                    $companyGroups->map(function($branchRecord, $branchId) use ($pdfs, $quarter) {
+                        // Filter PDFs for this branch and quarter and year
+                        $branchPdfs = $pdfs->filter(function($pdf) use ($branchId, $quarter, $branchRecord) {
+                            return $pdf->branch_id == $branchId 
+                                && $pdf->quarter == $quarter
+                                && $pdf->year == $branchRecord->year;
+                        });
+
+                        // Attach PDF URLs & formdates
+                        $branchRecord->pdf_urls = $branchPdfs->pluck('registered_url')->values();
+                        $branchRecord->pdf_formdates = $branchPdfs->pluck('formdate')->values();
+
+                        return $branchRecord;
+                    });
+                });
+            });
+        });
+    });
+
+    return $grouped;
+}
+
 
     /**
      * ----------------------------------------------------------
@@ -478,297 +505,280 @@ private function QueterlycheckDataExists($state = null, $branchSelect = null)
             return $pdf->stream('FormB.pdf');
         }
 
+            public function CollectDataFom6($stateId, $branchId, $month, $year)
+        {
+            // Fetch employee attendance & wages
+            $usedLeavesRaw = DB::table('monthly_attendance_records as mar')
+                ->leftJoin('pay_register as pr', 'pr.employee_id', '=', 'mar.employee_id')
+                ->leftJoin('sub_pay_reg as spr', 'spr.employee_id', '=', 'pr.employee_id')
+                ->leftJoin('company_branch as cb', 'mar.branch_entity_id', '=', 'cb.branch_entity_id')
+                ->leftJoin('emp_company_table as ect', 'ect.employee_personal_id', '=', 'mar.employee_id')
+                ->leftJoin('company_entity as ce', 'ce.company_entity_id', '=', 'cb.company_entity_id')
+                ->leftJoin('company as c', 'ect.company_id', '=', 'c.company_id')
+                ->leftJoin('employee_personal_details as epd', 'epd.emp_per_id', '=', 'mar.employee_id')
+                ->leftJoin('emp_jobs_dept_detail as ejd', 'ejd.employee_personal_id', '=', 'epd.emp_per_id')
+                ->leftJoin('department as dp', 'dp.department_id', '=', 'ejd.department')
+                ->leftJoin('designation as ds', 'ds.designation_id', '=', 'ejd.designation')
+                ->where('cb.branch_state_id', $stateId)
+                ->where('cb.branch_entity_id', $branchId)
+                ->when($month == 4, fn($q) => $q->whereBetween(DB::raw('MONTH(mar.monthly_start_date)'), [4, 9])->whereYear('mar.monthly_start_date', $year))
+                ->when($month == 10, fn($q) => $q->where(function($q2) use ($year) {
+                    $q2->whereBetween(DB::raw('MONTH(mar.monthly_start_date)'), [10, 12])
+                    ->whereYear('mar.monthly_start_date', $year)
+                    ->orWhere(function($q3) use ($year) {
+                        $q3->whereBetween(DB::raw('MONTH(mar.monthly_start_date)'), [1, 3])
+                            ->whereYear('mar.monthly_start_date', $year + 1);
+                    });
+                }))
+                ->select([
+                    'ect.employee_id',
+                    DB::raw("CONCAT_WS(' ', epd.first_name, epd.middle_name, epd.last_name) AS fullname"),
+                    'ejd.esi_no as employee_esi',
+                    'ejd.group_date_of_joining',
+                    'mar.eages_fixed_including_vda',
+                    'cb.branch_name',
+                    'cb.branch_prefix',
+                    'cb.branch_address',
+                    'dp.department_name',
+                    'ds.designation_name',
+                    'mar.monthly_start_date',
+                    'c.company_name',
+                    'c.company_address',
+                    'cb.location_code',
+                    'ce.esic_number as esi_code',
+                    'mar.no_of_payable_days',
+                    'spr.EARNED_WAGES_TOTAL',
+                ])
+                ->orderBy('ect.employee_id')
+                ->orderBy('mar.monthly_start_date')
+                ->get();
 
-      public function CollectDataFom6($stateId, $branchId, $month, $year)
-{
-    // Fetch data from multiple tables
-    $usedLeavesRaw = DB::table('monthly_attendance_records as mar')
-        ->leftJoin('pay_register as pr', 'pr.employee_id', '=', 'mar.employee_id')
-        ->leftJoin('sub_pay_reg as spr', 'spr.employee_id', '=', 'pr.employee_id')
-        ->leftJoin('company_branch as cb', 'mar.branch_entity_id', '=', 'cb.branch_entity_id')
-        ->leftJoin('emp_company_table as ect', 'ect.employee_personal_id', '=', 'mar.employee_id')
-        ->leftJoin('company_entity as ce', 'ce.company_entity_id', '=', 'cb.company_entity_id')
-        ->leftJoin('company as c', 'ect.company_id', '=', 'c.company_id')
-        ->leftJoin('employee_personal_details as epd', 'epd.emp_per_id', '=', 'mar.employee_id')
-        ->leftJoin('emp_jobs_dept_detail as ejd', 'ejd.employee_personal_id', '=', 'epd.emp_per_id')
-        ->leftJoin('department as dp', 'dp.department_id', '=', 'ejd.department')
-        ->leftJoin('designation as ds', 'ds.designation_id', '=', 'ejd.designation')
-        ->where('cb.branch_state_id', $stateId)
-        ->where('cb.branch_entity_id', $branchId)
-        ->when($month == 4, function($q) use ($year) {
-            $q->whereBetween(DB::raw('MONTH(mar.monthly_start_date)'), [4, 9])
-              ->whereYear('mar.monthly_start_date', $year);
-        })
-        ->when($month == 10, function($q) use ($year) {
-            $q->where(function($q2) use ($year) {
-                $q2->whereBetween(DB::raw('MONTH(mar.monthly_start_date)'), [10, 12])
-                   ->whereYear('mar.monthly_start_date', $year)
-                   ->orWhere(function($q3) use ($year) {
-                       $q3->whereBetween(DB::raw('MONTH(mar.monthly_start_date)'), [1, 3])
-                          ->whereYear('mar.monthly_start_date', $year + 1);
-                   });
-            });
-        })
-        ->select([
-            'ect.employee_id',
-            DB::raw("CONCAT_WS(' ', epd.first_name, epd.middle_name, epd.last_name) AS fullname"),
-            'ejd.esi_no as employee_esi',
-            'ejd.group_date_of_joining',
-            'mar.eages_fixed_including_vda',
-            'cb.branch_name',
-            'cb.branch_prefix',
-            'cb.branch_address',
-            'dp.department_name',
-            'ds.designation_name',
-            'mar.monthly_start_date',
-            'c.company_name',
-            'c.company_address',
-            'cb.location_code',
-            'ce.esic_number as esi_code',
-            'mar.no_of_payable_days',
-            'spr.EARNED_WAGES_TOTAL',
-        ])
-        ->orderBy('ect.employee_id')
-        ->orderBy('mar.monthly_start_date')
-        ->get();
+            // If no data, fetch branch & company info
+            $branchInfo = DB::table('company_branch as cb')
+                ->leftJoin('company_entity as ce', 'ce.company_entity_id', '=', 'cb.company_entity_id')
+                ->leftJoin('company as c', 'c.company_id', '=', 'ce.company_id')
+                ->where('cb.branch_state_id', $stateId)
+                ->where('cb.branch_entity_id', $branchId)
+                ->select([
+                    'cb.branch_name',
+                    'cb.branch_prefix',
+                    'cb.branch_address',
+                    'c.company_name',
+                    'c.company_address',
+                    'cb.location_code',
+                    'ce.esic_number as esi_code'
+                ])
+                ->first();
 
-    $details = $usedLeavesRaw->groupBy('branch_name')->map(function ($branchItems) use ($month, $year) {
+            // Contribution period
+            $fromValue = $month == 4 ? "April {$year}" :
+                        ($month == 10 ? "October {$year}" :
+                        Carbon::parse("{$year}-{$month}-01")->format('F Y'));
+            $toValue   = $month == 4 ? "September {$year}" :
+                        ($month == 10 ? "March " . ($year + 1) :
+                        Carbon::parse("{$year}-{$month}-01")->format('F Y'));
 
-        $first = $branchItems->first();
+            $periodMonths = [];
+            $current = Carbon::parse($fromValue);
+            $end = Carbon::parse($toValue);
+            while ($current->lessThanOrEqualTo($end)) {
+                $periodMonths[] = $current->format('F');
+                $current->addMonth();
+            }
 
-        // Contribution period
-        $fromValue = $month == 4 ? "April {$year}" :
-                     ($month == 10 ? "October {$year}" :
-                     Carbon::parse("{$year}-{$month}-01")->format('F Y'));
-
-        $toValue   = $month == 4 ? "September {$year}" :
-                     ($month == 10 ? "March " . ($year + 1) :
-                     Carbon::parse("{$year}-{$month}-01")->format('F Y'));
-
-        // Period months array
-        $fromMonth = Carbon::parse($fromValue)->month;
-        $toMonth   = Carbon::parse($toValue)->month;
-        $fromYear  = Carbon::parse($fromValue)->year;
-        $toYear    = Carbon::parse($toValue)->year;
-
-        $periodMonths = [];
-        $current = Carbon::create($fromYear, $fromMonth, 1);
-
-        while ($current->lessThanOrEqualTo(Carbon::create($toYear, $toMonth, 1))) {
-            $periodMonths[] = $current->format('F');
-            $current->addMonth();
-        }
-
-        // EMPLOYEES
-        $employees = $branchItems->groupBy('employee_id')->map(function ($empItems) {
-
-            $firstEmp = $empItems->first();
-
-            // Month-wise data
-            $months = $empItems->groupBy(function($x){
-                return Carbon::parse($x->monthly_start_date)->format('F');
-            })->map(function($monthItems) {
-                $m = $monthItems->first();
-                $contribution = round($m->EARNED_WAGES_TOTAL * 0.0075, 2);
-                return [
-                    'monthly_start_date'        => $m->monthly_start_date,
-                    'no_of_payable_days'        => $m->no_of_payable_days,
-                    'earned_wages_total'        => $m->EARNED_WAGES_TOTAL,
-                    'employeeshareContribution' => $contribution,
-                ];
-            });
-
-            // Employee totals
-            $totalPayableDays  = $months->sum(fn($m) => $m['no_of_payable_days']);
-            $totalWages        = $months->sum(fn($m) => $m['earned_wages_total']);
-            $totalContribution = $months->sum(fn($m) => $m['employeeshareContribution']);
-
-            return [
-                'employee_id'               => $firstEmp->employee_id,
-                'fullname'                  => $firstEmp->fullname,
-                'employee_esi'              => $firstEmp->employee_esi,
-                'group_date_of_joining'     => Carbon::parse($firstEmp->group_date_of_joining)->format('d F Y'),
-                'eages_fixed_including_vda' => $firstEmp->eages_fixed_including_vda,
-                'employeeshareContribution' => round($firstEmp->eages_fixed_including_vda * 0.0075, 2),
-                'department_name'           => $firstEmp->department_name,
-                'designation_name'          => $firstEmp->designation_name,
-                'months'                    => $months,
-                'totalPayableDays'          => $totalPayableDays,
-                'totalWages'                => $totalWages,
-                'totalContribution'         => $totalContribution,
-            ];
-
-        })->values();
-
-        // BRANCH totals
-        $branchTotalPayableDays  = $employees->sum(fn($emp) => $emp['totalPayableDays']);
-        $branchTotalWages        = $employees->sum(fn($emp) => $emp['totalWages']);
-        $branchTotalContribution = $employees->sum(fn($emp) => $emp['totalContribution']);
-        $branchEmployeerContribution = round($branchTotalWages * 0.0325, 2);
-        $branchGrandtotal = $branchTotalContribution + $branchEmployeerContribution;
-        $monthWiseTotals = [];
-        $monthwiseEmployeeShare = [];
-        $employerTotals = [];
-        $employerShare = [];
-        $grandTotalWagesPerMonth = [];
-        $grandTotalEmployeeSharePerMonth = [];
-
-        foreach ($periodMonths as $pMonth) {
-
-            $monthWiseTotals[$pMonth] = $employees->sum(function($emp) use ($pMonth) {
-                return $emp['months'][$pMonth]['earned_wages_total'] ?? 0;
-            });
-
-            $monthwiseEmployeeShare[$pMonth] = $employees->sum(function($emp) use ($pMonth) {
-                return $emp['months'][$pMonth]['employeeshareContribution'] ?? 0;
-            });
-
-            $employerTotals[$pMonth] = $monthWiseTotals[$pMonth];
-
-            $employerShare[$pMonth] = round($monthWiseTotals[$pMonth] * 0.0325, 2);
-
-            $grandTotalWagesPerMonth[$pMonth] =
-                $monthWiseTotals[$pMonth] + $employerTotals[$pMonth];
-
-            $grandTotalEmployeeSharePerMonth[$pMonth] =
-                $monthwiseEmployeeShare[$pMonth] + $employerShare[$pMonth];
-        }
-
-        return [
-            'branch_name'              => $first->branch_name,
-            'branch_prefix'            => $first->branch_prefix,
-            'branch_address'           => $first->branch_address,
-            'company_name'             => $first->company_name,
-            'company_address'          => $first->company_address,
-            'location_code'            => $first->location_code,
-            'esi_code'                 => $first->esi_code,
-            'periodMonths'             => $periodMonths,
-            'Contribution_Period_From' => $fromValue,
-            'Contribution_Period_To'   => $toValue,
-            'employees'                => $employees,
-            'branchTotalPayableDays'   => $branchTotalPayableDays,
-            'branchTotalWages'         => $branchTotalWages,
-            'branchTotalContribution'  => $branchTotalContribution,
-            'branchEmployeerContribution' => $branchEmployeerContribution,
-            'branchGrandtotal'         =>$branchGrandtotal,
-
-            'monthWiseTotals'          => $monthWiseTotals,
-            'monthwiseEmployeeShare'   => $monthwiseEmployeeShare,
-            'employerTotals'           => $employerTotals,
-            'employerShare'            => $employerShare,
-
-            'grandTotalWages'          => $grandTotalWagesPerMonth,
-            'grandTotalEmployeeShare'  => $grandTotalEmployeeSharePerMonth,
-        ];
-
-    })->values();
-
-    return $details;
-}
-
-
-public function generateFom6($stateId, $branchId, $month, $year)
-{
-    $details = $this->CollectDataFom6($stateId, $branchId, $month, $year);
-
-    $pdf = PDF::loadView('HaryanaForms.haryan_form6', [
-        'details' => $details
-    ])->setPaper('a1', 'landscape');
-
-    return $pdf->stream('FormB.pdf');
-}
-
-
-
-
-        public function Processdfgenerateform6(Request $request)
-            {
-
-                $branch_wise_download = $request->input('branch_wise_downoload', 0); // default 0 if not passed
-                $branch_entity_id = $request->branch_entity_id;
-                $year = $request->year;
-                $month = $request->month;
-                $state_id = $request->state_id;
-
-                $details = $this->CollectDataFom6($state_id, $branch_entity_id, $month, $year);
-                $form = $this->getFirstActiveAttendanceForm($state_id, "F6");
-                if (!$form) {
-                    return back()->withErrors(['error' => 'No active forms found for this state.']);
+            // Employees array
+            $employees = [];
+            if (!$usedLeavesRaw->isEmpty()) {
+                $grouped = [];
+                foreach ($usedLeavesRaw as $row) {
+                    $empId = $row->employee_id;
+                    $monthName = Carbon::parse($row->monthly_start_date)->format('F');
+                    $grouped[$empId]['info'] = [
+                        'employee_id' => $row->employee_id,
+                        'fullname' => $row->fullname,
+                        'employee_esi' => $row->employee_esi,
+                        'group_date_of_joining' => Carbon::parse($row->group_date_of_joining)->format('d F Y'),
+                        'department_name' => $row->department_name,
+                        'designation_name' => $row->designation_name,
+                        'eages_fixed_including_vda' => $row->eages_fixed_including_vda,
+                        'employeeshareContribution' => round($row->eages_fixed_including_vda * 0.0075, 2),
+                    ];
+                    $grouped[$empId]['months'][$monthName] = [
+                        'no_of_payable_days' => $row->no_of_payable_days,
+                        'earned_wages_total' => $row->EARNED_WAGES_TOTAL,
+                        'employeeshareContribution' => round($row->EARNED_WAGES_TOTAL * 0.0075, 2),
+                    ];
                 }
 
-                $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
-                $paperSize = $form->paper_size;
-                $orientation = $form->orientation;
-
-                $data = [
-                    'details' => $details,
-                    'is_pdf' => true,
-                ];
-
-                if (!empty($pdfViewName)) {
-                    $pdfContent = \PDF::loadView($pdfViewName, $data)
-                        ->setPaper($paperSize, $orientation)
-                        ->output();
-
-                    $filename = "{$month}_{$year}.pdf";
-                    $folderPath = "state/{$state_id}/{$branch_entity_id}/Haryan_Form6/";
-
-                    $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
-                        [
-                            'content' => $pdfContent,
-                            'foldername' => $folderPath,
-                            'fileName' => $filename,
-                            'document_type' => 'Haryan_Form6',
-                        ]
-                    ], 'Haryan_Form6', $branch_entity_id);
-
-                    if ((int)$branch_wise_download === 1) {
-                        return $uploadedFiles;
-                    } else {
-                        if (empty($uploadedFiles[0]['url'])) {
-                            return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
-                        }
-                        $pdfUrl = $uploadedFiles[0]['url'];
-                        $pdfPath = ltrim(parse_url($pdfUrl, PHP_URL_PATH), '/');
-
-                        // Store as YYYY-00-00 so month/day are ignored
-                        $fromdate = "{$year}-{$month}-00";
-                        $formType = 'Haryan_Form6';    
-                        $existingPdf = DB::table('pdf_registrations')
-                            ->where('branch_id', $branch_entity_id)
-                            ->where('formtype', $formType)
-                            ->whereYear('formdate', $year)
-                            ->first();
-
-                        $registrationData = [
-                            'branch_id' => $branch_entity_id,
-                            'formtype' => $formType,
-                            'registered_url' => $pdfPath,
-                            'state_id' => $state_id,
-                            'formdate' => $fromdate,
-                            'is_active' => 1,
-                            'updated_at' => now(),
-                            'update_record_date' => null,
-                            'insert_record_date' => null,
-                        ];
-
-                        if ($existingPdf) {
-                            DB::table('pdf_registrations')
-                                ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-                                ->update($registrationData);
-                        } else {
-                            $registrationData['created_at'] = now();
-                            DB::table('pdf_registrations')->insert($registrationData);
-                        }
-                    }
-
-                    return [
-                        'status' => true,
-                        'message' => 'Haryan_Form6 generated successfully.',
-                    ];
+                foreach ($grouped as $emp) {
+                    $months = $emp['months'];
+                    $employees[] = array_merge($emp['info'], [
+                        'months' => $months,
+                        'totalPayableDays' => array_sum(array_column($months, 'no_of_payable_days')),
+                        'totalWages' => array_sum(array_column($months, 'earned_wages_total')),
+                        'totalContribution' => array_sum(array_column($months, 'employeeshareContribution')),
+                    ]);
                 }
             }
 
+            // Branch totals
+            $branchTotalPayableDays = array_sum(array_column($employees, 'totalPayableDays'));
+            $branchTotalWages = array_sum(array_column($employees, 'totalWages'));
+            $branchTotalContribution = array_sum(array_column($employees, 'totalContribution'));
+            $branchEmployeerContribution = round($branchTotalWages * 0.0325, 2);
+            $branchGrandtotal = $branchTotalContribution + $branchEmployeerContribution;
+
+            // Month-wise totals
+            $monthWiseTotals = [];
+            $monthwiseEmployeeShare = [];
+            $employerTotals = [];
+            $employerShare = [];
+            $grandTotalWagesPerMonth = [];
+            $grandTotalEmployeeSharePerMonth = [];
+            foreach ($periodMonths as $pMonth) {
+                $monthWiseTotals[$pMonth] = array_sum(array_map(fn($emp) => $emp['months'][$pMonth]['earned_wages_total'] ?? 0, $employees));
+                $monthwiseEmployeeShare[$pMonth] = array_sum(array_map(fn($emp) => $emp['months'][$pMonth]['employeeshareContribution'] ?? 0, $employees));
+                $employerTotals[$pMonth] = $monthWiseTotals[$pMonth];
+                $employerShare[$pMonth] = round($monthWiseTotals[$pMonth] * 0.0325, 2);
+                $grandTotalWagesPerMonth[$pMonth] = $monthWiseTotals[$pMonth] + $employerTotals[$pMonth];
+                $grandTotalEmployeeSharePerMonth[$pMonth] = $monthwiseEmployeeShare[$pMonth] + $employerShare[$pMonth];
+            }
+
+            return [[
+                'branch_name' => $branchInfo->branch_name ?? null,
+                'branch_prefix' => $branchInfo->branch_prefix ?? null,
+                'branch_address' => $branchInfo->branch_address ?? null,
+                'company_name' => $branchInfo->company_name ?? null,
+                'company_address' => $branchInfo->company_address ?? null,
+                'location_code' => $branchInfo->location_code ?? null,
+                'esi_code' => $branchInfo->esi_code ?? null,
+                'periodMonths' => $periodMonths,
+                'Contribution_Period_From' => $fromValue,
+                'Contribution_Period_To' => $toValue,
+                'employees' => $employees,
+                'branchTotalPayableDays' => $branchTotalPayableDays,
+                'branchTotalWages' => $branchTotalWages,
+                'branchTotalContribution' => $branchTotalContribution,
+                'branchEmployeerContribution' => $branchEmployeerContribution,
+                'branchGrandtotal' => $branchGrandtotal,
+                'monthWiseTotals' => $monthWiseTotals,
+                'monthwiseEmployeeShare' => $monthwiseEmployeeShare,
+                'employerTotals' => $employerTotals,
+                'employerShare' => $employerShare,
+                'grandTotalWages' => $grandTotalWagesPerMonth,
+                'grandTotalEmployeeShare' => $grandTotalEmployeeSharePerMonth,
+            ]];
+        }
+
+
+        public function generateFom6($stateId, $branchId, $month, $year)
+        {
+            $details = $this->CollectDataFom6($stateId, $branchId, $month, $year);
+            $pdf = PDF::loadView('HaryanaForms.haryan_form6', [
+                'details' => $details
+            ])->setPaper('a1', 'landscape');
+
+            return $pdf->stream('FormB.pdf');
+        }
+
+
+
+
+                    public function Processdfgenerateform6(Request $request)
+                {
+                    $branch_wise_download = $request->input('branch_wise_downoload', 0); // default 0
+                    $branch_entity_id = $request->branch_entity_id;
+                    $year = $request->year;
+                    $month = $request->month;
+                    $state_id = $request->state_id;
+
+                    $details = $this->CollectDataFom6($state_id, $branch_entity_id, $month, $year);
+
+                    $form = $this->getFirstActiveAttendanceForm($state_id, "F6");
+                    if (!$form) {
+                        return back()->withErrors(['error' => 'No active forms found for this state.']);
+                    }
+
+                    $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+                    $paperSize = $form->paper_size;
+                    $orientation = $form->orientation;
+
+                    $data = [
+                        'details' => $details,
+                        'is_pdf' => true,
+                    ];
+
+                    if (!empty($pdfViewName)) {
+                        // Generate PDF
+                        $pdfContent = \PDF::loadView($pdfViewName, $data)
+                            ->setPaper($paperSize, $orientation)
+                            ->output();
+
+                        $filename = "{$month}_{$year}.pdf";
+                        $folderPath = "state/{$state_id}/{$branch_entity_id}/Haryan_Form6/";
+
+                        // Upload PDF to S3
+                        $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
+                            [
+                                'content' => $pdfContent,
+                                'foldername' => $folderPath,
+                                'fileName' => $filename,
+                                'document_type' => 'Haryan_Form6',
+                            ]
+                        ], 'Haryan_Form6', $branch_entity_id);
+
+                        if ((int)$branch_wise_download === 1) {
+                            return $uploadedFiles;
+                        } else {
+                            if (empty($uploadedFiles[0]['url'])) {
+                                return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
+                            }
+
+                            $pdfUrl = $uploadedFiles[0]['url'];
+                            $pdfPath = ltrim(parse_url($pdfUrl, PHP_URL_PATH), '/');
+
+                            // Store PDF with exact month and year
+                            $fromdate = Carbon::createFromDate($year, $month, 1)->format('Y-m-d');
+
+                    $formType = 'Haryan_Form6';
+
+                    // Check if PDF already exists for this branch/month/year
+                    $existingPdf = DB::table('pdf_registrations')
+                        ->where('branch_id', $branch_entity_id)
+                        ->where('formtype', $formType)
+                        ->where('state_id', $state_id)
+                        ->whereYear('formdate', $year)
+                        ->whereMonth('formdate', $month)
+                        ->first();
+
+                    $registrationData = [
+                        'branch_id' => $branch_entity_id,
+                        'formtype' => $formType,
+                        'registered_url' => $pdfPath,
+                        'state_id' => $state_id,
+                        'formdate' => $fromdate,
+                        'is_active' => 1,
+                        'updated_at' => now(),
+                        'update_record_date' => null,
+                'insert_record_date' => null,
+            ];
+
+            if ($existingPdf) {
+                DB::table('pdf_registrations')
+                    ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+                    ->update($registrationData);
+            } else {
+                $registrationData['created_at'] = now();
+                DB::table('pdf_registrations')->insert($registrationData);
+            }
+
+            return [
+                'status' => true,
+                'message' => 'Haryan_Form6 generated successfully.',
+            ];
+        }
+    }
+}
 
 
 

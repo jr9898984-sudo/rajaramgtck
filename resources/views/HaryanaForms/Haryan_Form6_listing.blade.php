@@ -37,7 +37,7 @@
 
                         <div class="card-header d-flex justify-content-between">
                             <h4 class="card-title">
-                                Form-6 – Employee Register (Quarterly Wise) PDF Generation List
+                                Form-6 Employee Register – Quarterly List
                             </h4>
                         </div>
 
@@ -59,62 +59,69 @@
                                             <th>PDF Actions</th>
                                         </tr>
                                     </thead>
+
                                     <tbody>
                                         @php $i = 1; @endphp
 
-                                        @foreach($attendanceRegExists as $year => $companies)
-                                            @foreach($companies as $companyName => $branches)
-                                                @foreach($branches as $branchId => $branch)
+                                        @foreach($attendanceRegExists as $year => $yearData)
+                                            @foreach($yearData as $periodName => $indexGroup)
+                                                @foreach($indexGroup as $index => $companyGroup)
+                                                    @foreach($companyGroup as $companyName => $branchesGroup)
+                                                        @foreach($branchesGroup as $branchId => $branch)
 
-                                                    @php
-                                                        $periods = [
-                                                            'Apr-Sep' => [
-                                                                'month' => $branch['april_to_sep'],
-                                                                'url'   => $branch['april_to_sep_url'] ?? null,
-                                                            ],
-                                                            'Oct-Mar' => [
-                                                                'month' => $branch['oct_to_mar'],
-                                                                'url'   => $branch['oct_to_mar_url'] ?? null,
-                                                            ],
-                                                        ];
-                                                    @endphp
+                                                            @php
+                                                                $pdfUrls      = $branch->pdf_urls ?? collect();
+                                                                $pdfFormDates = $branch->pdf_formdates ?? collect();
+                                                                $allMonths    = $branch->all_months ?? collect();
+                                                            @endphp
 
-                                                    @foreach($periods as $periodName => $data)
-                                                        @if($data['month'])
                                                             <tr>
                                                                 <td>{{ $i++ }}</td>
-                                                                <td>{{ $companyName }}</td>
-                                                                <td>{{ $branch['branch_prefix'] ?? 'N/A' }}</td>
-                                                                <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
-                                                                <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
-                                                                <td>{{ $periodName }} {{ $year }}</td>
+
+                                                                <td>{{ $branch->company_name ?? $companyName }}</td>
+                                                                <td>{{ $branch->branch_prefix ?? 'N/A' }}</td>
+                                                                <td>{{ $branch->branch_name ?? 'N/A' }}</td>
+                                                                <td>{{ $branch->form_name ?? 'N/A' }}</td>
+
+                                                                  {{-- Period --}}
+                                                                <td>{{ $periodName }} - {{ $year }}</td>
+
                                                                 <td>
-                                                                    <div class="d-flex gap-2">
-                                                                        @if(!empty($data['url']))
-                                                                            <button type="button" class="btn btn-outline-primary btn-sm"
-                                                                                    onclick="getS3FileUrl('{{ $data['url'] }}')">
+                                                                    <div class="d-flex flex-column">
+
+                                                                        {{-- PDF VIEW --}}
+                                                                        @foreach($pdfUrls as $idx => $url)
+                                                                            <button type="button"
+                                                                                class="btn btn-outline-primary btn-sm mb-1"
+                                                                                onclick="getS3FileUrl('{{ $url }}')">
                                                                                 View PDF
                                                                             </button>
 
-                                                                            <form action="{{ url('/save-pdf-data') }}" method="post" class="d-inline">
+                                                                            {{-- REGENERATE --}}
+                                                                            <form action="{{ url('/save-pdf-data') }}"
+                                                                                method="post" class="d-inline mb-1">
                                                                                 @csrf
                                                                                 <input type="hidden" name="controller" value="HaryanaController">
                                                                                 <input type="hidden" name="method" value="Processdfgenerateform6">
-                                                                                <input type="hidden" name="state_id" value="{{ $branch['state_id'] }}">
+                                                                                <input type="hidden" name="state_id" value="{{ $branch->state_id }}">
                                                                                 <input type="hidden" name="branch_entity_id" value="{{ $branchId }}">
-                                                                                <input type="hidden" name="month" value="{{ $data['month'] }}">
+                                                                                <input type="hidden" name="month" value="{{ $pdfFormDates[$idx] ?? '' }}">
                                                                                 <input type="hidden" name="year" value="{{ $year }}">
                                                                                 <input type="hidden" name="formtype" value="Haryan_Form6">
                                                                                 <button type="submit" class="btn btn-warning btn-sm">Regenerate PDF</button>
                                                                             </form>
-                                                                        @else
-                                                                            <form action="{{ url('/save-pdf-data') }}" method="post" class="d-inline">
+                                                                        @endforeach
+
+                                                                        {{-- GENERATE IF EMPTY --}}
+                                                                        @if($pdfUrls->isEmpty())
+                                                                            <form action="{{ url('/save-pdf-data') }}"
+                                                                                method="post" class="d-inline">
                                                                                 @csrf
                                                                                 <input type="hidden" name="controller" value="HaryanaController">
                                                                                 <input type="hidden" name="method" value="Processdfgenerateform6">
-                                                                                <input type="hidden" name="state_id" value="{{ $branch['state_id'] }}">
+                                                                                <input type="hidden" name="state_id" value="{{ $branch->state_id }}">
                                                                                 <input type="hidden" name="branch_entity_id" value="{{ $branchId }}">
-                                                                                <input type="hidden" name="month" value="{{ $data['month'] }}">
+                                                                                <input type="hidden" name="month" value="{{ $allMonths->first() }}">
                                                                                 <input type="hidden" name="year" value="{{ $year }}">
                                                                                 <input type="hidden" name="formtype" value="Haryan_Form6">
                                                                                 <button type="submit" class="btn btn-primary btn-sm">Generate PDF</button>
@@ -123,18 +130,14 @@
                                                                     </div>
                                                                 </td>
                                                             </tr>
-                                                        @endif
-                                                    @endforeach
-                                                 <!-- <a class="btn btn-secondary btn-sm"
-                                                        href="{{ route('employee.pdf.f6', [$branch['state_id'], $branchId, \Carbon\Carbon::create()->month((int)$data['month'])->month, $year]) }}">
-                                                        Generate
-                                                        </a> -->
 
-                                                        
+                                                        @endforeach
+                                                    @endforeach
                                                 @endforeach
                                             @endforeach
                                         @endforeach
                                     </tbody>
+
                                 </table>
                             </div>
 
