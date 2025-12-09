@@ -1091,13 +1091,20 @@ Route::post('/forms', [StateWiseFormDownloadController::class, 'downloadSelected
         [HaryanaController::class, 'FestivalCausalSickLeaveList']
     )->name('FestivalCausalSickLeaveList');
 
+Route::get('/process-pdf.CE/{state}/{branch}/{year}/{start_date}/{end_date}', [HaryanaController::class, 'CheckFormgeneratepdf'])->name('process-pdf.CE');
+
+            
+
 
         
     Route::get('/employee_register_listing', 
         [HaryanaController::class, 'EmployeeRegListingForm6List']
     )->name('EmployeeRegListingForm6List');
 
-    
+     Route::get('/formC_register_employee_list', 
+    [HaryanaController::class, 'EmployeeRegFormCList']
+)->name('EmployeeRegFormCList');
+
     Route::get('/employee-pdf-f6/{state_id}/{branch_entity_id}/{month}/{year}', 
         [HaryanaController::class, 'generateFom6'])
         ->name('employee.pdf.f6'); 
