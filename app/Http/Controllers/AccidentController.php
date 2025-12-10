@@ -435,7 +435,7 @@ class AccidentController extends Controller
                     'sta.state_name',
                     'cb.branch_address',
                     'cb.location_code',
-                    'sta.id'
+                    'sta.id as state_id'
                 )
                 ->first();
             if ($branchDetails) {
@@ -518,77 +518,85 @@ class AccidentController extends Controller
 
     public function Processdfgenerateaccident(Request $request)
     {
-        $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
+        $branch_wise_downoload = $request->input('branch_wise_downoload', 0);
 
         $branchId = $request->branch_entity_id;
-        $stateId = $request->state_id;
+        $stateId  = $request->state_id;
         $startDate = $request->start_date;
 
-        // Validate
-        if (empty($branchId) || empty($stateId)) {
+        // Validation
+        if (empty($branchId) || empty($stateId) || empty($startDate)) {
             return back()->withErrors(['error' => 'Branch, State, and Start Date are required.']);
         }
 
+        // Extract year + month 
+        $yearMonth = Carbon::parse($startDate)->format('Y-m');
+        $month     = Carbon::parse($startDate)->format('n');   // 1-12 without zero
+        $year      = Carbon::parse($startDate)->format('Y');
 
-         $dateObj = $request->startDate ? Carbon::parse($request->startDate) : null;
-        $year = $dateObj?->year ?? $request->year ?? null;
-        $month = $dateObj?->format('m') ?? $request->month ?? null;
-        $yearMonth = ($year && $month) ? $year . '-' . $month : null;
-
-
-
-        // Fetch accident data
+        // Get accident data
         $detailsData = $this->accidentData($branchId, $month);
 
-
-        if ($detailsData->isEmpty()) {
-            return back()->withErrors(['error' => 'No form data available for the given parameters.']);
+        if (empty($detailsData)) {
+            return back()->withErrors(['error' => 'No accident data found for this period.']);
         }
 
-        // Get the first active attendance form for this state
+        // Get form details
         $form = $this->getFirstActiveAttendanceForm($stateId, "AC");
         if (!$form) {
-            return back()->withErrors(['error' => 'No active forms found for this state.']);
+            return back()->withErrors(['error' => 'No active accident form for this state.']);
         }
 
         $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
 
-        // Generate PDF
-        $pdfContent = PDF::loadView($pdfViewName, ['details' => $detailsData])
+        // Prepare PDF data
+        $data = [
+            'stwa' => $form,  // ← REMOVE SPACE
+            'details' => $detailsData,
+            'month'   => Carbon::parse($startDate)->format('F'),  // Correct month name
+            'year'    => $year,
+        ];
+
+        // Load PDF
+        $pdfContent = PDF::loadView($pdfViewName, $data)
             ->setPaper('a3', 'landscape')
             ->output();
 
-        $filename = "{$year}_{$month}.pdf";
+        $filename   = "{$year}_{$month}.pdf";
         $folderPath = "state/{$stateId}/{$branchId}/accident/";
 
-        // Upload PDF to S3
+        // Upload to S3
         $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
             [
-                'content' => $pdfContent,
-                'foldername' => $folderPath,
-                'fileName' => $filename,
-                'document_type' => 'accident',
+                'content'        => $pdfContent,
+                'foldername'     => $folderPath,
+                'fileName'       => $filename,
+                'document_type'  => 'accident',
             ]
         ], 'AccidentForm', $branchId);
-            if ((int)$branch_wise_downoload === 1) {
-                    return $uploadedFiles;
-            }else{
+
+
+        if ((int) $branch_wise_downoload === 1) {
+            return $uploadedFiles;
+        }
+
         if (empty($uploadedFiles[0]['url'])) {
             return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
         }
 
         $pdfPath = ltrim(parse_url($uploadedFiles[0]['url'], PHP_URL_PATH), '/');
 
-        // Insert/Update DB
-        $fromDate = "{$year}-{$month}-01";
+        // Save or update DB record
+        $fromDate = $startDate;
+
         $registrationData = [
-            'branch_id' => $branchId,
-            'formtype' => 'accident',
-            'registered_url' => $pdfPath,
-            'state_id' => $stateId,
-            'formdate' => $fromDate,
-            'is_active' => 1,
-            'updated_at' => now(),
+            'branch_id'          => $branchId,
+            'formtype'           => 'accident',
+            'registered_url'     => $pdfPath,
+            'state_id'           => $stateId,
+            'formdate'           => $fromDate,
+            'is_active'          => 1,
+            'updated_at'         => now(),
             'update_record_date' => null,
             'insert_record_date' => null
         ];
@@ -609,11 +617,10 @@ class AccidentController extends Controller
         }
 
         return [
-            'status' => true,
+            'status'  => true,
             'message' => 'Accident PDF generated successfully.',
         ];
     }
-}
 
 
 
