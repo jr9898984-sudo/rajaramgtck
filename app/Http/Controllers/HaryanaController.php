@@ -70,6 +70,7 @@ class HaryanaController extends Controller
 
         // Check if monthly attendance exists
         $attendanceRegExists = $this->checkDataExists($state, $branch);
+       //    dd($attendanceRegExists);
         return view('admin-main-view')->with([
             'attendanceRegExists' => $attendanceRegExists,
             'StatesData'          => $StatesData,
@@ -609,15 +610,10 @@ class HaryanaController extends Controller
 }
 
 
-    /**
-     * ----------------------------------------------------------
-     * Check Attendance Data Exist
-     * ----------------------------------------------------------
-     */
 
-            private function checkDataExists($state = null, $branchSelect = null)
+     private function checkDataExists($state = null, $branchSelect = null)
         {
-            // Fetch attendance records
+                        // Fetch attendance records
             $attendanceReg = DB::table('monthly_attendance_records as mar')
                 ->join('company_branch as cb', 'cb.branch_entity_id', '=', 'mar.branch_entity_id')
                 ->join('company as c', 'c.company_id', '=', 'cb.company_id')
@@ -629,6 +625,9 @@ class HaryanaController extends Controller
                 ->leftJoin('pdf_registrations as pg', function ($join) {
                     $join->on('pg.branch_id', '=', 'cb.branch_entity_id')
                         ->where('pg.formtype', 'Haryan_FormBSFC')
+                        // ✅ Correct YEAR & MONTH comparison
+                        ->whereRaw('YEAR(pg.formdate) = YEAR(mar.monthly_start_date)')
+                        ->whereRaw('MONTH(pg.formdate) = MONTH(mar.monthly_start_date)')
                         ->where('pg.is_active', 1);
                 })
                 ->when($state, fn($q) => $q->where('cb.branch_state_id', $state))
@@ -662,7 +661,7 @@ class HaryanaController extends Controller
             // Group by state
             $grouped = $unique->groupBy('state_id');
 
-            // Build final structure
+
             $result = $grouped->map(function ($stateGroup, $stateId) {
 
                 return [
@@ -963,10 +962,10 @@ class HaryanaController extends Controller
             // Contribution period
             $fromValue = $month == 4 ? "April {$year}" :
                         ($month == 10 ? "October {$year}" :
-                        Carbon::parse("{$year}-{$month}-01")->format('F Y'));
+                     Carbon::createFromDate($year, 4, 1)->format('F Y') );
             $toValue   = $month == 4 ? "September {$year}" :
                         ($month == 10 ? "March " . ($year + 1) :
-                        Carbon::parse("{$year}-{$month}-01")->format('F Y'));
+                       Carbon::createFromDate($year, 10, 1)->format('F Y') );
 
             $periodMonths = [];
             $current = Carbon::parse($fromValue);
@@ -1083,7 +1082,6 @@ class HaryanaController extends Controller
                     $state_id = $request->state_id;
 
                     $details = $this->CollectDataFom6($state_id, $branch_entity_id, $month, $year);
-
                     $form = $this->getFirstActiveAttendanceForm($state_id, "F6");
                     if (!$form) {
                         return back()->withErrors(['error' => 'No active forms found for this state.']);
@@ -1117,6 +1115,7 @@ class HaryanaController extends Controller
                             ]
                         ], 'Haryan_Form6', $branch_entity_id);
 
+                        
                         if ((int)$branch_wise_download === 1) {
                             return $uploadedFiles;
                         } else {
@@ -1124,14 +1123,10 @@ class HaryanaController extends Controller
                                 return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
                             }
 
-                            $pdfUrl = $uploadedFiles[0]['url'];
-                            $pdfPath = ltrim(parse_url($pdfUrl, PHP_URL_PATH), '/');
-
-                            // Store PDF with exact month and year
-                            $fromdate = Carbon::createFromDate($year, $month, 1)->format('Y-m-d');
-
+                    $pdfUrl = $uploadedFiles[0]['url'];
+                    $pdfPath = ltrim(parse_url($pdfUrl, PHP_URL_PATH), '/');
+                    $fromdate = Carbon::create($month)->format('Y-m-d');
                     $formType = 'Haryan_Form6';
-
                     // Check if PDF already exists for this branch/month/year
                     $existingPdf = DB::table('pdf_registrations')
                         ->where('branch_id', $branch_entity_id)
@@ -1397,28 +1392,28 @@ class HaryanaController extends Controller
                         $pdfUrl = $uploadedFiles[0]['url'];
                         $pdfPath = ltrim(parse_url($pdfUrl, PHP_URL_PATH), '/');
 
-                        // Store as YYYY-00-00 so month/day are ignored
-                        $fromdate = "{$year}-{$month}-00";
+
                         $formType = 'Haryan_FormBSFC';
-                        $existingPdf = DB::table('pdf_registrations')
-                            ->where('branch_id', $branch_entity_id)
-                            ->where('formtype', $formType)
-                            ->whereYear('formdate', $year)
-                            ->first();
+                      $existingPdf = DB::table('pdf_registrations')
+                                    ->where('branch_id', $branch_entity_id)
+                                    ->where('formtype', $formType)
+                                    ->whereYear('formdate', $year)
+                                    ->whereMonth('formdate', $month)
+                                    ->first();
+
 
                         $registrationData = [
                             'branch_id' => $branch_entity_id,
                             'formtype' => $formType,
                             'registered_url' => $pdfPath,
                             'state_id' => $state_id,
-                            'formdate' => $fromdate,
+                            'formdate' => Carbon::createFromDate($year, $month, 1)->format('Y-m-d'),
                             'is_active' => 1,
                             'updated_at' => now(),
                             'update_record_date' => null,
                             'insert_record_date' => null,
                         ];
-
-                        if ($existingPdf) {
+                        if (isset($existingPdf) && $existingPdf != null && !empty($existingPdf)) {
                             DB::table('pdf_registrations')
                                 ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
                                 ->update($registrationData);
@@ -1426,6 +1421,7 @@ class HaryanaController extends Controller
                             $registrationData['created_at'] = now();
                             DB::table('pdf_registrations')->insert($registrationData);
                         }
+
                     }
 
                     return [

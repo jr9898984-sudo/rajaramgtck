@@ -1087,16 +1087,11 @@ Route::post('/forms', [StateWiseFormDownloadController::class, 'downloadSelected
 
 
     
-    Route::get('/festival-casual-sick-leave-list', 
-        [HaryanaController::class, 'FestivalCausalSickLeaveList']
-    )->name('FestivalCausalSickLeaveList');
+  
 
-Route::get('/process-pdf.CE/{state}/{branch}/{year}/{start_date}/{end_date}', [HaryanaController::class, 'CheckFormgeneratepdf'])->name('process-pdf.CE');
+    Route::get('/process-pdf.CE/{state}/{branch}/{year}/{start_date}/{end_date}', [HaryanaController::class, 'CheckFormgeneratepdf'])->name('process-pdf.CE');
+    Route::get('/process-pdf-fsfc/{state_id}/{branch_entity_id}/{month}/{year}', [HaryanaController::class, 'generateFomBSFC']) ->name('process.pdf.fsfc');
 
-            
-
-
-        
     Route::get('/employee_register_listing', 
         [HaryanaController::class, 'EmployeeRegListingForm6List']
     )->name('EmployeeRegListingForm6List');
@@ -1110,14 +1105,6 @@ Route::get('/process-pdf.CE/{state}/{branch}/{year}/{start_date}/{end_date}', [H
         ->name('employee.pdf.f6'); 
 
 
-    Route::get('/festival-casual-sick-leave-list', 
-        [HaryanaController::class, 'FestivalCausalSickLeaveList']
-    )->name('FestivalCausalSickLeaveList');
-
-
-    Route::get('/process-pdf-fsfc/{state_id}/{branch_entity_id}/{month}/{year}', 
-        [HaryanaController::class, 'generateFomBSFC'])
-        ->name('process.pdf.fsfc');
             
     Route::get('festival-casual-sick-leave-list', [HaryanaController::class, 'FestivalCausalSickLeaveList'])
         ->name('festival-casual-sick-leave-list');
