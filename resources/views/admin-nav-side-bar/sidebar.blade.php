@@ -475,6 +475,11 @@
                                                     <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
                                                         Form-6 Emp Register (Qtr-Wise)
                                                 </a>
+                                                 <a class="nav-link submenu-item {{ Request::is('formC_register_employee_list') ? 'active parent-open' : '' }}"
+                                                    href="{{ url('/formC_register_employee_list') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                                                         FORM C - Emp Register 
+                                                </a>
 
 
                                                 

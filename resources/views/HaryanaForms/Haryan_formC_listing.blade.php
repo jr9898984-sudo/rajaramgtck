@@ -35,7 +35,7 @@
             </div>
 
             <div class="card-body">
-                <form action="{{ url('All-pdf-generation-forms-list') }}" method="GET">
+                <form action="{{ url('formC_register_employee_list') }}" method="GET">
                     @include('states.state_wise_format')
                 </form>
 
@@ -71,12 +71,12 @@
                                                 </td>
                                                 <td>
 
-                                                @php
+                                              @php
                                                     $formData = [
                                                         'state_id' => $attendance['state_id'],
-                                                        'controller' => 'AllPdfGenrationForms',
-                                                        'method' => 'Processdfgenerate',
-                                                        'formtype' => 'monthly_attendance',
+                                                        'controller' => 'HaryanaController',
+                                                        'method' => 'ProcessdfgenerateformC',
+                                                        'formtype' => 'Haryan_FormCE',
                                                         'fromDateCheck' => $register['start_date'],
                                                         'branch_entity_id' => $branch['branch_entity_id'],
                                                         'start_date' => $register['start_date'],
@@ -102,7 +102,7 @@
                                                         </form>
                                                     </div>
                                                 @else
-                                                    <a class="btn btn-secondary btn-sm"
+                                                   <!-- <a class="btn btn-secondary btn-sm"
                                                     href="{{ route('process-pdf.CE', [
                                                         'state' => $attendance['state_id'],
                                                         'branch' => $branch['branch_entity_id'],
@@ -111,8 +111,7 @@
                                                         'end_date' => $register['end_date']
                                                     ]) }}">
                                                         Generate
-                                                    </a>
-
+                                                    </a> -->
 
 
 
