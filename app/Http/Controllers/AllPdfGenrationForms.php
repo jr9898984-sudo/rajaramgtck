@@ -1949,6 +1949,8 @@ class AllPdfGenrationForms extends Controller
         $detailsData = $this->fetchFormBData($branch_entity_id, $year);
 
         $form = $this->getFirstActiveAttendanceForm($state_id, "QF");
+        $reportYear = $year;
+        $formName = str_replace('{{ $reportYear }}', $reportYear, $form->form_name);
         if (!$form) {
             return back()->withErrors(['error' => 'No active forms found for this state.']);
         }
@@ -1956,6 +1958,7 @@ class AllPdfGenrationForms extends Controller
         $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
 
         $data = [
+            'stwa' => $formName,
             'detailsData' => $detailsData,
             'year' => $year,
             'is_pdf' => true,
@@ -2946,9 +2949,9 @@ class AllPdfGenrationForms extends Controller
 
                             $allowRegisteredUrl = is_null($formblwf->insert_record_date) && is_null($formblwf->update_record_date);
 
-                            return [
+                         return [
                                 'form_prefix' => $firstForm->form_prefix,
-                                'form_name' => $formName,
+                                'form_name' => str_replace('{{ $reportYear }}', $formblwf->year, $firstForm->form_name),
                                 'function_url_name' => $firstForm->function_url_name,
                                 'branch_entity_id' => $formblwf->branch_entity_id,
                                 'company_name' => $formblwf->company_name,
@@ -2961,6 +2964,7 @@ class AllPdfGenrationForms extends Controller
                                     ? ltrim(parse_url($formblwf->registered_url, PHP_URL_PATH), '/')
                                     : null,
                             ];
+
                         });
                     }),
                 ];

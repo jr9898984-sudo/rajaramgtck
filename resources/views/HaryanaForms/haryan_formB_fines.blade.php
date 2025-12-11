@@ -56,29 +56,40 @@ th, td { border: 1px solid #000; padding: 3px 5px; vertical-align: middle; text-
       <!-- Header with year -->
       <tr>
         <th colspan="7" class="header-title">
-          FORM - B<br>
-          REGISTER OF FINES REALISED AND UNPAID ACCUMULATIONS FOR THE YEAR {{ $reportYear }}<br>
-          <span style="font-size:12px; font-weight:bold;">
-            [ See Rule 22(b) of Haryana Labour Welfare Fund Rules, 1966 ]
+        @if(isset($stwa) && !empty($stwa))
+              {!! $stwa !!}
+            @else
+            NIL
+          @endif
           </span>
         </th>
       </tr>
 
       <!-- Establishment info -->
-    <tr>
-    <th colspan="7" class="text-left" style="font-weight: normal;">
+      <tr>
+        <th colspan="7" class="text-left" style="font-weight: normal;">
         <strong>Name and Address of the Establishment:</strong>
 
         @if(isset($details[0]) && !empty($details[0]))
-            {{ isset($details[0]['branch_name']) && !empty($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }},
-            {{ isset($details[0]['branch_address']) && !empty($details[0]['branch_address']) ? $details[0]['branch_address'] : 'NIL' }} -
-            {{ isset($details[0]['location_code']) && !empty($details[0]['location_code']) ? $details[0]['location_code'] : 'NIL' }},
-            {{ isset($details[0]['state_name']) && !empty($details[0]['state_name']) ? $details[0]['state_name'] : 'NIL' }}
+
+            {{ (isset($details[0]['branch_name']) && !empty($details[0]['branch_name'])) ? $details[0]['branch_name'] : 'NIL' }},
+            {{ (isset($details[0]['branch_address']) && !empty($details[0]['branch_address'])) ? $details[0]['branch_address'] : 'NIL' }} -
+            {{ (isset($details[0]['location_code']) && !empty($details[0]['location_code'])) ? $details[0]['location_code'] : 'NIL' }},
+            {{ (isset($details[0]['state_name']) && !empty($details[0]['state_name'])) ? $details[0]['state_name'] : 'NIL' }}
+
+        @elseif(isset($detailsData) && !empty($detailsData))
+
+            {{ (isset($detailsData['branch_name']) && !empty($detailsData['branch_name'])) ? $detailsData['branch_name'] : 'NIL' }},
+            {{ (isset($detailsData['branch_address']) && !empty($detailsData['branch_address'])) ? $detailsData['branch_address'] : 'NIL' }},
+            {{ (isset($detailsData['location_code']) && !empty($detailsData['location_code'])) ? $detailsData['location_code'] : 'NIL' }}
+            {{ (isset($detailsData['state_name']) && !empty($detailsData['state_name'])) ? $detailsData['state_name'] : 'NIL' }}
+
         @else
             NIL
         @endif
     </th>
-</tr>
+
+  </tr>
 
 
 
