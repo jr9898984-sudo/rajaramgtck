@@ -6998,9 +6998,9 @@ class AllPdfGenrationForms extends Controller
         }
 
         $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
-
+        $monthName = Carbon::createFromDate($year, $month, 1)->format('F');
         // Generate PDF
-        $pdfContent = PDF::loadView($pdfViewName, ['details' => $detailsData])
+        $pdfContent = PDF::loadView($pdfViewName, ['details'=>$detailsData,'year'=>$year,'month'=>$monthName,'stwa' => $form,])
             ->setPaper('a3', 'landscape')
             ->output();
 
