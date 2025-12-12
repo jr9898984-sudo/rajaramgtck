@@ -543,9 +543,14 @@ class PayRegReportController extends Controller
 
                 // ✅ Format date fields including Excel numeric dates
                 $dateFields = [
-                    'DATE_OF_PAYMENT',
+                     'DATE_OF_PAYMENT',
                     'SAL_ADV_DATE',
-                    // Add more if needed
+                    'FINES_OFFENCE_DATE',
+                    'FINES_IMPOSED_DATE',
+                    'FINES_REALISED_DATE',
+                    'DAMAGE_OFFENCE_DATE',
+                    'DAMAGE_IMPOSED_DATE',
+                    'DAMAGE_REALISED_DATE',
                 ];
 
                 foreach ($dateFields as $field) {
