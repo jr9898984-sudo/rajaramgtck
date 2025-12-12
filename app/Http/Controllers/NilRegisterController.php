@@ -544,12 +544,10 @@ class NilRegisterController extends Controller
                             'month'              => $fromdate->format('F'),
                         ]];
 
-
                 // Temp folder
                 $folderName = 'all_forms_' . time();
                 $folderPath = storage_path('app/' . $folderName);
                 mkdir($folderPath, 0777, true);
-
                 // Generate all forms
                 foreach ($forms as $form) {
 
@@ -567,6 +565,7 @@ class NilRegisterController extends Controller
                         'year'     => $year,
                         'company'  => $company,
                         'details'  => $details,
+                        'stwa'     => $form,
                         'dates'    => $dates
                     ])->setPaper($form->paper_size ?? 'A4', $form->orientation ?? 'portrait');
 

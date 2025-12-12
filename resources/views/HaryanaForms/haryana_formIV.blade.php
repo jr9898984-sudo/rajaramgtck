@@ -29,7 +29,7 @@
                     <tr>
                       <th colspan="18" style="text-align:center; font-size:18px; font-weight:bold;">
 
-                        @if(isset($stwa->form_name) && !empty($stwa->form_name) && is_string($stwa->form_name))
+                        @if(isset($stwa->form_name) && !empty($stwa->form_name))
                               {!! $stwa->form_name !!}
                           @else
                               NIL

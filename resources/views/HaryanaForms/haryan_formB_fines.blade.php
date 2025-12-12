@@ -55,14 +55,17 @@ th, td { border: 1px solid #000; padding: 3px 5px; vertical-align: middle; text-
     <thead>
       <!-- Header with year -->
       <tr>
-        <th colspan="7" class="header-title">
-        @if(isset($stwa) && !empty($stwa))
-              {!! $stwa !!}
-            @else
-            NIL
+     <th colspan="7" class="header-title">
+          FORM - B <br>REGISTER OF FINES REALISED AND UNPAID ACCUMULATIONS FOR THE YEAR {{ $year }} <br>
+
+          @if(isset($stwa->form_name) && !empty($stwa->form_name) && is_string($stwa->form_name))
+              {!! $stwa->form_name !!}
+          @else
+              NIL
           @endif
-          </span>
-        </th>
+      </th>
+
+
       </tr>
 
       <!-- Establishment info -->

@@ -115,7 +115,7 @@
                                                         <td>{{ $state['state_name'] }}</td>
                                                         <td>{{ $branch['branch_prefix'] ?? 'N/A' }}</td>
                                                         <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
-                                                        <td>{!! $branch['form_name'] ?? 'N/A' !!}</td>
+                                                        <td>   FORM - B REGISTER OF FINES REALISED AND UNPAID ACCUMULATIONS FOR THE YEAR {{ $branch['year']  }} <br> {!! $branch['form_name'] ?? 'N/A' !!}</td>
                                                         <td>{{ $branch['year'] }}</td>
 
                                                          <td>
