@@ -271,7 +271,7 @@ class AllPdfGenrationForms extends Controller
         $branchSelect = $request->input('branch');
 
         // Check if attendance and pay registers exist
-        $PayRegExists = $this->PayregData($state, $branchSelect);
+        $PayRegExists = $this->PayregData($state, $branchSelect,'pay_register','PR');
         $data = [
             'PayRegExists' => $PayRegExists,
             'StatesData' => $StatesData,
@@ -281,18 +281,41 @@ class AllPdfGenrationForms extends Controller
         return view('admin-main-view')->with($data);
     }
 
-    private function PayregData($state, $branchSelect)
+
+        public function FinesList(Request $request)
+    {
+        $StatesData = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+
+        // Extract inputs
+        $state = $request->input('state');
+        $branchSelect = $request->input('branch');
+
+        // Check if attendance and pay registers exist
+        $PayRegExists = $this->PayregData($state, $branchSelect,'FinesReg','FI');
+
+        $data = [
+            'PayRegExists' => $PayRegExists,
+            'StatesData' => $StatesData,
+            'page' => "ALLPdfGenForm.fines_pdf_list",
+        ];
+        // Return the view with the data
+        return view('admin-main-view')->with($data);
+    }
+
+
+    public function PayregData($state, $branchSelect, $formType, $formprefix)
     {
         $payReg = PayRegister::join('company_branch as cb', 'cb.branch_entity_id', '=', 'pay_register.branch_entity_id')
             ->join('company', 'company.company_id', '=', 'cb.company_id')
             ->join('states', 'cb.branch_state_id', '=', 'states.id')
-            ->leftJoin('pdf_registrations as pg', function ($join) {
-                $join->on('pg.branch_id', '=', 'cb.branch_entity_id')
-                    ->whereColumn('pg.formdate', '=', 'pay_register.monthly_start_date')
-                    ->whereColumn('pg.todate', '=', 'pay_register.monthly_end_date')
-                    ->where('pg.formtype', 'Pay_Register')
-                    ->where('pg.is_active', 1);
-            })
+           ->leftJoin('pdf_registrations as pg', function ($join) use ($formType) {
+                    $join->on('pg.branch_id', '=', 'cb.branch_entity_id')
+                        ->whereColumn('pg.formdate', '=', 'pay_register.monthly_start_date')
+                        ->whereColumn('pg.todate', '=', 'pay_register.monthly_end_date')
+                        ->where('pg.formtype', $formType)   // ✅ NOW WORKS
+                        ->where('pg.is_active', 1);
+                })
+
             ->where('pay_register.is_active', 1);
 
         if ($state) {
@@ -322,7 +345,7 @@ class AllPdfGenrationForms extends Controller
 
         // Fetch forms only for those states present in the results
         $formsByState = StateWiseAllForms::whereIn('state_id', $grouped->keys())
-            ->where('form_prefix', 'LIKE', '%__PR%')
+            ->where('form_prefix', 'LIKE', "%__{$formprefix}%")
             ->select('state_id', 'form_name', 'form_prefix')
             ->get()
             ->groupBy('state_id');
@@ -834,6 +857,147 @@ class AllPdfGenrationForms extends Controller
         ];
     }
     }
+
+
+
+            public function ProcessdfgenerateFinesreg(Request $request)
+        {
+            $branchWiseDownload = (int) $request->input('branch_wise_downoload', 0);
+
+            $branchId = $request->branch_entity_id;
+            $state_id = $request->state_id;
+
+            $startDateCycle = \Carbon\Carbon::parse($request->start_date);
+            $endDateCycle   = \Carbon\Carbon::parse($request->end_date);
+
+            // Month boundaries
+            $fromdate = $startDateCycle->copy()->startOfMonth()->toDateString();
+            $todate   = $endDateCycle->copy()->endOfMonth()->toDateString();
+
+            // Month & Year
+            $month = $startDateCycle->format('m');
+            $year  = $startDateCycle->format('Y');
+
+            // Display month (April 2025)
+            $displayMonth = $startDateCycle->format('F Y');
+
+            // Fetch register data
+            $detailsData = collect(
+                $this->fetchPayData($branchId, $startDateCycle, $endDateCycle)
+            );
+
+            /**
+             * Branch-wise download & empty data fallback
+             */
+            if ($branchWiseDownload === 1 && $detailsData->isEmpty()) {
+                $detailsData = collect(
+                    $this->getCompanyDetails($state_id, $branchId)
+                )->map(function ($item) use ($year, $month) {
+                    return array_merge((array) $item, [
+                        'monthly_start_date' => \Carbon\Carbon::create($year, $month, 1)->format('Y-m-d')
+                    ]);
+                });
+            }
+
+            dd($detailsData);
+            /**
+             * Fetch active FINES form
+             */
+            $form = $this->getFirstActiveAttendanceForm($state_id, 'FI');
+
+            if (!$form) {
+                return back()->withErrors(['error' => 'No active Fines forms found for this state.']);
+            }
+
+            $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+
+            /**
+             * Data passed to PDF
+             */
+            $data = [
+                'details'       => $detailsData,
+                'displayMonth'  => $displayMonth,
+                'page'          => $pdfViewName,
+                'is_pdf'        => true,
+            ];
+
+            /**
+             * Generate PDF
+             */
+            $pdfContent = \PDF::loadView($pdfViewName, $data)
+                ->setPaper('a1', 'landscape')
+                ->output();
+
+            $filename   = "FinesReg_{$branchId}_{$startDateCycle->format('F_Y')}.pdf";
+            $folderPath = "state/{$state_id}/{$branchId}/FinesReg/";
+
+            /**
+             * Upload to S3
+             */
+            $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
+                [
+                    'content'       => $pdfContent,
+                    'foldername'    => $folderPath,
+                    'fileName'      => $filename,
+                    'document_type' => 'FinesReg',
+                ]
+            ], 'PayRegform', $branchId);
+
+            if (empty($uploadedFiles[0]['url'])) {
+                return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
+            }
+
+            /**
+             * Branch-wise direct download return
+             */
+            if ($branchWiseDownload === 1) {
+                return $uploadedFiles;
+            }
+
+            /**
+             * Save / Update PDF registration
+             */
+            $pdfUrl  = $uploadedFiles[0]['url'];
+            $pdfPath = ltrim(parse_url($pdfUrl, PHP_URL_PATH), '/');
+
+            $formType = 'FinesReg';
+
+            $existingPdf = DB::table('pdf_registrations')
+                ->where('branch_id', $branchId)
+                ->where('formtype', $formType)
+                ->whereDate('formdate', $fromdate)
+                ->whereDate('todate', $todate)
+                ->first();
+
+            $registrationData = [
+                'branch_id'           => $branchId,
+                'formtype'            => $formType,
+                'registered_url'      => $pdfPath,
+                'state_id'            => $state_id,
+                'formdate'            => $fromdate,
+                'todate'              => $todate,
+                'is_active'           => 1,
+                'update_record_date'  => null,
+                'insert_record_date'  => null,
+                'updated_at'          => now(),
+            ];
+
+            if ($existingPdf) {
+                DB::table('pdf_registrations')
+                    ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+                    ->update($registrationData);
+            } else {
+                $registrationData['created_at'] = now();
+                DB::table('pdf_registrations')->insert($registrationData);
+            }
+
+            return [
+                'status'  => true,
+                'message' => 'Fines Register generated successfully',
+            ];
+        }
+
+
 
 
 
