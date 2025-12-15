@@ -508,7 +508,7 @@ class NilRegisterController extends Controller
                 if (!$company) {
                     return response()->json(['error' => 'Company/branch not found'], 404);
                 }
-
+                $displayMonthYear = Carbon::create($year, $month, 1)->format('F Y');
                 // Date list
                 $fromdate = Carbon::create($year, $month, 1);
                 $todate = $fromdate->copy()->endOfMonth();
@@ -533,7 +533,7 @@ class NilRegisterController extends Controller
                             'working_to_time'    => $company->working_to_time ?? 'NIL',
                             'interval_from_time' => $company->interval_from_time ?? 'NIL',
                             'interval_to_time'   => $company->interval_to_time ?? 'NIL',
-
+                            
                             'branch_name'        => $company->branch_name ?? 'NIL',
                             'branch_address'     => $company->branch_address ?? 'NIL',
                             'location_code'      => $company->location_code ?? 'NIL',
@@ -567,7 +567,9 @@ class NilRegisterController extends Controller
                         'year'     => $year,
                         'company'  => $company,
                         'details'  => $details,
-                        'dates'    => $dates
+                        'dates'    => $dates,
+                        'displayMonthYear' => $displayMonthYear,
+
                     ])->setPaper($form->paper_size ?? 'A4', $form->orientation ?? 'portrait');
 
                     $fileName = strtoupper($form->html_form_name) . "_" . $fromdate->format('F_Y') . ".pdf";
