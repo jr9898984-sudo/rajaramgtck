@@ -65,6 +65,7 @@ class SubPayReg extends Model
         'DAMAGE_OFFENCE_DATE',
         'DAMAGE_IMPOSED_DATE',
         'DAMAGE_REALISED_DATE',
+        'INSTALLMENTS',
         
     ];
 }
