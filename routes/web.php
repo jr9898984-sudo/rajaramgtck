@@ -574,14 +574,12 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
     Route::get('/deduction-reg-list', [DeductionRegisterController::class, 'index'])->name('deduction-reg.index');
-
     Route::get('/deduction/create', [DeductionRegisterController::class, 'create'])->name('deduction.create');
     Route::post('/deduction/store-or-update/{ded_reg_id?}', [DeductionRegisterController::class, 'storeOrUpdate'])->name('deduction.storeOrUpdate');
     Route::get('/get-deduction-details', [DeductionRegisterController::class, 'getDeductionDetails'])->name('deduction.details');
-
-    // routes/web.php
-    Route::delete('/delete-deduction/{ded_reg_id}', [DeductionRegisterController::class, 'destroy'])
-    ->name('deduction.destroy');
+    Route::delete('/delete-deduction/{ded_reg_id}', [DeductionRegisterController::class, 'destroy'])->name('deduction.destroy');
+    Route::get('/download-deduction-sample', [DeductionRegisterController::class, 'downloadDeductionSample'])->name('downloadDeductionSample');
+    Route::get('/deduction-bonus-pdfreg-list', [DeductionRegisterController::class, 'DeductionBonusList']);
 
 
 

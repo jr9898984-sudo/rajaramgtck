@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\DeductionRegister;
 use Illuminate\Http\Request;
-use App\Exports\DeductionAmountSampleExcel;
+use App\Exports\DeductionRegisterExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\ContentRegister;
 use Carbon\Carbon;
@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 use App\Exports\MismatchedEmployeeExport;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 
 
 use Illuminate\Support\Facades\Mail;
@@ -20,6 +21,13 @@ use ZipArchive;
 use App\Models\User;
 use App\Exports\UnmatchedEmployeesExport;
 use App\Http\Controllers\UploadNotificationController;
+
+
+
+
+
+
+use App\Models\StateWiseAllForms;
 
 
 class DeductionRegisterController extends Controller
@@ -74,7 +82,6 @@ class DeductionRegisterController extends Controller
     public function create(Request $request)
     {
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-
         $ded_reg_id = $request->query('ded_reg_id');
         if ($ded_reg_id) {
 
@@ -90,7 +97,9 @@ class DeductionRegisterController extends Controller
                 // Company hierarchy (FROM emp_company_table)
                 'ec.company_id',
                 'ec.company_entity_id',
-                'ec.company_branch_id as branch_entity_id',
+                'ec.company_branch_id as branch_entity_id',          
+                'ec.company_branch_id as branch',
+
                 'ep.emp_per_id as employee_id',
 
 
@@ -110,463 +119,293 @@ class DeductionRegisterController extends Controller
 
             $data['edit'] = false; 
 
-        }
-//dd($data['deduction']);
-        $data['page'] = "DeductionRegister.add_deduction_reg";
-        return view('admin-main-view')->with($data);
-    }
-
-     public function storeOrUpdate(Request $request, $ded_reg_id = null)
-    {
-        // Merge inputs for DB columns
-        $request->merge([
-            'branch_id' => $request->input('branch'), 
-            'employee_personal_id' => $request->input('employee_id'),
-        ]);
-
-        // Validation
-        $validated = $request->validate([
-            'branch_id' => 'required|integer',
-            'employee_personal_id' => 'required|integer',
-            'wage_start_date' => 'required|date',
-            'wage_end_date' => 'required|date|after_or_equal:wage_start_date',
-            'wages_payable' => 'required|numeric|min:0',
-            'amount_deducted' => 'nullable|numeric|min:0',
-            'fault_for_which_deduction_made' => 'nullable|string|max:255',
-            'date_of_deduction' => 'nullable|date',
-            'emp_cause' => 'nullable|string',
-            'amount_deduction_utilized_purpose' => 'nullable|string',
-            'date_of_utilization' => 'nullable|date',
-            'balance_employer' => 'nullable|numeric|min:0',
-            'acts_approved' => 'nullable|string',
-            'remarks' => 'nullable|string',
-        ]);
-
-        // Check if a record already exists for the same employee and wage period
-        $existingRecord = DeductionRegister::where('employee_personal_id', $validated['employee_personal_id'])
-            ->where('wage_start_date', $validated['wage_start_date'])
-            ->where('wage_end_date', $validated['wage_end_date'])
-            ->first();
-
-        if ($existingRecord) {
-            // Update existing record instead of creating a new one
-            $existingRecord->update($validated);
-            $message = 'Deduction Register updated successfully!';
-        } else {
-            if ($ded_reg_id) {
-                // Update by ID if provided
-                $record = DeductionRegister::findOrFail($ded_reg_id);
-                $record->update($validated);
-                $message = 'Deduction Register updated successfully!';
-            } else {
-                // Create new record
-                DeductionRegister::create($validated);
-                $message = 'Deduction Register details added successfully!';
             }
+    //dd($data['deduction']);
+            $data['page'] = "DeductionRegister.add_deduction_reg";
+            return view('admin-main-view')->with($data);
         }
-
-        return redirect()->route('deduction-reg.index')->with('success', $message);
-    }
-
-
-      public function getDeductionDetails(Request $request)
+        public function storeOrUpdate(Request $request, $ded_reg_id = null)
         {
-            $ded_reg_id = $request->query('ded_reg_id');
-
-           $deduction = DeductionRegister::with('branchEntity')
-            ->join('emp_company_table as ec', 'ec.employee_personal_id', '=', 'deduction_registers.employee_personal_id')
-            ->join('employee_personal_details as ep', 'ep.emp_per_id', '=', 'ec.employee_personal_id')
-            ->where('deduction_registers.ded_reg_id', $ded_reg_id)
-            ->where('deduction_registers.is_active', 1)
-            ->select(
-                'deduction_registers.*',
-                'ep.first_name',
-                'ep.middle_name',
-                'ep.last_name',
-                'ec.employee_id'
-            )
-            ->first();
-
-        // Assign branch entity so it comes in JSON
-        $deduction->branch_entity = $deduction->branchEntity;
-
-        return response()->json($deduction);
-
-        }
-
-    public function downloadDeductionAmountSample()
-    {
-        return Excel::download(new DeductionAmountSampleExcel, 'sample_deduction_registers_format.xlsx');
-    }
-
-
-
-    public function uploadDeductionFile(Request $request)
-    {
-        $request->validate([
-            'file' => 'required|mimes:csv,xlsx,xls|max:2048',
-            'companySelect' => 'required',
-            'entitySelect' => 'required',
-            'branchSelect' => 'required',
-        ]);
-    
-        $companyId = $request->input('companySelect');
-        $entityId = $request->input('entitySelect');
-        $branchId = $request->input('branchSelect');
-    
-        if (!$request->hasFile('file')) {
-            return back()->with('error', 'No file selected.');
-        }
-    
-        $file = $request->file('file');
-        $fileName = $file->getClientOriginalName();
-        $filePath = $file->storeAs('uploads', $fileName, 'public');
-        $fullPath = storage_path('app/public/uploads/' . $fileName);
-    
-        $rows = Excel::toArray([], $file);
-        $sheet = $rows[0] ?? [];
-    
-        if (count($sheet) < 2) {
-            return back()->with('error', 'The file must contain a header row and at least one data row.');
-        }
-    
-        $headers = array_filter(array_map('trim', $sheet[0]), function ($header) {
-            return $header !== '';
-        });
-    
-        $contentRegister = ContentRegister::select('header_details')
-            ->where('page_name', 'deduction-amount')
-            ->where('is_active', 1)
-            ->first();
-    
-        if (!$contentRegister) {
-            return back()->withErrors(['error' => 'Content register not found or inactive.']);
-        }
-    
-        $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
-        if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
-            return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
-        }
-    
-        $employees = DB::table('emp_company_table as ec')
-        ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
-        ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
-        ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
-        ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
-        ->where([
-            ['ec.company_id', $companyId],
-            ['ec.company_entity_id', $entityId],
-            ['ec.company_branch_id', $branchId],
-        ])
-        ->select('ec.employee_personal_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
-        ->get()
-        ->keyBy('employee_id');
-
- 
-            if ($employees->isEmpty()) {
-                return back()->with('error', 'No employees found for this branch.');
-            }
-    
-            $processedEmployeeIds = [];
-            $duplicateEmployeeIds = [];
-            $notFoundEmployees = [];
-            $comparisonResults = [];
-    
-            $formattedData = [];
-            foreach (array_slice($sheet, 1) as $row) {
-                $row = array_map(function ($value) {
-                    return trim((string) $value);
-                }, array_slice($row, 0, count($headers)));
-                if (!array_filter($row)) continue; // Skip empty row
-                $formattedData[] = array_combine($headers, $row);
-            }
-    
-            foreach ($formattedData as $rowData) {
-                $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
-                if ($employeeId) {
-                    if (in_array($employeeId, $processedEmployeeIds)) {
-                        $duplicateEmployeeIds[] = $employeeId;
-                        continue;
-                    }
-                    $processedEmployeeIds[] = $employeeId;
-                }
-    
-                if ($employeeId && isset($employees[$employeeId])) {
-                    $employee = $employees[$employeeId];
-                    $employee_personal_id = $employee->employee_personal_id;
-
-                    $status = 'EmployeeFound';
-                    $comparisonResults[] = array_merge($rowData, ['employee_personal_id' => $employee_personal_id, 'status' => $status]);
-                } else {
-                    $comparisonResults[] = array_merge($rowData, ['status' => 'EmployeeNotFound']);
-                    $notFoundEmployees[] = $employeeId ?? 'Unknown';
-                }
-            }
-
-
-    
-            if (!empty($duplicateEmployeeIds) || !empty($notFoundEmployees)) {
-                $combinedResults = array_merge(
-                    array_map(fn($id) => ['EMPLOYEE_ID' => $id, 'status' => 'Duplicate'], $duplicateEmployeeIds),
-                    array_map(fn($id) => ['EMPLOYEE_ID' => $id, 'status' => 'EmployeeNotFound'], $notFoundEmployees)
-                );
-    
-                session()->flash('error', 'Duplicate or missing employees found.');
-                return Excel::download(new MismatchedEmployeeExport($combinedResults), 'mismatched_employees.xlsx');
-            }
-    
-            foreach ($formattedData as $rowData) {
-                $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
-    
-                if (!$employeeId || !isset($employees[$employeeId])) {
-                    continue;
-                }
-                $deduction_registers_details = [
-                    'employee_id' => $employee_personal_id,
-                    'company_id' => $companyId,
-                    'company_entity_id' => $entityId,
-                    'branch_entity_id' => $branchId,
-                    'branch_code' => $rowData['BRANCH_CODE'],
-                    'deduction_registers_paid' => $rowData['ADVANCE_AMOUNT'],
-                    'deduction_purpose' => $rowData['ADVANCE_PURPOSE'],
-                    'no_of_deduction_installment' => $rowData['NO_OF_INSTALLMENT'],
-                    'postponements_granted' => $rowData['POSTPONEMENT_GRANTED'],
-                    'remarks' => $rowData['REMARKS'],
-                ];
-    
-                if (!empty($rowData['ADVANCE_MONTH'])) {
-                    if (is_numeric($rowData['ADVANCE_MONTH'])) {
-                        $deduction_registers_details['month'] = Date::excelToDateTimeObject($rowData['ADVANCE_MONTH'])->format('Y-m');
-                    } else {
-                        try {
-                            $deduction_registers_details['month'] = Carbon::parse($rowData['ADVANCE_MONTH'])->format('Y-m');
-                        } catch (\Exception $e) {
-                            $deduction_registers_details['month'] = null;
-                        }
-                    }
-                } else {
-                    $deduction_registers_details['month'] = null;
-                }
-    
-                $dateFields = [
-                    'ADVANCE_AMOUNT_PAID_DATE' => 'deduction_registers_date',
-                    'POSTPONEMENT_DATE' => 'postponements_deduction_date',
-                    'DATE_OF_TOTAL_AMOUNT_PAID' => 'date_of_total_amount_repaid',
-                ];
-
-                foreach ($dateFields as $excelKey => $dbColumn) {
-                    if (!empty($rowData[$excelKey])) {
-                        if (is_numeric($rowData[$excelKey])) {
-                            $deduction_registers_details[$dbColumn] = Date::excelToDateTimeObject($rowData[$excelKey])->format('Y-m-d');
-                        } else {
-                            try {
-                                $deduction_registers_details[$dbColumn] = Carbon::parse($rowData[$excelKey])->format('Y-m-d');
-                            } catch (\Exception $e) {
-                                $deduction_registers_details[$dbColumn] = null;
-                            }
-                        }
-                    } else {
-                        $deduction_registers_details[$dbColumn] = null;
-                    }
-                }
-
-    
-                DB::table('deduction_registers')->insert($deduction_registers_details);
-            }
-            
-    
-            return redirect()->back()->with('success', 'File uploaded and processed successfully.');
-    }
-    
-
-
-
-        public function processUpload($filePath, $formData, $userId)
-        {
-            $fileName = basename($filePath); // gets "1754121447_AFPL.xlsx"
-
-                // Build the real full path
-                $fullPath = public_path('storage/new_common_uploads/' . $fileName);
-
-                if (!file_exists($fullPath)) {
-                    throw new \Exception("File not found at: $fullPath");
-                }
-            // Read all sheets data from Excel file
-            $allSheetsData = Excel::toArray([], $fullPath);
-
-            // Flatten all sheets rows into a single array of rows
-            $data = collect($allSheetsData)->flatten(1)->toArray();
-
-            $request = Request::create('', 'POST', [
-                'file'          => $data,
-                'companySelect' => $formData['companySelect'],
-                'entitySelect'  => $formData['entitySelect'],
-                'branchSelect'  => $formData['branchSelect'],
-                'date_range'    => $formData['date_range'],
+            // Map UI fields → DB fields
+            $request->merge([
+                'branch_id'            => $request->branch,
+                'employee_personal_id' => $request->employee_id, 
             ]);
 
-            $companyId = $request->input('companySelect');
-            $entityId = $request->input('entitySelect');
-            $branchId = $request->input('branchSelect');
+            // Validation
+            $validated = $request->validate([
+                'branch_id'       => 'required|integer',
+                'employee_id'     => 'required|integer',
+                'wage_start_date' => 'required|date',
+                'wage_end_date'   => 'required|date|after_or_equal:wage_start_date',
+                'wages_payable'   => 'nullable|numeric|min:0',
 
-            $file = $request->input('file');
+                // Deduction
+                'amount_deducted'                   => 'nullable|numeric|min:0',
+                'fault_for_which_deduction_made'     => 'nullable|string|max:255',
+                'date_of_deduction'                 => 'nullable|date',
+                'emp_cause'                         => 'nullable|string',
+                'amount_deduction_utilized_purpose' => 'nullable|string',
+                'date_of_utilization'               => 'nullable|date',
+                'balance_employer'                  => 'nullable|numeric|min:0',
+                'acts_approved'                     => 'nullable|string',
+                'remarks'                           => 'nullable|string',
 
-            $headers = array_filter(array_map('trim', $file[0]), function ($header) {
-                return $header !== '';
-            });
+                // Bonus & Tax
+                'bonus_exgratia_amount' => 'nullable|numeric|min:0',
+                'other_bonus_paid'      => 'nullable|numeric|min:0',
+                'total_bonus_paid'      => 'nullable|numeric|min:0',
+                'bonus_paid_date'       => 'nullable|date',
+                'bonus_advance_amount'  => 'nullable|numeric|min:0',
+                'bonus_advance_date'    => 'nullable|date',
+                'income_tax_deducted'   => 'nullable|numeric|min:0',
+            ]);
 
-            $contentRegister = ContentRegister::select('header_details')
-                ->where('page_name', 'deduction-amount')
-                ->where('is_active', 1)
+            // Map employee_id → DB field
+            $validated['employee_personal_id'] = $validated['employee_id'];
+            unset($validated['employee_id']);
+
+            // SAFE DEFAULTS (force 0 if null)
+            $validated['amount_deducted']       = $validated['amount_deducted'] ?? 0;
+            $validated['balance_employer']      = $validated['balance_employer'] ?? 0;
+            $validated['bonus_exgratia_amount'] = $validated['bonus_exgratia_amount'] ?? 0;
+            $validated['other_bonus_paid']      = $validated['other_bonus_paid'] ?? 0;
+            $validated['bonus_advance_amount']  = $validated['bonus_advance_amount'] ?? 0;
+            $validated['income_tax_deducted']   = $validated['income_tax_deducted'] ?? 0;
+            $validated['wages_payable']         = $validated['wages_payable'] ?? 0;
+
+            // Auto-calculate total bonus
+            $validated['total_bonus_paid'] =
+                ($validated['bonus_exgratia_amount'] ?? 0) +
+                ($validated['other_bonus_paid'] ?? 0);
+
+            // Check duplicate
+            $existingRecord = DeductionRegister::where('employee_personal_id', $validated['employee_personal_id'])
+                ->where('wage_start_date', $validated['wage_start_date'])
+                ->where('wage_end_date', $validated['wage_end_date'])
+                ->first();
+            if ($existingRecord) {
+                $existingRecord->update($validated);
+                $message = 'Deduction & Bonus updated successfully!';
+            } else {
+                if ($ded_reg_id) {
+
+                    DeductionRegister::findOrFail($ded_reg_id)->update($validated);
+                    $message = 'Deduction & Bonus updated successfully!';
+                } else {
+
+                    DeductionRegister::create($validated);
+                    $message = 'Deduction & Bonus added successfully!';
+                }
+            }
+
+            return redirect()
+                ->route('deduction-reg.index')
+                ->with('success', $message);
+        }
+
+        public function getDeductionDetails(Request $request)
+            {
+                $ded_reg_id = $request->query('ded_reg_id');
+
+            $deduction = DeductionRegister::with('branchEntity')
+                ->join('emp_company_table as ec', 'ec.employee_personal_id', '=', 'deduction_registers.employee_personal_id')
+                ->join('employee_personal_details as ep', 'ep.emp_per_id', '=', 'ec.employee_personal_id')
+                ->where('deduction_registers.ded_reg_id', $ded_reg_id)
+                ->where('deduction_registers.is_active', 1)
+                ->select(
+                    'deduction_registers.*',
+                    'ep.first_name',
+                    'ep.middle_name',
+                    'ep.last_name',
+                    'ec.employee_id'
+                )
                 ->first();
 
-            if (!$contentRegister) {
-                return back()->withErrors(['error' => 'Content register not found or inactive.']);
+            // Assign branch entity so it comes in JSON
+            $deduction->branch_entity = $deduction->branchEntity;
+
+            return response()->json($deduction);
+
             }
 
-            $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
-            if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
-                return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
+        public function downloadDeductionSample()
+        {
+            return Excel::download(new DeductionRegisterExport, 'sample_deduction_registers_format.xlsx');
+        }
+
+        
+
+
+
+            private function convertExcelDates(array $row): array
+            {
+                foreach ($row as $key => &$value) {
+                    if (is_numeric($value) && str_contains(strtolower($key), 'date')) {
+                        try {
+                            $value = Date::excelToDateTimeObject($value)->format('Y-m-d');
+                        } catch (\Exception $e) {}
+                    }
+                }
+                return $row;
             }
 
-            $employees = DB::table('emp_company_table as ec')
-                ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
-                ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
-                ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
-                ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
-                ->where([
-                    ['ec.company_id', $companyId],
-                    ['ec.company_entity_id', $entityId],
-                    ['ec.company_branch_id', $branchId],
-                ])
-                ->select('ec.employee_personal_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
-                ->get()
-                ->keyBy('employee_id');
+            public function processUpload($filePath, $formData, $userId)
+            {
+                $path = public_path('storage/new_common_uploads/' . basename($filePath));
+                abort_unless(file_exists($path), 404, 'File not found');
 
-            if ($employees->isEmpty()) {
-                return back()->with('error', 'No employees found for this branch.');
-            }
+                $excel = collect(Excel::toArray([], $path))->flatten(1)->toArray();
+                $headers = array_filter(array_map('trim', $excel[0]));
 
-            $processedEmployeeIds = [];
-            $duplicateEmployeeIds = [];
-            $notFoundEmployees = [];
-            $comparisonResults = [];
+                $dbHeaders = array_keys(json_decode(
+                    ContentRegister::where('page_name', 'deduction-register')
+                        ->where('is_active', 1)
+                        ->value('header_details'),
+                    true
+                ));
 
-            $insertCount = 0;
-            $updateCount = 0;
+                if (array_diff($headers, $dbHeaders) || array_diff($dbHeaders, $headers)) {
+                    return back()->withErrors(['error' => 'Excel header mismatch']);
+                }
 
-            $formattedData = [];
-            foreach (array_slice($file, 1) as $row) {
-                $row = array_map(function ($value) {
-                    return trim((string)$value);
-                }, array_slice($row, 0, count($headers)));
-                if (!array_filter($row)) continue;
-                $formattedData[] = array_combine($headers, $row);
-            }
+               $employees = DB::table('emp_company_table')
+                            ->where([
+                                'company_id'        => $formData['companySelect'],
+                                'company_entity_id' => $formData['entitySelect'],
+                                'company_branch_id' => $formData['branchSelect'],
+                            ])
+                            ->select('employee_id', 'employee_personal_id', 'company_branch_id')
+                            ->get()
+                            ->keyBy('employee_id');
 
-            foreach ($formattedData as $rowData) {
-                $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
 
-                if ($employeeId) {
-                    if (in_array($employeeId, $processedEmployeeIds)) {
-                        $duplicateEmployeeIds[] = $employeeId;
-                        $comparisonResults[] = array_merge($rowData, ['status' => 'DuplicateEmployeeFound']);
+                if ($employees->isEmpty()) {
+                    return back()->with('error', 'No employees found');
+                }
+
+                $rows = collect($excel)->slice(1)->map(function ($row) use ($headers) {
+                    $row = array_slice($row, 0, count($headers));
+                    return array_combine($headers, array_map('trim', $row));
+                })->filter(fn ($r) => array_filter($r));
+
+                $processed = [];
+                $comparisonResults = [];
+
+                foreach ($rows as $row) {
+                    $empId = $row['EMPLOYEE_ID'] ?? null;
+
+                    if (!$empId) {
+                        $comparisonResults[] = $row + ['status' => 'MissingEmployeeID'];
                         continue;
                     }
 
-                    $processedEmployeeIds[] = $employeeId;
-
-                    if (isset($employees[$employeeId])) {
-                        $employee = $employees[$employeeId];
-                        $comparisonResults[] = array_merge($rowData, [
-                            'employee_personal_id' => $employee->employee_personal_id,
-                            'status' => 'EmployeeFound'
-                        ]);
-                    } else {
-                        $notFoundEmployees[] = $employeeId;
-                        $comparisonResults[] = array_merge($rowData, ['status' => 'EmployeeNotFound']);
+                    if (in_array($empId, $processed)) {
+                        $comparisonResults[] = $row + ['status' => 'DuplicateEmployeeFound'];
+                        continue;
                     }
-                } else {
-                    $comparisonResults[] = array_merge($rowData, ['status' => 'MissingEmployeeID']);
-                }
-            }
 
-            // dd($comparisonResults); // Uncomment for debugging
-
-            $matchedResults = array_filter($comparisonResults, fn($r) => $r['status'] === 'EmployeeFound');
-
-            foreach ($matchedResults as $rowData) {
-                $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
-
-                if (!$employeeId || !isset($employees[$employeeId])) {
-                    continue;
-                }
-
-                $employee = $employees[$employeeId]; // Get employee object
-
-                $deduction_registers_details = [
-                    'employee_id' => $employee->employee_personal_id, // <- Fixed: you were using $employee_personal_id which was undefined
-                    'company_id' => $companyId,
-                    'company_entity_id' => $entityId,
-                    'branch_entity_id' => $branchId,
-                    'branch_code' => $rowData['BRANCH_CODE'],
-                    'deduction_registers_paid' => $rowData['ADVANCE_AMOUNT'],
-                    'deduction_purpose' => $rowData['ADVANCE_PURPOSE'],
-                    'no_of_deduction_installment' => $rowData['NO_OF_INSTALLMENT'],
-                    'postponements_granted' => $rowData['POSTPONEMENT_GRANTED'],
-                    'remarks' => $rowData['REMARKS'],
-                ];
-
-                if (!empty($rowData['ADVANCE_MONTH'])) {
-                    if (is_numeric($rowData['ADVANCE_MONTH'])) {
-                        $deduction_registers_details['month'] = Date::excelToDateTimeObject($rowData['ADVANCE_MONTH'])->format('Y-m');
-                    } else {
-                        try {
-                            $deduction_registers_details['month'] = Carbon::parse($rowData['ADVANCE_MONTH'])->format('Y-m');
-                        } catch (\Exception $e) {
-                            $deduction_registers_details['month'] = null;
-                        }
+                    if (!isset($employees[$empId])) {
+                        $comparisonResults[] = $row + ['status' => 'EmployeeNotFound'];
+                        continue;
                     }
-                } else {
-                    $deduction_registers_details['month'] = null;
+
+                    $processed[] = $empId;
+
+                    $comparisonResults[] = $row + [
+                       'employee_personal_id' => $employees[$empId]->employee_personal_id,
+                        'branch_id' => $employees[$empId]->company_branch_id,
+
+
+                        'status' => 'EmployeeFound'
+                    ];
                 }
+                    $employeeFound = [];
+                    $duplicateRows = [];
+                    $notFoundRows  = [];
+                    $missingIdRows = [];
 
-                $dateFields = [
-                    'ADVANCE_AMOUNT_PAID_DATE' => 'deduction_registers_date',
-                    'POSTPONEMENT_DATE' => 'postponements_deduction_date',
-                    'DATE_OF_TOTAL_AMOUNT_PAID' => 'date_of_total_amount_repaid',
-                ];
+                    foreach ($comparisonResults as $row) {
+                        match ($row['status']) {
+                            'EmployeeFound'          => $employeeFound[] = $row,
+                            'DuplicateEmployeeFound' => $duplicateRows[] = $row,
+                            'EmployeeNotFound'       => $notFoundRows[]  = $row,
+                            'MissingEmployeeID'      => $missingIdRows[] = $row,
+                            default => null
+                        };
+                    }
+                        $tableColumns = array_flip(Schema::getColumnListing('deduction_registers'));
 
-                foreach ($dateFields as $excelKey => $dbColumn) {
-                    if (!empty($rowData[$excelKey])) {
-                        if (is_numeric($rowData[$excelKey])) {
-                            $deduction_registers_details[$dbColumn] = Date::excelToDateTimeObject($rowData[$excelKey])->format('Y-m-d');
-                        } else {
-                            try {
-                                $deduction_registers_details[$dbColumn] = Carbon::parse($rowData[$excelKey])->format('Y-m-d');
-                            } catch (\Exception $e) {
-                                $deduction_registers_details[$dbColumn] = null;
+                        foreach ($employeeFound as $row) {
+
+                            $row = $this->convertExcelDates($row);
+
+                            $where = [
+                                'employee_personal_id' => $row['employee_personal_id'],
+                                'wage_start_date'      => $row['wage_start_date'],
+                                'wage_end_date'        => $row['wage_end_date'],
+                            ];
+
+                            unset($row['EMPLOYEE_ID'], $row['status']);
+
+                            // Keep only DB columns
+                            $saveData = array_intersect_key($row, $tableColumns);
+
+                            // Remove empty values but KEEP 0
+                            $saveData = array_filter($saveData, function ($value) {
+                                return !(
+                                    $value === null ||
+                                    (is_string($value) && trim($value) === '')
+                                );
+                            });
+
+                            if (empty($saveData)) {
+                                continue; // nothing to save
+                            }
+                            $existing = DeductionRegister::where($where)->first();
+                            if ($existing) {
+                                $existing->update($saveData);
+                            } else {
+                                DeductionRegister::create(array_merge($where, $saveData));
                             }
                         }
-                    } else {
-                        $deduction_registers_details[$dbColumn] = null;
-                    }
-                }
+                    /* ---------- Prepare Mismatch Data for Email / Job ---------- */
+                    $mismatchResults = array_merge(
+                        array_map(fn ($r) => [
+                            'EMPLOYEE_ID' => $r['EMPLOYEE_ID'] ?? '',
+                            'STATUS'      => 'DuplicateEmployeeFound'
+                        ], $duplicateRows),
 
-                $affected = DB::table('deduction_registers')->updateOrInsert($deduction_registers_details);
-                if ($affected) {
-                    $insertCount++;
-                } else {
-                    $updateCount++;
-                }
+                        array_map(fn ($r) => [
+                            'EMPLOYEE_ID' => $r['EMPLOYEE_ID'] ?? '',
+                            'STATUS'      => 'EmployeeNotFound'
+                        ], $notFoundRows),
+
+                        array_map(fn ($r) => [
+                            'EMPLOYEE_ID' => $r['EMPLOYEE_ID'] ?? '',
+                            'STATUS'      => 'MissingEmployeeID'
+                        ], $missingIdRows)
+                    );
+
+                    /* ---------- Send Notification / Email (Queue) ---------- */
+                    (new UploadNotificationController())->sendNotificationWithReport(
+                        $comparisonResults,
+                        count($employeeFound),
+                        0,
+                        $userId,
+                        'Deduction Register',
+                        $formData['companySelect'],
+                        $formData['entitySelect'],
+                        $formData['branchSelect'],
+                        $mismatchResults
+                    );
+
+                return back()->with('success', 'Deduction Register processed successfully (email sent)');
             }
 
 
-              $notification = new UploadNotificationController();
-            $notification->sendNotificationWithReport($comparisonResults, $insertCount, $updateCount, $userId, "Deduction Register", $companyId, $entityId, $branchId);
-        }
 
-            
+
         public function destroy(Request $request, $ded_reg_id)
         {
             try {
@@ -599,6 +438,126 @@ class DeductionRegisterController extends Controller
                     : redirect()->route('deduction-reg.index')->with('error', $message);
             }
         }
+        
+        
+        
+        public function DeductionBonusList(Request $request)
+        {
+            return view('admin-main-view', [
+                'StatesData' => $this->CompanyHierarchyController
+                    ->getStateWiseCompanyHierarchy(),
+
+                'dedBonusRegExists' => $this->DeductionBonusRegData(
+                    $request->state,
+                    $request->branch,
+                    ['DedutionReg', 'BonusReg'],
+                    ['RD', 'BR']
+                ),
+
+                'page' => 'DeductionRegister.deduction_bonus_reg_pdf_list',
+            ]);
+        }
+
+
+public function DeductionBonusRegData($state, $branch, $formTypes, $formPrefixes)
+{
+    $prefixMap = ['RD' => 'DedutionReg', 'BR' => 'BonusReg'];
+
+    $rows = DeductionRegister::join('company_branch as cb', 'cb.branch_entity_id', 'deduction_registers.branch_id')
+        ->join('company', 'company.company_id', 'cb.company_id')
+        ->join('states', 'cb.branch_state_id', 'states.id')
+        ->leftJoin('pdf_registrations as pg', function ($j) use ($formTypes) {
+            $j->on('pg.branch_id', 'cb.branch_entity_id')
+              ->whereColumn('pg.formdate', 'deduction_registers.wage_start_date')
+              ->whereColumn('pg.todate', 'deduction_registers.wage_end_date')
+              ->whereIn('pg.formtype', (array)$formTypes)
+              ->where('pg.is_active', 1);
+        })
+        ->where('deduction_registers.is_active', 1)
+        ->when($state, fn($q) => $q->where('cb.branch_state_id', $state))
+        ->when($branch, fn($q) => $q->where('cb.branch_entity_id', $branch))
+        ->select(
+            'deduction_registers.wage_start_date',
+            'deduction_registers.wage_end_date',
+            'cb.branch_name',
+            'cb.branch_prefix',
+            'cb.branch_entity_id',
+            'company.company_name',
+            'states.state_name',
+            'states.id as state_id',
+            'pg.registered_url',
+            'pg.formtype',
+            'pg.insert_record_date',
+            'pg.update_record_date'
+        )->get();
+
+    $formsByState = StateWiseAllForms::whereIn('state_id', $rows->pluck('state_id'))
+        ->whereNotNull('form_name')
+        ->where('form_name', '!=', '')
+        ->where(fn($q) =>
+            collect((array)$formPrefixes)->each(
+                fn($p) => $q->orWhere('form_prefix', 'LIKE', "%__{$p}%")
+            )
+        )
+        ->get()
+        ->groupBy('state_id');
+
+    return $rows->groupBy('state_id')->map(function ($stateRows, $stateId) use ($formsByState, $prefixMap) {
+
+        return [
+            'state_id'   => $stateId,
+            'state_name' => $stateRows->first()->state_name ?? 'N/A',
+
+            'branches' => $stateRows->groupBy('branch_prefix')->map(function ($branchRows) use ($stateId, $formsByState, $prefixMap) {
+
+                $first = $branchRows->first();
+                $allow = is_null($first->insert_record_date) && is_null($first->update_record_date);
+                $forms = $formsByState->get($stateId, collect());
+
+                $registers = $branchRows->groupBy(fn($r) =>
+                    $r->wage_start_date . '_' . $r->wage_end_date
+                )->map(function ($cycle) use ($forms, $allow, $prefixMap) {
+
+                    $base = $cycle->first();
+
+                    return [
+                        'start_date' => $base->wage_start_date,
+                        'end_date'   => $base->wage_end_date,
+                        'forms'      => $forms->mapWithKeys(function ($f) use ($cycle, $allow, $prefixMap) {
+
+                            $type = $prefixMap[substr($f->form_prefix, -2)] ?? null;
+
+                            $pdf = $cycle->first(fn($r) =>
+                                $r->formtype === $type && $r->registered_url
+                            );
+
+                            return [
+                                $f->form_prefix => [
+                                    'form_name' => str_replace(
+                                        'Granary',
+                                        $cycle->first()->company_name ?? 'Company',
+                                        $f->form_name
+                                    ),
+                                    'registered_url' => ($allow && $pdf)
+                                        ? ltrim(parse_url($pdf->registered_url, PHP_URL_PATH), '/')
+                                        : null,
+                                ]
+                            ];
+                        })
+                    ];
+                })->values();
+
+                return [
+                    'branch_name'   => $first->branch_name,
+                    'branch_prefix' => $first->branch_prefix,
+                    'branch_entity_id' => $first->branch_entity_id,
+                    'company_name'  => $first->company_name,
+                    'deduction_registers' => $registers,
+                ];
+            })->values(),
+        ];
+    })->values();
+}
 
 
 }

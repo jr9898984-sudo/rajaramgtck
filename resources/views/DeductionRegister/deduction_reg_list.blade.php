@@ -6,9 +6,9 @@
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid px-4">
-            <h1 class="mt-4">Deduction</h1>
+            <h1 class="mt-4">Deduction & Bonus</h1>
             <ol class="breadcrumb mb-4">
-                <li class="breadcrumb-item active">Dashboard / Deduction</li>
+                <li class="breadcrumb-item active">Dashboard / Deduction & Bonus</li>
             </ol>
 
             <!-- Success and Error Messages -->
@@ -25,15 +25,15 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h4 class="card-title">Deduction List</h4>
+                                <h4 class="card-title">Deduction & Bonus  List</h4>
                             </div>
                         </div>
 
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
-                                <a href="{{ route('deduction.create') }}" class="btn btn-primary">Add Deduction</a>
+                                <a href="{{ route('deduction.create') }}" class="btn btn-primary">Add Deduction & Bonus</a>
                                 <button class="btn bg-success text-white" data-bs-toggle="modal" data-bs-target="#uploadAdvanceButton">
-                                    Upload Deduction File
+                                    Upload Deduction & Bonus File
                                 </button>
                             </div>
 
@@ -69,7 +69,7 @@
                                 </div>
                             </form>
 
-                            <!-- Deduction Table -->
+                            <!-- Deduction & Bonus Table -->
                             <div class="table-responsive">
                                 <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
                                     <thead>
@@ -79,7 +79,7 @@
                                             <th>Branch Name</th>
                                             <th>Employee Id</th>
                                             <th>Periodic Cycle (Wage Period)</th>
-                                            <th>Deduction Date</th>
+                                            <th>Deduction</th>
                                             <th>Actions</th>
                                         </tr>
                                     </thead>
@@ -200,7 +200,7 @@
 
 
     $(document).on('click', '.view-deduction', function () {
-    const ded_reg_id = $(this).data('ded_reg_id');
+        const ded_reg_id = $(this).data('ded_reg_id');
 
         $.ajax({
             url: '/get-deduction-details',
@@ -228,12 +228,21 @@
                 $('#acts_approved').text(response.acts_approved ?? 'N/A');
                 $('#remarks').text(response.remarks ?? 'N/A');
 
+                // Bonus & Tax Details
+                $('#bonus_exgratia_amount').text(response.bonus_exgratia_amount ?? 'N/A');
+                $('#other_bonus_paid').text(response.other_bonus_paid ?? 'N/A');
+                $('#total_bonus_paid').text(response.total_bonus_paid ?? 'N/A');
+                $('#bonus_paid_date').text(response.bonus_paid_date ? new Date(response.bonus_paid_date).toLocaleDateString('en-GB') : 'N/A');
+                $('#bonus_advance_amount').text(response.bonus_advance_amount ?? 'N/A');
+                $('#bonus_advance_date').text(response.bonus_advance_date ? new Date(response.bonus_advance_date).toLocaleDateString('en-GB') : 'N/A');
+                $('#income_tax_deducted').text(response.income_tax_deducted ?? 'N/A');
+
                 // Show modal
                 showBsModal('#deductionModal');
             },
             error: function(xhr) {
                 console.error(xhr.responseText);
-                alert('Error loading Deduction Amount details');
+                alert('Error loading Deduction & Bonus Amount details');
             }
         });
     });
@@ -251,7 +260,7 @@
         const employeeId = $(this).data('employee_id');
 
         Swal.fire({
-            title: `Delete Deduction for Employee ID: ${employeeId}?`,
+            title: `Delete Deduction & Bonus for Employee ID: ${employeeId}?`,
             text: "This action cannot be undone.",
             icon: 'warning',
             showCancelButton: true,

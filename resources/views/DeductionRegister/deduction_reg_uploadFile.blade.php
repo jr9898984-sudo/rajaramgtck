@@ -3,7 +3,7 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="uploadAdvanceButtonLabel">Advance Amount Upload File</h5>
+                <h5 class="modal-title" id="uploadAdvanceButtonLabel">Deduction & Bonus Upload File</h5>
                 <button type="button" class="btn btn-dark" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -13,7 +13,7 @@
                     @csrf
                     <div class="row">
 
-                        <input type="hidden" name="controller" value="AdvanceAmountController">
+                        <input type="hidden" name="controller" value="DeductionRegisterController">
                         <input type="hidden" name="method" value="processUpload">
 
                     <div class="form-floating col-md-4 mb-3">
@@ -75,7 +75,7 @@
 
                     <!-- Submit and Download Buttons -->
                     <button type="submit" class="btn btn-primary mt-3">Upload</button>
-                    <a href="{{ url('download-advance-amount') }}" class="btn btn-danger mt-3" target="_blank">
+                    <a href="{{ url('download-deduction-sample') }}" class="btn btn-danger mt-3" target="_blank">
                         Download Sample
                     </a>
                 </form>

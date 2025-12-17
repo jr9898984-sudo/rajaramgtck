@@ -73,7 +73,8 @@ public function upload(Request $request)
             'NewNotificationSkilledController',
             'ContractLabourController',
             'AccidentController',
-            'MaternitybenefitController'
+            'MaternitybenefitController',
+            'DeductionRegisterController',
         ];
 
    

@@ -5,23 +5,25 @@
 
         <div class="row">
               {{-- Display Validation Errors --}}
-        @if ($errors->any())
-            <div class="alert alert-danger">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+       
         
             <div class="col-sm-12">
+
+                @if ($errors->any())
+                    <div class="alert alert-danger">
+                        <ul>
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
                 <div class="card shadow-lg border-0 rounded-lg mt-5">
 
                     {{-- Card Header --}}
                     <div class="card-header d-flex justify-content-between">
                         <h4 class="card-title">
-                            {{ isset($deduction) ? 'Edit Deduction' : 'Add Deduction' }}
+                            {{ isset($deduction) ? 'Edit Deduction & Bonus' : 'Add Deduction & Bonus' }}
                         </h4>
                     </div>
 
@@ -65,20 +67,19 @@
                                     @error('branch')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
-                                {{-- Branch Code --}}
-                                <div class="form-floating col-md-4 mb-3">
-                                    <select id="branch_code" name="branch_code" class="form-control @error('branch_code') is-invalid @enderror" required>
-                                        <option value="" disabled selected>Select Branch Code</option>
-                                    </select>
-                                    <label for="branch_code" class="ps-4">Branch Code<span class="requiredClass">*</span></label>
-                                    @error('branch_code')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                                </div>
+                              
 
                                 {{-- Employee --}}
                                 <div class="form-floating col-md-4 mb-3">
-                                    <select id="employee_id" name="employee_id" class="form-control @error('employee_id') is-invalid @enderror" required>
-                                        <option value="" disabled selected>Select Employee</option>
-                                    </select>
+                                  <select id="employee_id" name="employee_id" class="form-control @error('employee_id') is-invalid @enderror" required >
+                                            <option value="" disabled>Select Employee</option>
+                                            @if(isset($edit) && $edit && $deduction)
+                                                <option value="{{ $deduction->employee_personal_id }}" selected>
+                                                    {{ $deduction->employee_id }}
+                                                </option>
+                                            @endif
+                                        </select>
+
                                     <label for="employee_id" class="ps-4">Employee ID<span class="requiredClass">*</span></label>
                                     @error('employee_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
@@ -110,7 +111,7 @@
                                            placeholder="Enter Wages Payable"
                                            value="{{ old('wages_payable', $deduction->wages_payable ?? '') }}" 
                                            min="0" step="1" required>
-                                    <label for="wages_payable" class="ps-4">Wages Payable<span class="requiredClass">*</span></label>
+                                    <label for="wages_payable" class="ps-4">Wages Payable</label>
                                     @error('wages_payable')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
@@ -121,7 +122,7 @@
                                            placeholder="Enter Amount Deducted"
                                            value="{{ old('amount_deducted', $deduction->amount_deducted ?? '') }}" 
                                            min="0" step="0.01" required>
-                                    <label for="amount_deducted" class="ps-4">Amount Deducted<span class="requiredClass">*</span></label>
+                                    <label for="amount_deducted" class="ps-4">Amount Deducted</label>
                                     @error('amount_deducted')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
@@ -131,7 +132,7 @@
                                            id="fault_for_which_deduction_made" name="fault_for_which_deduction_made" 
                                            placeholder="Enter Fault for Deduction"
                                            value="{{ old('fault_for_which_deduction_made', $deduction->fault_for_which_deduction_made ?? '') }}" required>
-                                    <label for="fault_for_which_deduction_made" class="ps-4">Fault for Deduction<span class="requiredClass">*</span></label>
+                                    <label for="fault_for_which_deduction_made" class="ps-4">Fault for Deduction</label>
                                     @error('fault_for_which_deduction_made')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
@@ -141,7 +142,7 @@
                                            id="date_of_deduction" name="date_of_deduction" 
                                            placeholder="Select Date of Deduction"
                                            value="{{ old('date_of_deduction', $deduction->date_of_deduction ?? '') }}" required>
-                                    <label for="date_of_deduction" class="ps-4">Date of Deduction<span class="requiredClass">*</span></label>
+                                    <label for="date_of_deduction" class="ps-4">Date of Deduction</label>
                                     @error('date_of_deduction')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
@@ -151,7 +152,7 @@
                                            id="emp_cause" name="emp_cause" 
                                            placeholder="Enter Employee Cause"
                                            value="{{ old('emp_cause', $deduction->emp_cause ?? '') }}" required>
-                                    <label for="emp_cause" class="ps-4">Employee Showed Cause<span class="requiredClass">*</span></label>
+                                    <label for="emp_cause" class="ps-4">Employee Showed Cause</label>
                                     @error('emp_cause')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
@@ -161,7 +162,7 @@
                                            id="amount_deduction_utilized_purpose" name="amount_deduction_utilized_purpose" 
                                            placeholder="Enter Amount Deduction & Purpose"
                                            value="{{ old('amount_deduction_utilized_purpose', $deduction->amount_deduction_utilized_purpose ?? '') }}" required>
-                                    <label for="amount_deduction_utilized_purpose" class="ps-4">Amount Deduction & Purpose<span class="requiredClass">*</span></label>
+                                    <label for="amount_deduction_utilized_purpose" class="ps-4">Amount Deduction & Purpose</label>
                                     @error('amount_deduction_utilized_purpose')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
@@ -171,7 +172,7 @@
                                            id="date_of_utilization" name="date_of_utilization" 
                                            placeholder="Select Date of Utilization"
                                            value="{{ old('date_of_utilization', $deduction->date_of_utilization ?? '') }}" required>
-                                    <label for="date_of_utilization" class="ps-4">Date of Utilization<span class="requiredClass">*</span></label>
+                                    <label for="date_of_utilization" class="ps-4">Date of Utilization</label>
                                     @error('date_of_utilization')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
@@ -182,7 +183,7 @@
                                            placeholder="Enter Balance with Employer"
                                            value="{{ old('balance_employer', $deduction->balance_employer ?? '') }}" 
                                            min="0" step="0.01" required>
-                                    <label for="balance_employer" class="ps-4">Balance with Employer<span class="requiredClass">*</span></label>
+                                    <label for="balance_employer" class="ps-4">Balance with Employer</label>
                                     @error('balance_employer')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
@@ -194,6 +195,69 @@
                                            value="{{ old('acts_approved', $deduction->acts_approved ?? '') }}">
                                     <label for="acts_approved" class="ps-4">Acts Approved</label>
                                     @error('acts_approved')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+
+                                <div class="form-floating col-md-4 mb-3">
+                                    <input type="number" class="form-control @error('bonus_exgratia_amount') is-invalid @enderror"
+                                        id="bonus_exgratia_amount" name="bonus_exgratia_amount"
+                                        placeholder="Enter Bonus Ex-gratia Amount"
+                                        value="{{ old('bonus_exgratia_amount', $deduction->bonus_exgratia_amount ?? '') }}"
+                                        min="0" step="0.01">
+                                    <label for="bonus_exgratia_amount" class="ps-4">Bonus / Ex-gratia Amount</label>
+                                    @error('bonus_exgratia_amount')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                                <div class="form-floating col-md-4 mb-3">
+                                    <input type="number" class="form-control @error('other_bonus_paid') is-invalid @enderror"
+                                        id="other_bonus_paid" name="other_bonus_paid"
+                                        placeholder="Enter Other Bonus Paid"
+                                        value="{{ old('other_bonus_paid', $deduction->other_bonus_paid ?? '') }}"
+                                        min="0" step="0.01">
+                                    <label for="other_bonus_paid" class="ps-4">Other Bonus Paid</label>
+                                    @error('other_bonus_paid')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="number" class="form-control @error('total_bonus_paid') is-invalid @enderror"
+                                            id="total_bonus_paid" name="total_bonus_paid"
+                                            placeholder="Enter Total Bonus Paid"
+                                            value="{{ old('total_bonus_paid', $deduction->total_bonus_paid ?? '') }}"
+                                            min="0" step="0.01">
+                                        <label for="total_bonus_paid" class="ps-4">Total Bonus Paid</label>
+                                        @error('total_bonus_paid')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                    </div>
+
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="date" class="form-control @error('bonus_paid_date') is-invalid @enderror"
+                                            id="bonus_paid_date" name="bonus_paid_date"
+                                            value="{{ old('bonus_paid_date', $deduction->bonus_paid_date ?? '') }}">
+                                        <label for="bonus_paid_date" class="ps-4">Bonus Paid Date</label>
+                                        @error('bonus_paid_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                    </div>
+                                        <div class="form-floating col-md-4 mb-3">
+                                            <input type="number" class="form-control @error('bonus_advance_amount') is-invalid @enderror"
+                                                id="bonus_advance_amount" name="bonus_advance_amount"
+                                                placeholder="Enter Bonus Advance Amount"
+                                                value="{{ old('bonus_advance_amount', $deduction->bonus_advance_amount ?? '') }}"
+                                                min="0" step="0.01">
+                                            <label for="bonus_advance_amount" class="ps-4">Bonus Advance Amount</label>
+                                            @error('bonus_advance_amount')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                        </div>
+
+                                        <div class="form-floating col-md-4 mb-3">
+                                        <input type="date" class="form-control @error('bonus_advance_date') is-invalid @enderror"
+                                            id="bonus_advance_date" name="bonus_advance_date"
+                                            value="{{ old('bonus_advance_date', $deduction->bonus_advance_date ?? '') }}">
+                                        <label for="bonus_advance_date" class="ps-4">Bonus Advance Date</label>
+                                        @error('bonus_advance_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                    </div>
+
+                                    <div class="form-floating col-md-4 mb-3">
+                                    <input type="number" class="form-control @error('income_tax_deducted') is-invalid @enderror"
+                                        id="income_tax_deducted" name="income_tax_deducted"
+                                        placeholder="Enter Income Tax Deducted"
+                                        value="{{ old('income_tax_deducted', $deduction->income_tax_deducted ?? '') }}"
+                                        min="0" step="0.01">
+                                    <label for="income_tax_deducted" class="ps-4">Income Tax Deducted</label>
+                                    @error('income_tax_deducted')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 {{-- Remarks --}}

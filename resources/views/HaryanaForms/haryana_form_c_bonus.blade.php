@@ -52,8 +52,8 @@
                       <th rowspan="2">Total Salary or Wages in respect of the accounting year</th>
                       <th rowspan="2">Amt. of bonus payable under section 10 or 11 (Ex-gratia)</th>
                       <th colspan="4">Deductions</th>
-                      <th rowspan="2">Total Sum Deducted (Col.9-12)</th>
-                      <th rowspan="2">Net Amount Payable (Col.8 minus Col.13)</th>
+                      <th rowspan="2">Total Sum Deducted (Col.10-13)</th>
+                      <th rowspan="2">Net Amount Payable (Col.8 minus Col.14)</th>
                       <th rowspan="2">Amount Actually Paid</th>
                       <th rowspan="2">Date on Which Paid</th>
                       <th rowspan="2">Signature / Thumb Impression of Employee</th>
