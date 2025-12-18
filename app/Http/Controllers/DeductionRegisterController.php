@@ -447,117 +447,328 @@ class DeductionRegisterController extends Controller
                 'StatesData' => $this->CompanyHierarchyController
                     ->getStateWiseCompanyHierarchy(),
 
-                'dedBonusRegExists' => $this->DeductionBonusRegData(
+               'dedBonusRegExists' => $this->DeductionBonusRegData(
                     $request->state,
                     $request->branch,
-                    ['DedutionReg', 'BonusReg'],
-                    ['RD', 'BR']
+                   
                 ),
-
                 'page' => 'DeductionRegister.deduction_bonus_reg_pdf_list',
             ]);
         }
+          
+        public function DeductionBonusRegData($state, $branch)
+        {
+            return $deductionBonusRows = $this->getDeductionBonusRowsByBranch($state, $branch);
+        }
 
+        public function getDeductionBonusRowsByBranch($state = null, $branch = null)
+        {
+            $branches = DeductionRegister::from('deduction_registers as dr')
+                ->join('company_branch as cb', 'cb.branch_entity_id', 'dr.branch_id')
+                ->join('company', 'company.company_id', 'cb.company_id')
+                ->join('states', 'cb.branch_state_id', 'states.id')
+                ->leftJoin('pdf_registrations as pg', function ($join) {
+                    $join->on('pg.branch_id', '=', 'dr.branch_id')
+                        ->whereRaw("YEAR(pg.formdate) = YEAR(dr.wage_start_date)")
+                        ->whereRaw("MONTH(pg.formdate) = MONTH(dr.wage_start_date)")
+                        ->whereRaw("MONTH(pg.todate) = MONTH(dr.wage_end_date)")
+                        ->whereIn('pg.formtype', ['DedutionReg', 'BonusReg']) // ✅ Corrected
+                        ->where('pg.is_active', 1);
+                })
+                ->where('dr.is_active', 1)
+                ->when($state, fn($q) => $q->where('cb.branch_state_id', $state))
+                ->when($branch, fn($q) => $q->where('cb.branch_entity_id', $branch))
+                ->select(
+                    'cb.branch_entity_id',
+                    'cb.branch_name',
+                    'cb.branch_prefix',
+                    'company.company_name',
+                    'states.state_name',
+                    'states.id as state_id',
+                    'dr.wage_start_date',
+                    'dr.wage_end_date',
+                    'pg.formdate as pdf_fromdate',
+                    'pg.todate as pdf_todate',
+                    'pg.insert_record_date as pdf_insert_record_date',
+                    'pg.update_record_date as pdf_update_record_date',
+                    'pg.registered_url as pdf_registered_url',
+                    'pg.formtype as formtype',
+                    \DB::raw('YEAR(dr.wage_start_date) as year')
+                )
+                ->orderBy('cb.branch_entity_id')
+                ->get();
 
-public function DeductionBonusRegData($state, $branch, $formTypes, $formPrefixes)
-{
-    $prefixMap = ['RD' => 'DedutionReg', 'BR' => 'BonusReg'];
+            $stateIds = $branches->pluck('state_id')->unique()->toArray();
 
-    $rows = DeductionRegister::join('company_branch as cb', 'cb.branch_entity_id', 'deduction_registers.branch_id')
-        ->join('company', 'company.company_id', 'cb.company_id')
-        ->join('states', 'cb.branch_state_id', 'states.id')
-        ->leftJoin('pdf_registrations as pg', function ($j) use ($formTypes) {
-            $j->on('pg.branch_id', 'cb.branch_entity_id')
-              ->whereColumn('pg.formdate', 'deduction_registers.wage_start_date')
-              ->whereColumn('pg.todate', 'deduction_registers.wage_end_date')
-              ->whereIn('pg.formtype', (array)$formTypes)
-              ->where('pg.is_active', 1);
-        })
-        ->where('deduction_registers.is_active', 1)
-        ->when($state, fn($q) => $q->where('cb.branch_state_id', $state))
-        ->when($branch, fn($q) => $q->where('cb.branch_entity_id', $branch))
-        ->select(
-            'deduction_registers.wage_start_date',
-            'deduction_registers.wage_end_date',
-            'cb.branch_name',
-            'cb.branch_prefix',
-            'cb.branch_entity_id',
-            'company.company_name',
-            'states.state_name',
-            'states.id as state_id',
-            'pg.registered_url',
-            'pg.formtype',
-            'pg.insert_record_date',
-            'pg.update_record_date'
-        )->get();
+            $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+                ->where(function ($q) {
+                    $q->where('form_prefix', 'LIKE', '%BR%')
+                    ->orWhere('form_prefix', 'LIKE', '%RD%');
+                })
+                ->select('state_id', 'form_prefix', 'form_name')
+                ->get()
+                ->groupBy('state_id');
 
-    $formsByState = StateWiseAllForms::whereIn('state_id', $rows->pluck('state_id'))
-        ->whereNotNull('form_name')
-        ->where('form_name', '!=', '')
-        ->where(fn($q) =>
-            collect((array)$formPrefixes)->each(
-                fn($p) => $q->orWhere('form_prefix', 'LIKE', "%__{$p}%")
-            )
-        )
-        ->get()
-        ->groupBy('state_id');
+            $result = $branches->groupBy('branch_entity_id')->map(function ($branchRows) use ($stateWiseForms) {
+                $branch = $branchRows->first();
+                $formsByState = $stateWiseForms->get($branch->state_id, collect());
 
-    return $rows->groupBy('state_id')->map(function ($stateRows, $stateId) use ($formsByState, $prefixMap) {
-
-        return [
-            'state_id'   => $stateId,
-            'state_name' => $stateRows->first()->state_name ?? 'N/A',
-
-            'branches' => $stateRows->groupBy('branch_prefix')->map(function ($branchRows) use ($stateId, $formsByState, $prefixMap) {
-
-                $first = $branchRows->first();
-                $allow = is_null($first->insert_record_date) && is_null($first->update_record_date);
-                $forms = $formsByState->get($stateId, collect());
-
-                $registers = $branchRows->groupBy(fn($r) =>
-                    $r->wage_start_date . '_' . $r->wage_end_date
-                )->map(function ($cycle) use ($forms, $allow, $prefixMap) {
-
-                    $base = $cycle->first();
-
+                // Bonus Registers (BR)
+                $bonusRegisters = $branchRows->map(function ($row) use ($formsByState) {
+                    $formName = $formsByState->first(fn($f) => str_contains($f->form_prefix, 'BR'))?->form_name ?? null;
+                    $allowRegisteredUrl = $row->formtype === 'BonusReg'; // ✅ only BonusReg
                     return [
-                        'start_date' => $base->wage_start_date,
-                        'end_date'   => $base->wage_end_date,
-                        'forms'      => $forms->mapWithKeys(function ($f) use ($cycle, $allow, $prefixMap) {
-
-                            $type = $prefixMap[substr($f->form_prefix, -2)] ?? null;
-
-                            $pdf = $cycle->first(fn($r) =>
-                                $r->formtype === $type && $r->registered_url
-                            );
-
-                            return [
-                                $f->form_prefix => [
-                                    'form_name' => str_replace(
-                                        'Granary',
-                                        $cycle->first()->company_name ?? 'Company',
-                                        $f->form_name
-                                    ),
-                                    'registered_url' => ($allow && $pdf)
-                                        ? ltrim(parse_url($pdf->registered_url, PHP_URL_PATH), '/')
-                                        : null,
-                                ]
-                            ];
-                        })
+                        'year' => $row->year ?? null,
+                        'form_name' => $formName,
+                        'registered_url' => $allowRegisteredUrl ? ltrim(parse_url($row->pdf_registered_url ?? '', PHP_URL_PATH), '/') : null,
+                        
                     ];
-                })->values();
+                })->unique('year')->values();
+
+                // Deduction Registers (RD)
+                $deductionRegisters = $branchRows->map(function ($row) use ($formsByState) {
+                    $formName = $formsByState->first(fn($f) => str_contains($f->form_prefix, 'RD'))?->form_name ?? null;
+                    $allowRegisteredUrl = $row->formtype === 'DedutionReg'; // ✅ only DedutionReg
+                    return [
+                        'monthly' => [
+                            [
+                                'wage_start_date' => $row->wage_start_date ?? null,
+                                'wage_end_date' => $row->wage_end_date ?? null,
+                                'form_name' => $formName,
+                                'registered_url' => $allowRegisteredUrl ? ltrim(parse_url($row->pdf_registered_url ?? '', PHP_URL_PATH), '/') : null,
+                                
+                            ]
+                        ]
+                    ];
+                })
+                ->unique(fn($item) => $item['monthly'][0]['wage_start_date'] ? date('Y-m', strtotime($item['monthly'][0]['wage_start_date'])) : null)
+                ->values();
 
                 return [
-                    'branch_name'   => $first->branch_name,
-                    'branch_prefix' => $first->branch_prefix,
-                    'branch_entity_id' => $first->branch_entity_id,
-                    'company_name'  => $first->company_name,
-                    'deduction_registers' => $registers,
+                    'branch_entity_id' => $branch->branch_entity_id ?? null,
+                    'branch_name' => $branch->branch_name ?? null,
+                    'branch_prefix' => $branch->branch_prefix ?? null,
+                    'company_name' => $branch->company_name ?? null,
+                    'state_name' => $branch->state_name ?? null,
+                    'state_id' => $branch->state_id ?? null,
+                    'bonus_registers' => $bonusRegisters,
+                    'deduction_registers' => $deductionRegisters
                 ];
-            })->values(),
-        ];
-    })->values();
+            })->values();
+
+            return $result;
+        }
+
+
+
+public function Processdfgenerate1(Request $request)
+{
+    $type           = $request->type;              // deduction | bonus
+    $branchEntityId = $request->branch_entity_id;
+    $stateId        = $request->state_id;
+    $startDate      = $request->start_date;        // for deduction
+    $endDate        = $request->end_date;          // for deduction
+    $year           = $request->year;              // for bonus
+    $fyYear   = (int) $year;       // e.g. 2025
+    $prevYear = $fyYear - 1;       // 2024
+
+
+      $data = DeductionRegister::from('deduction_registers as dr')
+
+        /* ===============================
+           Monthly Attendance
+        =============================== */
+        ->join('monthly_attendance_records as mtr', function ($join) use ($branchEntityId, $prevYear, $fyYear) {
+            $join->on('mtr.employee_id', '=', 'dr.employee_personal_id')
+                 ->where('mtr.branch_entity_id', $branchEntityId)
+                 ->where(function ($q) use ($prevYear, $fyYear) {
+
+                     $q->where(function ($q1) use ($prevYear) {
+                         $q1->whereYear('mtr.monthly_start_date', $prevYear)
+                            ->whereMonth('mtr.monthly_start_date', '>=', 4);
+                     })
+                     ->orWhere(function ($q2) use ($fyYear) {
+                         $q2->whereYear('mtr.monthly_start_date', $fyYear)
+                            ->whereMonth('mtr.monthly_start_date', '<=', 3);
+                     });
+                 });
+        })
+
+        /* ===============================
+           Employee Master Joins
+        =============================== */
+        ->join('emp_company_table as ect', 'ect.employee_personal_id', '=', 'dr.employee_personal_id')
+        ->join('employee_personal_details as epd', 'epd.emp_per_id', '=', 'ect.employee_personal_id')
+        ->join('emp_jobs_dept_detail as ej', 'ej.employee_personal_id', '=', 'ect.employee_personal_id')
+        ->leftJoin('designation as d', 'd.designation_id', '=', 'ej.designation')
+
+        /* ===============================
+           Pay Register
+        =============================== */
+        ->join('pay_register as pr', function ($join) use ($branchEntityId, $prevYear, $fyYear) {
+            $join->on('pr.employee_id', '=', 'dr.employee_personal_id')
+                 ->where('pr.branch_entity_id', $branchEntityId)
+                 ->where(function ($q) use ($prevYear, $fyYear) {
+
+                     $q->where(function ($q1) use ($prevYear) {
+                         $q1->whereYear('pr.monthly_start_date', $prevYear)
+                            ->whereMonth('pr.monthly_start_date', '>=', 4);
+                     })
+                     ->orWhere(function ($q2) use ($fyYear) {
+                         $q2->whereYear('pr.monthly_start_date', $fyYear)
+                            ->whereMonth('pr.monthly_start_date', '<=', 3);
+                     });
+                 });
+        })
+
+        /* ===============================
+           Sub Pay Register
+        =============================== */
+        ->leftJoin('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pr.pay_reg_id')
+
+        ->where('dr.is_active', 1)
+        ->where('dr.branch_id', $branchEntityId)
+        ->whereNotNull('dr.total_bonus_paid')
+
+        /* ===============================
+           SELECT
+        =============================== */
+        ->select([
+            'dr.employee_personal_id',
+            'ect.employee_id',
+            DB::raw("CONCAT(
+                IFNULL(epd.first_name,''),' ',
+                IFNULL(epd.middle_name,''),' ',
+                IFNULL(epd.last_name,'')
+            ) as fullname"),
+
+            'epd.father_name',
+            'epd.spouse_name',
+            'd.designation_name',
+
+            'dr.remarks',
+            'dr.bonus_exgratia_amount',
+            'dr.other_bonus_paid',
+            'dr.total_bonus_paid',
+            'dr.bonus_paid_date',
+            'dr.bonus_advance_amount',
+            'dr.bonus_advance_date',
+            'dr.income_tax_deducted',
+
+            'pr.pay_reg_id',
+            'pr.monthly_start_date',
+            'pr.monthly_end_date',
+
+            DB::raw('SUM(mtr.no_of_payable_days) as payable_days'),
+            DB::raw('SUM(spr.EARNED_WAGES_TOTAL) as earned_wages_total'),
+        ])
+
+        ->groupBy(
+            'dr.employee_personal_id',
+            'pr.pay_reg_id',
+            'pr.monthly_start_date',
+            'pr.monthly_end_date'
+        )
+
+        ->orderBy('pr.monthly_start_date')
+        ->get();
+
+    /* ===============================
+       GROUP BY EMPLOYEE
+    =============================== */
+    $result = $data
+        ->groupBy('employee_personal_id')
+        ->map(function ($rows, $employeeId) {
+
+            $first = $rows->first();
+
+            return [
+                'employee_id' => $first->employee_id,
+
+                'employee_personal_id' => $employeeId,
+                'fullname'             => $first->fullname,
+                'father_name'          => $first->father_name,
+                'spouse_name'          => $first->spouse_name,
+                'designation_name'     => $first->designation_name,
+
+                'remarks'               => $first->remarks,
+                'bonus_exgratia_amount' => $first->bonus_exgratia_amount,
+                'other_bonus_paid'      => $first->other_bonus_paid,
+                'total_bonus_paid'      => $first->total_bonus_paid,
+                'bonus_paid_date'       => $first->bonus_paid_date,
+                'bonus_advance_amount'  => $first->bonus_advance_amount,
+                'bonus_advance_date'    => $first->bonus_advance_date,
+                'income_tax_deducted'   => $first->income_tax_deducted,
+
+                'total_payable_days' => $rows->sum('payable_days'),
+                'total_earned_wages' => $rows->sum('earned_wages_total'),
+
+                'months' => $rows->map(function ($row) {
+                    return [
+                        'pay_reg_id'         => $row->pay_reg_id,
+                        'monthly_start_date' => $row->monthly_start_date,
+                        'monthly_end_date'   => $row->monthly_end_date,
+                        'payable_days'       => $row->payable_days,
+                        'earned_wages_total' => $row->earned_wages_total,
+                    ];
+                })->values(),
+            ];
+        });
+        return $result;
+
+
 }
 
+
+
+public function Processdfgenerate(Request $request)
+{
+    $type           = $request->type;              // deduction | bonus
+    $branchEntityId = $request->branch_entity_id;
+    $stateId        = $request->state_id;
+    $startDate      = $request->start_date;        // for deduction
+    $endDate        = $request->end_date;          // for deduction
+           // 2024
+$data = DeductionRegister::from('deduction_registers as dr')
+    ->join('emp_company_table as ect', 'ect.employee_personal_id', '=', 'dr.employee_personal_id')
+    ->join('employee_personal_details as epd', 'epd.emp_per_id', '=', 'ect.employee_personal_id')
+    ->where('dr.is_active', 1)
+    ->where('dr.branch_id', $branchEntityId)
+    ->whereNotNull('dr.total_bonus_paid')
+    ->when($startDate && $endDate, function ($q) use ($startDate, $endDate) {
+        $q->where('dr.wage_start_date', $startDate)
+          ->where('dr.wage_end_date', $endDate);
+    })
+    ->where(function($q) {
+        // Exclude zero, empty, or null amount_deducted
+        $q->whereNotNull('dr.amount_deducted')
+          ->where('dr.amount_deducted', '!=', 0)
+          ->where('dr.amount_deducted', '!=', '');
+    })
+    ->select([
+        'dr.employee_personal_id',
+        'ect.employee_id',
+        DB::raw("CONCAT(
+            IFNULL(epd.first_name,''),' ',
+            IFNULL(epd.middle_name,''),' ',
+            IFNULL(epd.last_name,'')
+        ) as fullname"),
+        'epd.father_name',
+        'epd.spouse_name',
+        'dr.*',
+    ])
+    ->get();
+
+    return $data;
+
+}
+
+
+
+
+
+
+
+    
 
 }

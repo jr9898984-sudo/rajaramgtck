@@ -9,17 +9,14 @@
     </div>
 
     <div class="container-fluid px-4">
-        <!-- Welcome Section -->
         <h1 class="mt-4">PDF Generation</h1>
         <ol class="breadcrumb mb-4">
-            <li class="breadcrumb-item active">Dashboard/ PDF Generation</li>
+            <li class="breadcrumb-item active">Dashboard / PDF Generation</li>
         </ol>
 
         <div class="content-page">
             @if (session('success'))
-                <div class="alert alert-success">
-                    {{ session('success') }}
-                </div>
+                <div class="alert alert-success">{{ session('success') }}</div>
             @endif
 
             @if($errors->any())
@@ -38,108 +35,156 @@
                         <div class="card">
                             <div class="card-header d-flex justify-content-between">
                                 <div class="header-title">
-                                    <h4 class="card-title"> Fines Generation List</h4>
+                                    <h4 class="card-title">Deduction & Bonus Generation List</h4>
                                 </div>
                             </div>
                             <div class="card-body">
-                                <div class="row justify-content-between">
-                                    <div class="col-sm-8 col-md-12">
+                                <div class="row">
+                                    <div class="col-sm-12">
                                         <form action="{{ url('fines-pdf-list') }}" method="GET">
                                             @include('states.state_wise_format')
                                         </form>
-                                        <div id="user_list_datatable_info" class="dataTables_filter">
-                                            <div class="table-responsive" id="other-table">
-                                                <table id="Att_PAYTable" data-datatable
-                                                    class="table table-striped table-bordered mt-4">
-                                                    <thead>
-                                                        <tr>
-                                                            <th scope="col">S.No</th>
-                                                            <th scope="col">State Name</th>
-                                                            <th scope="col">Branch Code</th>
-                                                            <th scope="col">Branch Name</th>
-                                                            <th scope="col">Form Name</th>
-                                                            <th scope="col">Periodic Cycle</th>
-                                                            <th scope="col">Action</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                      <?php $i = 1; ?>
 
-                                                        @foreach($dedBonusRegExists as $deducBonus)
-                                                            @foreach($deducBonus['branches'] as $branch)
-                                                                @foreach($branch['deduction_registers'] as $register)
-                                                                    @foreach($register['forms'] as $formPrefix => $form)
-                                                                        <tr>
-                                                                            <td>{{ $i++ }}</td>
+                                        <div class="table-responsive mt-3">
+                                            <table id="Att_PAYTable" data-datatable class="table table-striped table-bordered">
+                                                <thead>
+                                                    <tr>
+                                                        <th>S.No</th>
+                                                        <th>State Name</th>
+                                                        <th>Branch Name</th>
+                                                        <th>Form Name</th>
+                                                        <th>Periodic Cycle</th>
+                                                        <th>Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
 
-                                                                            <td>{{ $deducBonus['state_name'] }}</td>
+                                                        @php $serial = 1; @endphp
 
-                                                                            <td>{{ $branch['branch_prefix'] }}</td>
+                                                @foreach($dedBonusRegExists as $branch)
 
-                                                                            <td>{{ $branch['branch_name'] }}</td>
+                                                    {{-- ================= DEDUCTION REGISTERS ================= --}}
+                                                    @if(!empty($branch['deduction_registers']))
+                                                        @foreach($branch['deduction_registers'] as $deduction)
+                                                            @foreach($deduction['monthly'] as $monthlyData)
 
-                                                                            <td>{{ $form['form_name'] ?? 'N/A' }}</td>
+                                                                @php
+                                                                    $formData = [
+                                                                        'state_id'         => $branch['state_id'],
+                                                                        'branch_entity_id'=> $branch['branch_entity_id'],
+                                                                        'controller'      => 'DeductionRegisterController',
+                                                                        'method'          => 'Processdfgenerate',
+                                                                        'formtype'        => 'DeductionReg',
+                                                                        'start_date'      => $monthlyData['wage_start_date'],
+                                                                        'end_date'        => $monthlyData['wage_end_date'],
+                                                                    ];
+                                                                @endphp
 
-                                                                            <td>
-                                                                                {{ \Carbon\Carbon::parse($register['start_date'])->format('d M Y') }}
-                                                                                to
-                                                                                {{ \Carbon\Carbon::parse($register['end_date'])->format('d M Y') }}
-                                                                            </td>
+                                                                <tr>
+                                                                    <td>{{ $serial++ }}</td>
+                                                                    <td>{{ $branch['state_name'] }}</td>
+                                                                    <td>{{ $branch['branch_name'] }}</td>
+                                                                    <td>{{ $monthlyData['form_name'] }}</td>
+                                                                    <td>
+                                                                        {{ \Carbon\Carbon::parse($monthlyData['wage_start_date'])->format('d M Y') }}
+                                                                        to
+                                                                        {{ \Carbon\Carbon::parse($monthlyData['wage_end_date'])->format('d M Y') }}
+                                                                    </td>
+                                                                    <td>
+                                                                        @if(!empty($monthlyData['registered_url']))
+                                                                            <button class="btn btn-outline-primary btn-sm"
+                                                                                onclick="getS3FileUrl('{{ $monthlyData['registered_url'] }}')">
+                                                                                View PDF
+                                                                            </button>
+                                                                        @else
+                                                                            <form action="{{ url('/save-pdf-data') }}" method="POST" class="d-inline">
+                                                                                @csrf
+                                                                                @foreach($formData as $name => $value)
+                                                                                    <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+                                                                                @endforeach
+                                                                                <button class="btn btn-warning btn-sm">
+                                                                                    Generate PDF
+                                                                                </button>
+                                                                            </form>
+                                                                        @endif
+                                                                    </td>
 
-                                                                            <td>
-                                                                                @php
-                                                                                    $formDataPayReg = [
-                                                                                        'state_id' => $deducBonus['state_id'],
-                                                                                        'controller' => 'AllPdfGenrationForms',
-                                                                                        'method' => 'ProcessdfgenerateFinesreg',
-                                                                                        'formtype' => $formPrefix,
-                                                                                        'fromDateCheck' => $register['start_date'],
-                                                                                        'branch_entity_id' => $branch['branch_entity_id'],
-                                                                                        'start_date' => $register['start_date'],
-                                                                                        'end_date' => $register['end_date'],
-                                                                                    ];
-                                                                                @endphp
+                                                                    <td><a href="{{ route('pdf.details', [
+            'type' => 'deduction',
+            'branch_entity_id' => $branch['branch_entity_id'],
+            'state_id' => $branch['state_id'],
+            'start_date' => $monthlyData['wage_start_date'],
+            'end_date' => $monthlyData['wage_end_date'],
+        ]) }}"
+       class="btn btn-secondary btn-sm">
+       Details
+    </a></td>
+                                                                </tr>
 
-                                                                                @if (!empty($form['registered_url']))
-                                                                                    <div class="d-flex gap-2">
-                                                                                        <button type="button"
-                                                                                            class="btn btn-outline-primary btn-sm"
-                                                                                            onclick="getS3FileUrl('{{ $form['registered_url'] }}')">
-                                                                                            View PDF
-                                                                                        </button>
-
-                                                                                        <form action="{{ url('/save-pdf-data') }}" method="POST">
-                                                                                            @csrf
-                                                                                            @foreach($formDataPayReg as $name => $value)
-                                                                                                <input type="hidden" name="{{ $name }}" value="{{ $value }}">
-                                                                                            @endforeach
-                                                                                            <button class="btn btn-warning btn-sm">
-                                                                                                Regenerate PDF
-                                                                                            </button>
-                                                                                        </form>
-                                                                                    </div>
-                                                                                @else
-                                                                                    <form action="{{ url('/save-pdf-data') }}" method="POST">
-                                                                                        @csrf
-                                                                                        @foreach($formDataPayReg as $name => $value)
-                                                                                            <input type="hidden" name="{{ $name }}" value="{{ $value }}">
-                                                                                        @endforeach
-                                                                                        <button class="btn btn-primary btn-sm">
-                                                                                            Generate PDF
-                                                                                        </button>
-                                                                                    </form>
-                                                                                @endif
-                                                                            </td>
-                                                                        </tr>
-                                                                    @endforeach
-                                                                @endforeach
                                                             @endforeach
                                                         @endforeach
+                                                    @endif
 
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
+
+                                                    {{-- ================= BONUS REGISTERS ================= --}}
+                                                    @if(!empty($branch['bonus_registers']))
+                                                        @foreach($branch['bonus_registers'] as $register)
+
+                                                            @php
+                                                                $formData = [
+                                                                    'state_id'         => $branch['state_id'],
+                                                                    'branch_entity_id'=> $branch['branch_entity_id'],
+                                                                    'controller'      => 'DeductionRegisterController',
+                                                                    'method'          => 'Processdfgenerate',
+                                                                    'formtype'        => 'BonusReg',
+                                                                    'year'            => $register['year'],
+                                                                ];
+                                                            @endphp
+
+                                                            <tr>
+                                                                <td>{{ $serial++ }}</td>
+                                                                <td>{{ $branch['state_name'] }}</td>
+                                                                <td>{{ $branch['branch_name'] }}</td>
+                                                                <td>{{ $register['form_name'] }}</td>
+                                                                <td>{{ $register['year'] }}</td>
+                                                                <td>
+                                                                    @if(!empty($register['registered_url']))
+                                                                        <button class="btn btn-outline-primary btn-sm"
+                                                                            onclick="getS3FileUrl('{{ $register['registered_url'] }}')">
+                                                                            View PDF
+                                                                        </button>
+                                                                    @else
+                                                                        <form action="{{ url('/save-pdf-data') }}" method="POST" class="d-inline">
+                                                                            @csrf
+                                                                            @foreach($formData as $name => $value)
+                                                                                <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+                                                                            @endforeach
+                                                                            <button class="btn btn-warning btn-sm">
+                                                                                Generate PDF
+                                                                            </button>
+                                                                        </form>
+                                                                    @endif
+                                                                </td>
+                                                                <td><a href="{{ route('pdf.details', [
+                                                                                'type' => 'bonus',
+                                                                                'branch_entity_id' => $branch['branch_entity_id'],
+                                                                                'state_id' => $branch['state_id'],
+                                                                                'year' => $register['year'],
+                                                                            ]) }}"
+                                                                        class="btn btn-info btn-sm">
+                                                                        Details
+                                                                        </a>
+                                                                        </td>
+                                                            </tr>
+
+                                                        @endforeach
+                                                    @endif
+
+                                                @endforeach
+
+                                                </tbody>
+                                            </table>
+                                        </div> {{-- /.table-responsive --}}
                                     </div>
                                 </div>
                             </div>
@@ -150,15 +195,10 @@
         </div>
     </div>
 
-
-
-    <!-- Bootstrap JS & jQuery -->
-
-
-
-@push('scripts')
-<script>queueScript(function(){ /* auto-init */ });</script>
-@endpush
+    {{-- Scripts --}}
+    @push('scripts')
+        <script>queueScript(function(){ /* auto-init */ });</script>
+    @endpush
 
     <script>
         function getS3FileUrl(filePath) {
@@ -173,9 +213,8 @@
                     }
                 },
                 error: function () {
-                    showError("Error fetching data from the API.");
-                },
-                complete: function () { },
+                    alert("Error fetching data from the API.");
+                }
             });
         }
 
@@ -185,7 +224,6 @@
         }
     </script>
 
-    {{-- Optional Styling --}}
     <style>
         .overlay {
             position: fixed;
@@ -199,16 +237,14 @@
             justify-content: center;
             align-items: center;
         }
-
         .iframe-container {
             position: relative;
-            width: 100%;
-            height: 100%;
+            width: 90%;
+            height: 90%;
             background: #fff;
             border-radius: 10px;
             overflow: hidden;
         }
-
         .close-btn {
             position: absolute;
             top: 10px;
@@ -216,6 +252,5 @@
             z-index: 10000;
         }
     </style>
-
 
 </div>
