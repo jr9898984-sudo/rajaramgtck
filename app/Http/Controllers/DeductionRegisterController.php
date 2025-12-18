@@ -21,6 +21,7 @@ use ZipArchive;
 use App\Models\User;
 use App\Exports\UnmatchedEmployeesExport;
 use App\Http\Controllers\UploadNotificationController;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 
 
@@ -561,14 +562,8 @@ class DeductionRegisterController extends Controller
 
 
 
-public function Processdfgenerate1(Request $request)
+public function gettingDataforBonus($branchEntityId, $stateId, $year)
 {
-    $type           = $request->type;              // deduction | bonus
-    $branchEntityId = $request->branch_entity_id;
-    $stateId        = $request->state_id;
-    $startDate      = $request->start_date;        // for deduction
-    $endDate        = $request->end_date;          // for deduction
-    $year           = $request->year;              // for bonus
     $fyYear   = (int) $year;       // e.g. 2025
     $prevYear = $fyYear - 1;       // 2024
 
@@ -644,6 +639,7 @@ public function Processdfgenerate1(Request $request)
 
             'epd.father_name',
             'epd.spouse_name',
+            'epd.date_of_birth',
             'd.designation_name',
 
             'dr.remarks',
@@ -654,7 +650,7 @@ public function Processdfgenerate1(Request $request)
             'dr.bonus_advance_amount',
             'dr.bonus_advance_date',
             'dr.income_tax_deducted',
-
+            'dr.amount_deducted',
             'pr.pay_reg_id',
             'pr.monthly_start_date',
             'pr.monthly_end_date',
@@ -690,19 +686,24 @@ public function Processdfgenerate1(Request $request)
                 'father_name'          => $first->father_name,
                 'spouse_name'          => $first->spouse_name,
                 'designation_name'     => $first->designation_name,
-
+                'age' => (!empty($first->date_of_birth) && \Carbon\Carbon::parse($first->date_of_birth)->age >= 15) ? 'Yes' : 'No',
                 'remarks'               => $first->remarks,
                 'bonus_exgratia_amount' => $first->bonus_exgratia_amount,
                 'other_bonus_paid'      => $first->other_bonus_paid,
                 'total_bonus_paid'      => $first->total_bonus_paid,
-                'bonus_paid_date'       => $first->bonus_paid_date,
                 'bonus_advance_amount'  => $first->bonus_advance_amount,
                 'bonus_advance_date'    => $first->bonus_advance_date,
                 'income_tax_deducted'   => $first->income_tax_deducted,
+                'amount_deducted'   => $first->amount_deducted,
+                
 
+                'total_sum_deducted_paid'  => $first->other_bonus_paid + $first->bonus_advance_amount + $first->income_tax_deducted + $first->amount_deducted,
                 'total_payable_days' => $rows->sum('payable_days'),
                 'total_earned_wages' => $rows->sum('earned_wages_total'),
-
+                'netpayble'  =>  $rows->sum('earned_wages_total') - $first->amount_deducted + $first->other_bonus_paid + $first->bonus_advance_amount + $first->income_tax_deducted ,
+                'bonus_paid_date'       => ($first->bonus_paid_date && $first->bonus_paid_date !== '0000-00-00')
+                                                ? Carbon::parse($first->bonus_paid_date)->format('d F Y')
+                                                : null, // or 'NIL'
                 'months' => $rows->map(function ($row) {
                     return [
                         'pay_reg_id'         => $row->pay_reg_id,
@@ -715,19 +716,133 @@ public function Processdfgenerate1(Request $request)
             ];
         });
         return $result;
-
-
 }
 
 
 
 public function Processdfgenerate(Request $request)
 {
-    $type           = $request->type;              // deduction | bonus
     $branchEntityId = $request->branch_entity_id;
     $stateId        = $request->state_id;
-    $startDate      = $request->start_date;        // for deduction
-    $endDate        = $request->end_date;          // for deduction
+    $year           = $request->year;
+    $type           = $request->type; // bonus | deduction
+    $startDate      = $request->start_date;
+    $endDate        = $request->end_date;
+
+    // Month (used mainly for deduction)
+    $fromdate = $startDate ? \Carbon\Carbon::parse($startDate) : null;
+
+    // 🔹 Common header details
+    $details = $this->getCompanyFormDetails(
+        $branchEntityId,
+        $stateId,
+        $year,
+        $fromdate
+    );
+    // 🔹 Bonus
+    $bonus = null;
+    if ($type === 'bonus') {
+        $bonus = $this->gettingDataforBonus(
+            $branchEntityId,
+            $stateId,
+            $year
+        );
+    }
+
+    // 🔹 Deduction
+    $deduction = null;
+    if ($type === 'deduction') {
+        $deduction = $this->gettingDataforDeduction(
+            $type,
+            $branchEntityId,
+            $stateId,
+            $startDate,
+            $endDate
+        );
+    }
+$pdfViewName = "HaryanaForms.haryan_formE";
+$pdf = PDF::loadView($pdfViewName, [
+        'details' => $details,
+        'stwa'    => $details[0]['form_name'] ?? 'NIL',
+        'deduction'   => $deduction,
+        'month' => $fromdate ? \Carbon\Carbon::parse($startDate)->format('F Y') : null,
+        
+    ])
+    ->setPaper('a4', 'landscape');
+
+// 👇 THIS shows the PDF immediately
+return $pdf->stream('bonus_register.pdf');
+
+
+
+        // return [
+        //     'details'   => $details,
+        //     'stwa'      => $details[0]['form_name'] ?? 'NIL',
+        //     'bonus'     => $bonus,
+        //     'deduction' => $deduction,
+        // ];
+}
+protected function getCompanyFormDetails(
+    $branchEntityId,
+    $stateId,
+    $year,
+    $fromdate = null,
+    $type = 'deduction' // bonus | deduction
+) {
+    // Company
+    $company = DB::table('company_branch as cb')
+        ->join('company_entity as ce', 'ce.company_entity_id', '=', 'cb.company_entity_id')
+        ->join('company as c', 'c.company_id', '=', 'ce.company_id')
+        ->select('c.*', 'ce.*', 'cb.*')
+        ->where('cb.branch_entity_id', $branchEntityId)
+        ->where('cb.branch_state_id', $stateId)
+        ->first();
+
+    // Decide form prefix
+    $formPrefix = $type === 'deduction' ? 'HRRD' : 'HRBR'; // adjust if needed
+
+    // Form (ONLY ONE)
+    $form = DB::table('state_wise_forms as swf')
+        ->join('states as s', 's.id', '=', 'swf.state_id')
+        ->select('swf.*', 's.state_name')
+        ->where('swf.state_id', $stateId)
+        ->where('swf.is_active', 1)
+        ->where('swf.form_prefix', $formPrefix) // 🔥 IMPORTANT
+        ->whereNotNull('swf.paper_size')
+        ->where('swf.paper_size', '!=', '')
+        ->whereNotNull('swf.orientation')
+        ->where('swf.orientation', '!=', '')
+        ->first();
+
+    if (!$form) {
+        return [];
+    }
+
+    return [[
+        'form_name'       => $form->form_name ?? 'NIL',
+        'company_name'    => $company->company_name ?? 'NIL',
+        'company_address' => $company->company_address ?? 'NIL',
+
+        'branch_name'     => $company->branch_name ?? 'NIL',
+        'branch_address'  => $company->branch_address ?? 'NIL',
+        'location_code'   => $company->location_code ?? 'NIL',
+        'state_name'      => $form->state_name ?? 'NIL',
+
+        'year'            => $year ?? optional($fromdate)->format('Y'),
+        'month'           => $fromdate ? $fromdate->format('F') : null,
+        'paper_size'      => strtolower($form->paper_size),
+        'orientation'     => strtolower($form->orientation),
+    ]];
+}
+
+
+
+
+
+
+public function gettingDataforDeduction($type, $branchEntityId, $stateId, $startDate, $endDate)
+{
+  
            // 2024
 $data = DeductionRegister::from('deduction_registers as dr')
     ->join('emp_company_table as ect', 'ect.employee_personal_id', '=', 'dr.employee_personal_id')
