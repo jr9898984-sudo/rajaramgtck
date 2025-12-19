@@ -567,7 +567,9 @@ class NilRegisterController extends Controller
                         'year'     => $year,
                         'company'  => $company,
                         'details'  => $details,
-                        'dates'    => $dates
+                        'dates'    => $dates,
+                        'stwa'    => $form,
+
                     ])->setPaper($form->paper_size ?? 'A4', $form->orientation ?? 'portrait');
 
                     $fileName = strtoupper($form->html_form_name) . "_" . $fromdate->format('F_Y') . ".pdf";

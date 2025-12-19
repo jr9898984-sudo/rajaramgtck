@@ -15,6 +15,7 @@ use App\Exports\MismatchedEmployeeExport;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
+use App\Http\Controllers\S3FileUploadController;
 
 use Illuminate\Support\Facades\Mail;
 use ZipArchive;
@@ -23,21 +24,18 @@ use App\Exports\UnmatchedEmployeesExport;
 use App\Http\Controllers\UploadNotificationController;
 use Barryvdh\DomPDF\Facade\Pdf;
 
-
-
-
-
-
 use App\Models\StateWiseAllForms;
 
 
 class DeductionRegisterController extends Controller
 {
     protected $CompanyHierarchyController;
+    protected $S3FileUploadController;
 
-    public function __construct(CompanyHierarchyController $CompanyHierarchyController)
+    public function __construct(CompanyHierarchyController $CompanyHierarchyController, S3FileUploadController $S3FileUploadController)
     {
         $this->CompanyHierarchyController = $CompanyHierarchyController;
+        $this->S3FileUploadController = $S3FileUploadController;
     }
     
     public function index(Request $request)
@@ -453,6 +451,7 @@ class DeductionRegisterController extends Controller
                     $request->branch,
                    
                 ),
+            
                 'page' => 'DeductionRegister.deduction_bonus_reg_pdf_list',
             ]);
         }
@@ -461,104 +460,121 @@ class DeductionRegisterController extends Controller
         {
             return $deductionBonusRows = $this->getDeductionBonusRowsByBranch($state, $branch);
         }
+       
+        
 
-        public function getDeductionBonusRowsByBranch($state = null, $branch = null)
-        {
-            $branches = DeductionRegister::from('deduction_registers as dr')
-                ->join('company_branch as cb', 'cb.branch_entity_id', 'dr.branch_id')
-                ->join('company', 'company.company_id', 'cb.company_id')
-                ->join('states', 'cb.branch_state_id', 'states.id')
-                ->leftJoin('pdf_registrations as pg', function ($join) {
-                    $join->on('pg.branch_id', '=', 'dr.branch_id')
-                        ->whereRaw("YEAR(pg.formdate) = YEAR(dr.wage_start_date)")
-                        ->whereRaw("MONTH(pg.formdate) = MONTH(dr.wage_start_date)")
-                        ->whereRaw("MONTH(pg.todate) = MONTH(dr.wage_end_date)")
-                        ->whereIn('pg.formtype', ['DedutionReg', 'BonusReg']) // ✅ Corrected
-                        ->where('pg.is_active', 1);
-                })
-                ->where('dr.is_active', 1)
-                ->when($state, fn($q) => $q->where('cb.branch_state_id', $state))
-                ->when($branch, fn($q) => $q->where('cb.branch_entity_id', $branch))
-                ->select(
-                    'cb.branch_entity_id',
-                    'cb.branch_name',
-                    'cb.branch_prefix',
-                    'company.company_name',
-                    'states.state_name',
-                    'states.id as state_id',
-                    'dr.wage_start_date',
-                    'dr.wage_end_date',
-                    'pg.formdate as pdf_fromdate',
-                    'pg.todate as pdf_todate',
-                    'pg.insert_record_date as pdf_insert_record_date',
-                    'pg.update_record_date as pdf_update_record_date',
-                    'pg.registered_url as pdf_registered_url',
-                    'pg.formtype as formtype',
-                    \DB::raw('YEAR(dr.wage_start_date) as year')
-                )
-                ->orderBy('cb.branch_entity_id')
-                ->get();
+            public function getDeductionBonusRowsByBranch($state = null, $branch = null)
+    {
+        $branches = DeductionRegister::from('deduction_registers as dr')
+            ->join('company_branch as cb', 'cb.branch_entity_id', 'dr.branch_id')
+            ->join('company', 'company.company_id', 'cb.company_id')
+            ->join('states', 'cb.branch_state_id', 'states.id')
+            ->leftJoin('pdf_registrations as pg', function ($join) {
+                $join->on('pg.branch_id', '=', 'dr.branch_id')
+                    ->where('pg.is_active', 1)
+                    ->where(function ($q) {
+                        $q->where(function ($q2) {
+                            $q2->where('pg.formtype', 'DeductionReg')
+                                ->whereRaw('YEAR(pg.formdate) = YEAR(dr.wage_start_date)')
+                                ->whereRaw('MONTH(pg.formdate) = MONTH(dr.wage_start_date)')
+                                ->whereRaw('MONTH(pg.todate) = MONTH(dr.wage_end_date)');
+                        })->orWhere(function ($q2) {
+                            $q2->where('pg.formtype', 'BonusReg')
+                                ->whereRaw('YEAR(pg.formdate) = YEAR(dr.wage_start_date)');
+                        });
+                    });
+            })
+            ->where('dr.is_active', 1)
+            ->when($state, fn($q) => $q->where('cb.branch_state_id', $state))
+            ->when($branch, fn($q) => $q->where('cb.branch_entity_id', $branch))
+            ->select(
+                'cb.branch_entity_id',
+                'cb.branch_name',
+                'cb.branch_prefix',
+                'company.company_name',
+                'states.state_name',
+                'states.id as state_id',
+                'dr.wage_start_date',
+                'dr.wage_end_date',
+                'pg.formdate as pdf_fromdate',
+                'pg.todate as pdf_todate',
+                'pg.insert_record_date as pdf_insert_record_date',
+                'pg.update_record_date as pdf_update_record_date',
+                'pg.registered_url as pdf_registered_url',
+                'pg.formtype as formtype',
+                \DB::raw('YEAR(dr.wage_start_date) as year')
+            )
+            ->orderBy('cb.branch_entity_id')
+            ->get();
 
-            $stateIds = $branches->pluck('state_id')->unique()->toArray();
+        $stateIds = $branches->pluck('state_id')->unique()->toArray();
 
-            $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
-                ->where(function ($q) {
-                    $q->where('form_prefix', 'LIKE', '%BR%')
+        $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+            ->where(function ($q) {
+                $q->where('form_prefix', 'LIKE', '%BR%')
                     ->orWhere('form_prefix', 'LIKE', '%RD%');
-                })
-                ->select('state_id', 'form_prefix', 'form_name')
-                ->get()
-                ->groupBy('state_id');
+            })
+            ->select('state_id', 'form_prefix', 'form_name')
+            ->get()
+            ->groupBy('state_id');
 
-            $result = $branches->groupBy('branch_entity_id')->map(function ($branchRows) use ($stateWiseForms) {
-                $branch = $branchRows->first();
-                $formsByState = $stateWiseForms->get($branch->state_id, collect());
+        $result = $branches->groupBy('branch_entity_id')->map(function ($branchRows) use ($stateWiseForms) {
+            $branch = $branchRows->first();
+            $formsByState = $stateWiseForms->get($branch->state_id, collect());
 
-                // Bonus Registers (BR)
-                $bonusRegisters = $branchRows->map(function ($row) use ($formsByState) {
-                    $formName = $formsByState->first(fn($f) => str_contains($f->form_prefix, 'BR'))?->form_name ?? null;
-                    $allowRegisteredUrl = $row->formtype === 'BonusReg'; // ✅ only BonusReg
-                    return [
-                        'year' => $row->year ?? null,
-                        'form_name' => $formName,
-                        'registered_url' => $allowRegisteredUrl ? ltrim(parse_url($row->pdf_registered_url ?? '', PHP_URL_PATH), '/') : null,
-                        
-                    ];
-                })->unique('year')->values();
+            $bonusForm = $formsByState->first(fn($f) => str_contains($f->form_prefix, 'BR'));
 
-                // Deduction Registers (RD)
-                $deductionRegisters = $branchRows->map(function ($row) use ($formsByState) {
-                    $formName = $formsByState->first(fn($f) => str_contains($f->form_prefix, 'RD'))?->form_name ?? null;
-                    $allowRegisteredUrl = $row->formtype === 'DedutionReg'; // ✅ only DedutionReg
+            // Collect all unique years in branchRows (from wage_start_date)
+            $years = $branchRows->pluck('year')->unique()->sortDesc();
+
+            // Map each year to registered_url if exists, null if not
+            $bonusRegisters = $years->map(function ($year) use ($branchRows, $bonusForm) {
+                $row = $branchRows->first(fn($r) => $r->formtype === 'BonusReg' && date('Y', strtotime($r->wage_start_date)) == $year);
+                return [
+                    'year' => $year,
+                    'form_name' => $bonusForm?->form_name ?? null,
+                    'form_prefix' => $bonusForm?->form_prefix ?? null,
+                    'registered_url' => $row?->pdf_registered_url ? ltrim(parse_url($row->pdf_registered_url, PHP_URL_PATH), '/') : null,
+                ];
+            });
+
+            // Deduction Registers (RD) - same as before
+            $deductionRegisters = $branchRows
+                ->groupBy(fn($r) => date('Y-m', strtotime($r->wage_start_date)))
+                ->map(function ($monthlyRows) use ($formsByState) {
+                    $form = $formsByState->first(fn($f) => str_contains($f->form_prefix, 'RD'));
+                    $row = $monthlyRows->firstWhere('formtype', 'DeductionReg'); 
                     return [
                         'monthly' => [
                             [
-                                'wage_start_date' => $row->wage_start_date ?? null,
-                                'wage_end_date' => $row->wage_end_date ?? null,
-                                'form_name' => $formName,
-                                'registered_url' => $allowRegisteredUrl ? ltrim(parse_url($row->pdf_registered_url ?? '', PHP_URL_PATH), '/') : null,
-                                
+                                'wage_start_date' => $row->wage_start_date ?? $monthlyRows->first()->wage_start_date,
+                                'wage_end_date' => $row->wage_end_date ?? $monthlyRows->first()->wage_end_date,
+                                'form_name' => $form?->form_name ?? null,
+                                'form_prefix' => $form?->form_prefix ?? null,
+                                'registered_url' => $row?->pdf_registered_url ? ltrim(parse_url($row->pdf_registered_url, PHP_URL_PATH), '/') : null,
                             ]
                         ]
                     ];
                 })
-                ->unique(fn($item) => $item['monthly'][0]['wage_start_date'] ? date('Y-m', strtotime($item['monthly'][0]['wage_start_date'])) : null)
                 ->values();
 
-                return [
-                    'branch_entity_id' => $branch->branch_entity_id ?? null,
-                    'branch_name' => $branch->branch_name ?? null,
-                    'branch_prefix' => $branch->branch_prefix ?? null,
-                    'company_name' => $branch->company_name ?? null,
-                    'state_name' => $branch->state_name ?? null,
-                    'state_id' => $branch->state_id ?? null,
-                    'bonus_registers' => $bonusRegisters,
-                    'deduction_registers' => $deductionRegisters
-                ];
-            })->values();
+            return [
+                'branch_entity_id' => $branch->branch_entity_id,
+                'branch_name' => $branch->branch_name,
+                'branch_prefix' => $branch->branch_prefix,
+                'company_name' => $branch->company_name,
+                'state_name' => $branch->state_name,
+                'state_id' => $branch->state_id,
+                'bonus_registers' => $bonusRegisters->values(),
+                'deduction_registers' => $deductionRegisters->values()
+            ];
+        })->values();
 
-            return $result;
-        }
+        return $result;
+    }
+
+
+
 
 
 
@@ -718,77 +734,147 @@ public function gettingDataforBonus($branchEntityId, $stateId, $year)
         return $result;
 }
 
+    public function ProcessdfgenerateDeductionBonus(Request $request)
+    {
+        $branchEntityId = $request->branch_entity_id;
+        $stateId        = $request->state_id;
+        $year           = $request->year ?? null;
+        $startDate      = $request->start_date ?? null;
+        $endDate        = $request->end_date ?? null;
+        $formtype       = $request->formtype;
+        $form_prefix    = $request->form_prefix ?? null ;
 
 
-public function Processdfgenerate(Request $request)
-{
-    $branchEntityId = $request->branch_entity_id;
-    $stateId        = $request->state_id;
-    $year           = $request->year;
-    $type           = $request->type; // bonus | deduction
-    $startDate      = $request->start_date;
-    $endDate        = $request->end_date;
+        // Month (for deduction)
+        $fromdate = $startDate ? \Carbon\Carbon::parse($startDate) : null;
 
-    // Month (used mainly for deduction)
-    $fromdate = $startDate ? \Carbon\Carbon::parse($startDate) : null;
+        // 🔹 Header details
+        $details = $this->getCompanyFormDetails($branchEntityId, $stateId, $year, $fromdate);
+        $form    = $this->getFirstFormsData($stateId, $form_prefix);
 
-    // 🔹 Common header details
-    $details = $this->getCompanyFormDetails(
-        $branchEntityId,
-        $stateId,
-        $year,
-        $fromdate
-    );
-    // 🔹 Bonus
-    $bonus = null;
-    if ($type === 'bonus') {
-        $bonus = $this->gettingDataforBonus(
-            $branchEntityId,
-            $stateId,
-            $year
-        );
+        if (!$form) {
+            return back()->withErrors(['error' => 'No active forms found for this state.']);
+        }
+
+        $bonus = null;
+        $deduction = null;
+        $registrationData = [];
+        $existingPdf = null;
+
+        /* ================= BONUS ================= */
+        if ($formtype === 'BonusReg') {
+
+            $bonus = $this->gettingDataforBonus($branchEntityId, $stateId, $year);
+
+            $filename   = "{$year}.pdf";
+            $folderPath = "state/{$stateId}/{$branchEntityId}/{$formtype}/";
+            $fromDate   = "{$year}-01-01";
+
+            $registrationData = [
+                'branch_id'   => $branchEntityId,
+                'formtype'    => $formtype,
+                'state_id'    => $stateId,
+                'formdate'    => $fromDate,
+                'is_active'   => 1,
+                'updated_at'  => now(),
+            ];
+
+            $existingPdf = DB::table('pdf_registrations')
+                ->where('branch_id', $branchEntityId)
+                ->where('formtype', $formtype)
+                ->whereDate('formdate', $fromDate)
+                ->first();
+        }
+
+        /* ================= DEDUCTION ================= */
+        if ($formtype === 'DeductionReg') {
+
+            $deduction = $this->gettingDataforDeduction(
+                $formtype,
+                $branchEntityId,
+                $stateId,
+                $startDate,
+                $endDate
+            );
+
+            $filename   = "{$startDate}_{$endDate}.pdf";
+            $folderPath = "state/{$stateId}/{$branchEntityId}/{$formtype}/";
+            $fromDate   = $startDate;
+
+            $registrationData = [
+                'branch_id'  => $branchEntityId,
+                'formtype'   => $formtype,
+                'state_id'   => $stateId,
+                'formdate'   => $startDate,
+                'todate'     => $endDate,
+                'is_active'  => 1,
+                'updated_at' => now(),
+            ];
+
+            $existingPdf = DB::table('pdf_registrations')
+                ->where('branch_id', $branchEntityId)
+                ->where('formtype', $formtype)
+                ->whereDate('formdate', $startDate)
+                ->whereDate('todate', $endDate)
+                ->first();
+        }
+
+        /* ================= PDF ================= */
+        $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+        $orea = "{$form->directory_name}.{$form->html_form_name}";
+
+
+        $pdf = PDF::loadView($pdfViewName, [
+            'details'   => $details,
+            'stwa'      => $form,
+            'bonus'     => $bonus,
+            'deduction' => $deduction,
+            'displayMonthYear' => $fromdate ? $fromdate->format('F Y') : null,
+        ])->setPaper('a4', 'landscape');
+
+        /* ================= S3 UPLOAD ================= */
+        $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
+            [
+                'content'       => $pdf->output(),
+                'foldername'    => $folderPath,
+                'fileName'      => $filename,
+                'document_type' => $formtype,
+            ]
+        ], "{$formtype}Form", $branchEntityId);
+
+        if (empty($uploadedFiles[0]['url'])) {
+            return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
+        }
+
+        $pdfPath = ltrim(parse_url($uploadedFiles[0]['url'], PHP_URL_PATH), '/');
+        $registrationData['registered_url'] = $pdfPath;
+
+        /* ================= DB SAVE ================= */
+       if ($existingPdf) {
+
+            $registrationData['update_record_date'] = now();
+            $registrationData['updated_at'] = now();
+
+            DB::table('pdf_registrations')
+                ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+                ->update($registrationData);
+
+        } else {
+
+            $registrationData['insert_record_date'] = now();
+            $registrationData['created_at'] = now();
+            DB::table('pdf_registrations')->insert($registrationData);
+        }
+
+
+        return [
+            'status'  => true,
+            'message' => "{$formtype} Form PDF generated successfully.",
+        ];
     }
 
-    // 🔹 Deduction
-    $deduction = null;
-    if ($type === 'deduction') {
-        $deduction = $this->gettingDataforDeduction(
-            $type,
-            $branchEntityId,
-            $stateId,
-            $startDate,
-            $endDate
-        );
-    }
-$pdfViewName = "HaryanaForms.haryan_formE";
-$pdf = PDF::loadView($pdfViewName, [
-        'details' => $details,
-        'stwa'    => $details[0]['form_name'] ?? 'NIL',
-        'deduction'   => $deduction,
-        'month' => $fromdate ? \Carbon\Carbon::parse($startDate)->format('F Y') : null,
-        
-    ])
-    ->setPaper('a4', 'landscape');
 
-// 👇 THIS shows the PDF immediately
-return $pdf->stream('bonus_register.pdf');
-
-
-
-        // return [
-        //     'details'   => $details,
-        //     'stwa'      => $details[0]['form_name'] ?? 'NIL',
-        //     'bonus'     => $bonus,
-        //     'deduction' => $deduction,
-        // ];
-}
-protected function getCompanyFormDetails(
-    $branchEntityId,
-    $stateId,
-    $year,
-    $fromdate = null,
-    $type = 'deduction' // bonus | deduction
-) {
+protected function getCompanyFormDetails($branchEntityId, $stateId,$year,$fromdate) {
     // Company
     $company = DB::table('company_branch as cb')
         ->join('company_entity as ce', 'ce.company_entity_id', '=', 'cb.company_entity_id')
@@ -797,29 +883,9 @@ protected function getCompanyFormDetails(
         ->where('cb.branch_entity_id', $branchEntityId)
         ->where('cb.branch_state_id', $stateId)
         ->first();
-
-    // Decide form prefix
-    $formPrefix = $type === 'deduction' ? 'HRRD' : 'HRBR'; // adjust if needed
-
-    // Form (ONLY ONE)
-    $form = DB::table('state_wise_forms as swf')
-        ->join('states as s', 's.id', '=', 'swf.state_id')
-        ->select('swf.*', 's.state_name')
-        ->where('swf.state_id', $stateId)
-        ->where('swf.is_active', 1)
-        ->where('swf.form_prefix', $formPrefix) // 🔥 IMPORTANT
-        ->whereNotNull('swf.paper_size')
-        ->where('swf.paper_size', '!=', '')
-        ->whereNotNull('swf.orientation')
-        ->where('swf.orientation', '!=', '')
-        ->first();
-
-    if (!$form) {
-        return [];
-    }
+  
 
     return [[
-        'form_name'       => $form->form_name ?? 'NIL',
         'company_name'    => $company->company_name ?? 'NIL',
         'company_address' => $company->company_address ?? 'NIL',
 
@@ -830,8 +896,7 @@ protected function getCompanyFormDetails(
 
         'year'            => $year ?? optional($fromdate)->format('Y'),
         'month'           => $fromdate ? $fromdate->format('F') : null,
-        'paper_size'      => strtolower($form->paper_size),
-        'orientation'     => strtolower($form->orientation),
+    
     ]];
 }
 
@@ -880,6 +945,19 @@ $data = DeductionRegister::from('deduction_registers as dr')
 
 
 
+
+
+    public function getFirstFormsData($stateId, $shortcode)
+    {
+        $form = StateWiseAllForms::where([
+            ['state_id', '=', $stateId],
+            ['is_active', '=', 1],
+        ])
+            ->where('form_prefix', 'LIKE', "%$shortcode")
+            ->first();
+
+        return $form;
+    }
 
 
 

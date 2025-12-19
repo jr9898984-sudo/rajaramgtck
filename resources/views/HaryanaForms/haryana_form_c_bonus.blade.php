@@ -11,9 +11,12 @@
                     <!-- Main Title -->
                     <tr>
                       <th colspan="18" style="font-size:18px; font-weight:bold; padding:5px;">
-                        @if(isset($stwa) && $stwa !== '')
-                              {!! $stwa !!}
-                          @endif
+                         @if($formName = data_get($stwa, 'form_name'))
+                                {!! $formName !!}
+                            @else
+                                NIL
+                            @endif
+
 
                       </th>
                     </tr>
@@ -33,7 +36,7 @@
                       </th>
 
                     <th colspan="9" class="text-left" style="padding:5px; font-weight: normal;">
-                        <strong>No. of Working Days in Year:</strong> 365
+                        <strong>No. of Working Days in Year:</strong> {{ isset($bonus) ? 251 : 'NIL' }}
                     </th>
 
                   </tr>

@@ -351,6 +351,11 @@
                                                     <div class="sb-nav-link-icon"><i class="fas fa-car-crash"></i></div>
                                                     Accident Report
                                                 </a>
+
+                                                  <a class="nav-link submenu-item {{ Request::is('deduction-reg-list') ? 'active parent-open' : '' }}" href="{{ url('/deduction-reg-list') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                                                   Deduction & Bonus List
+                                                </a>
                                             </div>
 
                                             <!-- SECTION: PDF Tools -->
@@ -462,6 +467,11 @@
                                                     href="{{ url('/formD-register-list') }}">
                                                     <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
                                                     Form D
+                                                </a>
+
+                                                 <a class="nav-link submenu-item {{ Request::is('deduction-bonus-pdfreg-list') ? 'active parent-open' : '' }}" href="{{ url('/deduction-bonus-pdfreg-list') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                                                   Deduction & Bonus Generation List
                                                 </a>
 
                                                 <a class="nav-link submenu-item {{ Request::is('formD-register-list') ? 'active parent-open' : '' }}" href="{{ url('/nil-generation-pdflist') }}">

@@ -29,9 +29,12 @@
                     <!-- Title -->
                     <tr>
                       <th colspan="16" style="font-size:18px; font-weight:bold;">
-                        @if(isset($stwa) && $stwa !== '')
-                          {!! $stwa !!}
+                      @if($formName = data_get($stwa, 'form_name'))
+                            {!! $formName !!}
+                        @else
+                            NIL
                         @endif
+
                       </th>
                     </tr>
 
@@ -51,7 +54,7 @@
 
                       <td colspan="4" class="text-left">
                         <strong>Month:</strong>
-                              {{ isset($month) && !empty($month) ? $month : 'NIL' }}
+                              {{ isset($displayMonthYear) && !empty($displayMonthYear) ? $displayMonthYear : 'NIL' }}
                       </td>
                     </tr>
 
@@ -122,7 +125,7 @@
 
                     @else
                     <tr>
-                    @for($i = 1; $i <= 18; $i++)
+                    @for($i = 1; $i <= 16; $i++)
                     <td>NIL</td>
                     @endfor
                     </tr>

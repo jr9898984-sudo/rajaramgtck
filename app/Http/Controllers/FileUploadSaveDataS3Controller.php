@@ -36,6 +36,7 @@ class FileUploadSaveDataS3Controller extends Controller
             'WorkmenForm1Controller',
             'LeaveRegisterController',
             'NilRegisterController',
+            'DeductionRegisterController'
         ];
 
         if (!in_array($controllerShort, $allowedControllers)) {

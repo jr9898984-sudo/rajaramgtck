@@ -582,7 +582,6 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/deduction-bonus-pdfreg-list', [DeductionRegisterController::class, 'DeductionBonusList']);
 
 
-    Route::get('/pdf-details', [DeductionRegisterController::class, 'Processdfgenerate'])->name('pdf.details');
 
 
     Route::get('/content-register/create', [ContentRegisterController::class, 'create'])->name('content-register.create');
