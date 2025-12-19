@@ -41,7 +41,7 @@
                             <div class="card-body">
                                 <div class="row">
                                     <div class="col-sm-12">
-                                        <form action="{{ url('fines-pdf-list') }}" method="GET">
+                                        <form action="{{ url('deduction-bonus-pdfreg-list') }}" method="GET">
                                             @include('states.state_wise_format')
                                         </form>
 
