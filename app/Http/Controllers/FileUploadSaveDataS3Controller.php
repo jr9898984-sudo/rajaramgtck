@@ -36,7 +36,7 @@ class FileUploadSaveDataS3Controller extends Controller
             'WorkmenForm1Controller',
             'LeaveRegisterController',
             'NilRegisterController',
-            'DeductionRegisterController'
+            'DeductionRegisterController',
             'HaryanaController'
         ];
 
