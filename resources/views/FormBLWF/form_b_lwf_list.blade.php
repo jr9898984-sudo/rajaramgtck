@@ -115,16 +115,38 @@
                                                         <td>{{ $state['state_name'] }}</td>
                                                         <td>{{ $branch['branch_prefix'] ?? 'N/A' }}</td>
                                                         <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
-                                                        <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
+                                                        <td>   FORM - B REGISTER OF FINES REALISED AND UNPAID ACCUMULATIONS FOR THE YEAR {{ $branch['year']  }} <br> {!! $branch['form_name'] ?? 'N/A' !!}</td>
                                                         <td>{{ $branch['year'] }}</td>
 
                                                          <td>
 
                                                         @if (!empty($branch['registered_url']))
-                                                            <button type="button" class="btn btn-outline-primary btn-sm"
-                                                                onclick="getS3FileUrl('{{ $branch['registered_url'] }}')">
-                                                                View PDF
-                                                            </button>
+                                                           <div style="display: flex; align-items: center; gap: 8px;">
+
+                                                                <button type="button" class="btn btn-outline-primary btn-sm"
+                                                                    onclick="getS3FileUrl('{{ $branch['registered_url'] }}')">
+                                                                    View PDF
+                                                                </button>
+
+                                                                <form action="{{ url('/save-pdf-data') }}" method="POST" enctype="multipart/form-data" style="margin: 0;">
+                                                                    @csrf
+
+                                                                    <input type="hidden" name="state_id" value="{{ $branch['state_id'] ?? '' }}">
+                                                                    <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                                    <input type="hidden" name="formtype" value="formb_qf">
+                                                                    <input type="hidden" name="fromDateCheck" value="{{ $branch['year'].'-00-00' }}">
+                                                                    <input type="hidden" name="method" value="ProcessdfgenerateformB">
+                                                                    <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] ?? '' }}">
+                                                                    <input type="hidden" name="year" value="{{ $branch['year'] ?? '' }}">
+
+                                                                    <button type="submit" class="btn btn-secondary btn-sm">
+                                                                        Regenerate PDF
+                                                                    </button>
+                                                                </form>
+
+                                                            </div>
+
+
                                                         @else
                                                             <form action="{{ url('/save-pdf-data') }}" method="POST" enctype="multipart/form-data">
                                                                 @csrf
@@ -135,7 +157,7 @@
                                                                 <input type="hidden" name="method" value="ProcessdfgenerateformB">
                                                                 <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] ?? '' }}">
                                                                 <input type="hidden" name="year" value="{{ $branch['year'] ?? '' }}">
-                                                                <button type="submit" class="btn btn-primary btn-sm">View PDF</button>
+                                                                <button type="submit" class="btn btn-primary btn-sm">Generate PDF</button>
                                                             </form>
                                                         @endif
                                                         </td>

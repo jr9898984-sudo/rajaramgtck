@@ -77,11 +77,7 @@
                                                 <td>{{ $register->branch_prefix }}</td>
                                                 <td>{{ \Carbon\Carbon::parse($register->monthly_start_date)->format('M Y') }}</td>
 
-                                                <!-- Display OT form name -->
-                                                <td>
-                                                    {{ $register->ot_form_name }}
-                                                </td>
-
+                                                <td>{!! strip_tags($register->ot_form_name) ?? 'N/A' !!}</td>
 
                                                   <td>
 

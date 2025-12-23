@@ -11,11 +11,12 @@
                                 <thead>
                                     <tr>
                                         <th colspan="21" style="text-align: center; font-weight: bold; font-size: 18px; line-height: 1.5;">
-                                            FORM A <br>&nbsp; [See Rule 29] <br>
-                                            <span style="font-weight: normal; font-size: 14px; font-weight: bold;">
-                                                Register of Wages <br>
-                                                The Karnataka Labour Welfare Fund Rules, 1968
-                                            </span>
+
+                                        @if(isset($stwa->form_name) && !empty($stwa->form_name))
+                                            {!! $stwa->form_name !!}
+                                        @else
+                                            NIL
+                                        @endif
                                         </th>
                                     </tr>
                                     <tr>
@@ -31,7 +32,8 @@
                                     </tr>
                                     <tr>
                                         <td colspan="4">For the month of</td>
-                                        <td colspan="17">{{ $details[0]['year'] ?? 'NIL' }}</td>
+                                        <td colspan="17">{{ (!empty($month) && !empty($year)) ? $month.' - '.$year : 'NIL' }}</td>
+
                                     </tr>
                                     <tr style="text-align: center;">
                                         <td rowspan="2">SL No</td>

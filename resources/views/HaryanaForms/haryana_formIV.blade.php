@@ -28,13 +28,14 @@
                     <!-- TITLE ROW -->
                     <tr>
                       <th colspan="18" style="text-align:center; font-size:18px; font-weight:bold;">
-                        FORM - IV<br>
-                        OVERTIME REGISTER FOR WORKERS<br>
-                        <span style="font-size:14px; font-weight:bold;">
-                          [ See Rule 25(3) of Punjab Minimum Wage Rules, 1950 ]
-                        </span>
+
+                        @if(isset($stwa->form_name) && !empty($stwa->form_name))
+                              {!! $stwa->form_name !!}
+                          @else
+                              NIL
+                          @endif
                       </th>
-                    </tr>
+                    </tr>      
 
                     <!-- ESTABLISHMENT INFO -->
                   <tr>
@@ -56,7 +57,7 @@
 
                  <tr>
                       <th colspan="18" class="text-left">
-                          Month: {{ isset($details[0]['month']) && !empty($details[0]['month']) ? $details[0]['month'] : 'NIL' }}
+                          Month: {{ (!empty($month) && !empty($year)) ? $month.' - '.$year : 'NIL' }}
                       </th>
                   </tr>
 
@@ -91,50 +92,68 @@
                       <th colspan="2">16</th>
                     </tr>
                   </thead>
+                    <tbody>
+                        @php $hasData = false; @endphp
 
-                  <tbody>
-                    @php
-                      $hasEmployee = isset($details) && collect($details)->contains(function ($item) {
-                          return !empty($item['emp_id']);
-                      });
-                    @endphp
+                        @foreach ($details as $index => $item)
+                            @if (isset($item['ot_dates']) && !empty($item['ot_dates']))
+                                @php
+                                    $hasData = true;
 
-                    @if($hasEmployee)
-                      @foreach($details as $index => $item)
-                        <tr>
-                          <td>{{ $index + 1 }}</td>
-                          <td>{{ $item['emp_id'] ?? 'Nil' }}</td>
-                          <td>{{ $item['name'] ?? 'Nil' }}</td>
-                          <td>{{ $item['father_husband_name'] ?? 'Nil' }}</td>
-                          <td>{{ $item['sex'] ?? 'Nil' }}</td>
-                          <td>{{ $item['designation'] ?? 'Nil' }}</td>
-                          <td>{{ $item['department'] ?? 'Nil' }}</td>
-                          <td>{{ $item['overtime_dates'] ?? 'Nil' }}</td>
-                          <td>{{ $item['overtime_extent'] ?? 'Nil' }}</td>
-                          <td>{{ $item['total_overtime'] ?? 'Nil' }}</td>
-                          <td>{{ $item['normal_hours'] ?? 'Nil' }}</td>
-                          <td>{{ $item['normal_rate'] ?? 'Nil' }}</td>
-                          <td>{{ $item['overtime_rate'] ?? 'Nil' }}</td>
-                          <td>{{ $item['normal_earnings'] ?? 'Nil' }}</td>
-                          <td>{{ $item['overtime_earnings'] ?? 'Nil' }}</td>
-                          <td>{{ $item['total_earnings'] ?? 'Nil' }}</td>
-                          <td colspan="2">{{ $item['payment_dates'] ?? 'Nil' }}</td>
-                        </tr>
-                      @endforeach
-                    @else
-                      <!-- SHOW ONE NIL ROW -->
-                      <tr>
-                        <td>1</td>
+                                    $earned_wages_total = isset($item['earned_wages_total']) ? (float) $item['earned_wages_total'] : 0;
+                                    $no_of_payable_days = isset($item['payable_days']) ? (float) $item['payable_days'] : 0;
+                                    $total_ot_hours_worked = isset($item['ot_hours']) ? (float) $item['ot_hours'] : 0;
 
-                        @for($j = 1; $j <= 15; $j++)
-                          <td>Nil</td>
-                        @endfor
+                                    if ($no_of_payable_days <= 0) {
+                                        $normalrate = $overtimerate = $normalearnings = $overtimeearnings = $totalearnings = 'NIL';
+                                    } else {
+                                        $normalrate = $earned_wages_total / ($no_of_payable_days * 8);
+                                        $overtimerate = ($earned_wages_total * 2) / ($no_of_payable_days * 8);
+                                        $normalearnings = $normalrate * 8;
+                                        $overtimeearnings = $overtimerate * $total_ot_hours_worked;
+                                        $totalearnings = $overtimeearnings;
+                                    }
+                                @endphp
 
-                        <td colspan="2">Nil</td>
-                      </tr>
-                    @endif
-                  </tbody>
+                                <tr style="text-align: center;">
+                                    <td>{{ $loop->iteration }}</td>
+                                    <td>{{ isset($item['employee_id']) ? $item['employee_id'] : 'NIL' }}</td>
+                                    <td style="text-align: center;">{{ isset($item['employee_name']) ? $item['employee_name'] : 'NIL' }}</td>
+                                    <td style="text-align: center;">{{ isset($item['father_name']) ? $item['father_name'] : 'NIL' }}</td>
+                                    <td style="text-align: center;">{{ isset($item['gender']) ? $item['gender'] : 'NIL' }}</td>
+                                    <td style="text-align: center;">
+                                        {{ isset($item['designation']) ? $item['designation'] : 'NIL' }} & {{ isset($item['department']) ? $item['department'] : 'NIL' }}
+                                    </td>
 
+                                    <td>
+                                        @foreach ($item['ot_dates'] as $date)
+                                            {{ \Carbon\Carbon::parse($date)->format('d, M Y') }}<br>
+                                        @endforeach
+                                    </td>
+                                    <td>{{ $total_ot_hours_worked ?: 'NIL' }}</td>
+                                    <td>{{ $total_ot_hours_worked ?: 'NIL' }}</td>
+                                    <td>8</td>
+                                    <td>{{ is_numeric($normalrate) ? number_format($normalrate, 2) : 'NIL' }}</td>
+                                    <td>{{ is_numeric($overtimerate) ? number_format($overtimerate, 2) : 'NIL' }}</td>
+                                    <td>{{ is_numeric($normalearnings) ? number_format($normalearnings, 2) : 'NIL' }}</td>
+                                    <td>{{ is_numeric($overtimeearnings) ? number_format($overtimeearnings, 2) : 'NIL' }}</td>
+                                    <td>{{ is_numeric($totalearnings) ? number_format($totalearnings, 2) : 'NIL' }}</td>
+                                    <td>-</td> <!-- date_of_payment not returned -->
+                                </tr>
+                            @endif
+                        @endforeach
+
+                        @if (!$hasData)
+                            <tr>
+                      <th>NIL</th>
+                      <th>NIL</th>
+                      @for ($i = 2; $i <= 15; $i++)
+                        <th>NIL</th>
+                      @endfor
+                      <th colspan="2">NIL</th>
+                    </tr>
+                        @endif
+                      </tbody>
                 </table>
               </div>
 
