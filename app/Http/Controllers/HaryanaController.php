@@ -937,6 +937,8 @@ class HaryanaController extends Controller
                 ->leftJoin('designation as ds', 'ds.designation_id', '=', 'ejd.designation')
                 ->where('cb.branch_state_id', $stateId)
                 ->where('cb.branch_entity_id', $branchId)
+                // ESI mandatory
+                ->whereNotNull('ejd.esi_no')
                 ->when($month == 4, fn($q) => $q->whereBetween(DB::raw('MONTH(mar.monthly_start_date)'), [4, 9])->whereYear('mar.monthly_start_date', $year))
                 ->when($month == 10, fn($q) => $q->where(function($q2) use ($year) {
                     $q2->whereBetween(DB::raw('MONTH(mar.monthly_start_date)'), [10, 12])
@@ -965,7 +967,6 @@ class HaryanaController extends Controller
                     'mar.no_of_payable_days',
                     'spr.EARNED_WAGES_TOTAL',
                 ])
-                whereNOTNULL('employee_esi')
                 ->orderBy('ect.employee_id')
                 ->orderBy('mar.monthly_start_date')
                 ->get();
