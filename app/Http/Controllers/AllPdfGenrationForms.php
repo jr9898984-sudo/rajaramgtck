@@ -1018,6 +1018,7 @@ class AllPdfGenrationForms extends Controller
                 'ect.employee_personal_id',
                 'ar.id as attendance_reg_id',
                 'dar.attendance_date as monthly_start_date',
+                'ar.remarks',
                 // 'ar.monthly_end_date',
                 'c.company_name',
                 'cb.branch_name',

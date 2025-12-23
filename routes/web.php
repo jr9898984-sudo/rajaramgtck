@@ -1089,12 +1089,22 @@ Route::post('/forms', [StateWiseFormDownloadController::class, 'downloadSelected
 Route::view('/hamusterrollV', 'HaryanaForms.haryan_musterrollV')
      ->name('haryana.formDII');
 
+Route::get('/haryana-musterroll-v', function () {
+
+    $pdf = Pdf::loadView('HaryanaForms.haryan_musterrollV')
+        ->setPaper('a1', 'landscape');
+
+    return $pdf->download('HaryanaForms.haryan_musterrollV');
+
+})->name('haryana.formV.musterroll.pdf');
+
+
 Route::get('/haformDII-pdf', function () {
 
     $details = []; // pass data if your view expects it
 
-    $pdf = Pdf::loadView('HaryanaForms.haryan_formD_II', compact('details'))
+    $pdf = Pdf::loadView('HaryanaForms.haryan_musterrollV', compact('details'))
         ->setPaper('a3', 'landscape'); // A3 Landscape
 
-    return $pdf->download('Haryana_Form_D_II.pdf');
-})->name('haryana.formDII.pdf');
+    return $pdf->download('musterroll.pdf');
+})->name('haryana.musterroll.pdf');
