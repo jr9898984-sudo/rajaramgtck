@@ -82,7 +82,7 @@
                                                     <td>{{ $state['state_name'] ?? 'N/A' }}</td>
                                                     <td>{{ $branch['branch_prefix'] ?? 'N/A' }}</td>
                                                     <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
-                                                    <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
+                                                    <td>{!! strip_tags($branch['form_name'] )?? 'N/A' !!}</td>
                                                     <td>{{ isset($branch['monthly_start_date']) ? \Carbon\Carbon::parse($branch['monthly_start_date'])->format('M, Y') : 'N/A' }}</td>
 
 
@@ -110,8 +110,8 @@
                                                     </td>
 
 
-<!--
-                                                    <td>
+
+                                                    <!-- <td>
                                                     <a class="btn btn-primary btn-sm"
                                                         href="{{ route('accident.form.generate', [
                                                             'branchEntityId' => $branch['branch_entity_id'],
@@ -122,7 +122,7 @@
                                                         </a>
 
 
-                                                        </td> -->
+                                                        </td>  -->
                                                 </tr>
                                             @endforeach
                                         @endforeach

@@ -110,6 +110,7 @@ use App\Http\Controllers\AttendanceByEmployeeController;
 use App\Http\Controllers\PayrollByEmployeeController;
 use App\Http\Controllers\PayrollByMonthController;
 use App\Http\Controllers\StateWiseFormDownloadController;
+use App\Http\Controllers\HaryanaController;
 
 
 
@@ -128,6 +129,7 @@ use App\Exports\MismatchedEmployeeExport;
 use App\Mail\MyTestEmail;
 use App\Http\Controllers\MonthwiseBulkDownloadController;
 use App\Http\Controllers\AssignBranchLeaveController;
+
 use Barryvdh\DomPDF\Facade\Pdf;
 
 
@@ -492,7 +494,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/get-branch-code-by-branch', [ChildLabourController::class, 'getBranchCodesByBranch']);
 
     Route::get('/ot-register-list', [AllPdfGenrationForms::class, 'otlist']);
-    Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}/{stateid}', [AllPdfGenrationForms::class, 'generateotpdf']);
+Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}/{stateid}', [AllPdfGenrationForms::class, 'generateotpdf']);
 
 
 
@@ -1082,29 +1084,27 @@ Route::post('/forms', [StateWiseFormDownloadController::class, 'downloadSelected
     Route::view('/formXXII', 'AndhraPradesh.Ap_formXXII');
     Route::view('/formXXIII', 'AndhraPradesh.Ap_formXXIII');
     Route::view('/formXXV', 'AndhraPradesh.Ap_formXXV');
-// Route::view('/haformDII', 'HaryanaForms.haryan_formD_II')
-//      ->name('haryana.formDII');
 
 
-Route::view('/hamusterrollV', 'HaryanaForms.haryan_musterrollV')
-     ->name('haryana.formDII');
+    
+  
 
-Route::get('/haryana-musterroll-v', function () {
+    Route::get('/process-pdf.CE/{state}/{branch}/{year}/{start_date}/{end_date}', [HaryanaController::class, 'CheckFormgeneratepdf'])->name('process-pdf.CE');
+    Route::get('/process-pdf-fsfc/{state_id}/{branch_entity_id}/{month}/{year}', [HaryanaController::class, 'generateFomBSFC']) ->name('process.pdf.fsfc');
 
-    $pdf = Pdf::loadView('HaryanaForms.haryan_musterrollV')
-        ->setPaper('a1', 'landscape');
+    Route::get('/employee_register_listing', 
+        [HaryanaController::class, 'EmployeeRegListingForm6List']
+    )->name('EmployeeRegListingForm6List');
 
-    return $pdf->download('HaryanaForms.haryan_musterrollV');
+     Route::get('/formC_register_employee_list', 
+    [HaryanaController::class, 'EmployeeRegFormCList']
+)->name('EmployeeRegFormCList');
 
-})->name('haryana.formV.musterroll.pdf');
+    Route::get('/employee-pdf-f6/{state_id}/{branch_entity_id}/{month}/{year}', 
+        [HaryanaController::class, 'generateFom6'])
+        ->name('employee.pdf.f6'); 
 
 
-Route::get('/haformDII-pdf', function () {
-
-    $details = []; // pass data if your view expects it
-
-    $pdf = Pdf::loadView('HaryanaForms.haryan_musterrollV', compact('details'))
-        ->setPaper('a3', 'landscape'); // A3 Landscape
-
-    return $pdf->download('musterroll.pdf');
-})->name('haryana.musterroll.pdf');
+            
+    Route::get('festival-casual-sick-leave-list', [HaryanaController::class, 'FestivalCausalSickLeaveList'])
+        ->name('festival-casual-sick-leave-list');
