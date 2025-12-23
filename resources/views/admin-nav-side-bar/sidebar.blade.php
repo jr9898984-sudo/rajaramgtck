@@ -703,9 +703,9 @@
                                                          FORM C - Emp Register 
                                                 </a>
 
-
+  
                                                                                                 
-                                                <a class="nav-link submenu-item {{ Request::is('fines-damages-pdf-list') ? 'active parent-open' : '' }}" href="{{ url('/fines-deductions-pdf-list') }}">
+                                                <a class="nav-link submenu-item {{ Request::is('fines-damages-pdf-list') ? 'active parent-open' : '' }}" href="{{ url('/fines-damages-pdf-list') }}">
                                                     <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
                                                      Fines & Damages
                                                 </a>
