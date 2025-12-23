@@ -75,14 +75,8 @@ class FileUploadSaveDataS3Controller extends Controller
 
 
 
-        //   $controllerClass = "App\\Http\\Controllers\\{$controllerShort}";
-        //   $controllerInstance = app($controllerClass);
-        //   $response = call_user_func_array([$controllerInstance, $method], [
-        //                 $request]);
-        //     dd($response); 
-     
-
-
+           $controllerClass = "App\\Http\\Controllers\\{$controllerShort}";
+    
         // Dispatch the job for PDF generation & S3 upload
         CommonS3FileUploadJob::dispatch(
             $controllerClass,
