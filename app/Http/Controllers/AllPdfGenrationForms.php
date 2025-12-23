@@ -883,6 +883,7 @@ class AllPdfGenrationForms extends Controller
         $todate = $endDateCycle->copy()->endOfMonth()->toDateString();
         $month = $fromdate ? date('m', strtotime($fromdate)) : $request->month;
         $year  = $fromdate ? date('Y', strtotime($fromdate)) : $request->year;
+        $displayMonthYear = $startDateCycle ? Carbon::parse($startDateCycle)->format('F Y') : "NIL";
 
         $detailsData = collect($this->fetchPayData($branchId, $startDateCycle, $endDateCycle));
         $detailsData = $this->harayaPayReg($detailsData);
@@ -917,6 +918,7 @@ class AllPdfGenrationForms extends Controller
 
         $data = [
             'details' => collect($detailsData ?? []),
+            'displayMonthYear' => $displayMonthYear,
             'malecount' => $maleCount ?? 0,
             'femalecount' => $femaleCount ?? 0,
             'dailyPCounts' => $dailyPCounts ?? 0,

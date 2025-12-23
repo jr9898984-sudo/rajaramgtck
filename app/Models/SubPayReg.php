@@ -20,6 +20,7 @@ class SubPayReg extends Model
         'DA_VDA',
         'H_R_A',
         'CONV',
+        'LWF',
         'H_R_A_ARREARS',
         'MED_ALLOW',
         'ATTENDANCE_BONUS',

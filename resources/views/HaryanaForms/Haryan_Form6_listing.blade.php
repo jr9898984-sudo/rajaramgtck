@@ -84,7 +84,7 @@
                                                                 <td>{{ $branch->form_name ?? 'N/A' }}</td>
 
                                                                   {{-- Period --}}
-                                                                <td>{{ $periodName }} - {{ $year }}</td>
+                                                                <td>{{ $periodName.' - '.($periodName === 'Oct-Mar' ? $year.'-'.substr($year+1, -2) : $year) }}</td>
 
                                                                 <td>
                                                                     <div class="d-flex flex-column">
@@ -105,7 +105,7 @@
                                                                                 <input type="hidden" name="method" value="Processdfgenerateform6">
                                                                                 <input type="hidden" name="state_id" value="{{ $branch->state_id }}">
                                                                                 <input type="hidden" name="branch_entity_id" value="{{ $branchId }}">
-                                                                                <input type="hidden" name="month" value="{{ $pdfFormDates[$idx] ?? '' }}">
+                                                                                <input type="hidden" name="month" value="{{ $branch->monthnum ?? '' }}">
                                                                                 <input type="hidden" name="year" value="{{ $year }}">
                                                                                 <input type="hidden" name="formtype" value="Haryan_Form6">
                                                                                 <button type="submit" class="btn btn-warning btn-sm">Regenerate PDF</button>
@@ -121,7 +121,7 @@
                                                                                 <input type="hidden" name="method" value="Processdfgenerateform6">
                                                                                 <input type="hidden" name="state_id" value="{{ $branch->state_id }}">
                                                                                 <input type="hidden" name="branch_entity_id" value="{{ $branchId }}">
-                                                                                <input type="hidden" name="month" value="{{ $allMonths->first() }}">
+                                                                                <input type="hidden" name="month" value="{{ $branch->monthnum }}">
                                                                                 <input type="hidden" name="year" value="{{ $year }}">
                                                                                 <input type="hidden" name="formtype" value="Haryan_Form6">
                                                                                 <button type="submit" class="btn btn-primary btn-sm">Generate PDF</button>

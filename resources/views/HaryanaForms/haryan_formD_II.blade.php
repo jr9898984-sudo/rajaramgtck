@@ -6,15 +6,6 @@
                     <div class="card">
                         <div class="card-body">
                             <!-- Wage Register Table -->
-                            <div style="text-align: right;">
-                                @if(!isset($is_pdf))  <!-- Hide button when generating PDF -->
-                                    <button type="button" class="btn btn-danger" onclick="window.location='{{ url('/All-pdf-generation-forms') }}'">Back</button>
-                                    <a href="{{ url('pdf-generate') }}" class="btn btn-primary" target="_blank">
-                                        Generate PDF
-                                    </a>
-                                @endif
-                            </div>
-                            <br>
                     
                             <div class="table-responsive">
                                 <table border="1" style="border-collapse: collapse; width: 100%; text-align: center;">
@@ -49,11 +40,7 @@
                                     <tr>
                                         <td colspan="5" style="text-align: left;">Wage period</td>
                                         <td colspan="18" style="text-align: left;">
-                                            @if (isset($details) && isset($details[0]) && isset($details[0]['monthly_start_date']))
-                                            {{ isset($details[0]['monthly_start_date']) ? \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('F-Y') : 'Nill' }}
-                                            @else
-                                                Nil
-                                            @endif
+                                          {{ isset($displayMonthYear) ? $displayMonthYear : 'Nil' }}
                                         </td>
                                     </tr>
 
@@ -104,84 +91,91 @@
                                             <th>Other Deductions</th>
                                         </tr>
                                     </thead>
-                                        <tbody>
-                                            @php
-                                                $details = $details ?? [];
-                                                $hasEmployees = false;
-                                            @endphp
+                                    <tbody>
+                                        @php
+                                            $details = collect($details ?? []);
+                                            $hasEmployees = false;
+                                            $totalArrears = 0;
+                                        @endphp
 
-                                            @forelse ($details as $index => $item)
-                                                @if(!empty($item['employee_ids']))
-                                                    @php $hasEmployees = true; @endphp
-                                                    <tr>
-                                                        <td>{{ $loop->iteration }}</td>
-                                                        <td>{{ $item['employee_ids'] ?? 'NIL' }}</td>
-                                                        <td style="text-align:left;">{{ $item['fullname'] ?? 'NIL' }}</td>
-                                                        <td>{{ $item['father_name'] ?? $item['husband_name'] ?? 'NIL' }}</td>
-
-                                                        <td>{{ (int) round($item['EARNED_WAGES_TOTAL'] ?? 0) }}</td>
-                                                        <td>NIL</td>
-
-                                                        <td>{{ (int) round($item['BASIC'] ?? 0) }}</td>
-                                                        <td>{{ (int) round($item['DA_VDA'] ?? 0) }}</td>
-                                                        <td>{{ (int) round($item['H_R_A'] ?? 0) }}</td>
-                                                        <td>{{ (int) round($item['CONV'] ?? 0) }}</td>
-                                                        <td>{{ (int) round($item['OTHERS'] ?? 0) }}</td>
-                                                        <td>{{ (int) round($item['OT'] ?? 0) }}</td>
-
-                                                        <td>NIL</td>
-
-                                                        <td>{{ (int) round($item['PF'] ?? 0) }}</td>
-                                                        <td>{{ (int) round($item['ESI'] ?? 0) }}</td>
-                                                        <td>NIL</td>
-                                                        <td>{{ (int) round($item['PT'] ?? 0) }}</td>
-                                                        <td>{{ (int) round($item['OTHER_DEDUCTIONS'] ?? 0) }}</td>
-
-                                                        <td>{{ (int) round($item['DEDUCTIONS_TOTAL'] ?? 0) }}</td>
-                                                        <td>{{ $item['ADVANCE_DATE'] ?? 'NIL' }}</td>
-                                                        <td>{{ (int) round($item['NET_PAYABLE'] ?? 0) }}</td>
-                                                        <td></td>
-                                                        <td>{{ $item['REMARKS'] ?? '' }}</td>
-                                                    </tr>
-                                                @endif
-                                            @empty
-                                                <!-- No employee -->
+                                        @foreach ($details as $index => $item)
+                                            @if(!empty($item['employee_ids']))
+                                                @php
+                                                    $hasEmployees = true;
+                                                    $arrears = ($item['H_R_A_ARREARS'] ?? 0) + ($item['WAGES_ARREARS'] ?? 0) + ($item['OT_ARREARS'] ?? 0);
+                                                    $totalArrears += $arrears;
+                                                @endphp
                                                 <tr>
-                                                    @for ($i = 0; $i < 24; $i++)
-                                                        <td style="text-align:center;">NIL</td>
-                                                    @endfor
-                                                </tr>
-                                            @endforelse
+                                                    <td>{{ $loop->iteration }}</td>
+                                                    <td>{{ $item['employee_ids'] ?? 'NIL' }}</td>
+                                                    <td style="text-align:left;">{{ $item['fullname'] ?? 'NIL' }}</td>
+                                                    <td>{{ $item['father_name'] ?? $item['spouse_name'] ?? 'NIL' }}</td>
 
-                                            {{-- TOTAL ROW --}}
-                                            @if($hasEmployees)
-                                                <tr style="font-weight:bold;">
-                                                    <td colspan="5">TOTAL</td>
-                                                    <td>NIL</td>
+                                                    <td>{{ (int) round($item['eages_fixed_including_vda'] ?? 0) }}</td>
+                                                    <td>{{ (int) round($arrears) }}</td>
 
-                                                    <td>{{ $details->sum(fn($d) => $d['BASIC'] ?? 0) }}</td>
-                                                    <td>{{ $details->sum(fn($d) => $d['DA_VDA'] ?? 0) }}</td>
-                                                    <td>{{ $details->sum(fn($d) => $d['H_R_A'] ?? 0) }}</td>
-                                                    <td>{{ $details->sum(fn($d) => $d['CONV'] ?? 0) }}</td>
-                                                    <td>{{ $details->sum(fn($d) => $d['OTHERS'] ?? 0) }}</td>
-                                                    <td>{{ $details->sum(fn($d) => $d['OT'] ?? 0) }}</td>
+                                                    <td>{{ (int) round($item['BASIC'] ?? 0) }}</td>
+                                                    <td>{{ (int) round($item['H_R_A'] ?? 0) }}</td>
+                                                    <td>{{ (int) round($item['CONV'] ?? 0) }}</td>
+                                                    <td>{{ (int) round($item['OTHERS'] ?? 0) }}</td>
+                                                    <td>{{ (int) round($item['OT'] ?? 0) }}</td>
+                                                    <td>{{ (int) round($item['EARNED_WAGES_TOTAL'] ?? 0) }}</td>
+                                                    <td>{{ (int) round($item['DEDUCTIONS_TOTAL'] ?? 0) }}</td>
 
-                                                    <td>NIL</td>
+                                                    <td>{{ (int) round($item['PF'] ?? 0) }}</td>
+                                                    <td>{{ (int) round($item['ESI'] ?? 0) }}</td>
+                                                    <td>{{ (int) round($item['LWF'] ?? 0) }}</td>
+                                                    <td>{{ (int) round($item['OTHER_DEDUCTIONS'] ?? 0) }}</td>
+                                                    <td>{{ (int) round($item['DEDUCTIONS_TOTAL'] ?? 0) }}</td>
 
-                                                    <td>{{ $details->sum(fn($d) => $d['PF'] ?? 0) }}</td>
-                                                    <td>{{ $details->sum(fn($d) => $d['ESI'] ?? 0) }}</td>
-                                                    <td>NIL</td>
-                                                    <td>{{ $details->sum(fn($d) => $d['PT'] ?? 0) }}</td>
-                                                    <td>{{ $details->sum(fn($d) => $d['OTHER_DEDUCTIONS'] ?? 0) }}</td>
-
-                                                    <td>{{ $details->sum(fn($d) => $d['DEDUCTIONS_TOTAL'] ?? 0) }}</td>
-                                                    <td>-</td>
-                                                    <td>{{ $details->sum(fn($d) => $d['NET_PAYABLE'] ?? 0) }}</td>
+                                                    <td>{{ $item['SAL_ADV_DATE'] ? \Carbon\Carbon::parse($item['SAL_ADV_DATE'])->format('d M Y') : 'NIL' }}</td>
+                                                    <td>{{ (int) round($item['NET_PAYABLE'] ?? 0) }}</td>
                                                     <td></td>
                                                     <td></td>
+
+                                                    <td>{{ $item['REMARKS'] ?? '' }}</td>
                                                 </tr>
                                             @endif
-                                        </tbody>
+                                        @endforeach
+
+                                        {{-- Show a single NIL row if no employee exists --}}
+                                        @if(!$hasEmployees)
+                                            <tr>
+                                                @for ($i = 0; $i < 23; $i++)
+                                                    <td style="text-align:center;">NIL</td>
+                                                @endfor
+                                            </tr>
+                                        @endif
+
+                                        {{-- TOTAL ROW --}}
+                                        @if($hasEmployees)
+                                            <tr style="font-weight:bold;">
+                                                <td colspan="5">TOTAL</td>
+                                                <td>{{ (int) round($totalArrears) }}</td>
+
+                                                <td>{{ $details->whereNotNull('employee_ids')->sum('BASIC') }}</td>
+                                                <td>{{ $details->whereNotNull('employee_ids')->sum('H_R_A') }}</td>
+                                                <td>{{ $details->whereNotNull('employee_ids')->sum('CONV') }}</td>
+                                                <td>{{ $details->whereNotNull('employee_ids')->sum('OTHERS') }}</td>
+                                                <td>{{ $details->whereNotNull('employee_ids')->sum('OT') }}</td>
+                                                <td>{{ $details->whereNotNull('employee_ids')->sum('EARNED_WAGES_TOTAL') }}</td>
+                                                <td>{{ $details->whereNotNull('employee_ids')->sum('DEDUCTIONS_TOTAL') }}</td>
+
+                                                <td>{{ $details->whereNotNull('employee_ids')->sum('PF') }}</td>
+                                                <td>{{ $details->whereNotNull('employee_ids')->sum('ESI') }}</td>
+                                                <td>{{ $details->whereNotNull('employee_ids')->sum('LWF') }}</td>
+                                                <td>{{ $details->whereNotNull('employee_ids')->sum('OTHER_DEDUCTIONS') }}</td>
+                                                <td>{{ $details->whereNotNull('employee_ids')->sum('DEDUCTIONS_TOTAL') }}</td>
+
+                                                <td>-</td>
+                                                <td>{{ $details->whereNotNull('employee_ids')->sum('NET_PAYABLE') }}</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
+
 
                                 </table>
                             </div> <!-- Table Responsive -->

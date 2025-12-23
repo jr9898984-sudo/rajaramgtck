@@ -6,15 +6,6 @@
                 <div class="col-sm-8">
                     <div class="card">
                     <div class="card-body">
-
-                        <!-- Action Buttons -->
-                        <div style="text-align: right; margin-top: 10px;">
-                            @if(!isset($is_pdf))
-                                <button type="button" class="btn btn-danger" onclick="window.location='{{ url('/All-pdf-generation-forms') }}'">Back</button>
-                                <a href="{{ url('pdf-generate') }}" class="btn btn-primary" target="_blank">Generate PDF</a>
-                            @endif
-                        </div>
-
                         @php $colspan = 8 + count($dates); @endphp
 
                         <br>
@@ -37,11 +28,12 @@
                                     <tr style="text-align: left;">
                                         <td colspan="5">Name and Address of the Establishment</td>
                                         <td colspan="{{ $colspan - 5 }}">
-                                           @if(!empty($details))
-                                                {{ $details[0]->branch_name ?? 'NIL' }},<br>
-                                                {{ $details[0]->branch_address ?? 'NIL' }} - {{ $details[0]->location_code ?? 'NIL' }},
-                                                {{ $details[0]->state_name ?? 'NIL' }}
-                                            @endif
+                                       @if(!empty($details))
+                                            {{ $details[0]->branch_name ?? $details[0]['branch_name'] ?? 'NIL' }},<br>
+                                            {{ $details[0]->branch_address ?? $details[0]['branch_address'] ?? 'NIL' }} - 
+                                            {{ $details[0]->location_code ?? $details[0]['location_code'] ?? 'NIL' }}, 
+                                            {{ $details[0]->state_name ?? $details[0]['state_name'] ?? 'NIL' }}
+                                        @endif
                                         </td>
                                     </tr>
 

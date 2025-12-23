@@ -26,44 +26,56 @@
 
                   {{-- Table Head --}}
                   <thead>
-                    <tr>
-                      <th colspan="{{ 8 + (isset($details[0]['periodMonths']) ? count($details[0]['periodMonths']) * 3 : 0) + 4 }}"
-                          class="text-center" style="font-size:18px; font-weight:bold;">
-                        FORM - 6<br>
-                        REGISTER OF EMPLOYEES<br>
-                        <span style="font-size:14px; font-weight:bold;">
+                 @php
+                  $periodMonthsCount = isset($details[0]['periodMonths']) ? count($details[0]['periodMonths']) : 0;
+                  $baseColspan = 8 + ($periodMonthsCount * 3) + 4;
+
+                  // Proper split (must sum to $baseColspan)
+                  $esiCol1 = 11;
+                  $esiCol2 = 15;
+                  $esiCol3 = $baseColspan - ($esiCol1 + $esiCol2);
+              @endphp
+
+              {{-- FORM Title --}}
+              <tr>
+                  <th colspan="{{ $baseColspan }}" class="text-center" style="font-size:18px; font-weight:bold;">
+                      FORM - 6<br>
+                      REGISTER OF EMPLOYEES<br>
+                      <span style="font-size:14px; font-weight:bold;">
                           [ See Regulation 32 of Employees' State Insurance (General) Regulations, 1950 ]
-                        </span>
-                      </th>
-                    </tr>
+                      </span>
+                  </th>
+              </tr>
 
-                    {{-- Factory Details --}}
-                    <tr>
-                      <td colspan="{{ 8 + (isset($details[0]['periodMonths']) ? count($details[0]['periodMonths']) * 3 : 0) + 4 }}"
-                          class="text-left">
-                        <strong>Name of the Factory/Establishment:</strong>
-                        {{ isset($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }},
-                        {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : 'NIL' }} -
-                        {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : 'NIL' }},
-                        {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : 'NIL' }}
-                      </td>
-                    </tr>
+              {{-- Factory Details --}}
+              <tr>
+                  <td colspan="{{ $baseColspan }}" class="text-left">
+                      <strong>Name of the Factory/Establishment:</strong>
+                      {{ $details[0]['branch_name'] ?? 'NIL' }},
+                      {{ $details[0]['branch_address'] ?? 'NIL' }} -
+                      {{ $details[0]['location_code'] ?? 'NIL' }},
+                      {{ $details[0]['state_name'] ?? 'NIL' }}
+                  </td>
+              </tr>
 
-                    {{-- ESI Details --}}
-                    <tr>
-                      <th colspan="11" class="text-left" style="font-weight: normal;">
-                        <strong>ESI Code No: </strong>{{ isset($details[0]['esi_code']) ? $details[0]['esi_code'] : 'NIL' }}
-                      </th>
-                      <th colspan="9" class="text-left" style="font-weight: normal;">
-                        <strong>ESI Local Office:</strong> {{ isset($details[0]['esi_office']) ? $details[0]['esi_office'] : 'NIL' }}
-                      </th>
-                      <th colspan="10" class="text-left" style="font-weight: normal;">
-                        <strong>Contribution Period From:</strong> 
-                        {{ isset($details[0]['Contribution_Period_From']) ? $details[0]['Contribution_Period_From'] : 'NIL' }}
-                        <strong> To: </strong> 
-                        {{ isset($details[0]['Contribution_Period_To']) ? $details[0]['Contribution_Period_To'] : 'NIL' }}
-                      </th>
-                    </tr>
+              {{-- ESI Details --}}
+              <tr>
+                  <th colspan="{{ $esiCol1 }}" class="text-left" style="font-weight: normal;">
+                      <strong>ESI Code No:</strong> {{ $details[0]['esi_code'] ?? 'NIL' }}
+                  </th>
+
+                  <th colspan="{{ $esiCol2 }}" class="text-left" style="font-weight: normal;">
+                      <strong>ESI Local Office:</strong> {{ $details[0]['esi_office'] ?? 'NIL' }}
+                  </th>
+
+                  <th colspan="{{ $esiCol3 }}" class="text-left" style="font-weight: normal;">
+                      <strong>Contribution Period From:</strong>
+                      {{ $details[0]['Contribution_Period_From'] ?? 'NIL' }}
+                      <strong> To:</strong>
+                      {{ $details[0]['Contribution_Period_To'] ?? 'NIL' }}
+                  </th>
+              </tr>
+
 
                     {{-- Header Row 1 --}}
                     <tr style="background-color:#f1f1f1;">

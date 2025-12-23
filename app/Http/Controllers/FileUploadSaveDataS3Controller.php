@@ -66,16 +66,12 @@ class FileUploadSaveDataS3Controller extends Controller
         logger()->info("PDF generation request", [
             'All' => $request->all(),
         ]);
-        //    $controllerClass = "App\\Http\\Controllers\\{$controllerShort}";
+       $controllerClass = "App\\Http\\Controllers\\{$controllerShort}";
         //   $controllerInstance = app($controllerClass);
         //   $response = call_user_func_array([$controllerInstance, $method], [
         //                 $request]);
-        //     dd($response); 
+        //     dd($response);  
 
-
-
-
-           $controllerClass = "App\\Http\\Controllers\\{$controllerShort}";
     
         // Dispatch the job for PDF generation & S3 upload
         CommonS3FileUploadJob::dispatch(

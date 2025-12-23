@@ -111,7 +111,7 @@ class HaryanaController extends Controller
             $branch    = $request->input('branch');
             // Check if monthly attendance exists
             $groupedDataWithPdf = $this->getQuarterlyDataWithPDFs($stateId ?? null, $branchId ?? null);
-            //dd($groupedDataWithPdf); 
+
             return view('admin-main-view')->with([
                 'attendanceRegExists' => $groupedDataWithPdf,
                 'StatesData'          => $StatesData,
@@ -489,126 +489,153 @@ class HaryanaController extends Controller
 
 
     public function getQuarterlyDataWithPDFs($state = null, $branchSelect = null)
-{
-    // Step 1: Fetch monthly attendance records
-    $rows = DB::table('monthly_attendance_records as mar')
-        ->join('company_branch as cb', 'cb.branch_entity_id', '=', 'mar.branch_entity_id')
-        ->join('company as c', 'c.company_id', '=', 'cb.company_id')
-        ->join('states as s', 'cb.branch_state_id', '=', 's.id')
-        ->join('state_wise_forms as swf', function($j) {
-            $j->on('swf.state_id', '=', 's.id')
-              ->where('swf.form_prefix', 'like', '%F6%');
-        })
-        ->when($state, fn($q) => $q->where('cb.branch_state_id', $state))
-        ->when($branchSelect, fn($q) => $q->where('cb.branch_entity_id', $branchSelect))
-        ->where('mar.is_active', 1)
-        ->select([
-            'mar.monthly_start_date',
-            'mar.branch_entity_id',
-            'cb.branch_name',
-            'cb.branch_prefix',
-            'c.company_name',
-            's.id as state_id',
-            'swf.form_name',
-        ])
-        ->get()
-        ->map(function($r){
-            $c = Carbon::parse($r->monthly_start_date);
-            $r->year     = $c->year;
-            $r->month_no = $c->month;
+    {
+        /*
+        |--------------------------------------------------------------------------
+        | STEP 1: FETCH MONTHLY ATTENDANCE DATA
+        |--------------------------------------------------------------------------
+        */
+        $rows = DB::table('monthly_attendance_records as mar')
+            ->join('company_branch as cb', 'cb.branch_entity_id', '=', 'mar.branch_entity_id')
+            ->join('company as c', 'c.company_id', '=', 'cb.company_id')
+            ->join('states as s', 'cb.branch_state_id', '=', 's.id')
+            ->join('state_wise_forms as swf', function ($j) {
+                $j->on('swf.state_id', '=', 's.id')
+                ->where('swf.form_prefix', 'like', '%__F6%');
+            })
+            ->when($state, fn ($q) => $q->where('cb.branch_state_id', $state))
+            ->when($branchSelect, fn ($q) => $q->where('cb.branch_entity_id', $branchSelect))
+            ->where('mar.is_active', 1)
+            ->select([
+                'mar.monthly_start_date',
+                'mar.branch_entity_id',
+                'cb.branch_name',
+                'cb.branch_prefix',
+                'c.company_name',
+                's.id as state_id',
+                'swf.form_name',
+            ])
+            ->get()
+            ->map(function ($r) {
+                $c = Carbon::parse($r->monthly_start_date);
 
-            // Determine quarter part
-            if($r->month_no >= 4 && $r->month_no <= 9){
-                $r->quarter_part = 'Apr-Sep';
-            } else {
-                $r->quarter_part = 'Oct-Mar';
-                if($r->month_no >= 1 && $r->month_no <= 3){
-                    $r->year -= 1; // Jan-Mar belongs to previous year quarter
+                $r->year     = $c->year;
+                $r->month_no = $c->month;
+
+                if ($r->month_no >= 4 && $r->month_no <= 9) {
+                    $r->quarter_part = 'Apr-Sep';
+                    $r->monthnum     = 4;
+                } else {
+                    $r->quarter_part = 'Oct-Mar';
+                    $r->monthnum     = 10;
                 }
-            }
 
-            return $r;
-        });
-
-    // Ensure uniqueness by branch, year, month
-    $rows = $rows->unique(fn($i) => $i->branch_entity_id.'-'.$i->year.'-'.$i->month_no);
-
-    // Step 2: Group by year → quarter → state → company → branch
-    $grouped = $rows->groupBy([
-        'year',
-        'quarter_part',
-        'state_id',
-        'company_name',
-        'branch_entity_id'
-    ])->map(function($yearGroups){
-        return $yearGroups->map(function($quarterGroups){
-            return $quarterGroups->map(function($stateGroups){
-                return $stateGroups->map(function($companyGroups){
-                    return $companyGroups->map(function($branchRecords){
-                        $record = $branchRecords->first();
-                        $record->all_months = $branchRecords->pluck('monthly_start_date')->values();
-                        return $record;
-                    });
-                });
+                return $r;
             });
-        });
-    });
 
-    // Step 3: Fetch PDF registrations separately
-    $pdfs = DB::table('pdf_registrations')
-        ->when($branchSelect, fn($q) => $q->where('branch_id', $branchSelect))
-        ->when($state, fn($q) => $q->where('state_id', $state))
-        ->where('formtype', 'Haryan_Form6')
-        ->where('is_active', 1)
-        ->get()
-        ->map(function($pdf){
-            // Handle zero-date safely
-            $date = $pdf->formdate && $pdf->formdate != '0000-00-00' ? Carbon::parse($pdf->formdate) : null;
-            $pdf->month = $date ? $date->month : null;
-            $pdf->year = $date ? $date->year : null;
+        /*
+        |--------------------------------------------------------------------------
+        | STEP 2: ENSURE UNIQUE MONTH PER BRANCH/YEAR
+        |--------------------------------------------------------------------------
+        */
+        $rows = $rows->unique(fn ($i) =>
+            $i->branch_entity_id . '-' . $i->year . '-' . $i->month_no
+        );
 
-            // Determine quarter
-            if($pdf->month >= 4 && $pdf->month <= 9){
-                $pdf->quarter = 'Apr-Sep';
-            } elseif($pdf->month >= 10 && $pdf->month <= 12){
-                $pdf->quarter = 'Oct-Mar';
-            } elseif($pdf->month >= 1 && $pdf->month <= 3){
-                $pdf->quarter = 'Oct-Mar';
-                $pdf->year -= 1; // Jan-Mar belongs to previous year
-            } else {
-                $pdf->quarter = null; // Invalid month
-            }
-
-            return $pdf;
-        });
-
-    // Step 4: Map PDFs into grouped structure
-    $grouped->map(function($yearGroups) use ($pdfs) {
-        $yearGroups->map(function($quarterGroups, $quarter) use ($pdfs) {
-            $quarterGroups->map(function($stateGroups) use ($pdfs, $quarter) {
-                $stateGroups->map(function($companyGroups) use ($pdfs, $quarter) {
-                    $companyGroups->map(function($branchRecord, $branchId) use ($pdfs, $quarter) {
-                        // Filter PDFs for this branch and quarter and year
-                        $branchPdfs = $pdfs->filter(function($pdf) use ($branchId, $quarter, $branchRecord) {
-                            return $pdf->branch_id == $branchId 
-                                && $pdf->quarter == $quarter
-                                && $pdf->year == $branchRecord->year;
+        /*
+        |--------------------------------------------------------------------------
+        | STEP 3: GROUP DATA
+        |--------------------------------------------------------------------------
+        */
+        $grouped = $rows->groupBy([
+            'year',
+            'quarter_part',
+            'state_id',
+            'company_name',
+            'branch_entity_id',
+        ])->map(function ($yearGroups) {
+            return $yearGroups->map(function ($quarterGroups) {
+                return $quarterGroups->map(function ($stateGroups) {
+                    return $stateGroups->map(function ($companyGroups) {
+                        return $companyGroups->map(function ($branchRecords) {
+                            $record = $branchRecords->first();
+                            $record->all_months = $branchRecords
+                                ->pluck('monthly_start_date')
+                                ->values();
+                            return $record;
                         });
-
-                        // Attach PDF URLs & formdates
-                        $branchRecord->pdf_urls = $branchPdfs->pluck('registered_url')->values();
-                        $branchRecord->pdf_formdates = $branchPdfs->pluck('formdate')->values();
-
-                        return $branchRecord;
                     });
                 });
             });
         });
-    });
 
-    return $grouped;
-}
+        /*
+        |--------------------------------------------------------------------------
+        | STEP 4: EXTRACT REQUIRED YEAR + QUARTER MONTHS
+        |--------------------------------------------------------------------------
+        */
+        $yearMonthPairs = $rows->map(function ($r) {
+            return [
+                'year'     => $r->year,
+                'monthnum' => $r->monthnum,
+            ];
+        })->unique()->values();
 
+        /*
+        |--------------------------------------------------------------------------
+        | STEP 5: FETCH PDF REGISTRATIONS
+        |--------------------------------------------------------------------------
+        */
+        $pdfs = DB::table('pdf_registrations')
+            ->when($branchSelect, fn ($q) => $q->where('branch_id', $branchSelect))
+            ->when($state, fn ($q) => $q->where('state_id', $state))
+            ->where('formtype', 'Haryan_Form6')
+            ->where('is_active', 1)
+            ->where(function ($q) use ($yearMonthPairs) {
+                foreach ($yearMonthPairs as $pair) {
+                    $q->orWhere(function ($qq) use ($pair) {
+                        $qq->whereYear('formdate', $pair['year'])
+                        ->whereMonth('formdate', $pair['monthnum']);
+                    });
+                }
+            })
+            ->get();
+
+        /*
+        |--------------------------------------------------------------------------
+        | STEP 6: MAP PDFs INTO GROUPED STRUCTURE
+        |--------------------------------------------------------------------------
+        */
+        $grouped->each(function ($yearGroups, $year) use ($pdfs) {
+            $yearGroups->each(function ($quarterGroups, $quarter) use ($pdfs, $year) {
+                $quarterGroups->each(function ($stateGroups) use ($pdfs, $quarter, $year) {
+                    $stateGroups->each(function ($companyGroups) use ($pdfs, $quarter, $year) {
+                        $companyGroups->each(function ($record, $branchId) use ($pdfs, $quarter, $year) {
+
+                            $monthnum = ($quarter === 'Apr-Sep') ? 4 : 10;
+
+                            $branchPdfs = $pdfs->filter(function ($pdf) use ($branchId, $year, $monthnum) {
+                                $d = Carbon::parse($pdf->formdate);
+                                return $pdf->branch_id == $branchId
+                                    && $d->year == $year
+                                    && $d->month == $monthnum;
+                            });
+
+                            $record->pdf_urls = $branchPdfs
+                                ->pluck('registered_url')
+                                ->values();
+
+                            $record->pdf_formdates = $branchPdfs
+                                ->pluck('formdate')
+                                ->values();
+                        });
+                    });
+                });
+            });
+        });
+
+        return $grouped;
+    }
 
 
      private function checkDataExists($state = null, $branchSelect = null)
@@ -938,6 +965,7 @@ class HaryanaController extends Controller
                     'mar.no_of_payable_days',
                     'spr.EARNED_WAGES_TOTAL',
                 ])
+                whereNOTNULL('employee_esi')
                 ->orderBy('ect.employee_id')
                 ->orderBy('mar.monthly_start_date')
                 ->get();
@@ -959,13 +987,25 @@ class HaryanaController extends Controller
                 ])
                 ->first();
 
+
             // Contribution period
-            $fromValue = $month == 4 ? "April {$year}" :
-                        ($month == 10 ? "October {$year}" :
-                     Carbon::createFromDate($year, 4, 1)->format('F Y') );
-            $toValue   = $month == 4 ? "September {$year}" :
-                        ($month == 10 ? "March " . ($year + 1) :
-                       Carbon::createFromDate($year, 10, 1)->format('F Y') );
+            $fromValue = $month == 4 ? "April {$year}" :($month == 10 ? "October {$year}" : Carbon::createFromDate($year, 4, 1)->format('F Y') );
+            $toValue   = $month == 4 ? "September {$year}" :  ($month == 10 ? "March " . ($year + 1) : Carbon::createFromDate($year, 10, 1)->format('F Y') );
+
+        $fromMonth = Carbon::parse($fromValue)->month;
+        $toMonth   = Carbon::parse($toValue)->month;
+        $fromYear  = Carbon::parse($fromValue)->year;
+        $toYear    = Carbon::parse($toValue)->year;
+
+        $periodMonths = [];
+        $current = Carbon::create($fromYear, $fromMonth, 1);
+
+        while ($current->lessThanOrEqualTo(Carbon::create($toYear, $toMonth, 1))) {
+            $periodMonths[] = $current->format('F');
+            $current->addMonth();
+        }
+        
+
 
             $periodMonths = [];
             $current = Carbon::parse($fromValue);
@@ -974,7 +1014,6 @@ class HaryanaController extends Controller
                 $periodMonths[] = $current->format('F');
                 $current->addMonth();
             }
-
             // Employees array
             $employees = [];
             if (!$usedLeavesRaw->isEmpty()) {
@@ -1125,7 +1164,7 @@ class HaryanaController extends Controller
 
                     $pdfUrl = $uploadedFiles[0]['url'];
                     $pdfPath = ltrim(parse_url($pdfUrl, PHP_URL_PATH), '/');
-                    $fromdate = Carbon::create($month)->format('Y-m-d');
+                    $fromdate = Carbon::create($year, $month, 1)->format('Y-m-d');
                     $formType = 'Haryan_Form6';
                     // Check if PDF already exists for this branch/month/year
                     $existingPdf = DB::table('pdf_registrations')
@@ -1145,9 +1184,8 @@ class HaryanaController extends Controller
                         'is_active' => 1,
                         'updated_at' => now(),
                         'update_record_date' => null,
-                'insert_record_date' => null,
+                        'insert_record_date' => null,
             ];
-
             if ($existingPdf) {
                 DB::table('pdf_registrations')
                     ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
