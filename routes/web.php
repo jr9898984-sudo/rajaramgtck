@@ -442,6 +442,8 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/All-pdf-generation-forms-list', [AllPdfGenrationForms::class, 'SetgeneratePdforms']);
 
     Route::get('/payroll-pdf-list', [AllPdfGenrationForms::class, 'SetPayreg']);
+    Route::get('/fines-deductions-pdf-list', [AllPdfGenrationForms::class, 'FinesDeductionList']);
+
 
 
     Route::get('/form-b-lwf-list', [AllPdfGenrationForms::class, 'formblwfdetail']);
@@ -1003,6 +1005,8 @@ Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}/{stateid}', [Al
     Route::post('/MaternityPdf', [AllPdfGenrationForms::class, 'MaternityPdf']);
 
     Route::post('/save-pdf-data', [FileUploadSaveDataS3Controller::class, 'savePDFData']);
+
+ 
 
     Route::get('/export-attendance', [MonthlyAttendanceController::class, 'exportAttendanceReport']);
     Route::post('/branch/update-files', [BranchController::class, 'updateBranchFiles'])->name('branch.updateFiles');

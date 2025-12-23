@@ -1443,7 +1443,7 @@ class HaryanaController extends Controller
 
                 return $form;
             }
-
+ 
 
              private function splitMonthlyCycles($records)
                 {
@@ -1463,8 +1463,6 @@ class HaryanaController extends Controller
 
                     return $result;
                 }
-
-
-
-
         }
+
+    

@@ -57,6 +57,15 @@ class SubPayReg extends Model
         'created_at',
         'updated_at',
         'comp_off_remuneration',
+        'FINES_OFFENCE_DESCRIPTION',
+        'FINES_OFFENCE_DATE',
+        'FINES_IMPOSED_DATE',
+        'FINES_REALISED_DATE',
+        'DAMAGE_OFFENCE_DESCRIPTION',
+        'DAMAGE_OFFENCE_DATE',
+        'DAMAGE_IMPOSED_DATE',
+        'DAMAGE_REALISED_DATE',
+        'INSTALLMENTS',
         
     ];
 }

@@ -704,8 +704,14 @@
                                                 </a>
 
 
-                                                
-                                                <a class="nav-link submenu-item {{ Request::is('formD-register-list') ? 'active parent-open' : '' }}" href="{{ url('/nil-generation-pdflist') }}">
+                                                                                                
+                                                <a class="nav-link submenu-item {{ Request::is('fines-deductions-pdf-list') ? 'active parent-open' : '' }}" href="{{ url('/fines-deductions-pdf-list') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                                                     Fines & Deductions
+                                                </a>
+                                               
+
+                                                <a class="nav-link submenu-item {{ Request::is('nil-generation-pdflist') ? 'active parent-open' : '' }}" href="{{ url('/nil-generation-pdflist') }}">
                                                     <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
                                                     Nil Generation
                                                 </a>

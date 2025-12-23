@@ -66,6 +66,12 @@ class FileUploadSaveDataS3Controller extends Controller
         logger()->info("PDF generation request", [
             'All' => $request->all(),
         ]);
+        //    $controllerClass = "App\\Http\\Controllers\\{$controllerShort}";
+        //   $controllerInstance = app($controllerClass);
+        //   $response = call_user_func_array([$controllerInstance, $method], [
+        //                 $request]);
+        //     dd($response); 
+
 
 
 
