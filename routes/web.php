@@ -442,7 +442,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/All-pdf-generation-forms-list', [AllPdfGenrationForms::class, 'SetgeneratePdforms']);
 
     Route::get('/payroll-pdf-list', [AllPdfGenrationForms::class, 'SetPayreg']);
-    Route::get('/fines-deductions-pdf-list', [AllPdfGenrationForms::class, 'FinesDeductionList']);
+    Route::get('/fines-damages-pdf-list', [AllPdfGenrationForms::class, 'FinesDamagesList']);
 
 
 

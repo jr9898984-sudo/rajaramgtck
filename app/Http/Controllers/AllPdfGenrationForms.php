@@ -282,7 +282,7 @@ class AllPdfGenrationForms extends Controller
     }
 
 
-        public function FinesDeductionList(Request $request)
+        public function FinesDamagesList(Request $request)
     {
         $StatesData = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
 
