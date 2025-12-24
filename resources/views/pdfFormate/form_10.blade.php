@@ -18,10 +18,12 @@
                                     <thead>
                                         <tr>
                                             <th colspan="6" style="text-align: center; font-weight: bold; font-size: 18px; line-height: 1.5;">
-                                                FORM 'A' <br>&nbsp; (See Rule 3) <br>
-                                                <span style="font-weight: normal; font-size: 14px; font-weight: bold;">
-                                                    Muster Roll <br>
-                                               {{ $title_name ?? 'NIL' }}
+                                                    @if(isset($title_name) && !empty($title_name) && is_string($title_name))
+                                                        {!! $title_name !!}
+                                                    @else
+                                                        NIL
+                                                    @endif
+
 
                                                 </span>
                                             </th>

@@ -11,11 +11,13 @@
                     <!-- Main Title -->
                     <tr>
                       <th colspan="18" style="font-size:18px; font-weight:bold; padding:5px;">
-                        FORM - C<br>
-                        BONUS REGISTER<br>
-                        <span style="font-size:14px; font-weight:bold;">
-                          [ See Rule 4(c) of Payment of Bonus Rules, 1975 ]
-                        </span>
+                         @if($formName = data_get($stwa, 'form_name'))
+                                {!! $formName !!}
+                            @else
+                                NIL
+                            @endif
+
+
                       </th>
                     </tr>
 
@@ -34,7 +36,7 @@
                       </th>
 
                     <th colspan="9" class="text-left" style="padding:5px; font-weight: normal;">
-                        <strong>No. of Working Days in Year:</strong> {{ isset($workingDays) && !empty($workingDays) ? $workingDays : 'NIL' }}
+                        <strong>No. of Working Days in Year:</strong> {{ isset($bonus) ? 251 : 'NIL' }}
                     </th>
 
                   </tr>
@@ -52,8 +54,8 @@
                       <th rowspan="2">Total Salary or Wages in respect of the accounting year</th>
                       <th rowspan="2">Amt. of bonus payable under section 10 or 11 (Ex-gratia)</th>
                       <th colspan="4">Deductions</th>
-                      <th rowspan="2">Total Sum Deducted (Col.9-12)</th>
-                      <th rowspan="2">Net Amount Payable (Col.8 minus Col.13)</th>
+                      <th rowspan="2">Total Sum Deducted (Col.10-13)</th>
+                      <th rowspan="2">Net Amount Payable (Col.8 minus Col.14)</th>
                       <th rowspan="2">Amount Actually Paid</th>
                       <th rowspan="2">Date on Which Paid</th>
                       <th rowspan="2">Signature / Thumb Impression of Employee</th>
@@ -75,44 +77,60 @@
                     </tr>
                   </thead>
 
-                 <tbody>
-                  @php
-                      // Check if there is at least one record with emp_id
-                      $hasEmployee = collect($details)->contains(fn($item) => !empty($item->emp_id));
-                  @endphp
+                   <tbody>
+                      @php
+                          // 🔹 Check if at least one employee exists in $bonus
+                          $hasEmployeeId = isset($bonus) && collect($bonus)->contains(function($item) {
+                              return isset($item['employee_id']) && trim($item['employee_id']) !== '';
+                          });
+                      @endphp
 
-                  @if(!empty($details) && $hasEmployee)
-                      @foreach($details as $item)
+                      @if($hasEmployeeId)
+
+                          @foreach($bonus as $item)
+                              @if(isset($item['employee_id']) && trim($item['employee_id']) !== '')
+                                  <tr>
+                                      <td>{{ $loop->iteration }}</td>
+
+                                      <td>{{ isset($item['employee_id']) ? $item['employee_id'] : 'NIL' }}</td>
+                                      <td>{{ isset($item['fullname']) ? $item['fullname'] : 'NIL' }}</td>
+                                      <td>
+                                          {{ isset($item['father_name']) ? $item['father_name'] : 'NIL' }}
+                                          /
+                                          {{ isset($item['spouse_name']) ? $item['spouse_name'] : 'NIL' }}
+                                      </td>
+                                      <td>{{ (isset($item['age']) && $item['age'] >= 15) ? 'Yes' : 'No' }}</td>
+                                      <td>{{ isset($item['designation_name']) ? $item['designation_name'] : 'NIL' }}</td>
+                                      <td>{{ isset($item['total_payable_days']) ? $item['total_payable_days'] : 'NIL' }}</td>
+                                      <td>{{ isset($item['total_earned_wages']) ? number_format($item['total_earned_wages'], 2) : 'NIL' }}</td>
+                                      <td>{{ isset($item['bonus_exgratia_amount']) ? $item['bonus_exgratia_amount'] : 'NIL' }}</td>
+                                      <td>{{ isset($item['other_bonus_paid']) ? $item['other_bonus_paid'] : 'NIL' }}</td>
+                                      <td>{{ isset($item['bonus_advance_amount']) ? $item['bonus_advance_amount'] : 'NIL' }}</td>
+                                      <td>{{ isset($item['income_tax_deducted']) ? $item['income_tax_deducted'] : 'NIL' }}</td>
+                                      <td>{{ isset($item['amount_deducted']) ? $item['amount_deducted'] : 'NIL' }}</td>
+
+                                      <td>{{ isset($item['total_sum_deducted_paid']) ? $item['total_sum_deducted_paid'] : 'NIL' }}</td>
+                                      <td>{{ isset($item['netpayble']) ? $item['netpayble'] : 'NIL' }}</td>
+                                       <td>{{ isset($item['netpayble']) ? $item['netpayble'] : 'NIL' }}</td>
+
+                                      <td>
+                                          {{ isset($item['bonus_paid_date']) ? $item['bonus_paid_date'] : 'NIL' }}
+                                      </td>
+                                      <td> </td>
+
+                                  </tr>
+                              @endif
+                          @endforeach
+
+                      @else
+                          {{-- 🔥 STRICT RULE: No employee_id → ONE NIL ROW ONLY --}}
                           <tr>
-                              <td>{{ $loop->iteration }}</td>
-                              <td>{{ $item->emp_id ?? 'NIL' }}</td>
-                              <td>{{ $item->fullname ?? 'NIL' }}</td>
-                              <td>{{ $item->father_name ?? 'NIL' }} / {{ $item->spouse_name ?? 'NIL' }}</td>
-                              <td>{{ isset($item->age) && $item->age >= 15 ? 'Yes' : 'No' }}</td>
-                              <td>{{ $item->designation ?? 'NIL' }}</td>
-                              <td>{{ $item->days_worked ?? 'NIL' }}</td>
-                              <td>{{ $item->total_salary ?? 'NIL' }}</td>
-                              <td>{{ $item->bonus_payable ?? 'NIL' }}</td>
-                              <td>{{ $item->puja_bonus ?? 'NIL' }}</td>
-                              <td>{{ $item->interim_bonus ?? 'NIL' }}</td>
-                              <td>{{ $item->income_tax ?? 'NIL' }}</td>
-                              <td>{{ $item->misconduct_deduction ?? 'NIL' }}</td>
-                              <td>{{ $item->total_deductions ?? 'NIL' }}</td>
-                              <td>{{ $item->net_payable ?? 'NIL' }}</td>
-                              <td>{{ $item->amount_paid ?? 'NIL' }}</td>
-                              <td>{{ isset($item->date_paid) ? \Carbon\Carbon::parse($item->date_paid)->format('d-m-Y') : 'NIL' }}</td>
-                              <td>{{ $item->employee_signature ?? 'NIL' }}</td>
+                              @for($i = 1; $i <= 18; $i++)
+                                  <td>NIL</td>
+                              @endfor
                           </tr>
-                      @endforeach
-                  @else
-                      {{-- Render one empty NIL row --}}
-                      <tr>
-                          @for($j = 1; $j <= 18; $j++)
-                              <td>NIL</td>
-                          @endfor
-                      </tr>
-                  @endif
-              </tbody>
+                      @endif
+                      </tbody>
 
                 </table>
               </div> <!-- /.table-responsive -->

@@ -563,6 +563,11 @@
                                                     <div class="sb-nav-link-icon"><i class="fas fa-car-crash"></i></div>
                                                     Accident Report
                                                 </a>
+
+                                                  <a class="nav-link submenu-item {{ Request::is('deduction-reg-list') ? 'active parent-open' : '' }}" href="{{ url('/deduction-reg-list') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                                                   Deduction & Bonus List
+                                                </a>
                                             </div>
 
                                             <!-- SECTION: PDF Tools -->
@@ -676,6 +681,11 @@
                                                     Form D
                                                 </a>
 
+                                                 <a class="nav-link submenu-item {{ Request::is('deduction-bonus-pdfreg-list') ? 'active parent-open' : '' }}" href="{{ url('/deduction-bonus-pdfreg-list') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                                                   Deduction & Bonus Generation List
+                                                </a>
+
                                                 <a class="nav-link submenu-item {{ Request::is('festival-casual-sick-leave-list') ? 'active parent-open' : '' }}"
                                                     href="{{ url('/festival-casual-sick-leave-list') }}">
                                                     <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
@@ -693,9 +703,15 @@
                                                          FORM C - Emp Register 
                                                 </a>
 
+  
+                                                                                                
+                                                <a class="nav-link submenu-item {{ Request::is('fines-damages-pdf-list') ? 'active parent-open' : '' }}" href="{{ url('/fines-damages-pdf-list') }}">
+                                                    <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                                                     Fines & Damages
+                                                </a>
+                                               
 
-                                                
-                                                <a class="nav-link submenu-item {{ Request::is('formD-register-list') ? 'active parent-open' : '' }}" href="{{ url('/nil-generation-pdflist') }}">
+                                                <a class="nav-link submenu-item {{ Request::is('nil-generation-pdflist') ? 'active parent-open' : '' }}" href="{{ url('/nil-generation-pdflist') }}">
                                                     <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
                                                     Nil Generation
                                                 </a>

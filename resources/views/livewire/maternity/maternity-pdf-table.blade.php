@@ -75,7 +75,31 @@ echo $this->msg;
                     </td>
                     <td>
                         @if($row['has_pdf'])
-                            <button type="button" class="btn btn-success btn-sm" onclick="getS3FileUrl('{{ $row['pdf_url'] }}')">View PDF</button>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+
+                                <button type="button" class="btn btn-success btn-sm"
+                                        onclick="getS3FileUrl('{{ $row['pdf_url'] }}')">
+                                    View PDF
+                                </button>
+
+                                <form action="{{ url('/save-pdf-data') }}" method="POST" enctype="multipart/form-data" style="margin: 0;">
+                                    @csrf
+
+                                   <input type="hidden" name="state_id" value="{{ $row['state_id'] ?? '' }}">
+                                    <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                    <input type="hidden" name="method" value="MaternityPdf">
+                                    <input type="hidden" name="formtype" value="maternity">
+                                    <input type="hidden" name="fromDateCheck" value="{{ $row['year'].'-'.\Carbon\Carbon::create(null, $row['month'], 1)->format('m').'-01' }}">
+                                    <input type="hidden" name="branch_entity_id" value="{{ $row['branch_id'] ?? '' }}">
+                                    <input type="hidden" name="month" value="{{ !empty($row['month']) ? \Carbon\Carbon::create(null, $row['month'], 1)->format('m') : '' }}">
+                                    <input type="hidden" name="monthName" value="{{ !empty($row['month']) ? \Carbon\Carbon::create(null, $row['month'], 1)->format('M') : '' }}">
+                                    <input type="hidden" name="year" value="{{ !empty($row['year']) ? $row['year'] : '' }}">
+
+                                    <button type="submit" class="btn btn-dark btn-sm">Regenerate PDF</button>
+                                </form>
+
+                            </div>
+
                         @else
                             <form action="{{ url('/save-pdf-data') }}" method="POST" enctype="multipart/form-data" style="display:inline;">
                                 @csrf

@@ -53,7 +53,7 @@
 
                   <tr>
                     <th colspan="12" class="text-left" style="font-weight: normal;">
-                        <strong>Month:</strong> {{ isset($details[0]['month']) && !empty($details[0]['month']) ? $details[0]['month'] : 'NIL' }}
+                  <strong>Month:</strong> {{ (isset($displayMonthYear) && $displayMonthYear ) ? "$displayMonthYear" : 'NIL' }}
                     </th>
                 </tr>
 
@@ -69,48 +69,44 @@
                       <th>Damage or loss caused with date</th>
                       <th>Whether worker showed cause against deductions, if so, enter date & particulars of persons in whose presence the cause was shown</th>
                       <th>Date and amount of deductions imposed</th>
-                      <th>Date and amount of fine imposed</th>
-                      <th>Date on which fine realised</th>
+                      <th>Number of instalment, if any</th>
+                      <th>Date on which total amount realised</th>
                       <th>Remarks</th>
                     </tr>
                   </thead>
 
-                 <tbody>
+                <tbody>
                       @php
-                          // Check if at least one employee_id exists
-                          $hasEmployee = isset($details) && collect($details)->contains(function ($item) {
-                              return !empty($item['emp_id']);
-                          });
+                          $damageEmployees = collect($details ?? [])->filter(fn($item) => isset($item->DAMAGES_LOSS) && (float)$item->DAMAGES_LOSS > 0);
                       @endphp
 
-                      @if($hasEmployee)
-                          {{-- Show all available records --}}
-                          @foreach($details as $index => $item)
+                      @if($damageEmployees->count())
+                          @foreach($damageEmployees as $index => $item)
                               <tr>
                                   <td>{{ $index + 1 }}</td>
-                                  <td>{{ $item['emp_id'] ?? 'Nil' }}</td>
-                                  <td>{{ $item['name'] ?? 'Nil' }}</td>
-                                  <td>{{ $item['father_husband_name'] ?? 'Nil' }}</td>
-                                  <td>{{ $item['sex'] ?? 'Nil' }}</td>
-                                  <td>{{ $item['department'] ?? 'Nil' }}</td>
-                                  <td>{{ $item['damage_loss_details'] ?? 'Nil' }}</td>
-                                  <td>{{ $item['cause_shown'] ?? 'Nil' }}</td>
-                                  <td>{{ $item['deduction_date_amount'] ?? 'Nil' }}</td>
-                                  <td>{{ $item['fine_date_amount'] ?? 'Nil' }}</td>
-                                  <td>{{ $item['fine_realised_date'] ?? 'Nil' }}</td>
-                                  <td>{{ $item['remarks'] ?? 'Nil' }}</td>
+                                  <td>{{ isset($item->employee_ids) ? $item->employee_ids : 'NIL' }}</td>
+                                  <td>{{ isset($item->fullname) ? $item->fullname : 'NIL' }}</td>
+                                  <td>{{ isset($item->father_name) ? $item->father_name : 'NIL' }}</td>
+
+                                  <td>{{ isset($item->gender) ? ucfirst($item->gender) : 'NIL' }}</td>
+                                  <td>{{ isset($item->department_name) ? $item->department_name : 'NIL' }}</td>
+                                  <td>{{ isset($item->DAMAGE_OFFENCE_DESCRIPTION) ? $item->DAMAGE_OFFENCE_DESCRIPTION : 'NIL' }} / {{ isset($item->DAMAGE_OFFENCE_DATE) ? \Carbon\Carbon::parse($item->DAMAGE_OFFENCE_DATE)->format('d F Y') : 'NIL' }}</td>
+                                  <td>{{ isset($item->DAMAGE_OFFENCE_DESCRIPTION) ? $item->DAMAGE_OFFENCE_DESCRIPTION : 'NIL' }}</td>
+                                  <td> {{ isset($item->DAMAGE_IMPOSED_DATE) ? \Carbon\Carbon::parse($item->DAMAGE_IMPOSED_DATE)->format('d F Y') : 'NIL' }}/ {{ isset($item->DAMAGES_LOSS) ? number_format($item->DAMAGES_LOSS, 2) : '0.00' }}</td>
+                                  <td>{{ isset($item->INSTALLMENTS) ? (collect(explode(' ', $item->INSTALLMENTS))->first(fn($part) => str_starts_with($part, 'DM:')) ?? 'NIL') : 'NIL' }}</td>
+                                  <td>{{ isset($item->INSTALLMENTS) && ((int) str_replace('DM:', '', collect(explode(' ', $item->INSTALLMENTS))->first(fn($part) => str_starts_with($part, 'DM:')) ?? 0)) === 0 ? (isset($item->DAMAGE_REALISED_DATE) ? \Carbon\Carbon::parse($item->DAMAGE_REALISED_DATE)->format('d F Y') : 'NIL') : 'NIL' }}</td>
+                                  <td>{{ isset($item->REMARKS) ? $item->REMARKS : 'Nil' }}</td>
                               </tr>
                           @endforeach
-                      @else
-                          {{-- No valid employee → show 1 NIL row --}}
-                          <tr>
-                              <td>1</td>
-                              @for($j = 1; $j <= 11; $j++)
-                                  <td>Nil</td>
-                              @endfor
-                          </tr>
-                      @endif
+                          @else
+                              <tr>
+                                  @for ($i = 1; $i <= 12; $i++)
+                                      <td>NIL</td>
+                                  @endfor
+                              </tr>
+                          @endif
                   </tbody>
+
 
 
                 </table>

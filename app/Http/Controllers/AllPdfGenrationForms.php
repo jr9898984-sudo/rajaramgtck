@@ -271,7 +271,7 @@ class AllPdfGenrationForms extends Controller
         $branchSelect = $request->input('branch');
 
         // Check if attendance and pay registers exist
-        $PayRegExists = $this->PayregData($state, $branchSelect);
+        $PayRegExists = $this->PayregData($state, $branchSelect, ['pay_register'], ['PR']);
         $data = [
             'PayRegExists' => $PayRegExists,
             'StatesData' => $StatesData,
@@ -281,92 +281,252 @@ class AllPdfGenrationForms extends Controller
         return view('admin-main-view')->with($data);
     }
 
-    private function PayregData($state, $branchSelect)
+
+        public function FinesDamagesList(Request $request)
     {
-        $payReg = PayRegister::join('company_branch as cb', 'cb.branch_entity_id', '=', 'pay_register.branch_entity_id')
-            ->join('company', 'company.company_id', '=', 'cb.company_id')
-            ->join('states', 'cb.branch_state_id', '=', 'states.id')
-            ->leftJoin('pdf_registrations as pg', function ($join) {
-                $join->on('pg.branch_id', '=', 'cb.branch_entity_id')
-                    ->whereColumn('pg.formdate', '=', 'pay_register.monthly_start_date')
-                    ->whereColumn('pg.todate', '=', 'pay_register.monthly_end_date')
-                    ->where('pg.formtype', 'Pay_Register')
-                    ->where('pg.is_active', 1);
-            })
-            ->where('pay_register.is_active', 1);
+        $StatesData = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
 
-        if ($state) {
-            $payReg->where('cb.branch_state_id', $state);
+        // Extract inputs
+        $state = $request->input('state');
+        $branchSelect = $request->input('branch');
+
+        // Check if attendance and pay registers exist
+        $PayRegExists = $this->FinesDeductionPayregData($state, $branchSelect, ['FinesReg','DamageReg'], ['FI','F2']);
+        $data = [
+            'PayRegExists' => $PayRegExists,
+            'StatesData' => $StatesData,
+            'page' => "ALLPdfGenForm.fines_deduction_pdf_list",
+        ];
+        // Return the view with the data
+        return view('admin-main-view')->with($data);
+    }
+
+
+    
+      public function FinesDeductionPayregData($state, $branchSelect, $formType, $formprefix)
+        {
+            // Ensure arrays
+            $formTypes    = (array) $formType;
+            $formPrefixes = (array) $formprefix;
+
+            // Map last-2-char prefix to pdf formtype
+            $formPrefixToType = [
+                'FI' => 'FinesReg',
+                'F2' => 'DamageReg',
+            ];
+
+            $payReg = PayRegister::join('company_branch as cb', 'cb.branch_entity_id', '=', 'pay_register.branch_entity_id')
+                ->join('company', 'company.company_id', '=', 'cb.company_id')
+                ->join('states', 'cb.branch_state_id', '=', 'states.id')
+                ->leftJoin('pdf_registrations as pg', function ($join) use ($formTypes) {
+                    $join->on('pg.branch_id', '=', 'cb.branch_entity_id')
+                        ->whereColumn('pg.formdate', '=', 'pay_register.monthly_start_date')
+                        ->whereColumn('pg.todate', '=', 'pay_register.monthly_end_date')
+                        ->whereIn('pg.formtype', $formTypes)
+                        ->where('pg.is_active', 1);
+                })
+                ->where('pay_register.is_active', 1);
+
+            if ($state) {
+                $payReg->where('cb.branch_state_id', $state);
+            }
+
+            if ($branchSelect) {
+                $payReg->where('cb.branch_entity_id', $branchSelect);
+            }
+
+            $payReg = $payReg->select([
+                'pay_register.monthly_start_date',
+                'pay_register.monthly_end_date',
+                'pay_register.branch_entity_id',
+                'cb.branch_name',
+                'cb.branch_prefix',
+                'company.company_name',
+                'states.state_name',
+                'states.id as state_id',
+                'pg.registered_url',
+                'pg.update_record_date',
+                'pg.insert_record_date',
+                'pg.formtype',
+            ])->get();
+
+            // Group by state
+            $grouped = $payReg->groupBy('state_id');
+
+            // Fetch forms per state
+            $formsByState = StateWiseAllForms::whereIn('state_id', $grouped->keys())
+                ->where(function ($q) use ($formPrefixes) {
+                    foreach ($formPrefixes as $prefix) {
+                        $q->orWhere('form_prefix', 'LIKE', "%__{$prefix}%");
+                    }
+                })
+                ->select('state_id', 'form_name', 'form_prefix')
+                ->get()
+                ->groupBy('state_id');
+
+            // Final structure
+            return $grouped->map(function ($stateGroup, $stateId) use ($formsByState, $formPrefixToType) {
+
+                return [
+                    'state_id'   => $stateId,
+                    'state_name' => optional($stateGroup->first())->state_name ?? 'N/A',
+
+                    'branches' => $stateGroup->groupBy('branch_prefix')->map(function ($branchGroup) use ($stateId, $formsByState, $formPrefixToType) {
+
+                        $first = $branchGroup->first();
+                        $forms = $formsByState->get($stateId, collect());
+
+                        $allowRegisteredUrl = is_null($first->insert_record_date) && is_null($first->update_record_date);
+
+                        // ✅ Group by month cycle FIRST
+                        $payRegisters = $branchGroup
+                            ->groupBy(fn ($row) => $row->monthly_start_date.'_'.$row->monthly_end_date)
+                            ->map(function ($cycleRows) use ($forms, $allowRegisteredUrl, $formPrefixToType) {
+
+                                $rowBase = $cycleRows->first();
+
+                                // ✅ Build forms ONLY ONCE per cycle
+                                $formsWithUrls = $forms->mapWithKeys(function ($form) use ($cycleRows, $allowRegisteredUrl, $formPrefixToType) {
+
+                                    $suffix = substr($form->form_prefix, -2); // FI / F2 / PR
+                                    $expectedType = $formPrefixToType[$suffix] ?? null;
+
+                                    // Find matching PDF row for this formtype
+                                    $pdfRow = $cycleRows->first(function ($r) use ($expectedType) {
+                                        return $r->formtype === $expectedType && !empty($r->registered_url);
+                                    });
+
+                                    return [
+                                        $form->form_prefix => [
+                                            'form_name' => str_replace(
+                                                'Granary',
+                                                $cycleRows->first()->company_name ?? '',
+                                                $form->form_name
+                                            ),
+                                            'registered_url' => ($allowRegisteredUrl && $pdfRow)
+                                                ? ltrim(parse_url($pdfRow->registered_url, PHP_URL_PATH), '/')
+                                                : null,
+                                        ]
+                                    ];
+                                });
+
+                                return [
+                                    'start_date' => $rowBase->monthly_start_date,
+                                    'end_date'   => $rowBase->monthly_end_date,
+                                    'forms'      => $formsWithUrls,
+                                ];
+                            })
+                            ->values();
+
+                        return [
+                            'branch_name'      => $first->branch_name ?? 'N/A',
+                            'branch_prefix'    => $first->branch_prefix ?? 'N/A',
+                            'branch_entity_id' => $first->branch_entity_id ?? null,
+                            'company_name'     => $first->company_name ?? 'N/A',
+                            'pay_registers'    => $payRegisters,
+                        ];
+                    })->values(),
+                ];
+            })->values();
         }
 
-        if ($branchSelect) {
-            $payReg->where('cb.branch_entity_id', $branchSelect);
-        }
 
-        $payReg = $payReg->select([
-            'pay_register.monthly_start_date',
-            'pay_register.monthly_end_date',
-            'pay_register.branch_entity_id',
-            'cb.branch_name',
-            'cb.branch_prefix',
-            'company.company_name',
-            'states.state_name',
-            'states.id as state_id',
-            'pg.registered_url',
-            'pg.update_record_date',
-            'pg.insert_record_date'
-        ])->get();
 
-        // Group Pay Register by state_id
-        $grouped = $payReg->groupBy('state_id');
+        public function PayregData($state, $branchSelect, $formType, $formprefix)
+            {
+                // Ensure $formType and $formprefix are arrays
+                $formTypes = (array)$formType;
+                $formPrefixes = (array)$formprefix;
 
-        // Fetch forms only for those states present in the results
-        $formsByState = StateWiseAllForms::whereIn('state_id', $grouped->keys())
-            ->where('form_prefix', 'LIKE', '%__PR%')
-            ->select('state_id', 'form_name', 'form_prefix')
-            ->get()
-            ->groupBy('state_id');
+                $payReg = PayRegister::join('company_branch as cb', 'cb.branch_entity_id', '=', 'pay_register.branch_entity_id')
+                    ->join('company', 'company.company_id', '=', 'cb.company_id')
+                    ->join('states', 'cb.branch_state_id', '=', 'states.id')
+                    ->leftJoin('pdf_registrations as pg', function ($join) use ($formTypes) {
+                        $join->on('pg.branch_id', '=', 'cb.branch_entity_id')
+                            ->whereColumn('pg.formdate', '=', 'pay_register.monthly_start_date')
+                            ->whereColumn('pg.todate', '=', 'pay_register.monthly_end_date')
+                            ->whereIn('pg.formtype', $formTypes)   
+                            ->where('pg.is_active', 1);
+                    })
+                    ->where('pay_register.is_active', 1);
 
-        // Format output
-        return $grouped->map(function ($stateGroup, $stateId) use ($formsByState) {
-            return [
-                'state_id' => $stateId,
-                'state_name' => optional($stateGroup->first())->state_name ?? 'N/A',
-                'branches' => $stateGroup->groupBy('branch_prefix')->map(function ($branchGroup) use ($stateId, $formsByState) {
-                    $first = $branchGroup->first();
-                    $forms = $formsByState->get($stateId, collect());
+                // Optional filters
+                if ($state) {
+                    $payReg->where('cb.branch_state_id', $state);
+                }
 
-                    $update_record_date = $first->update_record_date;
-                    $insert_record_date = $first->insert_record_date;
+                if ($branchSelect) {
+                    $payReg->where('cb.branch_entity_id', $branchSelect);
+                }
 
-                    // ✅ Allow only when both dates are present (change this logic if needed)
-                    $allowRegisteredUrl = is_null($insert_record_date) && is_null($update_record_date);
+                $payReg = $payReg->select([
+                    'pay_register.monthly_start_date',
+                    'pay_register.monthly_end_date',
+                    'pay_register.branch_entity_id',
+                    'cb.branch_name',
+                    'cb.branch_prefix',
+                    'company.company_name',
+                    'states.state_name',
+                    'states.id as state_id',
+                    'pg.registered_url',
+                    'pg.update_record_date',
+                    'pg.insert_record_date'
+                ])->get();
 
+                // Group by state_id
+                $grouped = $payReg->groupBy('state_id');
+
+                // Fetch forms for states
+                $formsByStateQuery = StateWiseAllForms::whereIn('state_id', $grouped->keys());
+                $formsByStateQuery->where(function($q) use ($formPrefixes) {
+                    foreach ($formPrefixes as $prefix) {
+                        $q->orWhere('form_prefix', 'LIKE', "%__{$prefix}%");
+                    }
+                });
+                $formsByState = $formsByStateQuery->select('state_id', 'form_name', 'form_prefix')->get()->groupBy('state_id');
+
+                // Format output
+                return $grouped->map(function ($stateGroup, $stateId) use ($formsByState) {
                     return [
-                        'branch_name' => $first->branch_name,
-                        'branch_prefix' => $first->branch_prefix,
-                        'branch_entity_id' => $first->branch_entity_id,
-                        'company_name' => $first->company_name,
-                        'pay_registers' => $branchGroup->map(function ($item) use ($forms, $allowRegisteredUrl) {
-                            $mappedForms = $forms->map(function ($form) use ($item) {
-                                $form->form_name = str_replace('Granary', $item->company_name, $form->form_name);
-                                return $form;
-                            })->values();
+                        'state_id' => $stateId,
+                        'state_name' => optional($stateGroup->first())->state_name ?? 'N/A',
+                        'branches' => $stateGroup->groupBy('branch_prefix')->map(function ($branchGroup) use ($stateId, $formsByState) {
+                            $first = $branchGroup->first();
+                            $forms = $formsByState->get($stateId, collect());
+
+
+                            $update_record_date = $first->update_record_date ?? null;
+                            $insert_record_date = $first->insert_record_date ?? null;
+
+                            $allowRegisteredUrl = is_null($insert_record_date) && is_null($update_record_date);
 
                             return [
-                                'start_date' => $item->monthly_start_date,
-                                'end_date' => $item->monthly_end_date,
-                                'forms' => $mappedForms,
-                                'registered_url' => ($allowRegisteredUrl === true)
-                                    ? ltrim(parse_url($item->registered_url, PHP_URL_PATH), '/')
-                                    : null,
+                                'branch_name' => $first->branch_name ?? 'N/A',
+                                'branch_prefix' => $first->branch_prefix ?? 'N/A',
+                                'branch_entity_id' => $first->branch_entity_id ?? null,
+                                'company_name' => $first->company_name ?? 'N/A',
+                                'pay_registers' => $branchGroup->map(function ($item) use ($forms, $allowRegisteredUrl) {
+                                    $mappedForms = $forms->map(function ($form) use ($item) {
+                                        $form->form_name = isset($item->company_name) 
+                                            ? str_replace('Granary', $item->company_name, $form->form_name) 
+                                            : $form->form_name;
+                                        return $form;
+                                    })->values();
+
+                                    return [
+                                        'start_date' => $item->monthly_start_date ?? null,
+                                        'end_date' => $item->monthly_end_date ?? null,
+                                        'forms' => $mappedForms,
+                                        'registered_url' => $allowRegisteredUrl && isset($item->registered_url)
+                                            ? ltrim(parse_url($item->registered_url, PHP_URL_PATH), '/')
+                                            : null,
+                                    ];
+                                })->unique(fn($item) => json_encode($item['forms']) . $item['start_date'])->values(),
                             ];
-                        })->unique(fn($item) => json_encode($item['forms']) . $item['start_date'])->values(),
+                        })->values(),
                     ];
-                })->values(),
-            ];
-        })->values();
-    }
+                })->values();
+            }
 
 
 
@@ -723,6 +883,7 @@ class AllPdfGenrationForms extends Controller
         $todate = $endDateCycle->copy()->endOfMonth()->toDateString();
         $month = $fromdate ? date('m', strtotime($fromdate)) : $request->month;
         $year  = $fromdate ? date('Y', strtotime($fromdate)) : $request->year;
+        $displayMonthYear = $startDateCycle ? Carbon::parse($startDateCycle)->format('F Y') : "NIL";
 
         $detailsData = collect($this->fetchPayData($branchId, $startDateCycle, $endDateCycle));
         $detailsData = $this->harayaPayReg($detailsData);
@@ -757,6 +918,7 @@ class AllPdfGenrationForms extends Controller
 
         $data = [
             'details' => collect($detailsData ?? []),
+            'displayMonthYear' => $displayMonthYear,
             'malecount' => $maleCount ?? 0,
             'femalecount' => $femaleCount ?? 0,
             'dailyPCounts' => $dailyPCounts ?? 0,
@@ -834,6 +996,130 @@ class AllPdfGenrationForms extends Controller
         ];
     }
     }
+        public function ProcesspdfgenerateFinesDeduction(Request $request)
+        {
+            // Branch-wise download flag (0 or 1)
+            $branchWiseDownload = (int) $request->input('branch_wise_downoload', 0);
+
+            $branchId = $request->branch_entity_id;
+            $stateId  = $request->state_id;
+            $form_prefix = substr($request->form_prefix, -2); // get last 2 chars, e.g., "FI" or "F2"
+
+            $formTypeMap = [
+                'FI' => 'FinesReg',
+                'F2' => 'DamageReg', // decDamgeReg
+            ];
+
+            $formType = $formTypeMap[$form_prefix] ?? null; // null if not found
+            // Parse dates safely
+            $startDateCycle = \Carbon\Carbon::parse($request->start_date);
+            $endDateCycle   = \Carbon\Carbon::parse($request->end_date);
+
+            // Month boundaries
+            $fromdate = $startDateCycle->copy()->startOfMonth()->toDateString();
+            $todate   = $endDateCycle->copy()->endOfMonth()->toDateString();
+
+            // Month & Year
+            $month = $startDateCycle->format('m');
+            $year  = $startDateCycle->format('Y');
+
+            // Display month (example: April 2025)
+            $displayMonth = $startDateCycle->format('F Y');
+
+            // Fetch fines register data
+            $detailsData = collect($this->fetchPayData($branchId, $startDateCycle, $endDateCycle));
+
+            // Get the first active form for this state and form type
+            $form = $this->getFirstActiveAttendanceForm($stateId, $form_prefix);
+            if (!$form) {
+                return back()->withErrors(['error' => 'No active Fines forms found for this state.']);
+            }
+
+            $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+            $orientation = $form->orientation;
+            $paper_size  = $form->paper_size;
+
+            $data = [
+                'details'      => $detailsData,
+                'displayMonth' => $displayMonth,
+                'page'         => $pdfViewName,
+                'is_pdf'       => true,
+            ];
+            /**
+             * Generate PDF
+             */
+            $pdfContent = \PDF::loadView($pdfViewName, $data)
+                ->setPaper($paper_size, $orientation)
+                ->output();
+
+            $filename   = "{$formType}_{$branchId}_{$displayMonth}.pdf";
+            $folderPath = "state/{$stateId}/{$branchId}/{$formType}/";
+
+            /**
+             * Upload to S3
+             */
+            $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
+                [
+                    'content'       => $pdfContent,
+                    'foldername'    => $folderPath,
+                    'fileName'      => $filename,
+                    'document_type' => $formType,
+                ]
+            ], $formType, $branchId);
+
+            if (empty($uploadedFiles[0]['url'])) {
+                return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
+            }
+
+            /**
+             * Branch-wise direct download return
+             */
+            if ($branchWiseDownload === 1) {
+                return $uploadedFiles;
+            }
+
+            /**
+             * Save / Update PDF registration
+             */
+            $pdfUrl  = $uploadedFiles[0]['url'];
+            $pdfPath = ltrim(parse_url($pdfUrl, PHP_URL_PATH), '/');
+
+            $existingPdf = DB::table('pdf_registrations')
+                ->where('branch_id', $branchId)
+                ->where('formtype', $formType)
+                ->whereDate('formdate', $fromdate)
+                ->whereDate('todate', $todate)
+                ->first();
+
+            $registrationData = [
+                'branch_id'          => $branchId,
+                'formtype'           => $formType,
+                'registered_url'     => $pdfPath,
+                'state_id'           => $stateId,
+                'formdate'           => $fromdate,
+                'todate'             => $todate,
+                'is_active'          => 1,
+                'update_record_date' => null,
+                'insert_record_date' => null,
+                'updated_at'         => now(),
+            ];
+            if ($existingPdf) {
+                DB::table('pdf_registrations')
+                    ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+                    ->update($registrationData);
+            } else {
+                $registrationData['created_at'] = now();
+                DB::table('pdf_registrations')->insert($registrationData);
+            }
+
+            return [
+                'status'  => true,
+                'message' => "$formType Register generated successfully",
+            ];
+        }
+
+
+
 
 
 
@@ -1018,6 +1304,7 @@ class AllPdfGenrationForms extends Controller
                 'ect.employee_personal_id',
                 'ar.id as attendance_reg_id',
                 'dar.attendance_date as monthly_start_date',
+                'ar.remarks',
                 // 'ar.monthly_end_date',
                 'c.company_name',
                 'cb.branch_name',
@@ -1346,6 +1633,7 @@ class AllPdfGenrationForms extends Controller
             ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('emp_jobs_dept_detail', 'emp_jobs_dept_detail.employee_personal_id', '=', 'employee_personal_details.emp_per_id')
+            ->leftjoin('department', 'department.department_id', '=', 'emp_jobs_dept_detail.department')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
             ->join('monthly_attendance_records', 'monthly_attendance_records.employee_id', '=', 'pay_register.employee_id')
@@ -1377,7 +1665,7 @@ class AllPdfGenrationForms extends Controller
                 'employee_personal_details.father_name',
                 'employee_personal_details.spouse_name',
                 'emp_jobs_dept_detail.designation',
-
+                'department.department_name',
                 'emp_company_table.employee_id as employee_ids',
                 'emp_company_table.employee_personal_id',
                 'pay_register.pay_reg_id',
@@ -1952,10 +2240,9 @@ class AllPdfGenrationForms extends Controller
         if (!$form) {
             return back()->withErrors(['error' => 'No active forms found for this state.']);
         }
-
         $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
-
         $data = [
+            'stwa' => $form,
             'detailsData' => $detailsData,
             'year' => $year,
             'is_pdf' => true,
@@ -2946,9 +3233,9 @@ class AllPdfGenrationForms extends Controller
 
                             $allowRegisteredUrl = is_null($formblwf->insert_record_date) && is_null($formblwf->update_record_date);
 
-                            return [
+                         return [
                                 'form_prefix' => $firstForm->form_prefix,
-                                'form_name' => $formName,
+                                'form_name' => str_replace('{{ $reportYear }}', $formblwf->year, $firstForm->form_name),
                                 'function_url_name' => $firstForm->function_url_name,
                                 'branch_entity_id' => $formblwf->branch_entity_id,
                                 'company_name' => $formblwf->company_name,
@@ -2961,6 +3248,7 @@ class AllPdfGenrationForms extends Controller
                                     ? ltrim(parse_url($formblwf->registered_url, PHP_URL_PATH), '/')
                                     : null,
                             ];
+
                         });
                     }),
                 ];
@@ -4697,115 +4985,118 @@ class AllPdfGenrationForms extends Controller
 
 
     protected function groupPayRegisterYearWise($payRecords)
-    {
-        // Filter only Tamil Nadu records
-        $tnRecords = $payRecords->filter(fn($r) => strtolower($r->state_name) === 'tamil nadu');
+{
 
-        // Collect unique state and branch IDs
-        $stateIds = $tnRecords->pluck('state_id')->unique()->toArray();
-        $branchIds = $tnRecords->pluck('branch_entity_id')->unique()->toArray();
+    // Collect unique state and branch IDs
+    $stateIds = $payRecords->pluck('state_id')->unique()->toArray();
+    $branchIds = $payRecords->pluck('branch_entity_id')->unique()->toArray();
 
-        // Fetch PDF registrations that are active and have at least one date
-        $pdfRegistrations = DB::table('pdf_registrations')
-            ->whereIn('state_id', $stateIds)
-            ->whereIn('branch_id', $branchIds)
-            ->whereIn('formtype', ['lwfform_jan-jun', 'lwfform_jul-dec'])
-            ->where('is_active', 1)
-            ->get();
+    // Fetch PDF registrations that are active and have at least one date
+    $pdfRegistrations = DB::table('pdf_registrations')
+        ->whereIn('state_id', $stateIds)
+        ->whereIn('branch_id', $branchIds)
+        ->whereIn('formtype', ['lwfform_jan-jun', 'lwfform_jul-dec'])
+        ->where('is_active', 1)
+        ->get();
 
-        // Fetch form names for LW forms
-        $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
-            ->where('form_prefix', 'LIKE', '%LW%')
-            ->select('state_id', 'form_prefix', 'form_name')
-            ->get()
-            ->groupBy('state_id');
+    // Fetch form names for LW forms
+    $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+        ->where('form_prefix', 'LIKE', '%LW%')
+        ->where('occurrence', 'half_yearly')
+        ->select('state_id', 'form_prefix', 'form_name')
+        ->get()
+        ->groupBy('state_id');
 
-        // Map PDF URLs by branch + year + half
-        $pdfMapped = [];
-        foreach ($pdfRegistrations as $pdf) {
-            $branchId = $pdf->branch_id;
-            $stateId = $pdf->state_id;
-            $formType = $pdf->formtype;
-            $formDate = $pdf->formdate;
+    // Map PDF URLs by branch + year + half
+    $pdfMapped = [];
+    foreach ($pdfRegistrations as $pdf) {
+        $branchId = $pdf->branch_id;
+        $stateId = $pdf->state_id;
+        $formType = $pdf->formtype;
+        $formDate = $pdf->formdate;
 
-            [$year, $month, $day] = explode('-', $formDate);
-            if ($month === '00') {
-                $month = $formType === 'lwfform_jan-jun' ? '01' : '07';
-            }
-
-            $key = $stateId . '-' . $branchId . '-' . $year;
-
-            if (!isset($pdfMapped[$key]))
-                $pdfMapped[$key] = [];
-
-            // Show logic: jan-jun isShow=1 only after June (i.e., from July 1st next half); jul-dec isShow=1 only after December (i.e., from Jan 1st next year)
-            $now = now();
-            if ($formType === 'lwfform_jan-jun' && is_null($pdf->update_record_date) && is_null($pdf->insert_record_date)) {
-                $showDate = \Carbon\Carbon::create($year, 7, 1); // July 1st of the same year
-                $pdfMapped[$key]['jan-jun']['url'] = $pdf->registered_url;
-                $pdfMapped[$key]['jan-jun']['isShow'] = $now->greaterThanOrEqualTo($showDate) ? 1 : 0;
-            }
-
-            if ($formType === 'lwfform_jul-dec' && is_null($pdf->update_record_date) && is_null($pdf->insert_record_date)) {
-                $showDate = \Carbon\Carbon::create($year + 1, 1, 1); // Jan 1st of next year
-                $pdfMapped[$key]['jul-dec']['url'] = $pdf->registered_url;
-                $pdfMapped[$key]['jul-dec']['isShow'] = $now->greaterThanOrEqualTo($showDate) ? 1 : 0;
-            }
+        [$year, $month, $day] = explode('-', $formDate);
+        if ($month === '00') {
+            $month = $formType === 'lwfform_jan-jun' ? '01' : '07';
         }
 
-        // Group records by state and then by year
-        $grouped = $tnRecords->groupBy('state_id')->map(function ($branches, $stateId) use ($pdfMapped, $stateWiseForms) {
-            $groupedData = $branches->groupBy(fn($r) => $r->monthly_start_date ? \Carbon\Carbon::parse($r->monthly_start_date)->format('Y') : 'unknown')
-                ->map(function ($branchRecords, $year) use ($stateId, $pdfMapped, $stateWiseForms) {
+        $key = $stateId . '-' . $branchId . '-' . $year;
 
-                    // Map PDF URLs for each branch
-                    $branchPdfUrls = [];
-                    foreach ($branchRecords as $record) {
-                        $key = $stateId . '-' . $record->branch_entity_id . '-' . $year;
-                        $branchPdfUrls[$record->branch_entity_id] = [
-                            'jan-jun' => $pdfMapped[$key]['jan-jun'] ?? null,
-                            'jul-dec' => $pdfMapped[$key]['jul-dec'] ?? null,
-                        ];
+        if (!isset($pdfMapped[$key]))
+            $pdfMapped[$key] = [];
+
+        // Show logic: jan-jun isShow=1 only after June; jul-dec after December
+        $now = now();
+        if ($formType === 'lwfform_jan-jun' && is_null($pdf->update_record_date) && is_null($pdf->insert_record_date)) {
+            $showDate = \Carbon\Carbon::create($year, 7, 1); // July 1st
+            $pdfMapped[$key]['jan-jun']['url'] = $pdf->registered_url;
+            $pdfMapped[$key]['jan-jun']['isShow'] = $now->greaterThanOrEqualTo($showDate) ? 1 : 0;
+        }
+
+        if ($formType === 'lwfform_jul-dec' && is_null($pdf->update_record_date) && is_null($pdf->insert_record_date)) {
+            $showDate = \Carbon\Carbon::create($year + 1, 1, 1); // Jan 1st next year
+            $pdfMapped[$key]['jul-dec']['url'] = $pdf->registered_url;
+            $pdfMapped[$key]['jul-dec']['isShow'] = $now->greaterThanOrEqualTo($showDate) ? 1 : 0;
+        }
+    }
+
+    // Group records by state and then by year
+    $grouped = $payRecords->groupBy('state_id')->map(function ($branches, $stateId) use ($pdfMapped, $stateWiseForms) {
+        $groupedData = $branches->groupBy(fn($r) => $r->monthly_start_date ? \Carbon\Carbon::parse($r->monthly_start_date)->format('Y') : 'unknown')
+            ->map(function ($branchRecords, $year) use ($stateId, $pdfMapped, $stateWiseForms) {
+
+                // Map PDF URLs for each branch
+                $branchPdfUrls = [];
+                foreach ($branchRecords as $record) {
+                    $key = $stateId . '-' . $record->branch_entity_id . '-' . $year;
+                    $branchPdfUrls[$record->branch_entity_id] = [
+                        'jan-jun' => $pdfMapped[$key]['jan-jun'] ?? null,
+                        'jul-dec' => $pdfMapped[$key]['jul-dec'] ?? null,
+                    ];
+                }
+
+                return $branchRecords->map(function ($payRecord) use ($branchPdfUrls, $stateWiseForms, $stateId) {
+                    $urls = $branchPdfUrls[$payRecord->branch_entity_id] ?? ['jan-jun' => null, 'jul-dec' => null];
+
+                    // Get the form name for this state
+                    $formsForState = $stateWiseForms[$stateId] ?? collect();
+                    $lwFormName = $formsForState->first()->form_name ?? null;
+
+                    // ✅ FORM NAME MANDATORY — ONLY ALLOW WHEN form_name IS NOT NULL
+                    if (empty($lwFormName)) {
+                        return null; // remove this entry
                     }
 
-                    return $branchRecords->map(function ($payRecord) use ($branchPdfUrls, $stateWiseForms, $stateId) {
-                        $urls = $branchPdfUrls[$payRecord->branch_entity_id] ?? ['jan-jun' => null, 'jul-dec' => null];
+                    return [
+                        'branch_entity_id'    => $payRecord->branch_entity_id,
+                        'branch_name'         => $payRecord->branch_name,
+                        'company_name'        => $payRecord->company_name,
+                        'branch_code'         => $payRecord->branch_prefix ?? null,
+                        'monthly_start_date'  => $payRecord->monthly_start_date,
+                        'form_name'           => $lwFormName,
+                        'pdf_jan_jun'         => $urls['jan-jun']['url'] ?? null,
+                        'pdf_jul_dec'         => $urls['jul-dec']['url'] ?? null,
+                    ];
+                })->filter(); // remove null values
+            });
 
-                        // Get the form name for this state
-                        $formsForState = $stateWiseForms[$stateId] ?? collect();
-                        $lwFormName = $formsForState->first()->form_name ?? null;
+        return [
+            'state_id' => $stateId,
+            'state_name' => $branches->first()->state_name,
+            'grouped_data' => $groupedData,
+        ];
+    });
 
-                        return [
-                            'branch_entity_id' => $payRecord->branch_entity_id,
-                            'branch_name' => $payRecord->branch_name,
-                            'company_name' => $payRecord->company_name,
-                            'branch_code' => $payRecord->branch_prefix ?? null,
-                            'monthly_start_date' => $payRecord->monthly_start_date,
-                            'form_name' => $lwFormName,
-                            'pdf_jan_jun' => $urls['jan-jun']['url'] ?? null,
-                            'pdf_jul_dec' => $urls['jul-dec']['url'] ?? null,
-                        ];
-                    });
-                });
-
-            return [
-                'state_id' => $stateId,
-                'state_name' => $branches->first()->state_name,
-                'grouped_data' => $groupedData,
-            ];
-        });
-
-        return $grouped;
-    }
+    return $grouped;
+}
 
     protected function groupPayRegisterMonthWise($payRecords)
     {
-        // Filter only Karnataka records
-        $karnatakaRecords = $payRecords->filter(fn($r) => strtolower($r->state_name) === 'karnataka');
+    
 
         // Collect unique state and branch IDs
-        $stateIds = $karnatakaRecords->pluck('state_id')->unique()->toArray();
-        $branchIds = $karnatakaRecords->pluck('branch_entity_id')->unique()->toArray();
+        $stateIds = $payRecords->pluck('state_id')->unique()->toArray();
+        $branchIds = $payRecords->pluck('branch_entity_id')->unique()->toArray();
 
         // Fetch PDF registrations that are active
         $pdfRegistrations = DB::table('pdf_registrations')
@@ -4818,6 +5109,7 @@ class AllPdfGenrationForms extends Controller
         // Fetch form names for LW forms
         $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
             ->where('form_prefix', 'LIKE', '%LW%')
+            ->where('occurrence', 'monthly')
             ->select('state_id', 'form_prefix', 'form_name')
             ->get()
             ->groupBy('state_id');
@@ -4839,7 +5131,7 @@ class AllPdfGenrationForms extends Controller
         }
 
         // Group records by state and then by year-month
-        $grouped = $karnatakaRecords->groupBy('state_id')->map(function ($branches, $stateId) use ($pdfMapped, $stateWiseForms) {
+        $grouped = $payRecords->groupBy('state_id')->map(function ($branches, $stateId) use ($pdfMapped, $stateWiseForms) {
             $groupedData = $branches->groupBy(fn($r) => \Carbon\Carbon::parse($r->monthly_start_date)->format('Y-m'))
                 ->map(function ($monthRecords, $yearMonth) use ($stateId, $pdfMapped, $stateWiseForms) {
                     return $monthRecords->map(function ($payRecord) use ($yearMonth, $stateId, $pdfMapped, $stateWiseForms) {
@@ -4856,7 +5148,6 @@ class AllPdfGenrationForms extends Controller
                             'branch_code' => $payRecord->branch_prefix,
                             'monthly_start_date' => $payRecord->monthly_start_date,
                             'form_name' => $lwFormName,
-
                             'pdf_url' => $pdfMapped[$key] ?? null,
                         ];
                     });
@@ -4984,8 +5275,12 @@ class AllPdfGenrationForms extends Controller
         $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
 
         if (!empty($pdfViewName)) {
-            $data = ['details' => $detailsData];
-
+                    $data = [
+                        'details' => $detailsData,
+                        'stwa' => $form,
+                        'month' => Carbon::createFromFormat('m', $month)->format('F'),                         
+                        'year' => $year,
+                    ];
             $pdfContent = PDF::loadView($pdfViewName, $data)
                 ->setPaper('a4', 'landscape')
                 ->output();
@@ -6994,9 +7289,9 @@ class AllPdfGenrationForms extends Controller
         }
 
         $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
-
+        $monthName = Carbon::createFromDate($year, $month, 1)->format('F');
         // Generate PDF
-        $pdfContent = PDF::loadView($pdfViewName, ['details' => $detailsData])
+        $pdfContent = PDF::loadView($pdfViewName, ['details'=>$detailsData,'year'=>$year,'month'=>$monthName,'stwa' => $form,])
             ->setPaper('a3', 'landscape')
             ->output();
 

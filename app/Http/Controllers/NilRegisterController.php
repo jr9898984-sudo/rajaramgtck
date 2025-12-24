@@ -509,7 +509,7 @@ class NilRegisterController extends Controller
                 if (!$company) {
                     return response()->json(['error' => 'Company/branch not found'], 404);
                 }
-
+                $displayMonthYear = Carbon::create($year, $month, 1)->format('F Y');
                 // Date list
                 $fromdate = Carbon::create($year, $month, 1);
                 $todate = $fromdate->copy()->endOfMonth();
@@ -520,30 +520,28 @@ class NilRegisterController extends Controller
                     $dates[] = $date->format('Y-m-d');
                 }
 
+ // Contribution period
+            $fromValue = in_array($month, [4,5,6,7,8,9])? "April {$year}" : "October " . (in_array($month, [1,2,3]) ? $year - 1 : $year);
+            $toValue = in_array($month, [4,5,6,7,8,9]) ? "September {$year}" : "March " . (in_array($month, [10,11,12]) ? $year + 1 : $year);
+            $fromMonth = Carbon::parse($fromValue)->month;
+            $toMonth   = Carbon::parse($toValue)->month;
+            $fromYear  = Carbon::parse($fromValue)->year;
+            $toYear    = Carbon::parse($toValue)->year;
 
+            $periodMonths = [];
+            $current = Carbon::create($fromYear, $fromMonth, 1);
 
-                            // Contribution period
-                    $fromValue = $month == 4 ? "April {$year}" :
-                                ($month == 10 ? "October {$year}" :
-                                Carbon::parse("{$year}-{$month}-01")->format('F Y'));
-
-                    $toValue   = $month == 4 ? "September {$year}" :
-                                ($month == 10 ? "March " . ($year + 1) :
-                                Carbon::parse("{$year}-{$month}-01")->format('F Y'));
-
-                    // Period months array
-                    $fromMonth = Carbon::parse($fromValue)->month;
-                    $toMonth   = Carbon::parse($toValue)->month;
-                    $fromYear  = Carbon::parse($fromValue)->year;
-                    $toYear    = Carbon::parse($toValue)->year;
-
-                    $periodMonths = [];
-                    $current = Carbon::create($fromYear, $fromMonth, 1);
-
-                    while ($current->lessThanOrEqualTo(Carbon::create($toYear, $toMonth, 1))) {
-                        $periodMonths[] = $current->format('F');
-                        $current->addMonth();
-                    }
+            while ($current->lessThanOrEqualTo(Carbon::create($toYear, $toMonth, 1))) {
+                $periodMonths[] = $current->format('F');
+                $current->addMonth();
+            }
+                $periodMonths = [];
+                $current = Carbon::parse($fromValue);
+                $end = Carbon::parse($toValue);
+                while ($current->lessThanOrEqualTo($end)) {
+                    $periodMonths[] = $current->format('F');
+                    $current->addMonth();
+                }
 
 
                 // Details array
@@ -573,12 +571,10 @@ class NilRegisterController extends Controller
                             'month'              => $fromdate->format('F'),
                         ]];
 
-
                 // Temp folder
                 $folderName = 'all_forms_' . time();
                 $folderPath = storage_path('app/' . $folderName);
                 mkdir($folderPath, 0777, true);
-
                 // Generate all forms
                 foreach ($forms as $form) {
 
@@ -596,7 +592,10 @@ class NilRegisterController extends Controller
                         'year'     => $year,
                         'company'  => $company,
                         'details'  => $details,
-                        'dates'    => $dates
+                        'stwa'     => $form,
+                        'dates'    => $dates,
+                        'displayMonthYear' => $displayMonthYear,
+
                     ])->setPaper($form->paper_size ?? 'A4', $form->orientation ?? 'portrait');
 
                     $fileName = strtoupper($form->html_form_name) . "_" . $fromdate->format('F_Y') . ".pdf";

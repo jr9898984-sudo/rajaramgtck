@@ -1,3 +1,4 @@
+
 <div class="wrapper">
   <div class="content-page">
     <div class="container-fluid">
@@ -22,49 +23,49 @@
               </style>
 
               <div class="table-responsive">
-                <table border="1" style="width:100%; border-collapse:collapse;">
+                <table style="width:100%; border-collapse:collapse;">
 
                   <thead>
-                    <!-- Main Title -->
+                    <!-- Title -->
                     <tr>
-                      <th colspan="16" style="text-align:center; font-size:18px; font-weight:bold;">
-                        FORM - E<br>
-                        <span style="font-size:14px; font-weight:bold;">REGISTER OF DEDUCTIONS</span><br>
-                        <span style="font-size:14px; font-weight:bold;">
-                          [ See Rule 5 of Haryana Shops and Commercial Establishments Rules, 1958 ]
-                        </span>
+                      <th colspan="16" style="font-size:18px; font-weight:bold;">
+                      @if($formName = data_get($stwa, 'form_name'))
+                            {!! $formName !!}
+                        @else
+                            NIL
+                        @endif
+
                       </th>
                     </tr>
 
-                                              <!-- Establishment & Month -->
-                         <tr>
-                          <td colspan="12" class="text-left" style="font-weight: normal;">
-                              <strong>Name and Address of the Establishment:</strong>
-                              @if(isset($details[0]) && !empty($details[0]))
-                                  {{ isset($details[0]['branch_name']) && !empty($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }},
-                                  {{ isset($details[0]['branch_address']) && !empty($details[0]['branch_address']) ? $details[0]['branch_address'] : 'NIL' }} -
-                                  {{ isset($details[0]['location_code']) && !empty($details[0]['location_code']) ? $details[0]['location_code'] : 'NIL' }},
-                                  {{ isset($details[0]['state_name']) && !empty($details[0]['state_name']) ? $details[0]['state_name'] : 'NIL' }}
-                              @else
-                                  NIL
-                              @endif
-                          </td>
+                    <!-- Establishment -->
+                    <tr>
+                      <td colspan="12" class="text-left">
+                        <strong>Name and Address of the Establishment:</strong>
+                       @if(isset($details[0]) && !empty($details[0]))
+                              {{ isset($details[0]['branch_name']) && !empty($details[0]['branch_name']) ? $details[0]['branch_name'] : 'NIL' }},
+                              {{ isset($details[0]['branch_address']) && !empty($details[0]['branch_address']) ? $details[0]['branch_address'] : 'NIL' }} -
+                              {{ isset($details[0]['location_code']) && !empty($details[0]['location_code']) ? $details[0]['location_code'] : 'NIL' }},
+                              {{ isset($details[0]['state_name']) && !empty($details[0]['state_name']) ? $details[0]['state_name'] : 'NIL' }}
+                          @else
+                              NIL
+                          @endif
+                      </td>
 
-                          <td colspan="4" class="text-left" style="font-weight: normal;">
-                              <strong>Month:</strong>
-                              {{ isset($month) && !empty($month) ? $month : 'NIL' }}
-                          </td>
-                      </tr>
+                      <td colspan="4" class="text-left">
+                        <strong>Month:</strong>
+                              {{ isset($displayMonthYear) && !empty($displayMonthYear) ? $displayMonthYear : 'NIL' }}
+                      </td>
+                    </tr>
 
-                      <tr>
-                          <td colspan="16" class="text-left" style="font-weight: normal;">
-                              <strong>Acts and Omissions approved by the authorities:</strong> NIL
-                          </td>
-                      </tr>
+                    <tr>
+                      <td colspan="16" class="text-left">
+                        <strong>Acts and Omissions approved by the authorities:</strong> NIL
+                      </td>
+                    </tr>
 
-
-                    <!-- Header Row -->
-                    <tr style="background-color:#f1f1f1;">
+                    <!-- Headers -->
+                     <tr style="background-color:#f1f1f1;">
                       <th>S.No.</th>
                       <th>Emp. ID</th>
                       <th>Name of the employee</th>
@@ -83,66 +84,54 @@
                       <th>Remarks</th>
                     </tr>
 
-                    <!-- Column Numbers -->
                     <tr>
                       <th>1</th>
                       <th>1A</th>
-                      @for ($i = 2; $i <= 15; $i++)
+                      @for($i = 2; $i <= 15; $i++)
                         <th>{{ $i }}</th>
                       @endfor
                     </tr>
-
                   </thead>
 
                   <tbody>
-                    @if(!empty($details))
-                      @foreach($details as $index => $item)
-                        <tr>
-                          <td>{{ $loop->iteration }}</td>
-                          <td>{{ $item->emp_id ?? 'NIL' }}</td>
-                          <td>{{ $item->fullname ?? 'NIL' }}</td>
-                          <td>
-                              {{ !empty($item->father_name) 
-                                  ? $item->father_name 
-                                  : (!empty($item->spouse_name) ? $item->spouse_name : 'NIL') 
-                              }}
-                          </td>
-                          <td>{{ $item->wage_period ?? 'NIL' }}</td>
-                          <td>{{ $item->wages_payable ?? 'NIL' }}</td>
-                          <td>{{ $item->amount_deducted ?? 'NIL' }}</td>
-                          <td>{{ $item->fault ?? 'NIL' }}</td>
-                          <td>
-                            @if(!empty($item->deduction_date))
-                              {{ \Carbon\Carbon::parse($item->deduction_date)->format('d-m-Y') }}
-                            @else
-                              NIL
-                            @endif
-                          </td>
-                          <td>{{ $item->showed_cause ?? 'NIL' }}</td>
-                          <td>{{ $item->deduction_utilized ?? 'NIL' }}</td>
-                          <td>
-                            @if(!empty($item->utilization_date))
-                              {{ \Carbon\Carbon::parse($item->utilization_date)->format('d-m-Y') }}
-                            @else
-                              NIL
-                            @endif
-                          </td>
-                          <td>{{ $item->balance_with_employer ?? 'NIL' }}</td>
-                          <td>{{ $item->employee_signature ?? 'NIL' }}</td>
-                          <td>{{ $item->employer_signature ?? 'NIL' }}</td>
-                          <td>{{ $item->remarks ?? 'NIL' }}</td>
-                        </tr>
-                      @endforeach
-                    @else
-                      @for ($i = 1; $i <= 1; $i++)
-                        <tr>
-                          @for ($j = 1; $j <= 16; $j++)
-                            <td>NIL</td>
-                          @endfor
-                        </tr>
-                      @endfor
+                    @php
+                        $hasEmployeeId = isset($deduction) && collect($deduction)->contains(fn($item) => isset($item['employee_id']) && trim($item['employee_id']) !== '');
+                    @endphp
+
+                    @if($hasEmployeeId)
+
+                    @foreach($deduction as $item)
+                    @if(isset($item['employee_id']) && trim($item['employee_id']) !== '')
+                    <tr>
+                    <td>{{ $loop->iteration }}</td>
+                    <td>{{ isset($item['employee_id']) && trim($item['employee_id']) !== '' ? $item['employee_id'] : 'NIL' }}</td>
+                    <td>{{ isset($item['fullname']) && trim($item['fullname']) !== '' ? $item['fullname'] : 'NIL' }}</td>
+                    <td>{{ isset($item['father_name']) && trim($item['father_name']) !== '' ? $item['father_name'] : (isset($item['spouse_name']) && trim($item['spouse_name']) !== '' ? $item['spouse_name'] : 'NIL') }}</td>
+                    <td>{{ isset($item['wage_start_date'],$item['wage_end_date']) && $item['wage_start_date'] !== '' && $item['wage_end_date'] !== '' ? \Carbon\Carbon::parse($item['wage_start_date'])->format('d M Y').' to '.\Carbon\Carbon::parse($item['wage_end_date'])->format('d M Y') : 'NIL' }}</td>
+                    <td>{{ isset($item['wages_payable']) && $item['wages_payable'] !== '' ? $item['wages_payable'] : 'NIL' }}</td>
+                    <td>{{ isset($item['amount_deducted']) && $item['amount_deducted'] !== '' ? $item['amount_deducted'] : 'NIL' }}</td>
+                    <td>{{ isset($item['fault_for_which_deduction_made']) && trim($item['fault_for_which_deduction_made']) !== '' ? $item['fault_for_which_deduction_made'] : 'NIL' }}</td>
+                    <td>{{ isset($item['date_of_deduction']) && $item['date_of_deduction'] !== '' && $item['date_of_deduction'] !== '0000-00-00' ? \Carbon\Carbon::parse($item['date_of_deduction'])->format('d M Y') : 'NIL' }}</td>
+                    <td>{{ isset($item['emp_cause']) && trim($item['emp_cause']) !== '' ? $item['emp_cause'] : 'NIL' }}</td>
+                    <td>{{ isset($item['amount_deduction_utilized_purpose']) && trim($item['amount_deduction_utilized_purpose']) !== '' ? $item['amount_deduction_utilized_purpose'] : 'NIL' }}</td>
+                    <td>{{ isset($item['date_of_utilization']) && $item['date_of_utilization'] !== '' && $item['date_of_utilization'] !== '0000-00-00' ? \Carbon\Carbon::parse($item['date_of_utilization'])->format('d M Y') : 'NIL' }}</td>
+                    <td>{{ isset($item['balance_employer']) && $item['balance_employer'] !== '' ? $item['balance_employer'] : 'NIL' }}</td>
+                    <td> </td>
+                    <td> </td>
+                    <td>{{ isset($item['remarks']) && trim($item['remarks']) !== '' ? $item['remarks'] : 'NIL' }}</td>
+                    </tr>
                     @endif
-                  </tbody>
+                    @endforeach
+
+                    @else
+                    <tr>
+                    @for($i = 1; $i <= 16; $i++)
+                    <td>NIL</td>
+                    @endfor
+                    </tr>
+                    @endif
+                    </tbody>
+
 
                 </table>
               </div>

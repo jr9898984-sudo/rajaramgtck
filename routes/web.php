@@ -110,6 +110,8 @@ use App\Http\Controllers\AttendanceByEmployeeController;
 use App\Http\Controllers\PayrollByEmployeeController;
 use App\Http\Controllers\PayrollByMonthController;
 use App\Http\Controllers\StateWiseFormDownloadController;
+use App\Http\Controllers\DeductionRegisterController;
+
 use App\Http\Controllers\HaryanaController;
 
 
@@ -440,6 +442,8 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/All-pdf-generation-forms-list', [AllPdfGenrationForms::class, 'SetgeneratePdforms']);
 
     Route::get('/payroll-pdf-list', [AllPdfGenrationForms::class, 'SetPayreg']);
+    Route::get('/fines-damages-pdf-list', [AllPdfGenrationForms::class, 'FinesDamagesList']);
+
 
 
     Route::get('/form-b-lwf-list', [AllPdfGenrationForms::class, 'formblwfdetail']);
@@ -570,6 +574,19 @@ Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}/{stateid}', [Al
     Route::get('/get-advance-amount-details', [AdvanceAmountController::class, 'getAdvanceDetails'])->name('getAdvanceDetails');
     Route::get('/download-advance-amount', [AdvanceAmountController::class, 'downloadAdvanceAmountSample'])->name('downloadAdvanceAmountSample');
     Route::post('/advance-amount-upload', [AdvanceAmountController::class, 'uploadAdvanceFile'])->name('file.upload');
+
+
+
+    Route::get('/deduction-reg-list', [DeductionRegisterController::class, 'index'])->name('deduction-reg.index');
+    Route::get('/deduction/create', [DeductionRegisterController::class, 'create'])->name('deduction.create');
+    Route::post('/deduction/store-or-update/{ded_reg_id?}', [DeductionRegisterController::class, 'storeOrUpdate'])->name('deduction.storeOrUpdate');
+    Route::get('/get-deduction-details', [DeductionRegisterController::class, 'getDeductionDetails'])->name('deduction.details');
+    Route::delete('/delete-deduction/{ded_reg_id}', [DeductionRegisterController::class, 'destroy'])->name('deduction.destroy');
+    Route::get('/download-deduction-sample', [DeductionRegisterController::class, 'downloadDeductionSample'])->name('downloadDeductionSample');
+    Route::get('/deduction-bonus-pdfreg-list', [DeductionRegisterController::class, 'DeductionBonusList']);
+
+
+
 
     Route::get('/content-register/create', [ContentRegisterController::class, 'create'])->name('content-register.create');
     Route::get('/content-register', [ContentRegisterController::class, 'index'])->name('content-register.index');
@@ -988,6 +1005,8 @@ Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}/{stateid}', [Al
     Route::post('/MaternityPdf', [AllPdfGenrationForms::class, 'MaternityPdf']);
 
     Route::post('/save-pdf-data', [FileUploadSaveDataS3Controller::class, 'savePDFData']);
+
+ 
 
     Route::get('/export-attendance', [MonthlyAttendanceController::class, 'exportAttendanceReport']);
     Route::post('/branch/update-files', [BranchController::class, 'updateBranchFiles'])->name('branch.updateFiles');

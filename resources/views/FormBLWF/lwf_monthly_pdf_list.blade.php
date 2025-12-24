@@ -69,7 +69,8 @@
                                                         <td>{{ $state['state_name'] }}</td>
                                                         <td>{{ $record['branch_code'] ?? 'N/A' }}</td>
                                                         <td>{{ $record['branch_name'] ?? 'N/A' }}</td>
-                                                        <td>{{ $record['form_name'] ?? 'N/A' }}</td>
+
+                                                        <td>{!! $record['form_name'] ?? 'N/A' !!}</td>
                                                         <td>{{ $year }}</td>
                                                         <td>
                                                             @php
@@ -143,7 +144,7 @@
                                                         <td>{{ $state['state_name'] }}</td>
                                                         <td>{{ $record['branch_code'] ?? 'N/A' }}</td>
                                                         <td>{{ $record['branch_name'] ?? 'N/A' }}</td>
-                                                        <td>{{ $record['form_name'] ?? 'N/A' }}</td>
+                                                        <td>{!! $record['form_name'] ?? 'N/A' !!}</td>
                                                         <td>{{ \Carbon\Carbon::parse($record['monthly_start_date'])->format('F Y') }}</td>
                                                         <td>
                                                             @php
@@ -153,6 +154,7 @@
                                                             @if($url)
                                                                 <button type="button" class="btn btn-outline-primary btn-sm"
                                                                     onclick="getS3FileUrl('{{ $url }}')">View PDF</button>
+                                                                    
                                                             @else
                                                                 <form action="{{ url('/save-pdf-data') }}" method="post" class="d-inline me-2">
                                                                     @csrf
