@@ -18,6 +18,7 @@ use App\Http\Controllers\UploadNotificationController;
 use Illuminate\Support\Facades\Mail;
 use ZipArchive;
 use App\Models\User;
+use App\Models\PayRegister;
 use App\Exports\UnmatchedEmployeesExport;
 
 class EaseOfComplianceLWFController extends Controller
@@ -384,237 +385,201 @@ public function downloadSampleCompliance()
 
 
 
-public function processUpload($filePath, $formData, $userId)
-{
-    $fileName = basename($filePath);
-    $fullPath = public_path('storage/new_common_uploads/' . $fileName);
+    public function processUpload($filePath, $formData, $userId)
+    {
+        $fileName = basename($filePath);
+        $fullPath = public_path('storage/new_common_uploads/' . $fileName);
 
-    if (!file_exists($fullPath)) {
-        throw new \Exception("File not found at: $fullPath");
-    }
-
-    // Read Excel
-    $allSheetsData = Excel::toArray([], $fullPath);
-    $data = collect($allSheetsData)->flatten(1)->toArray();
-
-    // Form values
-    $companyId = $formData['companySelect'];
-    $entityId = $formData['entitySelect'];
-    $branchId = $formData['branchSelect'];
-    $easeComplianceDate = $formData['date_range'];
-
-    // Header validation
-    $headers = array_filter(array_map('trim', $data[0] ?? []));
-    $contentRegister = ContentRegister::select('header_details')
-        ->where('page_name', 'ease-compliance-lwf')
-        ->where('is_active', 1)
-        ->first();
-
-    if (!$contentRegister) {
-        session()->flash('error', 'Content register not found or inactive.');
-        return back();
-    }
-
-    $expectedHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
-    if (array_diff($expectedHeaders, $headers) || array_diff($headers, $expectedHeaders)) {
-        session()->flash('error', 'Excel headers do not match expected format.');
-        return back();
-    }
-
-    // Format rows
-    $formattedData = [];
-    foreach (array_slice($data, 1) as $row) {
-        $trimmedRow = array_map(fn($val) => trim((string) $val), array_slice($row, 0, count($headers)));
-        $formattedData[] = array_combine($headers, $trimmedRow);
-    }
-    $filteredArray = array_filter($formattedData, fn($row) => collect($row)->filter()->isNotEmpty());
-
-    // Employee mapping
-    $employees = DB::table('emp_company_table as ec')
-        ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
-        ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
-        ->where([
-            ['ec.company_id', $companyId],
-            ['ec.company_entity_id', $entityId],
-            ['ec.company_branch_id', $branchId],
-        ])
-        ->select('ec.employee_id', 'cb.branch_state_id')
-        ->get()
-        ->keyBy('employee_id');
-
-    // Category mapping
-    $categoryMapping = [
-        'High Skilled' => 'highly_skilled',
-        'Skilled' => 'skilled',
-        'Semi Skilled' => 'semi_skilled',
-        'Unskilled' => 'unskilled',
-    ];
-
-    $comparisonResults = [];
-    $processedEmployeeIds = [];
-
-    foreach ($filteredArray as $row) {
-        $employeeId = $row['EMP_CODE'] ?? null;
-        $category = $row['CATEGORY'] ?? null;
-
-        if (!$employeeId) {
-            $row['EMPLOYEE_ID'] = $row['EMP_CODE'] ?? null;
-            unset($row['EMP_CODE']);
-            $comparisonResults[] = array_merge($row, ['status' => 'MissingEmployeeID']);
-            continue;
+        if (!file_exists($fullPath)) {
+            throw new \Exception("File not found at: $fullPath");
         }
 
-        if (in_array($employeeId, $processedEmployeeIds)) {
-            $row['EMPLOYEE_ID'] = $row['EMP_CODE'];
-            unset($row['EMP_CODE']);
-            $comparisonResults[] = array_merge($row, ['status' => 'DuplicateEmployeeFound']);
-            continue;
+        // Read Excel
+        $allSheetsData = Excel::toArray([], $fullPath);
+        $data = collect($allSheetsData)->flatten(1)->toArray();
+
+        // Form values
+        $companyId = $formData['companySelect'];
+        $entityId = $formData['entitySelect'];
+        $branchId = $formData['branchSelect'];
+        $easeComplianceDate = $formData['date_range'];
+
+        [$selectedstartDate, $selectedendDate] = explode(' - ', str_replace(' to ', ' - ', $formData['date_range']));
+        $selectedStartDate = Carbon::parse($selectedstartDate)->format('Y-m-d');
+        $selectedEndDate   = Carbon::parse($selectedendDate)->format('Y-m-d');
+        $exists = PayRegister::where('monthly_start_date', $selectedStartDate)
+        ->where('monthly_end_date', $selectedEndDate)
+        ->where('branch_entity_id', $branchId)
+        ->exists();
+            
+        if (!$exists) {
+            return back()->with('error', 'Provided period dates do not exist in Pay Register.');
         }
 
-        $processedEmployeeIds[] = $employeeId;
-
-        if (!isset($employees[$employeeId])) {
-            $row['EMPLOYEE_ID'] = $row['EMP_CODE'];
-            unset($row['EMP_CODE']);
-            $comparisonResults[] = array_merge($row, ['status' => 'EmployeeNotFound']);
-            continue;
-        }
-
-        $employee = $employees[$employeeId];
-        $stateId = $employee->branch_state_id;
-
-        $attendance = DB::table('monthly_attendance_records')
-            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'monthly_attendance_records.employee_id')
-            ->where('emp_company_table.employee_id', $employeeId)
-            ->select('monthly_attendance_records.EAGES_fIXED_INCLUDING_VDA', 'monthly_attendance_records.monthly_start_date')
+        $headers = array_filter(array_map('trim', $data[0] ?? []));
+        $contentRegister = ContentRegister::select('header_details')
+            ->where('page_name', 'ease-compliance-lwf')
+            ->where('is_active', 1)
             ->first();
 
-        $empBasicWages = $attendance->EAGES_fIXED_INCLUDING_VDA ?? 0;
-        $monthlyStartDate = $attendance->monthly_start_date ?? null;
-
-        if (!$monthlyStartDate || !DB::table('new_notification_skilled_wages')->where('state_id', $stateId)->exists()) {
-            $stateName = DB::table('states')->where('id', $stateId)->value('state_name');
-            $row['EMPLOYEE_ID'] = $row['EMP_CODE'];
-            unset($row['EMP_CODE']);
-            $comparisonResults[] = array_merge($row, ['status' => "MissingData"]);
-            continue;
+        if (!$contentRegister) {
+            session()->flash('error', 'Content register not found or inactive.');
+            return back();
         }
 
-        $currentNotification = DB::table('new_notification_skilled_wages')
-            ->where('state_id', $stateId)
-            ->where('notification_date', '<=', $monthlyStartDate)
-            ->orderBy('notification_date', 'desc')
-            ->first();
-
-        $nextNotification = DB::table('new_notification_skilled_wages')
-            ->where('state_id', $stateId)
-            ->where('notification_date', '>', $monthlyStartDate)
-            ->orderBy('notification_date', 'asc')
-            ->first();
-
-        $startDate = isset($currentNotification->notification_date)
-            ? $currentNotification->notification_date
-            : $monthlyStartDate;
-
-        $endDate = isset($nextNotification->notification_date)
-            ? $nextNotification->notification_date
-            : now()->addYears(10)->toDateString();
-
-        if (strtotime($monthlyStartDate) < strtotime($startDate) || strtotime($monthlyStartDate) >= strtotime($endDate)) {
-            $stateName = DB::table('states')->where('id', $stateId)->value('state_name');
-            $row['EMPLOYEE_ID'] = $row['EMP_CODE'];
-            unset($row['EMP_CODE']);
-            $comparisonResults[] = array_merge($row, [
-                'status' => "Notification mismatch for {$stateName}"
-            ]);
-            continue;
+        $expectedHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
+        if (array_diff($expectedHeaders, $headers) || array_diff($headers, $expectedHeaders)) {
+            session()->flash('error', 'Excel headers do not match expected format.');
+            return back();
         }
 
-        $categoryKey = $categoryMapping[$category] ?? null;
-        $minWageValue = $categoryKey && isset($currentNotification->{$categoryKey}) ? $currentNotification->{$categoryKey} : 0;
-
-        $dailyWage = $empBasicWages / 26;
-        $requiredDailyWage = $minWageValue / 26;
-
-        if ($dailyWage < $requiredDailyWage) {
-            $row['EMPLOYEE_ID'] = $row['EMP_CODE'];
-            unset($row['EMP_CODE']);
-            $comparisonResults[] = array_merge($row, ['status' => "Wage lower than required"]);
-            continue;
+        // Format rows
+        $formattedData = [];
+        foreach (array_slice($data, 1) as $row) {
+            $trimmedRow = array_map(fn($val) => trim((string) $val), array_slice($row, 0, count($headers)));
+            $formattedData[] = array_combine($headers, $trimmedRow);
         }
+        $filteredArray = array_filter($formattedData, fn($row) => collect($row)->filter()->isNotEmpty());
 
-        // Check for duplicate for same employee, category, branch, and year
-        $year = date('Y', strtotime($easeComplianceDate));
-        $exists = EaseComplianceLWFModel::where('employee_id', function($q) use ($employeeId) {
-                $q->select('employee_personal_id')
-                  ->from('emp_company_table')
-                  ->where('employee_id', $employeeId)
-                  ->limit(1);
-            })
-            ->where('category', $category)
-            ->where('branch_entity_id', $branchId)
-            ->whereYear('ease_compliance_date', $year)
-            ->exists();
+        // Employee mapping
+        $employees = DB::table('emp_company_table as ec')
+            ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
+            ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
+            ->where([
+                ['ec.company_id', $companyId],
+                ['ec.company_entity_id', $entityId],
+                ['ec.company_branch_id', $branchId],
+            ])
+            ->select('ec.employee_id', 'cb.branch_state_id')
+            ->get()
+            ->keyBy('employee_id');
 
-        if ($exists) {
-            $row['EMPLOYEE_ID'] = $row['EMP_CODE'];
-            unset($row['EMP_CODE']);
-            $comparisonResults[] = array_merge($row, ['status' => "AlreadyExistsForYear"]);
-            continue;
+                    
+            $stateId = $employees->pluck('branch_state_id')->first();
+
+            $newExists = DB::table('new_notification_skilled_wages')
+                ->where('state_id', $stateId)
+                ->whereYear('notification_date', Carbon::parse($selectedStartDate))
+                ->exists();
+            if (!$newExists) {
+                return back()->with('error', 'New notification is not uploaded for the selected year.');
+            }
+
+
+        // Category mapping
+        $categoryMapping = [
+            'High Skilled' => 'highly_skilled',
+            'Skilled' => 'skilled',
+            'Semi Skilled' => 'semi_skilled',
+            'Unskilled' => 'unskilled',
+        ];
+
+        $comparisonResults = [];
+        $processedEmployeeIds = [];
+
+        foreach ($filteredArray as $row) {
+            $employeeId = $row['EMP_CODE'] ?? null;
+            $category = $row['CATEGORY'] ?? null;
+
+            if (!$employeeId) {
+                $row['EMPLOYEE_ID'] = $row['EMP_CODE'] ?? null;
+                unset($row['EMP_CODE']);
+                $comparisonResults[] = array_merge($row, ['status' => 'MissingEmployeeID']);
+                continue;
+            }
+
+            if (in_array($employeeId, $processedEmployeeIds)) {
+                $row['EMPLOYEE_ID'] = $row['EMP_CODE'];
+                unset($row['EMP_CODE']);
+                $comparisonResults[] = array_merge($row, ['status' => 'DuplicateEmployeeFound']);
+                continue;
+            }
+
+            $processedEmployeeIds[] = $employeeId;
+
+            if (!isset($employees[$employeeId])) {
+                $row['EMPLOYEE_ID'] = $row['EMP_CODE'];
+                unset($row['EMP_CODE']);
+                $comparisonResults[] = array_merge($row, ['status' => 'EmployeeNotFound']);
+                continue;
+            }
+            // Valid record — do not change EMP_CODE
+            $comparisonResults[] = array_merge($row, ['status' => 'Valid']);
         }
+        // Separate valid/invalid
+        $validRecords = collect($comparisonResults)->where('status', 'Valid');
+        $invalidRecords = collect($comparisonResults)->whereIn('status', [
+            'MissingEmployeeID',
+            'DuplicateEmployeeFound',
+            'EmployeeNotFound',
+            'MissingData',
+            'AlreadyExistsForYear'
+        ]);
 
-        // Valid record — do not change EMP_CODE
-        $comparisonResults[] = array_merge($row, ['status' => 'Valid']);
-    }
+        $insertCount = 0;
+        $updateCount = 0;
 
-    // Separate valid/invalid
-    $validRecords = collect($comparisonResults)->where('status', 'Valid');
-    $invalidRecords = collect($comparisonResults)->whereIn('status', [
-        'MissingEmployeeID',
-        'DuplicateEmployeeFound',
-        'EmployeeNotFound',
-        'MissingData',
-        'AlreadyExistsForYear'
-    ]);
+        foreach ($validRecords as $result) {
 
-    $insertCount = 0;
-    $updateCount = 0;
+            $payRegister = DB::table('pay_register')
+                ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
+                ->where('emp_company_table.employee_id', $result['EMP_CODE'])
+                ->select('emp_company_table.employee_personal_id')
+                ->first();
 
-    foreach ($validRecords as $result) {
-        $payRegister = DB::table('pay_register')
-            ->join('emp_company_table', 'emp_company_table.employee_personal_id', '=', 'pay_register.employee_id')
-            ->where('emp_company_table.employee_id', $result['EMP_CODE'])
-            ->select('emp_company_table.employee_personal_id')
-            ->first();
+            if ($payRegister) {
 
-        if ($payRegister) {
-            $record = EaseComplianceLWFModel::updateOrCreate(
-                [
-                    'employee_id' => $payRegister->employee_personal_id,
-                    'category' => $result['CATEGORY'],
+                // Check if record already exists
+                $existsCalculation = EaseComplianceLWFModel::where([
+                    'employee_id'      => $payRegister->employee_personal_id,
+                    'category'         => $result['CATEGORY'],
                     'branch_entity_id' => $branchId,
-                    'ease_compliance_date' => $easeComplianceDate,
-                ],
-                [] // no fields updated; only existence check
-            );
+                    'esc_start_date'   => $selectedStartDate,
+                    'esc_end_date'     => $selectedEndDate,
+                ])->exists();
 
-            $record->wasRecentlyCreated ? $insertCount++ : $updateCount++;
+                if ($existsCalculation) {
+                    // Update existing record
+                    EaseComplianceLWFModel::where([
+                        'employee_id'      => $payRegister->employee_personal_id,
+                        'category'         => $result['CATEGORY'],
+                        'branch_entity_id' => $branchId,
+                        'esc_start_date'   => $selectedStartDate,
+                        'esc_end_date'     => $selectedEndDate,
+                    ])->update([]);
+
+                    $updateCount++;
+
+                } else {
+
+                    // Create new record
+                    EaseComplianceLWFModel::create([
+                        'employee_id'      => $payRegister->employee_personal_id,
+                        'category'         => $result['CATEGORY'],
+                        'branch_entity_id' => $branchId,
+                        'esc_start_date'   => $selectedStartDate,
+                        'esc_end_date'     => $selectedEndDate,
+                    ]);
+
+                    $insertCount++;
+                }
+            }
+
         }
-    }
 
-    // Notify invalid entries only
-    $notification = new UploadNotificationController();
-    $notification->sendNotificationWithReport(
-        $invalidRecords->values()->all(),
-        $insertCount,
-        $updateCount,
-        $userId,
-        "EaseOfComplianceLWF Register",
-        $companyId,
-        $entityId,
-        $branchId
-    );
-}
+        // Notify invalid entries only
+        $notification = new UploadNotificationController();
+        $notification->sendNotificationWithReport(
+            $invalidRecords->values()->all(),
+            $insertCount,
+            $updateCount,
+            $userId,
+            "EaseOfComplianceLWF Register",
+            $companyId,
+            $entityId,
+            $branchId
+        );
+    }
 
 
 

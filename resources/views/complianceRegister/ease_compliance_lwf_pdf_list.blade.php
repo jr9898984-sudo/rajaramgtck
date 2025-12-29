@@ -64,59 +64,94 @@
                                         <th>Action</th>
                                     </tr>
                                 </thead>
-                                    <tbody>
-                                        @php $serialNumber = 1; @endphp
+                                   <tbody>
+                                        @php $i = 1; @endphp
 
-                                        @foreach($compliance as $state)
-                                            @foreach($state['branches'] as $branchEntityId => $branches)
-                                                @foreach($branches as $branch)
-                                                    <tr>
-                                                        <td>{{ $serialNumber++ }}</td>
-                                                        <td>{{ $state['state_name'] }}</td>
-                                                        <td>{{ $branch['branch_prefix'] ?? 'N/A' }}</td>
-                                                        <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
-                                                        <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
-                                                        <td>{{ isset($branch['month_year']) ? \Carbon\Carbon::parse($branch['month_year'])->format('M, Y') : 'N/A' }}</td>
-                                                         <td>
-                                                            @if (!empty($branch['registered_url']))
-                                                                {{-- If a registered PDF URL exists, show View PDF button --}}
-                                                                <button type="button" class="btn btn-outline-primary btn-sm"
-                                                                    onclick="getS3FileUrl('{{ $branch['registered_url'] }}')">
-                                                                    View PDF
-                                                                </button>
-                                                            @else
-                                                                {{-- If no PDF exists yet, show Generate PDF form --}}
-                                                            <form action="{{ url('/save-pdf-data') }}" method="POST" enctype="multipart/form-data">
+                                        @forelse($compliance_by_cycle as $cycle => $branches)
+                                            @foreach($branches as $branch)
+                                                <tr>
+                                                    <td>{{ $i++ }}</td>
+
+                                                    <td>{{ $branch['state_name'] }}</td>
+
+                                                    <td>{{ $branch['branch_prefix'] ?? 'N/A' }}</td>
+
+                                                    <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
+
+                                                    <td>{!! $branch['form_name'] ?? 'N/A' !!}</td>
+
+                                                    <td>
+                                                        {{ \Carbon\Carbon::parse($branch['esc_start_date'])->format('d F Y') }}
+                                                        –
+                                                        {{ \Carbon\Carbon::parse($branch['esc_end_date'])->format(' d F Y') }}
+                                                    </td>
+
+                                                    <td>
+                                                    <div class="d-flex gap-2"> <!-- flex container with gap -->
+
+                                                        @if (!empty($branch['registered_url']))
+                                                            <button type="button"
+                                                                class="btn btn-outline-primary btn-sm"
+                                                                onclick="getS3FileUrl('{{ $branch['registered_url'] }}')">
+                                                                View PDF
+                                                            </button>
+
+                                                             <form action="{{ url('/save-pdf-data') }}" method="POST">
                                                                 @csrf
-                                                                <input type="hidden" name="state_id" value="{{ $branch['state_id'] ?? '' }}">
+                                                                <input type="hidden" name="state_id" value="{{ $branch['state_id'] }}">
                                                                 <input type="hidden" name="controller" value="EaseCompliancePdfController">
                                                                 <input type="hidden" name="method" value="Processdfgenerateeasecompliance">
-                                                               <input type="hidden" name="formtype" value="ease_compliance">
+                                                                <input type="hidden" name="formtype" value="ease_compliance">
+                                                                <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] }}">
+                                                                <input type="hidden" name="start_date" value="{{ $branch['esc_start_date'] }}">
+                                                                <input type="hidden" name="end_date" value="{{ $branch['esc_end_date'] }}">
 
-                                                            <input type="hidden" name="fromDateCheck" value="{{ $branch['month_year'] }}">
-                                                                <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] ?? '' }}">
-                                                                <input type="hidden" name="month_year" value="{{  $branch['month_year']  ?? '' }}">
+                                                                <button type="submit" class="btn btn-secondary btn-sm">
+                                                                    ReGenerate 
+                                                                </button>
+                                                            </form>
+                                                        </div>
+                                                        @else
+                                                            <form action="{{ url('/save-pdf-data') }}" method="POST">
+                                                                @csrf
+                                                                <input type="hidden" name="state_id" value="{{ $branch['state_id'] }}">
+                                                                <input type="hidden" name="controller" value="EaseCompliancePdfController">
+                                                                <input type="hidden" name="method" value="Processdfgenerateeasecompliance">
+                                                                <input type="hidden" name="formtype" value="ease_compliance">
+                                                                <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] }}">
+                                                                <input type="hidden" name="start_date" value="{{ $branch['esc_start_date'] }}">
+                                                                <input type="hidden" name="end_date" value="{{ $branch['esc_end_date'] }}">
+
                                                                 <button type="submit" class="btn btn-primary btn-sm">
-                                                                View Pdf
+                                                                    Generate PDF
                                                                 </button>
                                                             </form>
 
-                                                            @endif
-                                                        </td>
+                                                       <!-- <a href="{{ route('save.pdf.data', [
+                                                                    'state_id' => $branch['state_id'],
+                                                                    'controller' => 'EaseCompliancePdfController',
+                                                                    'method' => 'Processdfgenerateeasecompliance',
+                                                                    'formtype' => 'ease_compliance',
+                                                                    'branch_entity_id' => $branch['branch_entity_id'],
+                                                                    'start_date' => $branch['esc_start_date'],
+                                                                    'end_date' => $branch['esc_end_date'],
+                                                                ]) }}" target="_blank" class="btn btn-primary btn-sm">
+                                                                    Generate PDF
+                                                                </a> -->
 
-                                                        <!-- <td>
-                                                            @if(isset($branch['form_prefix']) && !empty($branch['form_prefix']))
-                                                                <a class="btn btn-primary btn-sm"
-                                                                href="{{ url('ease-compliance-form-generate/' . $branch['branch_entity_id'] . '/' . \Carbon\Carbon::parse($branch['month_year'])->year . '/' . \Carbon\Carbon::parse($branch['month_year'])->month . '/' . $branch['form_prefix'] . '/' . $state['state_id']) }}">
-                                                                    Download
-                                                                </a>
-                                                            @endif
-                                                        </td> -->
-                                                    </tr>
-                                                @endforeach
+
+                                                        @endif
+                                                    </td>
+                                                </tr>
                                             @endforeach
-                                        @endforeach
-                                  </tbody>
+                                        @empty
+                                            <tr>
+                                                <td colspan="7" class="text-center text-danger">
+                                                    No records found
+                                                </td>
+                                            </tr>
+                                        @endforelse
+                                    </tbody>
                             </table>
                         </div>
                      </div>

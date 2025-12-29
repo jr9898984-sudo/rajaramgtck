@@ -11,8 +11,8 @@
                 <!-- File upload form -->
                 <form action="{{  route('upload.file.job') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
                     @csrf
-                    <div class="row">
-                        <input type="hidden" name="controller" value="EaseOfComplianceLWFController">
+                    <div class="row"> 
+                         <input type="hidden" name="controller" value="EaseOfComplianceLWFController">
                         <input type="hidden" name="method" value="processUpload">
                     <div class="form-floating col-md-4 mb-3">
                         <!-- Company Dropdown -->
@@ -57,20 +57,37 @@
                             :preselect="old('branch_entity_id', $childLabour->branch_entity_id ?? '')"
                         />
                     </div>
-                    <div class="col-md-4 mb-3">
-                            <label for="ease_compliance_date">Select Month <span class="requiredClass">*</span>:</label>
-                            <input type="date" class="form-control @error('ease_compliance_date') is-invalid @enderror"
-                                id="ease_compliance_date"
-                                name="date_range"
-                                value="{{ old('ease_compliance_date', $childLabour->ease_compliance_date ?? '') }}"
-                                required>
-                            @error('ease_compliance_date')
+
+                        <!-- Date Range Input -->
+                        <div class="form-floating col-md-4 mb-3">
+                            <label for="date_range"> <span class="requiredClass"></span> </label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-white border-right-0" id="date-icon">
+                                        <i class="fas fa-calendar-alt"></i> <!-- Calendar Icon -->
+                                    </span>
+                                </div>
+                                <input type="text"
+                                    class="form-control flatpickr-input @error('date_range') is-invalid @enderror"
+                                    id="date_range"
+                                    name="date_range"
+                                    placeholder="Select Date Range"
+                                    required>
+                            </div>
+
+                            @error('date_range')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
+
+                        <!-- File Input -->
                         <div class="col-md-6 mb-3">
-                            <label for="fileInput">Upload File:</label>
-                            <input type="file" name="file" class="form-control-file @error('file') is-invalid @enderror" id="fileInput" required>
+                            <label for="fileInput" class="form-label">Upload File:</label>
+                            <input type="file"
+                                   name="file"
+                                   class="form-control @error('file') is-invalid @enderror"
+                                   id="fileInput"
+                                   required>
                             @error('file')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -88,6 +105,12 @@
 </div>
 
 <!-- Include Bootstrap JS (Ensure it's added) -->
+
+
+{{-- Flatpickr globally loaded; removed duplicate script --}}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+{{-- Flatpickr CSS globally included; removed duplicate --}}
+
 
 
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
