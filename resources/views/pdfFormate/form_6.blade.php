@@ -31,13 +31,26 @@
                                             <th colspan="7" style="text-align: left;">Semi-Skilled</th>
                                             <th colspan="6" style="text-align: left;">Unskilled</th>
                                         </tr>
-                                        <tr>
-                                            <th colspan="2" style="text-align: left;">Minimum Basic</th>
-                                            <td colspan="6">{{ $details['skilled_wages']->highly_skilled ?? 'NIL' }}</td>
-                                            <td colspan="7">{{ $details['skilled_wages']->skilled ?? 'NIL' }}</td>
-                                            <td colspan="7">{{ $details['skilled_wages']->semi_skilled ?? 'NIL' }}</td>
-                                            <td colspan="6">{{ $details['skilled_wages']->unskilled ?? 'NIL' }}</td>
-                                        </tr>
+                                       <tr>
+                                        <th colspan="2" style="text-align:left;">Minimum Basic</th>
+
+                                        <td colspan="6">
+                                            {{ $details[0]['highly_skilled'] ?? $details['skilled_wages']->highly_skilled ?? 'NIL' }}
+                                        </td>
+
+                                        <td colspan="7">
+                                            {{ $details[0]['skilled'] ?? $details['skilled_wages']->skilled ?? 'NIL' }}
+                                        </td>
+
+                                        <td colspan="7">
+                                            {{ $details[0]['semi_skilled'] ?? $details['skilled_wages']->semi_skilled ?? 'NIL' }}
+                                        </td>
+
+                                        <td colspan="6">
+                                            {{ $details[0]['unskilled'] ?? $details['skilled_wages']->unskilled ?? 'NIL' }}
+                                        </td>
+                                    </tr>
+
                                         <tr>
                                             <th colspan="2" style="text-align: left;">DA</th>
                                             <td colspan="6"></td>
@@ -59,24 +72,55 @@
                                             <th colspan="7"></th>
                                             <th colspan="6"></th>
                                         </tr>
-                                        <tr>
-                                            <td colspan="2">Name of Establishment</td>
-                                            <td colspan="13" style="font-weight: bold;">
-                                                {{ $details['company']->branch_name ?? 'NIL' }}
-                                                {{ $details['company']->branch_address ?? 'NIL' }}
-                                                {{ $details['company']->location_code ?? 'NIL' }}
-                                                {{ $details['company']->state_name ?? 'NIL' }}
-                                            </td>
-                                            <td colspan="7">LIN</td>
-                                            <td colspan="6">{{ $details['company']->lin_number ?? 'NIL' }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="2">Name of Owner</td>
-                                            <td colspan="9">{{ $details['company']->emp_name ?? 'NIL' }}, Director</td>
-                                            <td colspan="2">Wage Period: Monthly</td>
-                                            <td colspan="3">{{ $month ?? $details['month'] ?? 'NIL' }}</td>
-                                            <td colspan="12">Year: {{ $year ?? $details['year'] ?? 'NIL' }}</td>
-                                        </tr>
+                                       <tr>
+                                        <td colspan="2">Name of Establishment</td>
+
+                                        <td colspan="13" style="font-weight:bold;">
+                                            {{ $details[0]['branch_name']
+                                                ?? $details['company']->branch_name
+                                                ?? 'NIL' }},
+                                            <br>
+                                            {{ $details[0]['branch_address']
+                                                ?? $details['company']->branch_address
+                                                ?? 'NIL' }} -
+                                            {{ $details[0]['location_code']
+                                                ?? $details['company']->location_code
+                                                ?? 'NIL' }},
+                                            {{ $details[0]['state_name']
+                                                ?? $details['company']->state_name
+                                                ?? 'NIL' }}
+                                        </td>
+
+                                        <td colspan="7">LIN</td>
+
+                                        <td colspan="6">
+                                            {{ $details[0]['lin_number']
+                                                ?? $details['company']->lin_number
+                                                ?? 'NIL' }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td colspan="2">Name of Owner</td>
+
+                                        <td colspan="9">
+                                            {{ $details[0]['emp_name']
+                                                ?? $details['company']->emp_name
+                                                ?? 'NIL' }},
+                                            Director
+                                        </td>
+
+                                        <td colspan="2">Wage Period: Monthly</td>
+
+                                        <td colspan="3">
+                                            {{ $month ?? $details['month'] ?? 'NIL' }}
+                                        </td>
+
+                                        <td colspan="12">
+                                            Year: {{ $year ?? $details['year'] ?? 'NIL' }}
+                                        </td>
+                                    </tr>
+
                                         <tr style="text-align: center;">
                                             <td rowspan="2">SL No. in Employee Register</td>
                                             <td rowspan="2">Name</td>
