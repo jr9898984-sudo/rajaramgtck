@@ -127,19 +127,6 @@
                                                                 </button>
                                                             </form>
 
-                                                       <!-- <a href="{{ route('save.pdf.data', [
-                                                                    'state_id' => $branch['state_id'],
-                                                                    'controller' => 'EaseCompliancePdfController',
-                                                                    'method' => 'Processdfgenerateeasecompliance',
-                                                                    'formtype' => 'ease_compliance',
-                                                                    'branch_entity_id' => $branch['branch_entity_id'],
-                                                                    'start_date' => $branch['esc_start_date'],
-                                                                    'end_date' => $branch['esc_end_date'],
-                                                                ]) }}" target="_blank" class="btn btn-primary btn-sm">
-                                                                    Generate PDF
-                                                                </a> -->
-
-
                                                         @endif
                                                     </td>
                                                 </tr>
