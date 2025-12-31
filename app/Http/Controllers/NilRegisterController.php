@@ -14,7 +14,7 @@ use Aws\S3\S3Client;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
-
+use App\Models\EmpCompanyTable; 
 use Carbon\CarbonPeriod;
 
 class NilRegisterController extends Controller
@@ -477,7 +477,8 @@ class NilRegisterController extends Controller
             ->first();
     }
 
-          public function CommonGenerateNil($stateId, $branchId, $month, $year)
+
+    public function CommonGenerateNil($stateId, $branchId, $month, $year)
             {
                 // Fetch all active forms for the state
             $forms = DB::table('state_wise_forms as swf')
@@ -508,7 +509,7 @@ class NilRegisterController extends Controller
                 if (!$company) {
                     return response()->json(['error' => 'Company/branch not found'], 404);
                 }
-
+                $displayMonthYear = Carbon::create($year, $month, 1)->format('F Y');
                 // Date list
                 $fromdate = Carbon::create($year, $month, 1);
                 $todate = $fromdate->copy()->endOfMonth();
@@ -518,6 +519,30 @@ class NilRegisterController extends Controller
                 foreach ($period as $date) {
                     $dates[] = $date->format('Y-m-d');
                 }
+
+ // Contribution period
+            $fromValue = in_array($month, [4,5,6,7,8,9])? "April {$year}" : "October " . (in_array($month, [1,2,3]) ? $year - 1 : $year);
+            $toValue = in_array($month, [4,5,6,7,8,9]) ? "September {$year}" : "March " . (in_array($month, [10,11,12]) ? $year + 1 : $year);
+            $fromMonth = Carbon::parse($fromValue)->month;
+            $toMonth   = Carbon::parse($toValue)->month;
+            $fromYear  = Carbon::parse($fromValue)->year;
+            $toYear    = Carbon::parse($toValue)->year;
+
+            $periodMonths = [];
+            $current = Carbon::create($fromYear, $fromMonth, 1);
+
+            while ($current->lessThanOrEqualTo(Carbon::create($toYear, $toMonth, 1))) {
+                $periodMonths[] = $current->format('F');
+                $current->addMonth();
+            }
+                $periodMonths = [];
+                $current = Carbon::parse($fromValue);
+                $end = Carbon::parse($toValue);
+                while ($current->lessThanOrEqualTo($end)) {
+                    $periodMonths[] = $current->format('F');
+                    $current->addMonth();
+                }
+
 
                 // Details array
               $details = [[
@@ -533,7 +558,9 @@ class NilRegisterController extends Controller
                             'working_to_time'    => $company->working_to_time ?? 'NIL',
                             'interval_from_time' => $company->interval_from_time ?? 'NIL',
                             'interval_to_time'   => $company->interval_to_time ?? 'NIL',
-
+                            'periodMonths'       => $periodMonths ?? 'NIL',
+                            'Contribution_Period_From' => $fromValue ?? 'NIL',
+                            'Contribution_Period_To'   => $toValue ?? 'NIL',
                             'branch_name'        => $company->branch_name ?? 'NIL',
                             'branch_address'     => $company->branch_address ?? 'NIL',
                             'location_code'      => $company->location_code ?? 'NIL',
@@ -544,12 +571,10 @@ class NilRegisterController extends Controller
                             'month'              => $fromdate->format('F'),
                         ]];
 
-
                 // Temp folder
                 $folderName = 'all_forms_' . time();
                 $folderPath = storage_path('app/' . $folderName);
                 mkdir($folderPath, 0777, true);
-
                 // Generate all forms
                 foreach ($forms as $form) {
 
@@ -567,7 +592,10 @@ class NilRegisterController extends Controller
                         'year'     => $year,
                         'company'  => $company,
                         'details'  => $details,
-                        'dates'    => $dates
+                        'stwa'     => $form,
+                        'dates'    => $dates,
+                        'displayMonthYear' => $displayMonthYear,
+
                     ])->setPaper($form->paper_size ?? 'A4', $form->orientation ?? 'portrait');
 
                     $fileName = strtoupper($form->html_form_name) . "_" . $fromdate->format('F_Y') . ".pdf";

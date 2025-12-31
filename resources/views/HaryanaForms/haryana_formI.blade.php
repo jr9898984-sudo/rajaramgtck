@@ -48,9 +48,9 @@
                   </tr>
 
                  <tr>
-                      <th colspan="12" class="text-left" style="font-weight: normal;">
-                          <strong>Month:</strong> {{ isset($details[0]['month']) && !empty($details[0]['month']) ? $details[0]['month'] : 'NIL' }}
-                      </th>
+                  <th colspan="12" class="text-left" style="font-weight: normal;">
+                  <strong>Month:</strong> {{ (isset($displayMonthYear) && $displayMonthYear ) ? "$displayMonthYear" : 'NIL' }}
+                  </th>
                   </tr>
 
 
@@ -90,37 +90,44 @@
 
                   <tbody>
                     @php
-                        // Check if at least one record has emp_id
-                        $hasEmployee = isset($details) && collect($details)->contains(fn($item) => !empty($item['emp_id']));
+                     $fineEmployees = collect($details ?? [])->filter(fn($item) => isset($item->FINES) && (float)$item->FINES > 0); @endphp
                     @endphp
 
-                    @if($hasEmployee)
-                        @foreach($details as $index => $item)
+                    @if($fineEmployees->count())
+                        @foreach($fineEmployees as $index => $item)
                             <tr>
                                 <td>{{ $index + 1 }}</td>
-                                <td>{{ $item['emp_id'] ?? 'Nil' }}</td>
-                                <td>{{ $item['name'] ?? 'Nil' }}</td>
-                                <td>{{ $item['father_husband_name'] ?? 'Nil' }}</td>
-                                <td>{{ $item['sex'] ?? 'Nil' }}</td>
-                                <td>{{ $item['department'] ?? 'Nil' }}</td>
-                                <td>{{ $item['offence_details'] ?? 'Nil' }}</td>
-                                <td>{{ $item['show_cause_date'] ?? 'Nil' }}</td>
-                                <td>{{ $item['rate_of_wages'] ?? 'Nil' }}</td>
-                                <td>{{ $item['fine_imposed_date'] ?? 'Nil' }}</td>
-                                <td>{{ $item['fine_realised_date'] ?? 'Nil' }}</td>
-                                <td>{{ $item['remarks'] ?? 'Nil' }}</td>
+                                 <td>{{ isset($item->employee_ids) ? $item->employee_ids : 'NIL' }}</td>
+                                  <td>{{ isset($item->fullname) ? $item->fullname : 'NIL' }}</td>
+                                  <td>{{ isset($item->father_name) ? $item->father_name : 'NIL' }}</td>
+                                <td>{{ isset($item->gender) ? ucfirst($item->gender) : 'N/A' }}</td>
+                                <td>{{ isset($item->department_name) ? $item->department_name : 'N/A' }}</td>
+                                <td>{{ isset($item->FINES_OFFENCE_DESCRIPTION) ? $item->FINES_OFFENCE_DESCRIPTION : 'N/A' }}</td>
+
+                                <td>
+                                    {{ isset($item->FINES_OFFENCE_DATE) ? \Carbon\Carbon::parse($item->FINES_OFFENCE_DATE)->format('d F Y') : 'N/A' }}
+                                </td>
+                                <td>{{ isset($item->EARNED_WAGES_TOTAL) ? number_format($item->EARNED_WAGES_TOTAL, 2) : '0.00' }}</td>
+                                <td>
+                                    {{ isset($item->FINES_IMPOSED_DATE) ? \Carbon\Carbon::parse($item->FINES_IMPOSED_DATE)->format('d F Y') : 'N/A' }}
+                                    / {{ isset($item->FINES) ? number_format($item->FINES, 2) : '0.00' }}
+                                </td>
+                                <td>
+                                    {{ isset($item->FINES_REALISED_DATE) ? \Carbon\Carbon::parse($item->FINES_REALISED_DATE)->format('d F Y') : 'N/A' }}
+                                </td>
+                                  <td>{{ isset($item->REMARKS) ? $item->REMARKS : 'Nil' }}</td>
                             </tr>
                         @endforeach
                     @else
-                        {{-- No employee records, render one row of Nil --}}
                         <tr>
-                            <td>1</td>
-                            @for ($j = 1; $j <= 11; $j++)
-                                <td>Nil</td>
+                            @for ($i = 1; $i <= 12; $i++)
+                                <td>NIL</td>
                             @endfor
                         </tr>
                     @endif
                 </tbody>
+
+
 
                 </table>
               </div> <!-- table-responsive -->

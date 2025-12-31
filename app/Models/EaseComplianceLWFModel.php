@@ -16,5 +16,7 @@ class EaseComplianceLWFModel extends Model
      'branch_entity_id',
      'category',
      'ease_compliance_date',
+     'esc_start_date',
+     'esc_end_date',
      'is_active'];
 }

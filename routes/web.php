@@ -110,6 +110,9 @@ use App\Http\Controllers\AttendanceByEmployeeController;
 use App\Http\Controllers\PayrollByEmployeeController;
 use App\Http\Controllers\PayrollByMonthController;
 use App\Http\Controllers\StateWiseFormDownloadController;
+use App\Http\Controllers\DeductionRegisterController;
+
+use App\Http\Controllers\HaryanaController;
 
 
 
@@ -128,6 +131,7 @@ use App\Exports\MismatchedEmployeeExport;
 use App\Mail\MyTestEmail;
 use App\Http\Controllers\MonthwiseBulkDownloadController;
 use App\Http\Controllers\AssignBranchLeaveController;
+
 use Barryvdh\DomPDF\Facade\Pdf;
 
 
@@ -438,6 +442,8 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/All-pdf-generation-forms-list', [AllPdfGenrationForms::class, 'SetgeneratePdforms']);
 
     Route::get('/payroll-pdf-list', [AllPdfGenrationForms::class, 'SetPayreg']);
+    Route::get('/fines-damages-pdf-list', [AllPdfGenrationForms::class, 'FinesDamagesList']);
+
 
 
     Route::get('/form-b-lwf-list', [AllPdfGenrationForms::class, 'formblwfdetail']);
@@ -492,7 +498,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/get-branch-code-by-branch', [ChildLabourController::class, 'getBranchCodesByBranch']);
 
     Route::get('/ot-register-list', [AllPdfGenrationForms::class, 'otlist']);
-    Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}/{stateid}', [AllPdfGenrationForms::class, 'generateotpdf']);
+Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}/{stateid}', [AllPdfGenrationForms::class, 'generateotpdf']);
 
 
 
@@ -568,6 +574,19 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/get-advance-amount-details', [AdvanceAmountController::class, 'getAdvanceDetails'])->name('getAdvanceDetails');
     Route::get('/download-advance-amount', [AdvanceAmountController::class, 'downloadAdvanceAmountSample'])->name('downloadAdvanceAmountSample');
     Route::post('/advance-amount-upload', [AdvanceAmountController::class, 'uploadAdvanceFile'])->name('file.upload');
+
+
+
+    Route::get('/deduction-reg-list', [DeductionRegisterController::class, 'index'])->name('deduction-reg.index');
+    Route::get('/deduction/create', [DeductionRegisterController::class, 'create'])->name('deduction.create');
+    Route::post('/deduction/store-or-update/{ded_reg_id?}', [DeductionRegisterController::class, 'storeOrUpdate'])->name('deduction.storeOrUpdate');
+    Route::get('/get-deduction-details', [DeductionRegisterController::class, 'getDeductionDetails'])->name('deduction.details');
+    Route::delete('/delete-deduction/{ded_reg_id}', [DeductionRegisterController::class, 'destroy'])->name('deduction.destroy');
+    Route::get('/download-deduction-sample', [DeductionRegisterController::class, 'downloadDeductionSample'])->name('downloadDeductionSample');
+    Route::get('/deduction-bonus-pdfreg-list', [DeductionRegisterController::class, 'DeductionBonusList']);
+
+
+
 
     Route::get('/content-register/create', [ContentRegisterController::class, 'create'])->name('content-register.create');
     Route::get('/content-register', [ContentRegisterController::class, 'index'])->name('content-register.index');
@@ -987,6 +1006,8 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::post('/save-pdf-data', [FileUploadSaveDataS3Controller::class, 'savePDFData']);
 
+ 
+
     Route::get('/export-attendance', [MonthlyAttendanceController::class, 'exportAttendanceReport']);
     Route::post('/branch/update-files', [BranchController::class, 'updateBranchFiles'])->name('branch.updateFiles');
 
@@ -1083,3 +1104,26 @@ Route::post('/forms', [StateWiseFormDownloadController::class, 'downloadSelected
     Route::view('/formXXIII', 'AndhraPradesh.Ap_formXXIII');
     Route::view('/formXXV', 'AndhraPradesh.Ap_formXXV');
 
+
+    
+  
+
+    Route::get('/process-pdf.CE/{state}/{branch}/{year}/{start_date}/{end_date}', [HaryanaController::class, 'CheckFormgeneratepdf'])->name('process-pdf.CE');
+    Route::get('/process-pdf-fsfc/{state_id}/{branch_entity_id}/{month}/{year}', [HaryanaController::class, 'generateFomBSFC']) ->name('process.pdf.fsfc');
+
+    Route::get('/employee_register_listing', 
+        [HaryanaController::class, 'EmployeeRegListingForm6List']
+    )->name('EmployeeRegListingForm6List');
+
+     Route::get('/formC_register_employee_list', 
+    [HaryanaController::class, 'EmployeeRegFormCList']
+)->name('EmployeeRegFormCList');
+
+    Route::get('/employee-pdf-f6/{state_id}/{branch_entity_id}/{month}/{year}', 
+        [HaryanaController::class, 'generateFom6'])
+        ->name('employee.pdf.f6'); 
+
+
+            
+    Route::get('festival-casual-sick-leave-list', [HaryanaController::class, 'FestivalCausalSickLeaveList'])
+        ->name('festival-casual-sick-leave-list');
