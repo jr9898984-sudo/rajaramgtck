@@ -5874,8 +5874,7 @@ class AllPdfGenrationForms extends Controller
         $branchId = $request->branch_entity_id;
         $stateId = $request->state_id;
        $yearstring = $request->start_date; // e.g., "2025-03-01"
-        $year = Carbon::parse($yearstring)->year; // returns integer 2025
-
+        $year = $yearstring; // returns integer 2025
         // ✅ Validate input
         if (empty($branchId) || empty($stateId) || empty($year)) {
             return back()->withErrors(['error' => 'Missing required input parameters.']);
