@@ -849,28 +849,7 @@ public function gettingDataforBonus($branchEntityId, $stateId, $year)
         $pdfPath = ltrim(parse_url($uploadedFiles[0]['url'], PHP_URL_PATH), '/');
         $registrationData['registered_url'] = $pdfPath;
 
-        /* ================= DB SAVE ================= */
-       if ($existingPdf) {
-
-            $registrationData['update_record_date'] = now();
-            $registrationData['updated_at'] = now();
-
-            DB::table('pdf_registrations')
-                ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-                ->update($registrationData);
-
-        } else {
-
-            $registrationData['insert_record_date'] = now();
-            $registrationData['created_at'] = now();
-            DB::table('pdf_registrations')->insert($registrationData);
-        }
-
-
-        return [
-            'status'  => true,
-            'message' => "{$formtype} Form PDF generated successfully.",
-        ];
+      return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$formtype);
     }
 
 
@@ -961,6 +940,37 @@ $data = DeductionRegister::from('deduction_registers as dr')
 
 
 
+
+public function saveOrUpdatePdfRegistration(array $registrationData, $existingPdf = null, $name = null)
+{
+    if ($existingPdf) {
+        // Update
+        $registrationData['update_record_date'] = Carbon::now()->format('Y-m-d');
+        $registrationData['updated_at'] = now();
+
+        DB::table('pdf_registrations')
+            ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+            ->update($registrationData);
+
+        $pdfRegistrationId = $existingPdf->pdf_registration_id;
+    } else {
+        // Insert
+        $registrationData['insert_record_date'] = Carbon::now()->format('Y-m-d');
+        $registrationData['created_at'] = now();
+
+        $pdfRegistrationId = DB::table('pdf_registrations')
+            ->insertGetId($registrationData);
+    }
+
+    // Fetch registered_url
+    $storagePath = DB::table('pdf_registrations')
+        ->where('pdf_registration_id', $pdfRegistrationId)
+        ->value('registered_url');
+
+    return [
+        $name => $storagePath
+    ];
+}
 
     
 

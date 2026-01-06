@@ -42,6 +42,8 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use App\Http\Controllers\AllPdfGenrationForms;
 use App\Models\User;
+use Illuminate\Support\Facades\Validator;
+
 
 
 class AllPdfGenrationForms extends Controller
@@ -532,6 +534,17 @@ class AllPdfGenrationForms extends Controller
 
     public function Processdfgenerate(Request $request)
     {
+    $validator = Validator::make($request->all(), [
+                    'start_date' => 'required|date',
+                    'end_date'   => 'required|date|after_or_equal:start_date',
+                    ]);
+
+                if ($validator->fails()) {
+                    return null; // or custom response
+                }
+
+
+
         $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
         $state_id = $request->input('state_id');
         $branchId = $request->input('branch_entity_id');
@@ -635,22 +648,10 @@ class AllPdfGenrationForms extends Controller
                   
                 ];
 
-                 if ($existingPdf) {
-                    $registrationData['update_record_date'] = Carbon::now()->format('Y-m-d');
-                      $registrationData['updated_at'] = now();
-                    DB::table('pdf_registrations')
-                        ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-                        ->update($registrationData);
-                } else {
-                    $registrationData['created_at'] = now();
-                    $registrationData['insert_record_date'] = Carbon::now()->format('Y-m-d');
-                    DB::table('pdf_registrations')->insert($registrationData);
-                }
+                return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'AR');
+
             }
-            return [
-                'status' => true,
-                'message' => 'Attendance',
-            ];
+            
         }
 
 
@@ -979,22 +980,10 @@ class AllPdfGenrationForms extends Controller
                 'insert_record_date' => null
             ];
 
-
-            if ($existingPdf) {
-                DB::table('pdf_registrations')
-                    ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-                    ->update($registrationData);
-            } else {
-                $registrationData['created_at'] = now();
-                DB::table('pdf_registrations')->insert($registrationData);
-            }
+            return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'PR');
         }
 
-        return [
-            'status' => true,
-            'message' => 'Pay Register',
-        ];
-    }
+        }
     }
         public function ProcesspdfgenerateFinesDeduction(Request $request)
         {
@@ -1103,19 +1092,7 @@ class AllPdfGenrationForms extends Controller
                 'insert_record_date' => null,
                 'updated_at'         => now(),
             ];
-            if ($existingPdf) {
-                DB::table('pdf_registrations')
-                    ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-                    ->update($registrationData);
-            } else {
-                $registrationData['created_at'] = now();
-                DB::table('pdf_registrations')->insert($registrationData);
-            }
-
-            return [
-                'status'  => true,
-                'message' => "$formType Register generated successfully",
-            ];
+                  return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$formType);
         }
 
 
@@ -2296,20 +2273,9 @@ class AllPdfGenrationForms extends Controller
                 'insert_record_date' => null
             ];
 
-            if ($existingPdf) {
-                DB::table('pdf_registrations')
-                    ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-                    ->update($registrationData);
-            } else {
-                $registrationData['created_at'] = now();
-                DB::table('pdf_registrations')->insert($registrationData);
-            }
+            return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'QF');
         }
-
-        return [
-            'status' => true,
-            'message' => 'Form B QF generated successfully.',
-        ];
+            
     }
 }
 
@@ -3526,12 +3492,8 @@ class AllPdfGenrationForms extends Controller
                 'insert_record_date' => null,
             ];
 
-            DB::table('pdf_registrations')->insert($registrationData);
+            return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf = null,'MF');
 
-            return [
-                'status' => true,
-                'message' => 'Maternity PDF generated successfully',
-            ];
         }
     }
 }
@@ -5325,26 +5287,17 @@ class AllPdfGenrationForms extends Controller
                 'insert_record_date' => null
             ];
 
+            
             $existingPdf = DB::table('pdf_registrations')
                 ->where('branch_id', $branchId)
                 ->where('formtype', $formType)
                 ->whereDate('formdate', $fromdate)
                 ->first();
 
-            if ($existingPdf) {
-                DB::table('pdf_registrations')
-                    ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-                    ->update($registrationData);
-            } else {
-                $registrationData['created_at'] = now();
-                DB::table('pdf_registrations')->insert($registrationData);
-            }
-        }
+             return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'LW');
 
-        return [
-            'status' => true,
-            'message' => 'LWF PDF generated successfully.',
-        ];
+           
+        }
     }
 }
 
@@ -7338,20 +7291,9 @@ class AllPdfGenrationForms extends Controller
             ->where('formtype', 'OTform') // ✅ Fixed
             ->whereDate('formdate', $fromDate)
             ->first();
+        return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'OT');
 
-        if ($existingPdf) {
-            DB::table('pdf_registrations')
-                ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-                ->update($registrationData);
-        } else {
-            $registrationData['created_at'] = now();
-            DB::table('pdf_registrations')->insert($registrationData);
-        }
-
-        return [
-            'status' => true,
-            'message' => 'OT PDF generated successfully.', // ✅ Fixed
-        ];
+      
     }
 
 }
@@ -8656,6 +8598,38 @@ public function Processdfgenerateformd(Request $request)
             ];
         }
 
+
+        
+public function saveOrUpdatePdfRegistration(array $registrationData, $existingPdf = null, $name = null)
+{
+    if ($existingPdf) {
+        // Update
+        $registrationData['update_record_date'] = Carbon::now()->format('Y-m-d');
+        $registrationData['updated_at'] = now();
+
+        DB::table('pdf_registrations')
+            ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+            ->update($registrationData);
+
+        $pdfRegistrationId = $existingPdf->pdf_registration_id;
+    } else {
+        // Insert
+        $registrationData['insert_record_date'] = Carbon::now()->format('Y-m-d');
+        $registrationData['created_at'] = now();
+
+        $pdfRegistrationId = DB::table('pdf_registrations')
+            ->insertGetId($registrationData);
+    }
+
+    // Fetch registered_url
+    $storagePath = DB::table('pdf_registrations')
+        ->where('pdf_registration_id', $pdfRegistrationId)
+        ->value('registered_url');
+
+    return [
+        $name => $storagePath
+    ];
+}
 
 
 }
