@@ -13,6 +13,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use App\Models\EaseComplianceLWFModel;
+use Illuminate\Support\Facades\Validator;
 
 
 use App\Http\Controllers\S3FileUploadController;
@@ -470,6 +471,15 @@ class EaseCompliancePdfController extends Controller
 
         public function Processdfgenerateeasecompliance(Request $request)
     {
+         $validator = Validator::make($request->all(), [
+                    'start_date' => 'required|date',
+                    'end_date'   => 'required|date|after_or_equal:start_date',
+                    ]);
+
+                if ($validator->fails()) {
+                    return null; // or custom response
+                }
+       // dd($request);
         // 1️⃣ Get inputs safely
         $branch_wise_download = (int) $request->input('branch_wise_downoload', 0);
         $state_id = $request->state_id;

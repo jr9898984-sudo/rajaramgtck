@@ -28,6 +28,7 @@ use App\Models\User;
 use App\Models\EmpCompanyTable;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Validator;
 
 use Carbon\Carbon;
 use DateTime;
@@ -388,6 +389,14 @@ class HaryanaController extends Controller
 
         public function ProcessdfgenerateformC(Request $request)
             {
+                 $validator = Validator::make($request->all(), [
+                    'start_date' => 'required|date',
+                    'end_date'   => 'required|date|after_or_equal:start_date',
+                    ]);
+
+                if ($validator->fails()) {
+                    return null; // or custom response
+                }
                 $branch_wise_download = $request->input('branch_wise_downoload', 0); // default 0 if not passed
                 $state_id = $request->input('state_id');
                 $branch_entity_id = $request->input('branch_entity_id');

@@ -55,7 +55,7 @@ class MonthwiseBulkDownloadController extends Controller
      */
       public function stores3anddatbase(Request $request)
 {
-    
+    dd($request);
 
   
      $attendance = $this->getAttendance($request);
@@ -63,8 +63,8 @@ class MonthwiseBulkDownloadController extends Controller
         $request->merge([
             'start_date' => $att->start_date ?? null,
             'end_date'   => $att->end_date ?? null,
-            'formtype' =>'BonusReg', 
-            'form_prefix' =>'HRF2',
+            // 'formtype' =>'BonusReg', 
+            // 'form_prefix' =>'HRF2',
         ]);
 
 // HaryanaController

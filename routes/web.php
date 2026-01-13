@@ -1076,7 +1076,7 @@ Route::post('/reset-password', [AuthController::class, 'reset'])->name('password
 
 Route::get('/s3-test-upload', [App\Http\Controllers\S3TestUploadController::class, 'uploadDummyFile'])->name('s3.test.upload');
 
-Route::get('/nil-generation/{stateId}/{branchId}/{month}/{year}', [NilRegisterController::class, 'AutoGenerateNil'])->name('nilGeneration.generate');
+Route::get('/nil-generation/{stateId}/{branchId}/{month}/{year}/{functionname?}',[NilRegisterController::class, 'AutoGenerateNil'])->name('nilGeneration.generate');
 
 Route::post('/download-pdfs-zip', [NilRegisterController::class, 'downloadPdfsAsZip'])->name('nil.downloadZip');
 
