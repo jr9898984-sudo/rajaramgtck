@@ -257,20 +257,8 @@ class ProcessPdfRequestJob implements ShouldQueue
         // Assume these arrays are already populated
         $allPdfs = [];
 
-        // 1️⃣ Flatten and collect PDF paths from $s3 array
-        function collectPdfsStrict($array) {
-            $pdfs = [];
-            foreach ($array as $value) {
-                if (is_array($value)) {
-                    $pdfs = array_merge($pdfs, collectPdfsStrict($value));
-                } elseif (is_string($value) && !empty($value) && str_ends_with($value, '.pdf')) {
-                    $pdfs[] = $value;
-                }
-            }
-            return $pdfs;
-        }
-
-      $pdfsFromS3 = collectPdfsStrict($s3 ?? []);
+       
+    $pdfsFromS3 = $this->collectPdfsStrict($s3 ?? []);
         $allPdfs    = [];
         $tempFiles  = [];
 
@@ -412,6 +400,21 @@ class ProcessPdfRequestJob implements ShouldQueue
                 )
             );
      }
+     private function collectPdfsStrict(array $array): array
+{
+    $pdfs = [];
+
+    foreach ($array as $value) {
+        if (is_array($value)) {
+            $pdfs = array_merge($pdfs, $this->collectPdfsStrict($value));
+        } elseif (is_string($value) && !empty($value) && str_ends_with($value, '.pdf')) {
+            $pdfs[] = $value;
+        }
+    }
+
+    return $pdfs;
+}
+
             
         protected function getAttendance( $request)
         {

@@ -646,8 +646,8 @@ class LeaveRegisterController extends Controller
 
 
         // Fetch Attendance/Leave Register Data
-        $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date, $month);
-                if ((empty($detailsData) || $detailsData->isEmpty())) {
+               $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date, $month);
+                if ((empty($detailsData))) {
                     // Fetch single object if no data
                     $detailsDataObj = $this->getCompanyData($stateId, $branchId)->first();
 
@@ -754,8 +754,8 @@ class LeaveRegisterController extends Controller
         }
 
         // 1. Fetch Attendance/Leave Register Data
-        $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date, $month);
-                if ((empty($detailsData) || $detailsData->isEmpty())) {
+               $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date, $month);
+                if ((empty($detailsData))) {
                     // Fetch single object if no data
                     $detailsDataObj = $this->getCompanyData($stateId, $branchId)->first();
 
@@ -1082,7 +1082,7 @@ class LeaveRegisterController extends Controller
                     return $attendance;
                 };
 
-                if ((empty($detailsData) || $detailsData->isEmpty())) {
+                if ((empty($detailsData))) {
                     // Fetch single object if no data
                     $detailsDataObj = collect($this->getCompanyDetails($stateId, $branchId))
                         ->map(fn($item) => array_merge((array) $item, [

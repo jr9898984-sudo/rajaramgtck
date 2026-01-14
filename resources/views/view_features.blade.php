@@ -15,11 +15,10 @@
     <!-- ================= REGISTERS + UPLOAD REPORTS ================= -->
     <div class="row g-4 mb-4">
 
-        <!-- Registers Card -->
+        <!-- Registers -->
         <div class="col-md-6">
             <div class="card shadow-sm p-3 h-100">
                 <h5 class="card-title mb-3">Registers</h5>
-
                 <div class="d-flex flex-wrap gap-2">
                     @forelse($registers as $register)
                         @if($register->view_file_name)
@@ -40,46 +39,24 @@
             </div>
         </div>
 
-        <!-- Upload Reports Card -->
+        <!-- Upload Reports -->
         <div class="col-md-6">
             <div class="card shadow-sm p-3 h-100">
                 <h5 class="card-title mb-3">Upload Reports</h5>
 
-                <div class="d-flex flex-column gap-3">
+                <div class="border rounded p-3 mb-2">
+                    <label class="form-label">Attendance File Upload</label>
+                    <input type="file" class="form-control form-control-sm mb-1">
+                </div>
 
-                    <!-- Attendance -->
-                    <div class="border rounded p-3">
-                        <label class="form-label">Attendance File Upload</label>
-                        <div class="d-flex gap-2">
-                            <input type="file" class="form-control form-control-sm">
-                            <button class="btn btn-primary btn-sm">Upload</button>
-                        </div>
-                        <small class="text-muted">
-                            Last uploaded: {{ $lastAttendanceUpload ?? 'N/A' }}
-                        </small>
-                    </div>
+                <div class="border rounded p-3 mb-2">
+                    <label class="form-label">Leave Register Upload</label>
+                    <input type="file" class="form-control form-control-sm mb-1">
+                </div>
 
-                    <!-- Leave Register -->
-                    <div class="border rounded p-3">
-                        <label class="form-label">Leave Register Upload</label>
-                        <div class="d-flex gap-2">
-                            <input type="file" class="form-control form-control-sm">
-                            <button class="btn btn-primary btn-sm">Upload</button>
-                        </div>
-                        <small class="text-muted">
-                            Last uploaded: {{ $lastLeaveUpload ?? 'N/A' }}
-                        </small>
-                    </div>
-
-                    <!-- Compliance -->
-                    <div class="border rounded p-3">
-                        <label class="form-label">Compliance Document</label>
-                        <div class="d-flex gap-2">
-                            <input type="file" class="form-control form-control-sm">
-                            <button class="btn btn-primary btn-sm">Upload</button>
-                        </div>
-                    </div>
-
+                <div class="border rounded p-3">
+                    <label class="form-label">Compliance Document</label>
+                    <input type="file" class="form-control form-control-sm">
                 </div>
             </div>
         </div>
@@ -90,13 +67,12 @@
     <div class="card shadow-sm mb-4 p-3">
         <h5 class="card-title mb-3">Filter Forms</h5>
 
-        <div class="row g-2 align-items-end">
+        <div class="row g-2">
 
             <div class="col-md-4">
                 <label class="form-label">Occurrence</label>
                 <select class="form-select form-select-sm" id="occurrenceType">
                     <option value="">Select</option>
-                    <option value="all">ALL</option>
                     <option value="monthly">Monthly</option>
                     <option value="quarterly">Quarterly</option>
                     <option value="half_yearly">Half Yearly</option>
@@ -108,9 +84,6 @@
                 <label class="form-label">Year</label>
                 <select class="form-select form-select-sm" id="yearSelect" disabled>
                     <option value="">Select Year</option>
-                    @for($y = date('Y'); $y >= 2000; $y--)
-                        <option value="{{ $y }}">{{ $y }}</option>
-                    @endfor
                 </select>
             </div>
 
@@ -122,12 +95,6 @@
             </div>
 
         </div>
-
-        <div class="mt-3 text-end">
-            <button class="btn btn-primary btn-sm" id="applyFilterBtn">
-                Apply Filter
-            </button>
-        </div>
     </div>
 
     <!-- ================= FORMS ================= -->
@@ -138,10 +105,10 @@
             <div class="d-flex justify-content-between mb-3">
                 <h5 class="mb-0">Forms</h5>
                 <div>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" id="selectAllBtn">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="selectAllBtn" disabled>
                         Select All
                     </button>
-                    <button type="submit" class="btn btn-sm btn-primary">
+                    <button type="submit" class="btn btn-sm btn-primary" id="downloadBtn" disabled>
                         Download Selected
                     </button>
                 </div>
@@ -157,172 +124,203 @@
                         <input type="hidden" name="selected_year[{{ $form->id }}]" class="selected_year">
                         <input type="hidden" name="selected_period[{{ $form->id }}]" class="selected_period">
 
-                        <input class="form-check-input"
-                               type="checkbox"
+                        <input type="checkbox"
+                               class="form-check-input"
                                name="forms[]"
                                value="{{ $form->id }}"
-                               data-method="{{ $form->function_url_name }}">
-
-                        <label class="form-check-label">
-                            {{ $form->form_name }}
-                        </label>
+                               disabled>
+                        <label for="form_{{ $form->id }}"
+                        class="form-check-label fw-bold text-dark"
+                        style="cursor:pointer;">
+                        {{ $form->form_name }}
+                    </label>
                     </div>
                 @endforeach
             </div>
-
         </form>
     </div>
 
 </div>
 @endsection
-
 @push('scripts')
+
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
     const occurrence   = document.getElementById('occurrenceType');
     const yearSelect   = document.getElementById('yearSelect');
     const periodSelect = document.getElementById('periodSelect');
-    const applyBtn     = document.getElementById('applyFilterBtn');
+    const selectAllBtn = document.getElementById('selectAllBtn');
+    const downloadBtn  = document.getElementById('downloadBtn');
     const allForms     = document.getElementById('allForms');
 
     const today        = new Date();
     const currentYear  = today.getFullYear();
     const currentMonth = today.getMonth() + 1;
 
-    const checkboxes = document.querySelectorAll('.form-check input[type=checkbox]');
+    const formRows   = document.querySelectorAll('.form-check');
+    const checkboxes = document.querySelectorAll('.form-check-input');
+
+    const quarterMap = { Q1:'03', Q2:'06', Q3:'09', Q4:'12' };
+    const halfMap    = { H1:'06', H2:'12' };
+
+    /* ===== RESET FORMS ===== */
+    function resetForms() {
+        checkboxes.forEach(cb => {
+            cb.checked = false;
+            cb.disabled = true;
+        });
+        selectAllBtn.disabled = true;
+        downloadBtn.disabled = true;
+    }
+
+    /* ===== ENABLE VISIBLE FORMS ===== */
+    function enableVisibleForms() {
+        checkboxes.forEach(cb => {
+            if (cb.closest('.form-check').style.display !== 'none') {
+                cb.disabled = false;
+            }
+        });
+        selectAllBtn.disabled = false;
+    }
+
+    /* ===== TOGGLE DOWNLOAD BUTTON ===== */
+    function toggleDownload() {
+        downloadBtn.disabled = ![...checkboxes].some(cb => cb.checked);
+    }
+
+    checkboxes.forEach(cb =>
+        cb.addEventListener('change', toggleDownload)
+    );
 
     /* ================= OCCURRENCE CHANGE ================= */
     occurrence.addEventListener('change', () => {
 
-        let maxYear = currentYear;
-        if (occurrence.value === 'yearly') maxYear = currentYear - 1;
+        yearSelect.innerHTML   = '<option value="">Select Year</option>';
+        periodSelect.innerHTML = '<option value="">Select Period</option>';
+        yearSelect.disabled = true;
+        periodSelect.disabled = true;
 
-        // Year
-        yearSelect.innerHTML = '<option value="">Select Year</option>';
-        for (let y = maxYear; y >= 2000; y--) {
+        resetForms();
+
+        if (!occurrence.value) return;
+
+        /* ===== YEAR DROPDOWN ===== */
+        const startYear = 2000;
+        const endYear   = (occurrence.value === 'yearly') ? currentYear-1 : currentYear;
+
+        for (let y = endYear; y >= startYear; y--) {
             yearSelect.add(new Option(y, y));
         }
-        yearSelect.disabled = !occurrence.value;
+        yearSelect.disabled = false;
 
-        // Period ENABLED for ALL also
-        periodSelect.innerHTML = '<option value="">Select Period</option>';
-        periodSelect.disabled = (occurrence.value === 'yearly');
-
-        // Show / Hide forms
-        document.querySelectorAll('.form-check').forEach(div => {
-            const occ = div.dataset.occurrence;
+        /* ===== SHOW/HIDE FORMS ===== */
+        formRows.forEach(div => {
             div.style.display =
-                (occurrence.value === 'all' || occ === occurrence.value)
-                ? 'block'
-                : 'none';
+                div.dataset.occurrence === occurrence.value ? 'block' : 'none';
         });
     });
 
     /* ================= YEAR CHANGE ================= */
     yearSelect.addEventListener('change', () => {
 
-        const type = occurrence.value;
-        const year = parseInt(yearSelect.value);
-
         periodSelect.innerHTML = '<option value="">Select Period</option>';
         periodSelect.disabled = true;
+        resetForms();
 
-        if (!year || type === 'yearly') return;
+        if (!yearSelect.value) return;
 
-        periodSelect.disabled = false;
+        const year = parseInt(yearSelect.value);
+        const type = occurrence.value;
 
-        // MONTHS
-        const maxMonth = (year === currentYear) ? currentMonth : 12;
-        for (let m = 1; m <= maxMonth; m++) {
-            periodSelect.add(
-                new Option(
-                    new Date(0, m - 1).toLocaleString('en', { month: 'short' }),
-                    String(m).padStart(2, '0')
-                )
-            );
+        /* ===== MONTHLY ===== */
+        if (type === 'monthly') {
+            periodSelect.disabled = false;
+            let maxMonth = (year < currentYear) ? 12 : currentMonth - 1;
+            for (let m = 1; m <= maxMonth; m++) {
+                periodSelect.add(
+                    new Option(
+                        new Date(0, m-1).toLocaleString('en', { month: 'short' }),
+                        String(m).padStart(2,'0')
+                    )
+                );
+            }
         }
 
-        // QUARTERS
-        ['Q1','Q2','Q3','Q4'].forEach(q =>
-            periodSelect.add(new Option(q, q))
-        );
+        /* ===== QUARTERLY ===== */
+        else if (type === 'quarterly') {
+            periodSelect.disabled = false;
+            let completedQ = (year < currentYear) ? 4 : Math.floor((currentMonth-1)/3);
+            for (let q = 1; q <= completedQ; q++) {
+                periodSelect.add(new Option(`Q${q}`, `Q${q}`));
+            }
+        }
 
-        // HALF YEAR
-        ['H1','H2'].forEach(h =>
-            periodSelect.add(new Option(h, h))
-        );
+        /* ===== HALF YEARLY ===== */
+        else if (type === 'half_yearly') {
+            periodSelect.disabled = false;
+            if (year < currentYear) {
+                periodSelect.add(new Option('H1','H1'));
+                periodSelect.add(new Option('H2','H2'));
+            } else if (currentMonth > 6) {
+                periodSelect.add(new Option('H1','H1'));
+            }
+        }
+
+        /* ===== YEARLY ===== */
+        else if (type === 'yearly') {
+            enableVisibleForms();
+        }
     });
 
-    /* ================= FILL HIDDEN INPUTS ================= */
-    function fillHiddenInputs() {
+    /* ================= PERIOD CHANGE ================= */
+    periodSelect.addEventListener('change', () => {
+        if (periodSelect.value) {
+            enableVisibleForms();
+        }
+    });
 
-        const year   = yearSelect.value;
-        const period = periodSelect.value;
-
-        if (!year) return false;
-
-        const quarterMap = { Q1:'03', Q2:'06', Q3:'09', Q4:'12' };
-        const halfMap    = { H1:'06', H2:'12' };
-
+    /* ================= SELECT ALL BUTTON ================= */
+    selectAllBtn.addEventListener('click', () => {
         checkboxes.forEach(cb => {
-
-            const div  = cb.closest('.form-check');
-            const occ  = div.dataset.occurrence;
-            const yInp = div.querySelector('.selected_year');
-            const pInp = div.querySelector('.selected_period');
-
-            if (!cb.checked) {
-                yInp.value = '';
-                pInp.value = '';
-                return;
-            }
-
-            yInp.value = year;
-
-            if (occ === 'monthly') {
-                pInp.value = period.match(/^\d{2}$/) ? period : '';
-            }
-            else if (occ === 'quarterly') {
-                pInp.value = quarterMap[period] || '';
-            }
-            else if (occ === 'half_yearly') {
-                pInp.value = halfMap[period] || '';
-            }
-            else if (occ === 'yearly') {
-                pInp.value = '';
+            if (!cb.disabled && cb.closest('.form-check').style.display !== 'none') {
+                cb.checked = true;
             }
         });
+        toggleDownload();
+    });
 
-        return true;
-    }
-
-    /* ================= APPLY ================= */
-    applyBtn.addEventListener('click', () => {
-        if (!fillHiddenInputs()) {
-            alert('Select year and period');
+    /* ================= FORM SUBMIT ================= */
+    allForms.addEventListener('submit', function(e) {
+        if (![...checkboxes].some(cb => cb.checked)) {
+            e.preventDefault();
+            alert('Please select at least one form');
             return;
         }
-        alert('Filter applied!');
-    });
 
-    /* ================= SUBMIT ================= */
-    allForms.addEventListener('submit', function(e) {
-        if (!fillHiddenInputs()) {
-            e.preventDefault();
-            alert('Select year and period');
-        }
-    });
+        document.querySelectorAll('.form-check').forEach(row => {
+            const checkbox = row.querySelector('.form-check-input');
+            if (checkbox && checkbox.checked) {
+                const yearInput   = row.querySelector('.selected_year');
+                const periodInput = row.querySelector('.selected_period');
 
-    /* ================= SELECT ALL ================= */
-    document.getElementById('selectAllBtn').addEventListener('click', () => {
-        checkboxes.forEach(cb => {
-            const div = cb.closest('.form-check');
-            if (div.style.display !== 'none') cb.checked = true;
+                if (yearInput) yearInput.value = yearSelect.value || '';
+                if (periodInput) {
+                    let val = periodSelect.value || '';
+
+                    // Convert Q/H to month number if mapped
+                    if (quarterMap[val]) val = quarterMap[val];
+                    else if (halfMap[val]) val = halfMap[val];
+
+                    periodInput.value = val;
+                }
+            }
         });
-        fillHiddenInputs();
     });
 
 });
 </script>
+
+
 @endpush
