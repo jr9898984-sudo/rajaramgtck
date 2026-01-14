@@ -2404,8 +2404,7 @@ class AllPdfGenrationForms extends Controller
         // Fetch data for PDF
         $detailsData = $this->childLabour($branchId, $month_year, $state_id);
 
-            if ((empty($detailsData) || $detailsData->isEmpty())) {
-                $detailsData = collect($this->getCompanyData($state_id, $branchId))->map(function ($item) use ($year, $month, $state_id) {
+                if (empty($detailsData)) {                $detailsData = collect($this->getCompanyData($state_id, $branchId))->map(function ($item) use ($year, $month, $state_id) {
                 $item->monthly_start_date = \Carbon\Carbon::create($year, $month, 1)->format('Y-m-d');
                 $city = DB::table('cityes')->where('state_id', $state_id)->select('city_name')->first();
                 $item->city_name = $city->city_name ?? null;
@@ -3010,8 +3009,7 @@ class AllPdfGenrationForms extends Controller
             // Fetch data
             $detailsData = $this->advanceAmountData($branchId, $yearMonth);
       
-        if ((empty($detailsData) || $detailsData->isEmpty())) {
-
+            if (empty($detailsData)) {
 
              $detailsData = collect($this->getCompanyDetails($state_id, $branchId))
             ->map(fn($item) => array_merge((array) $item, [
@@ -5176,8 +5174,7 @@ class AllPdfGenrationForms extends Controller
         // Fetch LWF form data
         $detailsData = $this->lwfFormData($branchId, $year, $month, $state_id);
         // If no data found, fallback to basic branch/company info
-        if ((empty($detailsData) || $detailsData->isEmpty())) {
-          $detailsData = collect($this->getCompanyDetails($state_id, $branchId))
+            if (empty($detailsData)) {          $detailsData = collect($this->getCompanyDetails($state_id, $branchId))
             ->map(fn($item) => array_merge((array) $item, [
                 'year' => $year
             ]))
