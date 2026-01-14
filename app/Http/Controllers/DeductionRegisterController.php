@@ -733,36 +733,38 @@ public function gettingDataforBonus($branchEntityId, $stateId, $year)
         });
         return $result;
 }
+ 
+public function ProcessdfgenerateDeductionBonus(Request $request)
+{
+    $branchEntityId = $request->branch_entity_id;
+    $stateId        = $request->state_id;
+    $year           = $request->year ?? null;
+    $startDate      = $request->start_date ?? null;
+    $endDate        = $request->end_date ?? null;
 
-    public function ProcessdfgenerateDeductionBonus(Request $request)
-    {
-        $branchEntityId = $request->branch_entity_id;
-        $stateId        = $request->state_id;
-        $year           = $request->year ?? null;
-        $startDate      = $request->start_date ?? null;
-        $endDate        = $request->end_date ?? null;
-        $formtype       = $request->formtype;
-        $form_prefix    = $request->form_prefix ?? null ;
+    // Make sure form_prefix and formtype are arrays
+    $formPrefixes = is_array($request->form_prefix) ? $request->form_prefix : [$request->form_prefix];
+    $formTypes    = is_array($request->formtype) ? $request->formtype : [$request->formtype];
 
+    $allGenerated = [];
 
-        // Month (for deduction)
-        $fromdate = $startDate ? \Carbon\Carbon::parse($startDate) : null;
+    foreach ($formPrefixes as $index => $prefix) {
 
-        // 🔹 Header details
-        $details = $this->getCompanyFormDetails($branchEntityId, $stateId, $year, $fromdate);
-        $form    = $this->getFirstFormsData($stateId, $form_prefix);
+        $formtype = $formTypes[$index] ?? $formTypes[0] ?? null;
+        if (!$prefix || !$formtype) continue;
 
-        if (!$form) {
-            return back()->withErrors(['error' => 'No active forms found for this state.']);
-        }
-
+        $short = substr($prefix, -2);
         $bonus = null;
         $deduction = null;
         $registrationData = [];
         $existingPdf = null;
+        $filename = null;
+        $folderPath = null;
+        $pdfPath = null;
+        $saved = false;
 
         /* ================= BONUS ================= */
-        if ($formtype === 'BonusReg') {
+        if ($formtype === 'BonusReg' && $short === 'BR') {
 
             $bonus = $this->gettingDataforBonus($branchEntityId, $stateId, $year);
 
@@ -771,42 +773,10 @@ public function gettingDataforBonus($branchEntityId, $stateId, $year)
             $fromDate   = "{$year}-01-01";
 
             $registrationData = [
-                'branch_id'   => $branchEntityId,
-                'formtype'    => $formtype,
-                'state_id'    => $stateId,
-                'formdate'    => $fromDate,
-                'is_active'   => 1,
-                'updated_at'  => now(),
-            ];
-
-            $existingPdf = DB::table('pdf_registrations')
-                ->where('branch_id', $branchEntityId)
-                ->where('formtype', $formtype)
-                ->whereDate('formdate', $fromDate)
-                ->first();
-        }
-
-        /* ================= DEDUCTION ================= */
-        if ($formtype === 'DeductionReg') {
-
-            $deduction = $this->gettingDataforDeduction(
-                $formtype,
-                $branchEntityId,
-                $stateId,
-                $startDate,
-                $endDate
-            );
-
-            $filename   = "{$startDate}_{$endDate}.pdf";
-            $folderPath = "state/{$stateId}/{$branchEntityId}/{$formtype}/";
-            $fromDate   = $startDate;
-
-            $registrationData = [
                 'branch_id'  => $branchEntityId,
                 'formtype'   => $formtype,
                 'state_id'   => $stateId,
-                'formdate'   => $startDate,
-                'todate'     => $endDate,
+                'formdate'   => $fromDate,
                 'is_active'  => 1,
                 'updated_at' => now(),
             ];
@@ -814,64 +784,122 @@ public function gettingDataforBonus($branchEntityId, $stateId, $year)
             $existingPdf = DB::table('pdf_registrations')
                 ->where('branch_id', $branchEntityId)
                 ->where('formtype', $formtype)
-                ->whereDate('formdate', $startDate)
-                ->whereDate('todate', $endDate)
+                ->whereDate('formdate', $fromDate)
                 ->first();
+
+            // ---------- PDF GENERATION ----------
+            $fromdate = $startDate ? \Carbon\Carbon::parse($startDate) : null;
+            $details  = $this->getCompanyFormDetails($branchEntityId, $stateId, $year, $fromdate);
+            $form     = $this->getFirstFormsData($stateId, $prefix);
+            if (!$form) continue;
+
+            $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+
+            $pdf = PDF::loadView($pdfViewName, [
+                'details'          => $details,
+                'stwa'             => $form,
+                'bonus'            => $bonus,
+                'deduction'        => null,
+                'displayMonthYear' => $fromdate ? $fromdate->format('F Y') : null,
+            ])->setPaper('a4', 'landscape');
+
+            // ---------- S3 UPLOAD ----------
+            $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
+                [
+                    'content'       => $pdf->output(),
+                    'foldername'    => $folderPath,
+                    'fileName'      => $filename,
+                    'document_type' => $formtype,
+                ]
+            ], "{$formtype}Form", $branchEntityId);
+
+            if (!empty($uploadedFiles[0]['url'])) {
+                $pdfPath = ltrim(parse_url($uploadedFiles[0]['url'], PHP_URL_PATH), '/');
+                $registrationData['registered_url'] = $pdfPath;
+                $saved = $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf, $formtype);
+            }
         }
 
-        /* ================= PDF ================= */
-        $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
-        $orea = "{$form->directory_name}.{$form->html_form_name}";
+        /* ================= DEDUCTION ================= */
+        elseif ($formtype === 'DeductionReg' && $short === 'RD') {
 
+            if ($startDate && $endDate) {
 
-        $pdf = PDF::loadView($pdfViewName, [
-            'details'   => $details,
-            'stwa'      => $form,
-            'bonus'     => $bonus,
-            'deduction' => $deduction,
-            'displayMonthYear' => $fromdate ? $fromdate->format('F Y') : null,
-        ])->setPaper('a4', 'landscape');
+                $deduction = $this->gettingDataforDeduction(
+                    $formtype,
+                    $branchEntityId,
+                    $stateId,
+                    $startDate,
+                    $endDate
+                );
 
-        /* ================= S3 UPLOAD ================= */
-        $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
-            [
-                'content'       => $pdf->output(),
-                'foldername'    => $folderPath,
-                'fileName'      => $filename,
-                'document_type' => $formtype,
-            ]
-        ], "{$formtype}Form", $branchEntityId);
+                $filename   = date('Y-m-d', strtotime($startDate)) . '_' . date('Y-m-d', strtotime($endDate)) . '.pdf';
+                $folderPath = "state/{$stateId}/{$branchEntityId}/{$formtype}/";
 
-        if (empty($uploadedFiles[0]['url'])) {
-            return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
+                $registrationData = [
+                    'branch_id'  => $branchEntityId,
+                    'formtype'   => $formtype,
+                    'state_id'   => $stateId,
+                    'formdate'   => $startDate,
+                    'todate'     => $endDate,
+                    'is_active'  => 1,
+                    'updated_at' => now(),
+                ];
+
+                $existingPdf = DB::table('pdf_registrations')
+                    ->where('branch_id', $branchEntityId)
+                    ->where('formtype', $formtype)
+                    ->whereDate('formdate', $startDate)
+                    ->whereDate('todate', $endDate)
+                    ->first();
+
+                // ---------- PDF GENERATION ----------
+                $fromdate = \Carbon\Carbon::parse($startDate);
+                $details  = $this->getCompanyFormDetails($branchEntityId, $stateId, $year, $fromdate);
+                $form     = $this->getFirstFormsData($stateId, $prefix);
+                if (!$form) continue;
+
+                $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+
+                $pdf = PDF::loadView($pdfViewName, [
+                    'details'          => $details,
+                    'stwa'             => $form,
+                    'bonus'            => null,
+                    'deduction'        => $deduction,
+                    'displayMonthYear' => $fromdate->format('F Y'),
+                ])->setPaper('a4', 'landscape');
+
+                // ---------- S3 UPLOAD ----------
+                $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
+                    [
+                        'content'       => $pdf->output(),
+                        'foldername'    => $folderPath,
+                        'fileName'      => $filename,
+                        'document_type' => $formtype,
+                    ]
+                ], "{$formtype}Form", $branchEntityId);
+
+                if (!empty($uploadedFiles[0]['url'])) {
+                    $pdfPath = ltrim(parse_url($uploadedFiles[0]['url'], PHP_URL_PATH), '/');
+                    $registrationData['registered_url'] = $pdfPath;
+                    $saved = $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf, $formtype);
+                }
+            }
         }
 
-        $pdfPath = ltrim(parse_url($uploadedFiles[0]['url'], PHP_URL_PATH), '/');
-        $registrationData['registered_url'] = $pdfPath;
-
-        /* ================= DB SAVE ================= */
-       if ($existingPdf) {
-
-            $registrationData['update_record_date'] = now();
-            $registrationData['updated_at'] = now();
-
-            DB::table('pdf_registrations')
-                ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-                ->update($registrationData);
-
-        } else {
-
-            $registrationData['insert_record_date'] = now();
-            $registrationData['created_at'] = now();
-            DB::table('pdf_registrations')->insert($registrationData);
+        /* ================= STORE RESULT ================= */
+        if (!isset($allGenerated[$prefix])) {
+            $allGenerated[$prefix] = [];
         }
 
-
-        return [
-            'status'  => true,
-            'message' => "{$formtype} Form PDF generated successfully.",
+        $allGenerated[$prefix]= [
+             $prefix  => $pdfPath,
         ];
     }
+
+    return $allGenerated;
+}
+
 
 
 protected function getCompanyFormDetails($branchEntityId, $stateId,$year,$fromdate) {
@@ -961,6 +989,37 @@ $data = DeductionRegister::from('deduction_registers as dr')
 
 
 
+
+public function saveOrUpdatePdfRegistration(array $registrationData, $existingPdf = null, $name = null)
+{
+    if ($existingPdf) {
+        // Update
+        $registrationData['update_record_date'] = Carbon::now()->format('Y-m-d');
+        $registrationData['updated_at'] = now();
+
+        DB::table('pdf_registrations')
+            ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
+            ->update($registrationData);
+
+        $pdfRegistrationId = $existingPdf->pdf_registration_id;
+    } else {
+        // Insert
+        $registrationData['insert_record_date'] = Carbon::now()->format('Y-m-d');
+        $registrationData['created_at'] = now();
+
+        $pdfRegistrationId = DB::table('pdf_registrations')
+            ->insertGetId($registrationData);
+    }
+
+    // Fetch registered_url
+    $storagePath = DB::table('pdf_registrations')
+        ->where('pdf_registration_id', $pdfRegistrationId)
+        ->value('registered_url');
+
+    return [
+        $name => $storagePath
+    ];
+}
 
     
 

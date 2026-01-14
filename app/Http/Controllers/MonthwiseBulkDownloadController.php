@@ -55,6 +55,33 @@ class MonthwiseBulkDownloadController extends Controller
      */
       public function stores3anddatbase(Request $request)
 {
+    dd($request);
+
+  
+     $attendance = $this->getAttendance($request);
+      $att = $attendance['attendance'];
+        $request->merge([
+            'start_date' => $att->start_date ?? null,
+            'end_date'   => $att->end_date ?? null,
+            // 'formtype' =>'BonusReg', 
+            // 'form_prefix' =>'HRF2',
+        ]);
+
+// HaryanaController
+// AllPdfGenrationForms
+// DeductionRegisterController
+//EaseCompliancePdfController
+// 'formtype' =>'DeductionReg',
+//             'form_prefix' =>'HRRD',
+//  'formtype' =>'BonusReg', 
+//             'form_prefix' =>'HRBR', HRFI HRF2
+
+        $response = app(\App\Http\Controllers\AllPdfGenrationForms::class)
+            ->Processdfgenerate($request);
+
+        dd($response);
+
+
     // Step 1: Validate request inputs
     $validated = $request->validate([
         'company_id' => 'required|integer',
@@ -65,25 +92,36 @@ class MonthwiseBulkDownloadController extends Controller
         'year' => 'required|digits:4',
     ]);
 
+
     // Step 2: Get authenticated user ID
     $userId = optional($request->user())->id;
     $email = optional($request->user())->email;
     if (!$userId) {
         return back()->withErrors(['error' => '❌ User not authenticated.']);
     }
-
-    // Step 3: Get bulk function names from DB
+    // Step 1: Get all active records for the state
     $statewise = StateWiseAllForms::where('state_id', $validated['state_id'])
         ->where('is_active', 1)
-        ->select('bulkss3pdfsave_functions')
+        ->select('function_url_name', 'form_prefix')
         ->get();
 
-    // Step 4: Parse and clean all function names
-    $functionNames = collect(
-        $statewise->pluck('bulkss3pdfsave_functions')->filter()->toArray()
-    )->flatMap(function ($item) {
-        return array_map('trim', explode(',', $item));
-    })->unique()->values()->toArray();
+    // Step 2: Group by form_prefix
+    $functionsByPrefix = $statewise->groupBy('form_prefix')->mapWithKeys(function ($group, $prefix) {
+        // Collect all function_url_name values for this prefix
+        $allFunctions = $group->pluck('function_url_name')   // get function_url_name column
+            ->filter()                                      // remove nulls
+            ->flatMap(fn($item) => explode(',', $item))    // split comma-separated functions
+            ->map(fn($f) => trim($f))                      // trim spaces
+            ->unique()                                     // remove duplicates
+            ->values();
+
+        // Join into a single string
+        return [$prefix => $allFunctions->implode(',')];
+    });
+
+    // Debug
+    dd($functionsByPrefix);
+
 
     // Step 5: Dispatch job for PDF generation
     try {
@@ -107,6 +145,56 @@ class MonthwiseBulkDownloadController extends Controller
         return back()->withErrors(['error' => '❌ Something went wrong. Please contact admin.']);
     }
 }
+
+
+ 
+    protected function getAttendance(Request $request)
+    {
+        $attendance = DB::table('monthly_attendance_records')
+            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'monthly_attendance_records.branch_entity_id')
+            ->whereMonth('monthly_attendance_records.monthly_start_date', $request->month)
+            ->whereYear('monthly_attendance_records.monthly_start_date', $request->year)
+            ->where([
+                ['monthly_attendance_records.branch_entity_id', $request->branch_entity_id],
+                ['monthly_attendance_records.is_active', 1],
+                ['company_branch.is_active', 1],
+            ])
+            ->select(
+                'monthly_attendance_records.monthly_start_date as start_date',
+                'monthly_attendance_records.monthly_end_date as end_date',
+            )
+            ->first();
+
+        return [
+                'attendance' => $attendance
+            ];
+    }
+
+
+        protected function getPayReg(Request $request)
+    {
+        $Payreg = DB::table('pay_register')
+            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+            ->whereMonth('pay_register.monthly_start_date', $request->month)
+            ->whereYear('pay_register.monthly_start_date', $request->year)
+            ->where([
+                ['pay_register.branch_entity_id', $request->branch_entity_id],
+                ['pay_register.is_active', 1],
+                ['company_branch.is_active', 1],
+            ])
+            ->select(
+                'pay_register.monthly_start_date as start_date',
+                'pay_register.monthly_end_date as end_date',
+            )
+            ->first();
+
+             return [
+                     'Payreg' => $Payreg
+                   ];
+    }
+
+
+
 
     /**
      * Generate Compliance PDF
