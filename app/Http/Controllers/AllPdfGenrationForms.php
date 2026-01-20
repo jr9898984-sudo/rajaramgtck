@@ -273,7 +273,7 @@ class AllPdfGenrationForms extends Controller
         $branchSelect = $request->input('branch');
 
         // Check if attendance and pay registers exist
-        $PayRegExists = $this->PayregData($state, $branchSelect, ['pay_register'], ['PR']);
+        $PayRegExists = $this->PayregData($state, $branchSelect);
         $data = [
             'PayRegExists' => $PayRegExists,
             'StatesData' => $StatesData,
@@ -433,102 +433,84 @@ class AllPdfGenrationForms extends Controller
         }
 
 
+            public function PayregData($state, $branchSelect)
+        {
+            $payReg = PayRegister::join('company_branch as cb', 'cb.branch_entity_id', '=', 'pay_register.branch_entity_id')
+                ->join('company', 'company.company_id', '=', 'cb.company_id')
+                ->join('states', 'cb.branch_state_id', '=', 'states.id')
+                ->leftJoin('pdf_registrations as pg', function ($join) {
+                    $join->on('pg.branch_id', '=', 'cb.branch_entity_id')
+                        ->whereColumn('pg.formdate', 'pay_register.monthly_start_date')
+                        ->whereColumn('pg.todate', 'pay_register.monthly_end_date')
+                        ->where('pg.formtype', 'Pay_Register')
+                        ->where('pg.is_active', 1);
+                })
+                ->where('pay_register.is_active', 1);
 
-        public function PayregData($state, $branchSelect, $formType, $formprefix)
-            {
-                // Ensure $formType and $formprefix are arrays
-                $formTypes = (array)$formType;
-                $formPrefixes = (array)$formprefix;
-
-                $payReg = PayRegister::join('company_branch as cb', 'cb.branch_entity_id', '=', 'pay_register.branch_entity_id')
-                    ->join('company', 'company.company_id', '=', 'cb.company_id')
-                    ->join('states', 'cb.branch_state_id', '=', 'states.id')
-                    ->leftJoin('pdf_registrations as pg', function ($join) use ($formTypes) {
-                        $join->on('pg.branch_id', '=', 'cb.branch_entity_id')
-                            ->whereColumn('pg.formdate', '=', 'pay_register.monthly_start_date')
-                            ->whereColumn('pg.todate', '=', 'pay_register.monthly_end_date')
-                            ->whereIn('pg.formtype', $formTypes)   
-                            ->where('pg.is_active', 1);
-                    })
-                    ->where('pay_register.is_active', 1);
-
-                // Optional filters
-                if ($state) {
-                    $payReg->where('cb.branch_state_id', $state);
-                }
-
-                if ($branchSelect) {
-                    $payReg->where('cb.branch_entity_id', $branchSelect);
-                }
-
-                $payReg = $payReg->select([
-                    'pay_register.monthly_start_date',
-                    'pay_register.monthly_end_date',
-                    'pay_register.branch_entity_id',
-                    'cb.branch_name',
-                    'cb.branch_prefix',
-                    'company.company_name',
-                    'states.state_name',
-                    'states.id as state_id',
-                    'pg.registered_url',
-                    'pg.update_record_date',
-                    'pg.insert_record_date'
-                ])->get();
-
-                // Group by state_id
-                $grouped = $payReg->groupBy('state_id');
-
-                // Fetch forms for states
-                $formsByStateQuery = StateWiseAllForms::whereIn('state_id', $grouped->keys());
-                $formsByStateQuery->where(function($q) use ($formPrefixes) {
-                    foreach ($formPrefixes as $prefix) {
-                        $q->orWhere('form_prefix', 'LIKE', "%__{$prefix}%");
-                    }
-                });
-                $formsByState = $formsByStateQuery->select('state_id', 'form_name', 'form_prefix')->get()->groupBy('state_id');
-
-                // Format output
-                return $grouped->map(function ($stateGroup, $stateId) use ($formsByState) {
-                    return [
-                        'state_id' => $stateId,
-                        'state_name' => optional($stateGroup->first())->state_name ?? 'N/A',
-                        'branches' => $stateGroup->groupBy('branch_prefix')->map(function ($branchGroup) use ($stateId, $formsByState) {
-                            $first = $branchGroup->first();
-                            $forms = $formsByState->get($stateId, collect());
-
-
-                            $update_record_date = $first->update_record_date ?? null;
-                            $insert_record_date = $first->insert_record_date ?? null;
-
-                            $allowRegisteredUrl = is_null($insert_record_date) && is_null($update_record_date);
-
-                            return [
-                                'branch_name' => $first->branch_name ?? 'N/A',
-                                'branch_prefix' => $first->branch_prefix ?? 'N/A',
-                                'branch_entity_id' => $first->branch_entity_id ?? null,
-                                'company_name' => $first->company_name ?? 'N/A',
-                                'pay_registers' => $branchGroup->map(function ($item) use ($forms, $allowRegisteredUrl) {
-                                    $mappedForms = $forms->map(function ($form) use ($item) {
-                                        $form->form_name = isset($item->company_name) 
-                                            ? str_replace('Granary', $item->company_name, $form->form_name) 
-                                            : $form->form_name;
-                                        return $form;
-                                    })->values();
-
-                                    return [
-                                        'start_date' => $item->monthly_start_date ?? null,
-                                        'end_date' => $item->monthly_end_date ?? null,
-                                        'forms' => $mappedForms,
-                                        'registered_url' => $allowRegisteredUrl && isset($item->registered_url)
-                                            ? ltrim(parse_url($item->registered_url, PHP_URL_PATH), '/')
-                                            : null,
-                                    ];
-                                })->unique(fn($item) => json_encode($item['forms']) . $item['start_date'])->values(),
-                            ];
-                        })->values(),
-                    ];
-                })->values();
+            if ($state) {
+                $payReg->where('cb.branch_state_id', $state);
             }
+
+            if ($branchSelect) {
+                $payReg->where('cb.branch_entity_id', $branchSelect);
+            }
+
+            $payReg = $payReg->select([
+                'pay_register.monthly_start_date',
+                'pay_register.monthly_end_date',
+                'pay_register.branch_entity_id',
+                'cb.branch_name',
+                'cb.branch_prefix',
+                'company.company_name',
+                'states.state_name',
+                'states.id as state_id',
+                'pg.registered_url',
+                'pg.update_record_date',
+                'pg.insert_record_date'
+            ])->get();
+
+            $grouped = $payReg->groupBy('state_id');
+
+            $formsByState = StateWiseAllForms::whereIn('state_id', $grouped->keys())
+                ->where('form_prefix', 'LIKE', '%__PR%')
+                ->select('state_id', 'form_name', 'form_prefix')
+                ->get()
+                ->groupBy('state_id');
+
+            return $grouped->map(function ($stateGroup, $stateId) use ($formsByState) {
+                return [
+                    'state_id' => $stateId,
+                    'state_name' => $stateGroup->first()->state_name ?? 'N/A',
+                    'branches' => $stateGroup->groupBy('branch_prefix')->map(function ($branchGroup) use ($stateId, $formsByState) {
+
+                        $first = $branchGroup->first();
+                        $forms = $formsByState->get($stateId, collect());
+
+                        return [
+                            'branch_name' => $first->branch_name,
+                            'branch_prefix' => $first->branch_prefix,
+                            'branch_entity_id' => $first->branch_entity_id,
+                            'company_name' => $first->company_name,
+                            'pay_registers' => $branchGroup->map(function ($item) use ($forms) {
+
+                                $mappedForms = $forms; // no modification needed
+
+                                return [
+                                    'start_date' => $item->monthly_start_date,
+                                    'end_date' => $item->monthly_end_date,
+                                    'forms' => $mappedForms->values(),
+                                    'registered_url' => $item->registered_url 
+                                        ? ltrim(parse_url($item->registered_url, PHP_URL_PATH), '/') 
+                                        : null,
+                                ];
+                            })
+                            ->unique(fn($i) => $i['start_date'].'_'.$i['end_date'])
+                            ->values(),
+                        ];
+                    })->values(),
+                ];
+            })->values();
+        }
 
 
 
@@ -885,12 +867,13 @@ class AllPdfGenrationForms extends Controller
 
         $detailsData = collect($this->fetchPayData($branchId, $startDateCycle, $endDateCycle));
         $detailsData = $this->harayaPayReg($detailsData);
+        $form = $this->getFirstActiveAttendanceForm($state_id, "PR");
+        if (!$form) {
+            return back()->withErrors(['error' => 'No active forms found for this state.']);
+        }
 
-        if ((int)$branch_wise_downoload === 1 && $detailsData->isEmpty()) {
-                $detailsData = collect($this->getCompanyDetails($state_id, $branchId))
-                ->map(fn($item) => array_merge((array) $item, ['monthly_start_date' => \Carbon\Carbon::create($year, $month, 1)->format('Y-m-d')]))
-                ->toArray();   
-         }else{
+        $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
+        if (!isset($detailsData) || $detailsData->isEmpty()) {
 
         $totalPayableDays = 0;
         $salaryData = 0;
@@ -906,20 +889,7 @@ class AllPdfGenrationForms extends Controller
 
         $maleCount = $detailsData->where('gender', 'male')->count() ?? 0;
         $femaleCount = $detailsData->where('gender', 'female')->count() ?? 0;
-        }
-        $form = $this->getFirstActiveAttendanceForm($state_id, "PR");
-        if (!$form) {
-            return back()->withErrors(['error' => 'No active forms found for this state.']);
-        }
 
-        $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
-        if($detailsData);
-
-                // Existing data
-        $details = $data['details'] ?? collect();
-
-
-        if (!isset($details) || $details->isEmpty()) {
 
             $company = DB::table('company_branch as cb')
                 ->join('company_entity as ce', 'ce.company_entity_id', '=', 'cb.company_entity_id')
@@ -940,7 +910,6 @@ class AllPdfGenrationForms extends Controller
             }
         }
 
-        // Pass to PDF
         $data = [
             'details' => collect($detailsData ?? []),
             'displayMonthYear' => $displayMonthYear,
@@ -1688,6 +1657,7 @@ class AllPdfGenrationForms extends Controller
             ->groupBy('emp_company_table.employee_id')
             ->get();
         $employeeIds = $payRegisterDetails->pluck('employee_id');
+
        $dailyAttendance = DB::table('daily_attendance_register')
                         ->whereIn('employee_id', $employeeIds)
                         ->whereBetween('attendance_date', [$startDateCycle, $endDateCycle])
@@ -1695,7 +1665,6 @@ class AllPdfGenrationForms extends Controller
                         ->orderBy('attendance_date')
                         ->get()
                         ->groupBy('employee_id');
-
 
         $salaryData = DB::table('sub_pay_reg')
             ->join('pay_register', 'sub_pay_reg.pay_reg_id', '=', 'pay_register.pay_reg_id')
@@ -1874,8 +1843,11 @@ class AllPdfGenrationForms extends Controller
             $item->p_count = $totalPCount;
 
             $item->current_damages = $current_damages;
+
             return $item;
         });
+        
+
     }
 
     public function fetchFormBData($branchSelect, $year)
@@ -5754,7 +5726,8 @@ class AllPdfGenrationForms extends Controller
         $branchId = $request->branch_entity_id;
         $stateId = $request->state_id;
        $yearstring = $request->start_date; // e.g., "2025-03-01"
-        $year = $yearstring; // returns integer 2025
+        $year = Carbon::parse($yearstring)->year; // returns integer 2025
+
         // ✅ Validate input
         if (empty($branchId) || empty($stateId) || empty($year)) {
             return back()->withErrors(['error' => 'Missing required input parameters.']);
