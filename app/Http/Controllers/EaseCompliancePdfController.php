@@ -14,6 +14,8 @@ use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use App\Models\EaseComplianceLWFModel;
 use Illuminate\Support\Facades\Validator;
+use App\Services\PdfRegistrationService;
+
 
 
 use App\Http\Controllers\S3FileUploadController;
@@ -22,10 +24,12 @@ class EaseCompliancePdfController extends Controller
 {
     protected $CompanyHierarchyController;
 
-    public function __construct(CompanyHierarchyController $CompanyHierarchyController, S3FileUploadController $S3FileUploadController)
+    public function __construct(CompanyHierarchyController $CompanyHierarchyController, S3FileUploadController $S3FileUploadController,PdfRegistrationService $PdfRegistrationService)
     {
         $this->CompanyHierarchyController = $CompanyHierarchyController;
         $this->S3FileUploadController = $S3FileUploadController;
+        $this->PdfRegistrationService = $PdfRegistrationService;
+
 
 
 
@@ -554,7 +558,7 @@ class EaseCompliancePdfController extends Controller
             ->where('formdate', $start_date)
             ->where('todate', $end_date)
             ->first();
-      return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'EC');
+      return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'EC');
     }
 
     
@@ -617,37 +621,6 @@ class EaseCompliancePdfController extends Controller
                 'dates' => $dates,
             ];
         }
-
-    public function saveOrUpdatePdfRegistration(array $registrationData, $existingPdf = null, $name = null)
-    {
-        if ($existingPdf) {
-            // Update
-            $registrationData['update_record_date'] = Carbon::now()->format('Y-m-d');
-            $registrationData['updated_at'] = now();
-
-            DB::table('pdf_registrations')
-                ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-                ->update($registrationData);
-
-            $pdfRegistrationId = $existingPdf->pdf_registration_id;
-        } else {
-            // Insert
-            $registrationData['insert_record_date'] = Carbon::now()->format('Y-m-d');
-            $registrationData['created_at'] = now();
-
-            $pdfRegistrationId = DB::table('pdf_registrations')
-                ->insertGetId($registrationData);
-        }
-
-        // Fetch registered_url
-        $storagePath = DB::table('pdf_registrations')
-            ->where('pdf_registration_id', $pdfRegistrationId)
-            ->value('registered_url');
-
-        return [
-            $name => $storagePath
-        ];
-    }
 
 
 }

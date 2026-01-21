@@ -44,28 +44,27 @@ use App\Http\Controllers\AllPdfGenrationForms;
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 
-
+use App\Services\PdfRegistrationService;
 
 class AllPdfGenrationForms extends Controller
 {
     protected $CompanyHierarchyController;
     protected $GeographicEntityController;
     protected $FormUController;
+    protected $PdfRegistrationService;
+
 
     public function __construct(
         GeographicEntityController $GeographicEntityController,
         CompanyHierarchyController $CompanyHierarchyController,
         FormUController $FormUController,
         S3FileUploadController $S3FileUploadController,
-
-
-
+        PdfRegistrationService $PdfRegistrationService  
     ) {
         $this->GeographicEntityController = $GeographicEntityController;
         $this->CompanyHierarchyController = $CompanyHierarchyController;
         $this->S3FileUploadController = $S3FileUploadController;
-
-
+        $this->PdfRegistrationService = $PdfRegistrationService;
     }
 
     public function generatePdforms()
@@ -627,7 +626,7 @@ class AllPdfGenrationForms extends Controller
                   
                 ];
 
-                return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'AR');
+                return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'AR');
 
             }
             
@@ -972,7 +971,7 @@ class AllPdfGenrationForms extends Controller
                 'insert_record_date' => null
             ];
 
-            return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'PR');
+            return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'PR');
         }
 
         }
@@ -1059,7 +1058,7 @@ class AllPdfGenrationForms extends Controller
                         'updated_at'         => now(),
                     ];
 
-                    $allGeneratedPdfs[$key] = $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf, $key);
+                    $allGeneratedPdfs[$key] = $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'], $key);
 
                 }
             }
@@ -2246,7 +2245,7 @@ class AllPdfGenrationForms extends Controller
                 'insert_record_date' => null
             ];
 
-            return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'QF');
+            return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'QF');
         }
             
     }
@@ -2449,7 +2448,7 @@ class AllPdfGenrationForms extends Controller
                 'update_record_date' => null,
                 'insert_record_date' => null
             ];
-            return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'CL');
+            return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'CL');
 
             }
 
@@ -2791,7 +2790,7 @@ class AllPdfGenrationForms extends Controller
                 'is_active' => 1,
                 'updated_at' => now(),
             ];
-            return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'SF');
+            return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'SF');
 
             }
     }
@@ -3054,7 +3053,7 @@ class AllPdfGenrationForms extends Controller
                     ->where('formtype', $formType)
                     ->whereDate('formdate', $fromdate)
                     ->first();
-                return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'AD');
+                return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'AD');
             }
         }
     }
@@ -5214,7 +5213,7 @@ class AllPdfGenrationForms extends Controller
                 ->whereDate('formdate', $fromdate)
                 ->first();
 
-             return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'LW');
+             return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'LW');
 
            
         }
@@ -5365,7 +5364,7 @@ class AllPdfGenrationForms extends Controller
             ->where('formtype', $formType)
             ->whereDate('formdate', $fromdate)
             ->first();
-        return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'LW');
+        return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'LW');
     }
 }
 
@@ -5930,7 +5929,7 @@ class AllPdfGenrationForms extends Controller
             ->where('formtype', 'formU')
             ->whereDate('formdate', $fromDate)
             ->first();
-        return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'FU');
+        return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'FU');
     }
 }
 
@@ -6032,7 +6031,7 @@ class AllPdfGenrationForms extends Controller
             ->where('formtype', 'formU')
             ->whereDate('formdate', $fromDate)
             ->first();
-        return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'FU');
+        return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'FU');
     }
 }
 
@@ -7162,7 +7161,7 @@ class AllPdfGenrationForms extends Controller
             ->where('formtype', 'OTform') // ✅ Fixed
             ->whereDate('formdate', $fromDate)
             ->first();
-        return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'OT');
+        return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'OT');
 
       
     }
@@ -8327,7 +8326,7 @@ public function Processdfgenerateformd(Request $request)
             ->where('formtype', 'nfform')
             ->whereDate('formdate', $fromDate)
             ->first();
-        return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'NF');
+        return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'NF');
         
     }
 }
@@ -8464,39 +8463,5 @@ public function Processdfgenerateformd(Request $request)
                 'dates' => $dates,
             ];
         }
-
-
-        
-public function saveOrUpdatePdfRegistration(array $registrationData, $existingPdf = null, $name = null)
-{
-    if ($existingPdf) {
-        // Update
-        $registrationData['update_record_date'] = Carbon::now()->format('Y-m-d');
-        $registrationData['updated_at'] = now();
-
-        DB::table('pdf_registrations')
-            ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-            ->update($registrationData);
-
-        $pdfRegistrationId = $existingPdf->pdf_registration_id;
-    } else {
-        // Insert
-        $registrationData['insert_record_date'] = Carbon::now()->format('Y-m-d');
-        $registrationData['created_at'] = now();
-
-        $pdfRegistrationId = DB::table('pdf_registrations')
-            ->insertGetId($registrationData);
-    }
-
-    // Fetch registered_url
-    $storagePath = DB::table('pdf_registrations')
-        ->where('pdf_registration_id', $pdfRegistrationId)
-        ->value('registered_url');
-
-    return [
-        $name => $storagePath
-    ];
-}
-
 
 }

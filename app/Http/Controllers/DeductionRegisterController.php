@@ -25,17 +25,22 @@ use App\Http\Controllers\UploadNotificationController;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 use App\Models\StateWiseAllForms;
+use App\Services\PdfRegistrationService;
 
 
 class DeductionRegisterController extends Controller
 {
     protected $CompanyHierarchyController;
     protected $S3FileUploadController;
+    protected $PdfRegistrationService;
 
-    public function __construct(CompanyHierarchyController $CompanyHierarchyController, S3FileUploadController $S3FileUploadController)
+
+    public function __construct(CompanyHierarchyController $CompanyHierarchyController, S3FileUploadController $S3FileUploadController, PdfRegistrationService $PdfRegistrationService)
     {
         $this->CompanyHierarchyController = $CompanyHierarchyController;
         $this->S3FileUploadController = $S3FileUploadController;
+        $this->PdfRegistrationService = $PdfRegistrationService;
+
     }
     
     public function index(Request $request)
@@ -816,7 +821,7 @@ public function ProcessdfgenerateDeductionBonus(Request $request)
             if (!empty($uploadedFiles[0]['url'])) {
                 $pdfPath = ltrim(parse_url($uploadedFiles[0]['url'], PHP_URL_PATH), '/');
                 $registrationData['registered_url'] = $pdfPath;
-                $saved = $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf, $formtype);
+                $saved = $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'], $formtype);
             }
         }
 
@@ -882,7 +887,7 @@ public function ProcessdfgenerateDeductionBonus(Request $request)
                 if (!empty($uploadedFiles[0]['url'])) {
                     $pdfPath = ltrim(parse_url($uploadedFiles[0]['url'], PHP_URL_PATH), '/');
                     $registrationData['registered_url'] = $pdfPath;
-                    $saved = $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf, $formtype);
+                    $saved = $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'], $formtype);
                 }
             }
         }
@@ -990,7 +995,7 @@ $data = DeductionRegister::from('deduction_registers as dr')
 
 
 
-public function saveOrUpdatePdfRegistration(array $registrationData, $existingPdf = null, $name = null)
+public function saveOrUpdatePdfRegistration(array $registrationData, $existingPdf = null, $formType = null, $name = null)
 {
     if ($existingPdf) {
         // Update
@@ -1016,11 +1021,11 @@ public function saveOrUpdatePdfRegistration(array $registrationData, $existingPd
         ->where('pdf_registration_id', $pdfRegistrationId)
         ->value('registered_url');
 
-    return [
+        return [
+        'status'  => true,
+        'message' => $formType . ' generated successfully',
         $name => $storagePath
     ];
 }
-
-    
 
 }
