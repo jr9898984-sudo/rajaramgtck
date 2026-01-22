@@ -140,11 +140,26 @@
 
 
                                                                     <td>
+                                                                    <div class="d-flex align-items-center gap-2">
+
                                                                         @if (!empty($branch['registered_url']))
+
                                                                             <button type="button" class="btn btn-outline-primary btn-sm"
                                                                                 onclick="getS3FileUrl('{{ $branch['registered_url'] }}')">
                                                                                 View PDF
                                                                             </button>
+
+                                                                            <form action="{{ url('/save-pdf-data') }}" method="post" enctype="multipart/form-data">
+                                                                                @csrf
+                                                                                <input type="hidden" name="state_id" value="{{ $state['state_id'] }}">
+                                                                                <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                                                <input type="hidden" name="method" value="{{ $branch['function_url_name'] }}">
+                                                                                <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] }}">
+                                                                                <input type="hidden" name="start_date" value="{{ $branch['year'] }}">
+                                                                                 <input type="hidden" name="formtype" value="formU">
+                                                                                <input type="hidden" name="fromDateCheck" value="{{ $branch['year'].'-00-00' }}">
+                                                                                <button type="submit" class="btn btn-warning btn-sm">Regenerate PDF</button>
+                                                                            </form>
                                                                         @else
                                                                             <form action="{{ url('/save-pdf-data') }}" method="post" enctype="multipart/form-data">
                                                                                 @csrf
@@ -154,10 +169,11 @@
                                                                                 <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] }}">
                                                                                 <input type="hidden" name="start_date" value="{{ $branch['year'] }}">
                                                                                  <input type="hidden" name="formtype" value="formU">
-                                                            <input type="hidden" name="fromDateCheck" value="{{ $branch['year'].'-00-00' }}">
+                                                                                <input type="hidden" name="fromDateCheck" value="{{ $branch['year'].'-00-00' }}">
                                                                                 <button type="submit" class="btn btn-primary btn-sm">Generate PDF</button>
                                                                             </form>
                                                                         @endif
+                                                                     </div>
 
 
                                                                     <!-- <td>

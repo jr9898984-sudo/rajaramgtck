@@ -27,13 +27,17 @@ class LeaveRegisterController extends Controller
 {
     protected $CompanyHierarchyController;
     protected $GeographicEntityController;
-        protected $PdfRegistrationService;
+    protected $PdfRegistrationService;
+    protected $S3FileUploadController;
+
 
 
     public function __construct(
         GeographicEntityController $GeographicEntityController,
         CompanyHierarchyController $CompanyHierarchyController,
         PdfRegistrationService $PdfRegistrationService,
+        S3FileUploadController $S3FileUploadController,
+
 
         
 

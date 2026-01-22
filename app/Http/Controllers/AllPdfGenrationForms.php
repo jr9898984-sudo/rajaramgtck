@@ -2573,14 +2573,9 @@ class AllPdfGenrationForms extends Controller
                 'state_name' => $branches->first()->state_name,
                 'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm, $stateId, $branches) {
                     return $branchData->map(function ($child) use ($firstForm, $stateId, $branches) {  // ✅ $stateId added here
-                        $allowRegisteredUrl = is_null($child->insert_record_date) && is_null($child->update_record_date);
 
                         $formName = $firstForm->form_name ?? null;
                         $companyName = $child->company_name ?? '';
-
-                        if (!empty($formName) && strpos($formName, 'Granary') !== false) {
-                            $formName = str_replace('Granary', $companyName, $formName);
-                        }
 
                         return [
                             'form_prefix' => $firstForm->form_prefix ?? null,
@@ -2594,7 +2589,7 @@ class AllPdfGenrationForms extends Controller
                             'year' => $child->year,
                             'state_id' => $stateId,
                             'state_name' => $branches->first()->state_name,
-                            'registered_url' => ($allowRegisteredUrl === true)
+                            'registered_url' => !empty($child->registered_url)
                                 ? ltrim(parse_url($child->registered_url, PHP_URL_PATH), '/')
                                 : null,
                         ];
@@ -3124,12 +3119,6 @@ class AllPdfGenrationForms extends Controller
                     'state_name' => $branches->first()->state_name,
                     'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm, $stateId) {
                         return $branchData->map(function ($formblwf) use ($firstForm, $stateId) {
-                            $formName = $firstForm->form_name;
-                            if (strpos($formName, 'Granary') !== false) {
-                                $formName = str_replace('Granary', $formblwf->company_name, $formName);
-                            }
-
-                            $allowRegisteredUrl = is_null($formblwf->insert_record_date) && is_null($formblwf->update_record_date);
 
                          return [
                                 'form_prefix' => $firstForm->form_prefix,
@@ -3142,9 +3131,10 @@ class AllPdfGenrationForms extends Controller
                                 'year' => $formblwf->year,
                                 'state_id' => $stateId,
                                 'state_name' => $formblwf->state_name,
-                                'registered_url' => $allowRegisteredUrl
-                                    ? ltrim(parse_url($formblwf->registered_url, PHP_URL_PATH), '/')
-                                    : null,
+                               'registered_url' => isset($formblwf->registered_url)
+                                                    ? ltrim(parse_url($formblwf->registered_url, PHP_URL_PATH) ?? '', '/')
+                                                    : null,
+
                             ];
 
                         });
@@ -3421,7 +3411,7 @@ class AllPdfGenrationForms extends Controller
                 'insert_record_date' => null,
             ];
 
-            return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf = null,'MF');
+            return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf = null,'MF');
 
         }
     }
@@ -4632,7 +4622,6 @@ class AllPdfGenrationForms extends Controller
 
 
                            
-                            $allowRegisteredUrl = is_null($advanceamount->insert_record_date) && is_null($advanceamount->update_record_date);
 
                             return [
                                 'form_prefix' => $firstForm->form_prefix ?? null,
@@ -4645,9 +4634,10 @@ class AllPdfGenrationForms extends Controller
                                 'monthly_start_date' => $advanceamount->monthly_start_date,
                                 'state_id' => $advanceamount->state_id,
                                 'state_name' => $advanceamount->state_name,
-                                'registered_url' => $allowRegisteredUrl
-                                    ? ltrim(parse_url($advanceamount->registered_url ?? '', PHP_URL_PATH), '/')
-                                    : null,
+                                'registered_url' => isset($advanceamount->registered_url)
+                                                    ? ltrim(parse_url($advanceamount->registered_url, PHP_URL_PATH) ?? '', '/')
+                                                    : null,
+
                             ];
                         });
                     }),
@@ -4918,13 +4908,13 @@ class AllPdfGenrationForms extends Controller
 
         // Show logic: jan-jun isShow=1 only after June; jul-dec after December
         $now = now();
-        if ($formType === 'lwfform_jan-jun' && is_null($pdf->update_record_date) && is_null($pdf->insert_record_date)) {
+        if ($formType === 'lwfform_jan-jun' ) {
             $showDate = \Carbon\Carbon::create($year, 7, 1); // July 1st
             $pdfMapped[$key]['jan-jun']['url'] = $pdf->registered_url;
             $pdfMapped[$key]['jan-jun']['isShow'] = $now->greaterThanOrEqualTo($showDate) ? 1 : 0;
         }
 
-        if ($formType === 'lwfform_jul-dec' && is_null($pdf->update_record_date) && is_null($pdf->insert_record_date)) {
+        if ($formType === 'lwfform_jul-dec' ) {
             $showDate = \Carbon\Carbon::create($year + 1, 1, 1); // Jan 1st next year
             $pdfMapped[$key]['jul-dec']['url'] = $pdf->registered_url;
             $pdfMapped[$key]['jul-dec']['isShow'] = $now->greaterThanOrEqualTo($showDate) ? 1 : 0;
@@ -5015,10 +5005,9 @@ class AllPdfGenrationForms extends Controller
             [$year, $month, $day] = explode('-', $formDate);
 
             // Only map PDF if both update_record_date and insert_record_date are null
-            if (is_null($pdf->update_record_date) && is_null($pdf->insert_record_date)) {
                 $key = $stateId . '-' . $branchId . '-' . $year . '-' . $month;
                 $pdfMapped[$key] = $pdf->registered_url;
-            }
+            
         }
 
         // Group records by state and then by year-month

@@ -82,29 +82,45 @@
                                                         <td>{{ \Carbon\Carbon::parse($branch['month_year'])->format('M, Y') ?? 'N/A' }}</td>
 
 
-                                                         <td>
+                                                       <td>
+                                                        <div class="d-flex gap-2">
+                                                            @if (!empty($branch['registered_url']))
+                                                                <button type="button"
+                                                                    class="btn btn-outline-primary btn-sm"
+                                                                    onclick="getS3FileUrl('{{ $branch['registered_url'] }}')">
+                                                                    View PDF
+                                                                </button>
 
-                                                        @if (!empty($branch['registered_url']))
-                                                            <button type="button" class="btn btn-outline-primary btn-sm"
-                                                                onclick="getS3FileUrl('{{ $branch['registered_url'] }}')">
-                                                                View PDF
-                                                            </button>
-                                                        @else
-                                                            <form action="{{ url('/save-pdf-data') }}" method="POST" enctype="multipart/form-data">
-                                                                @csrf
-                                                                <input type="hidden" name="state_id" value="{{ $state['state_id'] ?? '' }}">
-                                                                <input type="hidden" name="controller" value="AllPdfGenrationForms">
-<input type="hidden" name="formtype" value="childlabour">
-                                                            <input type="hidden" name="fromDateCheck" value="{{ $branch['month_year'].'-00' }}">
-                                                                <input type="hidden" name="method" value="ProcessdfgenerateChildLabour">
-                                                                <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] ?? '' }}">
-                                                                <input type="hidden" name="month_year" value="{{ $branch['month_year'] ?? '' }}">
-                                                                <button type="submit" class="btn btn-primary btn-sm">View PDF</button>
-                                                            </form>
-                                                        @endif
-
-
-                                                        </td>
+                                                                <form action="{{ url('/save-pdf-data') }}" method="POST">
+                                                                    @csrf
+                                                                    <input type="hidden" name="state_id" value="{{ $state['state_id'] ?? '' }}">
+                                                                    <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                                    <input type="hidden" name="formtype" value="childlabour">
+                                                                    <input type="hidden" name="fromDateCheck" value="{{ $branch['month_year'].'-00' }}">
+                                                                    <input type="hidden" name="method" value="ProcessdfgenerateChildLabour">
+                                                                    <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] ?? '' }}">
+                                                                    <input type="hidden" name="month_year" value="{{ $branch['month_year'] ?? '' }}">
+                                                                    <button type="submit" class="btn btn-warning btn-sm">
+                                                                        Regenerate PDF
+                                                                    </button>
+                                                                </form>
+                                                            @else
+                                                                <form action="{{ url('/save-pdf-data') }}" method="POST">
+                                                                    @csrf
+                                                                    <input type="hidden" name="state_id" value="{{ $state['state_id'] ?? '' }}">
+                                                                    <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                                    <input type="hidden" name="formtype" value="childlabour">
+                                                                    <input type="hidden" name="fromDateCheck" value="{{ $branch['month_year'].'-00' }}">
+                                                                    <input type="hidden" name="method" value="ProcessdfgenerateChildLabour">
+                                                                    <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] ?? '' }}">
+                                                                    <input type="hidden" name="month_year" value="{{ $branch['month_year'] ?? '' }}">
+                                                                    <button type="submit" class="btn btn-primary btn-sm">
+                                                                        Generate PDF
+                                                                    </button>
+                                                                </form>
+                                                            @endif
+                                                        </div>
+                                                    </td>
 
                                                         <!-- <td>
                                                             <a class="btn btn-primary btn-sm" href="{{ url('child-labour/' . $branch['form_prefix'] . '/' . $branch['branch_entity_id'] . '/' . $branch['month_year'] . '/' . $state['state_id']) }}">
