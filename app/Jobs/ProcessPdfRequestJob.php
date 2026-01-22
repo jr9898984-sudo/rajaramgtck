@@ -15,6 +15,7 @@ use ZipArchive;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\File;
 
 
 
@@ -321,14 +322,31 @@ class ProcessPdfRequestJob implements ShouldQueue
 
             $fmergeallPdfs = [$zipPath, $zipLocal]; // ✅ now it's an array
 
-            // final zip path
-           $finalZipPath = public_path('FINAL_ALL_PDFS_' . time() . '.zip');
+
+
+          $zipDir = storage_path('app/zips');
+
+            // ✅ Create directory if not exists
+            if (!File::exists($zipDir)) {
+                File::makeDirectory($zipDir, 0755, true);
+            }
+
+            // ✅ Final ZIP path
+            $finalZipPath = $zipDir . '/FINAL_ALL_PDFS_' . time() . '.zip';
 
             $finalZip = new ZipArchive();
 
             if ($finalZip->open($finalZipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-                throw new \Exception('Unable to create final ZIP');
+                throw new \Exception('Unable to create final ZIP at ' . $finalZipPath);
             }
+        //     // final zip path
+        //    $finalZipPath = public_path('FINAL_ALL_PDFS_' . time() . '.zip');
+
+        //     $finalZip = new ZipArchive();
+
+        //     if ($finalZip->open($finalZipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+        //         throw new \Exception('Unable to create final ZIP');
+        //     }
 
             foreach ($fmergeallPdfs as $zipPath) {
 
