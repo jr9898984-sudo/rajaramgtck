@@ -25,17 +25,24 @@ use App\Models\User;
 use App\Exports\UnmatchedEmployeesExport;
 
 use App\Mail\GenericUploadNotificationMail;
+use App\Services\PdfRegistrationService;
 
 class AccidentController extends Controller
 {
     protected $CompanyHierarchyController;
+    protected $PdfRegistrationService;
 
     public function __construct(
         CompanyHierarchyController $CompanyHierarchyController,
         S3FileUploadController $S3FileUploadController,
+        PdfRegistrationService $PdfRegistrationService,
+
+        
     ) {
         $this->CompanyHierarchyController = $CompanyHierarchyController;
         $this->S3FileUploadController = $S3FileUploadController;
+        $this->PdfRegistrationService = $PdfRegistrationService;
+
     }
 
     public function index(Request $request)
@@ -600,26 +607,14 @@ class AccidentController extends Controller
             'update_record_date' => null,
             'insert_record_date' => null
         ];
-
         $existingPdf = DB::table('pdf_registrations')
             ->where('branch_id', $branchId)
             ->where('formtype', 'accident')
             ->whereDate('formdate', $fromDate)
             ->first();
 
-        if ($existingPdf) {
-            DB::table('pdf_registrations')
-                ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-                ->update($registrationData);
-        } else {
-            $registrationData['created_at'] = now();
-            DB::table('pdf_registrations')->insert($registrationData);
-        }
+        return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'], 'accident');
 
-        return [
-            'status'  => true,
-            'message' => 'Accident PDF generated successfully.',
-        ];
     }
 
 
@@ -1125,8 +1120,6 @@ class AccidentController extends Controller
     {
         return Excel::download(new AccidentDataSampleExcel, 'sample_accident_data_format.xlsx');
     }
-
-
 
 
 }

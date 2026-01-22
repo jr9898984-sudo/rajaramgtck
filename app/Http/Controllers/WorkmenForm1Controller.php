@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\StateWiseAllForms;
+use App\Services\PdfRegistrationService;
 
 class WorkmenForm1Controller extends Controller
 {
@@ -17,10 +18,14 @@ class WorkmenForm1Controller extends Controller
         GeographicEntityController $GeographicEntityController,
         CompanyHierarchyController $CompanyHierarchyController,
         S3FileUploadController $S3FileUploadController,
+         PdfRegistrationService $PdfRegistrationService,
+
     ) {
         $this->GeographicEntityController = $GeographicEntityController;
         $this->CompanyHierarchyController = $CompanyHierarchyController;
         $this->S3FileUploadController = $S3FileUploadController;
+        $this->PdfRegistrationService = $PdfRegistrationService;
+
 
     }
     public function workmenRegisterData(Request $request)
@@ -400,20 +405,8 @@ class WorkmenForm1Controller extends Controller
             ->where('formtype', 'workmen')
             ->whereDate('formdate', $fromDate)
             ->first();
+        return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'WM');
 
-        if ($existingPdf) {
-            DB::table('pdf_registrations')
-                ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-                ->update($registrationData);
-        } else {
-            $registrationData['created_at'] = now();
-            DB::table('pdf_registrations')->insert($registrationData);
-        }
-
-        return [
-            'status' => true,
-            'message' => 'Workmen PDF generated successfully.',
-        ];
     }
 }
 
@@ -431,5 +424,6 @@ class WorkmenForm1Controller extends Controller
 
         return $form;
     }
+
 
 }

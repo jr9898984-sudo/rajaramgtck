@@ -21,20 +21,28 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 
+use App\Services\PdfRegistrationService;
+
 class LeaveRegisterController extends Controller
 {
     protected $CompanyHierarchyController;
     protected $GeographicEntityController;
+        protected $PdfRegistrationService;
+
 
     public function __construct(
         GeographicEntityController $GeographicEntityController,
         CompanyHierarchyController $CompanyHierarchyController,
-        S3FileUploadController $S3FileUploadController
+        PdfRegistrationService $PdfRegistrationService,
+
+        
 
     ) {
         $this->GeographicEntityController = $GeographicEntityController;
         $this->CompanyHierarchyController = $CompanyHierarchyController;
         $this->S3FileUploadController = $S3FileUploadController;
+        $this->PdfRegistrationService = $PdfRegistrationService;
+
 
     }
 
@@ -646,10 +654,8 @@ class LeaveRegisterController extends Controller
 
 
         // Fetch Attendance/Leave Register Data
-        $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date, $month);
-
-
-          if ((int)$branch_wise_downoload === 1 && empty($detailsData)) {
+               $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date, $month);
+                if ((empty($detailsData))) {
                     // Fetch single object if no data
                     $detailsDataObj = $this->getCompanyData($stateId, $branchId)->first();
 
@@ -729,20 +735,8 @@ class LeaveRegisterController extends Controller
             'update_record_date' => null,
             'insert_record_date' => null
         ];
+     return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'LH');
 
-        if ($existingPdf) {
-            DB::table('pdf_registrations')
-                ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-                ->update($registrationData);
-        } else {
-            $registrationData['created_at'] = now();
-            DB::table('pdf_registrations')->insert($registrationData);
-        }
-
-        return [
-            'status' => true,
-            'message' => 'Leave Register Form H generated successfully.',
-        ];
     }
 }
 
@@ -768,8 +762,8 @@ class LeaveRegisterController extends Controller
         }
 
         // 1. Fetch Attendance/Leave Register Data
-        $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date, $month);
-        if ((int)$branch_wise_downoload === 1 && empty($detailsData)) {
+               $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date, $month);
+                if ((empty($detailsData))) {
                     // Fetch single object if no data
                     $detailsDataObj = $this->getCompanyData($stateId, $branchId)->first();
 
@@ -851,22 +845,8 @@ class LeaveRegisterController extends Controller
             'update_record_date' => null,
             'insert_record_date' => null
         ];
+            return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'LR');
 
-        // 10. Insert or update record
-        if ($existingPdf) {
-            DB::table('pdf_registrations')
-                ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-                ->update($registrationData);
-        } else {
-            $registrationData['created_at'] = now();
-            DB::table('pdf_registrations')->insert($registrationData);
-        }
-
-        // 11. Return success response
-        return [
-            'status' => true,
-            'message' => 'Leave Register Form F generated successfully.',
-        ];
     }
 }
 
@@ -1110,7 +1090,7 @@ class LeaveRegisterController extends Controller
                     return $attendance;
                 };
 
-                if ((int)$branch_wise_downoload === 1 && empty($detailsData)) {
+                if ((empty($detailsData))) {
                     // Fetch single object if no data
                     $detailsDataObj = collect($this->getCompanyDetails($stateId, $branchId))
                         ->map(fn($item) => array_merge((array) $item, [
@@ -1218,22 +1198,8 @@ class LeaveRegisterController extends Controller
                     'insert_record_date' => null
                 ];
 
-                // 11. Insert or update record
-                if ($existingPdf) {
-                    DB::table('pdf_registrations')
-                        ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-                        ->update($registrationData);
-                } else {
-                    $registrationData['created_at'] = now();
-                    DB::table('pdf_registrations')->insert($registrationData);
-                }
-
-                // 12. Return success response
-                return [
-                    'status' => true,
-                    'message' => 'Leave Register Form X generated successfully.',
-                ];
-            }
+                return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'LR');
+             }
         }
 
 
@@ -1547,4 +1513,6 @@ class LeaveRegisterController extends Controller
             ];
         }
         
+        
+
 }

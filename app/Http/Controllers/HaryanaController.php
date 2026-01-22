@@ -28,11 +28,14 @@ use App\Models\User;
 use App\Models\EmpCompanyTable;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Validator;
 
 use Carbon\Carbon;
 use DateTime;
 use DatePeriod;
 use DateInterval;
+use App\Services\PdfRegistrationService;
+
 
 class HaryanaController extends Controller
 {
@@ -46,12 +49,15 @@ class HaryanaController extends Controller
         CompanyHierarchyController $CompanyHierarchyController,
         FormUController $FormUController,
         S3FileUploadController $S3FileUploadController,
-        AllPdfGenrationForms $AllPdfGenrationForms
+        AllPdfGenrationForms $AllPdfGenrationForms,
+        PdfRegistrationService $PdfRegistrationService
     ) {
         $this->GeographicEntityController = $GeographicEntityController;
         $this->CompanyHierarchyController = $CompanyHierarchyController;
         $this->S3FileUploadController = $S3FileUploadController;
         $this->AllPdfGenrationForms = $AllPdfGenrationForms;
+        $this->PdfRegistrationService = $PdfRegistrationService;
+
 
     }
 
@@ -388,6 +394,14 @@ class HaryanaController extends Controller
 
         public function ProcessdfgenerateformC(Request $request)
             {
+                 $validator = Validator::make($request->all(), [
+                    'start_date' => 'required|date',
+                    'end_date'   => 'required|date|after_or_equal:start_date',
+                    ]);
+
+                if ($validator->fails()) {
+                    return null; // or custom response
+                }
                 $branch_wise_download = $request->input('branch_wise_downoload', 0); // default 0 if not passed
                 $state_id = $request->input('state_id');
                 $branch_entity_id = $request->input('branch_entity_id');
@@ -460,23 +474,9 @@ class HaryanaController extends Controller
                                 'is_active' => 1,
                             
                             ];
+                            return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'], 'CE');
 
-                            if ($existingPdf) {
-                                $registrationData['update_record_date'] = Carbon::now()->format('Y-m-d');
-                                $registrationData['updated_at'] = now();
-                                DB::table('pdf_registrations')
-                                    ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-                                    ->update($registrationData);
-                            } else {
-                                $registrationData['created_at'] = now();
-                                $registrationData['insert_record_date'] = Carbon::now()->format('Y-m-d');
-                                DB::table('pdf_registrations')->insert($registrationData);
-                            }
-                        
-                            return [
-                                'status' => true,
-                                'message' => 'Haryan_FormCE generated successfully.',
-                            ];
+                          
                         }
                     }
                 }
@@ -1187,19 +1187,9 @@ class HaryanaController extends Controller
                         'update_record_date' => null,
                         'insert_record_date' => null,
             ];
-            if ($existingPdf) {
-                DB::table('pdf_registrations')
-                    ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-                    ->update($registrationData);
-            } else {
-                $registrationData['created_at'] = now();
-                DB::table('pdf_registrations')->insert($registrationData);
-            }
 
-            return [
-                'status' => true,
-                'message' => 'Haryan_Form6 generated successfully.',
-            ];
+            return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'], 'F6');
+
         }
     }
 }
@@ -1452,21 +1442,8 @@ class HaryanaController extends Controller
                             'update_record_date' => null,
                             'insert_record_date' => null,
                         ];
-                        if (isset($existingPdf) && $existingPdf != null && !empty($existingPdf)) {
-                            DB::table('pdf_registrations')
-                                ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-                                ->update($registrationData);
-                        } else {
-                            $registrationData['created_at'] = now();
-                            DB::table('pdf_registrations')->insert($registrationData);
-                        }
-
+                    return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'], 'NF');
                     }
-
-                    return [
-                        'status' => true,
-                        'message' => 'Haryan_FormBSFC generated successfully.',
-                    ];
                 }
             }
 
@@ -1502,6 +1479,7 @@ class HaryanaController extends Controller
 
                     return $result;
                 }
+
         }
 
     
