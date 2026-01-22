@@ -42,9 +42,9 @@ class ProcessPdfRequestJob implements ShouldQueue
         $this->request = $request; // array
         $this->statewise   = $statewise;   // array of form => method
         $this->emailTo     = $emailTo;
-//     }
-//   public function handle()
-//     {
+    }
+  public function handle()
+    {
         
       $request   = $this->request;
       $statewise  =  $this->statewise;  // array of form => method
