@@ -21,20 +21,28 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 
+use App\Services\PdfRegistrationService;
+
 class LeaveRegisterController extends Controller
 {
     protected $CompanyHierarchyController;
     protected $GeographicEntityController;
+        protected $PdfRegistrationService;
+
 
     public function __construct(
         GeographicEntityController $GeographicEntityController,
         CompanyHierarchyController $CompanyHierarchyController,
-        S3FileUploadController $S3FileUploadController
+        PdfRegistrationService $PdfRegistrationService,
+
+        
 
     ) {
         $this->GeographicEntityController = $GeographicEntityController;
         $this->CompanyHierarchyController = $CompanyHierarchyController;
         $this->S3FileUploadController = $S3FileUploadController;
+        $this->PdfRegistrationService = $PdfRegistrationService;
+
 
     }
 
@@ -727,7 +735,7 @@ class LeaveRegisterController extends Controller
             'update_record_date' => null,
             'insert_record_date' => null
         ];
-     return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'LH');
+     return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'LH');
 
     }
 }
@@ -837,7 +845,7 @@ class LeaveRegisterController extends Controller
             'update_record_date' => null,
             'insert_record_date' => null
         ];
-            return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'LR');
+            return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'LR');
 
     }
 }
@@ -1190,7 +1198,7 @@ class LeaveRegisterController extends Controller
                     'insert_record_date' => null
                 ];
 
-                return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf,'LR');
+                return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'LR');
              }
         }
 
@@ -1506,36 +1514,5 @@ class LeaveRegisterController extends Controller
         }
         
         
-public function saveOrUpdatePdfRegistration(array $registrationData, $existingPdf = null, $name = null)
-{
-    if ($existingPdf) {
-        // Update
-        $registrationData['update_record_date'] = Carbon::now()->format('Y-m-d');
-        $registrationData['updated_at'] = now();
-
-        DB::table('pdf_registrations')
-            ->where('pdf_registration_id', $existingPdf->pdf_registration_id)
-            ->update($registrationData);
-
-        $pdfRegistrationId = $existingPdf->pdf_registration_id;
-    } else {
-        // Insert
-        $registrationData['insert_record_date'] = Carbon::now()->format('Y-m-d');
-        $registrationData['created_at'] = now();
-
-        $pdfRegistrationId = DB::table('pdf_registrations')
-            ->insertGetId($registrationData);
-    }
-
-    // Fetch registered_url
-    $storagePath = DB::table('pdf_registrations')
-        ->where('pdf_registration_id', $pdfRegistrationId)
-        ->value('registered_url');
-
-    return [
-        $name => $storagePath
-    ];
-}
-
 
 }
