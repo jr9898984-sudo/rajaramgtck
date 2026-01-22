@@ -322,9 +322,7 @@ class ProcessPdfRequestJob implements ShouldQueue
             $fmergeallPdfs = [$zipPath, $zipLocal]; // ✅ now it's an array
 
             // final zip path
-            $finalZipPath = storage_path(
-                'app/FINAL_ALL_PDFS_' . time() . '.zip'
-            );
+           $finalZipPath = public_path('FINAL_ALL_PDFS_' . time() . '.zip');
 
             $finalZip = new ZipArchive();
 
@@ -347,24 +345,25 @@ class ProcessPdfRequestJob implements ShouldQueue
                         $fileInfo = $sourceZip->statIndex($i);
                         $fileName = $fileInfo['name'];
 
-                        // ✅ only PDFs
-                        if (strtolower(pathinfo($fileName, PATHINFO_EXTENSION)) === 'pdf') {
-
-                            // avoid duplicate names
-                            $uniqueName = time() . '_' . basename($fileName);
-
-                            $finalZip->addFromString(
-                                $uniqueName,
-                                $sourceZip->getFromIndex($i)
-                            );
+                        // ✅ Only PDF files
+                        if (strtolower(pathinfo($fileName, PATHINFO_EXTENSION)) !== 'pdf') {
+                            continue;
                         }
+
+                        // ✅ Unique filename
+                        $uniqueName = time() . '_' . uniqid() . '_' . basename($fileName);
+
+                        $finalZip->addFromString(
+                            $uniqueName,
+                            $sourceZip->getFromIndex($i)
+                        );
                     }
 
                     $sourceZip->close();
                 }
             }
 
-                $finalZip->close();
+            $finalZip->close();
             // Branch + State
             $branchWithState = DB::table('company_branch as cb')
                  ->join('states as s', 's.id', '=', 'cb.branch_state_id')
@@ -399,6 +398,10 @@ class ProcessPdfRequestJob implements ShouldQueue
                     $finalZipPath
                 )
             );
+            if (file_exists($finalZipPath)) {
+                unlink($finalZipPath);
+            }
+
      }
      private function collectPdfsStrict(array $array): array
 {
