@@ -132,7 +132,7 @@
                         <label for="form_{{ $form->id }}"
                         class="form-check-label fw-bold text-dark"
                         style="cursor:pointer;">
-                        {{ $form->form_name }}
+                        {!! $form->form_name  !!}
                     </label>
                     </div>
                 @endforeach
