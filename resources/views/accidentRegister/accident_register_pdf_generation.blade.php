@@ -87,28 +87,48 @@
 
 
                                                     <td>
-
                                                     @if (!empty($branch['registered_url']))
-                                                        <button type="button" class="btn btn-outline-primary btn-sm"
-                                                            onclick="getS3FileUrl('{{ $branch['registered_url']}}')">
-                                                            View PDF
-                                                        </button>
-                                                    @else
-                                                    <form action="{{ '/save-pdf-data' }}" method="post" enctype="multipart/form-data">
-                                                                <!-- CSRF Token -->
+                                                        <div class="d-flex gap-2 align-items-center">
+                                                            <!-- View PDF -->
+                                                            <button type="button"
+                                                                class="btn btn-outline-primary btn-sm"
+                                                                onclick="getS3FileUrl('{{ $branch['registered_url'] }}')">
+                                                                View PDF
+                                                            </button>
+
+                                                            <!-- Regenerate PDF -->
+                                                            <form action="{{ '/save-pdf-data' }}" method="post" enctype="multipart/form-data" class="m-0">
                                                                 @csrf
                                                                 <input type="hidden" name="state_id" value="{{ $branch['state_id'] }}">
                                                                 <input type="hidden" name="controller" value="AccidentController">
                                                                 <input type="hidden" name="method" value="Processdfgenerateaccident">
                                                                 <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] }}">
                                                                 <input type="hidden" name="start_date" value="{{ $branch['monthly_start_date'] }}">
-                                                                 <input type="hidden" name="formtype" value="accident">
-                                                            <input type="hidden" name="fromDateCheck" value="{{ $branch['monthly_start_date'] }}">
-                                                                <button type="submit" class="btn btn-primary btn-sm">View PDF</button>
-                                                            </form>
-                                                        @endif
-                                                    </td>
+                                                                <input type="hidden" name="formtype" value="accident">
+                                                                <input type="hidden" name="fromDateCheck" value="{{ $branch['monthly_start_date'] }}">
 
+                                                                <button type="submit" class="btn btn-warning btn-sm">
+                                                                    Regenerate PDF
+                                                                </button>
+                                                            </form>
+                                                        </div>
+                                                    @else
+                                                        <form action="{{ '/save-pdf-data' }}" method="post" enctype="multipart/form-data">
+                                                            @csrf
+                                                            <input type="hidden" name="state_id" value="{{ $branch['state_id'] }}">
+                                                            <input type="hidden" name="controller" value="AccidentController">
+                                                            <input type="hidden" name="method" value="Processdfgenerateaccident">
+                                                            <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] }}">
+                                                            <input type="hidden" name="start_date" value="{{ $branch['monthly_start_date'] }}">
+                                                            <input type="hidden" name="formtype" value="accident">
+                                                            <input type="hidden" name="fromDateCheck" value="{{ $branch['monthly_start_date'] }}">
+
+                                                            <button type="submit" class="btn btn-primary btn-sm">
+                                                                Generate PDF
+                                                            </button>
+                                                        </form>
+                                                    @endif
+                                                </td>
 
 
                                                     <!-- <td>

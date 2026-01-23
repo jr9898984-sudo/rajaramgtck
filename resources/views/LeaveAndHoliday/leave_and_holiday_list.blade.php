@@ -76,13 +76,32 @@
                                                     <td>{{ $LAH->branch_name ?? 'N/A' }}</td>
                                                     <td>{{ $LAH->year ?? 'N/A' }}</td>
                                                     <td>{{ $LAH->form_name ?? 'N/A' }}</td>
-                                                      <td>
+                                                    <td>
+                                                            @if (!empty($LAH->registered_url))
+                                                                <div class="d-flex gap-2 align-items-center">
+                                                                    <!-- View PDF -->
+                                                                    <button type="button"
+                                                                        class="btn btn-outline-primary btn-sm"
+                                                                        onclick="getS3FileUrl('{{ $LAH->registered_url }}')">
+                                                                        View PDF
+                                                                    </button>
 
-                                                            @if (!empty($LAH->registered_url) && is_null($LAH->update_record_date) && is_null($LAH->insert_record_date))
-                                                                <button type="button" class="btn btn-outline-primary btn-sm"
-                                                                    onclick="getS3FileUrl('{{ $LAH->registered_url }}')">
-                                                                    View PDF
-                                                                </button>
+                                                                    <!-- ReGenerate PDF -->
+                                                                    <form action="{{ url('/save-pdf-data') }}" method="post" enctype="multipart/form-data" class="m-0">
+                                                                        @csrf
+                                                                        <input type="hidden" name="state_id" value="{{ $LAH->state_id }}">
+                                                                        <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                                        <input type="hidden" name="method" value="Processdfgeneratleaveholoday">
+                                                                        <input type="hidden" name="branch_entity_id" value="{{ $LAH->branch_entity_id }}">
+                                                                        <input type="hidden" name="year" value="{{ $LAH->year }}">
+                                                                        <input type="hidden" name="formtype" value="leaveholidayform">
+                                                                        <input type="hidden" name="fromDateCheck" value="{{ $LAH->year.'-00-00' }}">
+
+                                                                        <button type="submit" class="btn btn-primary btn-sm">
+                                                                            ReGenerate PDF
+                                                                        </button>
+                                                                    </form>
+                                                                </div>
                                                             @else
                                                                 <form action="{{ url('/save-pdf-data') }}" method="post" enctype="multipart/form-data">
                                                                     @csrf
@@ -91,12 +110,15 @@
                                                                     <input type="hidden" name="method" value="Processdfgeneratleaveholoday">
                                                                     <input type="hidden" name="branch_entity_id" value="{{ $LAH->branch_entity_id }}">
                                                                     <input type="hidden" name="year" value="{{ $LAH->year }}">
-  <input type="hidden" name="formtype" value="leaveholidayform">
-                                                            <input type="hidden" name="fromDateCheck" value="{{ $LAH->year.'-00-00' }}">
-                                                                    <button type="submit" class="btn btn-primary btn-sm">Generate PDF</button>
+                                                                    <input type="hidden" name="formtype" value="leaveholidayform">
+                                                                    <input type="hidden" name="fromDateCheck" value="{{ $LAH->year.'-00-00' }}">
+
+                                                                    <button type="submit" class="btn btn-primary btn-sm">
+                                                                        Generate PDF
+                                                                    </button>
                                                                 </form>
                                                             @endif
-
+                                                        </td>
 
 <!--
                                                         <a href="{{ url('leave-and-holiday-list/' . $LAH->branch_entity_id . '/' . $LAH->year . '/' . $LAH->form_prefix . '/' . $LAH->state_id) }}" class="btn btn-primary">

@@ -377,17 +377,16 @@ class AllPdfGenrationForms extends Controller
                         $first = $branchGroup->first();
                         $forms = $formsByState->get($stateId, collect());
 
-                        $allowRegisteredUrl = is_null($first->insert_record_date) && is_null($first->update_record_date);
 
                         // ✅ Group by month cycle FIRST
                         $payRegisters = $branchGroup
                             ->groupBy(fn ($row) => $row->monthly_start_date.'_'.$row->monthly_end_date)
-                            ->map(function ($cycleRows) use ($forms, $allowRegisteredUrl, $formPrefixToType) {
+                            ->map(function ($cycleRows) use ($forms,  $formPrefixToType) {
 
                                 $rowBase = $cycleRows->first();
 
                                 // ✅ Build forms ONLY ONCE per cycle
-                                $formsWithUrls = $forms->mapWithKeys(function ($form) use ($cycleRows, $allowRegisteredUrl, $formPrefixToType) {
+                                $formsWithUrls = $forms->mapWithKeys(function ($form) use ($cycleRows,  $formPrefixToType) {
 
                                     $suffix = substr($form->form_prefix, -2); // FI / F2 / PR
                                     $expectedType = $formPrefixToType[$suffix] ?? null;
@@ -404,7 +403,7 @@ class AllPdfGenrationForms extends Controller
                                                 $cycleRows->first()->company_name ?? '',
                                                 $form->form_name
                                             ),
-                                            'registered_url' => ($allowRegisteredUrl && $pdfRow)
+                                            'registered_url' => !empty($pdfRow->registered_url)
                                                 ? ltrim(parse_url($pdfRow->registered_url, PHP_URL_PATH), '/')
                                                 : null,
                                         ]
@@ -982,9 +981,16 @@ class AllPdfGenrationForms extends Controller
         $branchId = $request->branch_entity_id;
         $stateId  = $request->state_id;
         $branchWiseDownload = $request->input('branchWiseDownload', 0); // ✅ Add this
+            $allGeneratedPdfs = [];
         $formPrefixes = [];
         if (!empty($request->form_prefix_HRFI)) $formPrefixes['HRFI'] = substr($request->form_prefix_HRFI, -2); // "FI"
         if (!empty($request->formPrefixes_HRF2)) $formPrefixes['HRF2'] = substr($request->formPrefixes_HRF2, -2); // "F2"
+        if(empty($formPrefixes)){
+            $formPrefixes = $request->filled('form_prefix')
+            ? [$request->form_prefix => substr($request->form_prefix, -2)]
+            : [];
+        }
+
 
         $formTypeMap = [
             'FI' => 'FinesReg',
@@ -4195,7 +4201,6 @@ class AllPdfGenrationForms extends Controller
             // Extract PDF tracking info
             $insertRecordDate = $register->insert_record_date;
             $updateRecordDate = $register->update_record_date;
-            $allowRegisteredUrl = is_null($insertRecordDate) && is_null($updateRecordDate);
 
             // Add form name/prefix
             if ($register->has_formd) {
@@ -4208,9 +4213,10 @@ class AllPdfGenrationForms extends Controller
             }
 
             // Clean registered_url if allowed
-            $register->registered_url = ($allowRegisteredUrl && $register->registered_url)
-                ? ltrim(parse_url($register->registered_url, PHP_URL_PATH), '/')
-                : null;
+         $register->registered_url = !empty($register->registered_url)
+                                    ? ltrim(parse_url($register->registered_url, PHP_URL_PATH), '/')
+                                    : null;
+
 
             return $register;
         });
@@ -6992,7 +6998,6 @@ class AllPdfGenrationForms extends Controller
         // Process data and check if OT form exists
         $data['otregister'] = $otregister->map(function ($register) use ($stateWiseForms) {
             $register->has_ot_form = isset($stateWiseForms[$register->state_id]);
-            $allowRegisteredUrl = is_null($register->insert_record_date) && is_null($register->update_record_date);
 
             if ($register->has_ot_form) {
                 $register->ot_form_name = str_replace(
@@ -7001,9 +7006,10 @@ class AllPdfGenrationForms extends Controller
                     $stateWiseForms[$register->state_id]->form_name
                 );
                 $register->ot_form_prefix = $stateWiseForms[$register->state_id]->form_prefix;
-                $register->registered_url = $allowRegisteredUrl
-                    ? ltrim(parse_url($register->registered_url, PHP_URL_PATH), '/')
-                    : null;
+              $register->registered_url = !empty($register->registered_url)
+                                            ? ltrim(parse_url($register->registered_url, PHP_URL_PATH) ?? $register->registered_url, '/')
+                                            : null;
+
             } else {
                 $register->ot_form_name = 'N/A';
                 $register->ot_form_prefix = 'N/A';
@@ -7376,7 +7382,6 @@ public function Processdfgenerateformd(Request $request)
         $data['nfregister'] = $nfregister->map(function ($register) use ($stateWiseForms) {
             $register->has_nf_form = isset($stateWiseForms[$register->state_id]);
 
-            $allowRegisteredUrl = is_null($register->insert_record_date) && is_null($register->update_record_date);
 
             $register->nf_form_name = $register->has_nf_form
                 ? str_replace('Granary', $register->company_name, $stateWiseForms[$register->state_id]->form_name)
@@ -7386,9 +7391,9 @@ public function Processdfgenerateformd(Request $request)
                 ? $stateWiseForms[$register->state_id]->form_prefix
                 : null;
 
-            $register->registered_url = $allowRegisteredUrl
-                ? ltrim(parse_url($register->registered_url, PHP_URL_PATH), '/')
-                : null;
+          $register->registered_url = !empty($register->registered_url)
+                                    ? ltrim(parse_url($register->registered_url, PHP_URL_PATH), '/')
+                                    : null;
 
             return $register;
         });
@@ -7443,8 +7448,7 @@ public function Processdfgenerateformd(Request $request)
             'state_wise_forms.form_prefix',
             'state_wise_forms.form_name',
             'pg.registered_url',
-            'pg.update_record_date',
-            'pg.insert_record_date'
+           
         )
             ->groupBy(
                 DB::raw('YEAR(monthly_attendance_records.monthly_start_date)'),
@@ -7456,8 +7460,6 @@ public function Processdfgenerateformd(Request $request)
                 'state_wise_forms.form_prefix',
                 'state_wise_forms.form_name',
                 'pg.registered_url',
-                'pg.update_record_date',
-                'pg.insert_record_date'
             )
             ->orderBy('year')
             ->get();
