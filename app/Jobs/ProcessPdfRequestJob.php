@@ -299,6 +299,7 @@ class ProcessPdfRequestJob implements ShouldQueue
             $allPdfs[]   = $tempFile;
             $tempFiles[] = $tempFile;
         }
+        file_put_contents(storage_path('app/zips/test.txt'), 'test') or dd('Cannot write!');
 
         // ✅ Create ZIP
         $zipPath = storage_path('app/all_pdfs.zip');
