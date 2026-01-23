@@ -299,10 +299,9 @@ class ProcessPdfRequestJob implements ShouldQueue
             $allPdfs[]   = $tempFile;
             $tempFiles[] = $tempFile;
         }
-        file_put_contents(storage_path('app/zips/test.txt'), 'test') or dd('Cannot write!');
-
+        
         // ✅ Create ZIP
-        $zipPath = storage_path('app/all_pdfs.zip');
+        $zipPath = storage_path('app/zips/all_pdfs.zip');
         $zip = new ZipArchive();
 
         if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
@@ -314,6 +313,8 @@ class ProcessPdfRequestJob implements ShouldQueue
             }
 
             $zip->close();
+        }else{
+            Log::warning("not working");
         }
 
         // ✅ Cleanup temp files (IMPORTANT in prod)
