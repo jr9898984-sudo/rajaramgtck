@@ -341,10 +341,12 @@ class ProcessPdfRequestJob implements ShouldQueue
         $finalZipPath = $zipDir . '/FINAL_ALL_PDFS_' . time() . '.zip';
 
         $finalZip = new ZipArchive();
-
+         Log::warning("cheking thi line 1 working");
         if ($finalZip->open($finalZipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
             throw new \Exception('Unable to create final ZIP at ' . $finalZipPath);
         }
+
+         Log::warning("cheking thi line 2 working");
         //     // final zip path
         //    $finalZipPath = public_path('FINAL_ALL_PDFS_' . time() . '.zip');
 
