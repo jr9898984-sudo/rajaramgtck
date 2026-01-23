@@ -31,6 +31,8 @@ class AccidentController extends Controller
 {
     protected $CompanyHierarchyController;
     protected $PdfRegistrationService;
+    protected $S3FileUploadController;
+
 
     public function __construct(
         CompanyHierarchyController $CompanyHierarchyController,

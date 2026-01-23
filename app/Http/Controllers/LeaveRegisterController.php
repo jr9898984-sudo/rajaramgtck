@@ -20,34 +20,26 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
-
 use App\Services\PdfRegistrationService;
 
 class LeaveRegisterController extends Controller
 {
     protected $CompanyHierarchyController;
     protected $GeographicEntityController;
-        protected $PdfRegistrationService;
-
+    protected $S3FileUploadController;
+    protected $PdfRegistrationService;
 
     public function __construct(
         GeographicEntityController $GeographicEntityController,
         CompanyHierarchyController $CompanyHierarchyController,
         PdfRegistrationService $PdfRegistrationService,
-
-        
-
+        S3FileUploadController $S3FileUploadController 
     ) {
         $this->GeographicEntityController = $GeographicEntityController;
         $this->CompanyHierarchyController = $CompanyHierarchyController;
         $this->S3FileUploadController = $S3FileUploadController;
         $this->PdfRegistrationService = $PdfRegistrationService;
-
-
     }
-
-
-
 
     public function leaveRegisterDataOLD(Request $request = null, $returnDataOnly = false)
     {

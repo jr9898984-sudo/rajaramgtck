@@ -45,14 +45,13 @@ use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 
 use App\Services\PdfRegistrationService;
-
 class AllPdfGenrationForms extends Controller
 {
     protected $CompanyHierarchyController;
     protected $GeographicEntityController;
     protected $FormUController;
+    protected $S3FileUploadController;
     protected $PdfRegistrationService;
-
 
     public function __construct(
         GeographicEntityController $GeographicEntityController,
@@ -63,9 +62,11 @@ class AllPdfGenrationForms extends Controller
     ) {
         $this->GeographicEntityController = $GeographicEntityController;
         $this->CompanyHierarchyController = $CompanyHierarchyController;
+        $this->FormUController = $FormUController; // ✅ assign it!
         $this->S3FileUploadController = $S3FileUploadController;
         $this->PdfRegistrationService = $PdfRegistrationService;
     }
+
 
     public function generatePdforms()
     {
@@ -3421,7 +3422,7 @@ class AllPdfGenrationForms extends Controller
                 'insert_record_date' => null,
             ];
 
-            return $this->saveOrUpdatePdfRegistration($registrationData, $existingPdf = null,'MF');
+            return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf = null,'MF');
 
         }
     }
