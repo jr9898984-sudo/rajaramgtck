@@ -91,11 +91,30 @@
 
                                                         <td>
                                                             @if (!empty($branch['registered_url']))
-                                                                {{-- If a registered PDF URL exists, show View PDF button --}}
-                                                                <button type="button" class="btn btn-outline-primary btn-sm"
-                                                                    onclick="getS3FileUrl('{{ $branch['registered_url'] }}')">
-                                                                    View PDF
+                                                                 <div class="d-flex gap-2 align-items-center">
+
+                                                                <button type="button"
+                                                                class="btn btn-outline-primary btn-sm"
+                                                                onclick="getS3FileUrl('{{ $branch['registered_url'] }}')">
+                                                                View PDF
+                                                            </button>
+
+
+                                                                <form action="{{ url('/save-pdf-data') }}" method="POST" enctype="multipart/form-data">
+                                                                @csrf
+                                                                <input type="hidden" name="state_id" value="{{ $branch['state_id'] ?? '' }}">
+                                                                <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                                <input type="hidden" name="formtype" value="suspension">
+                                                                <input type="hidden" name="fromDateCheck" value="{{ $branch['month_year'].'-00' }}">
+                                                                <input type="hidden" name="method" value="Processdfgeneratesuspension ">
+                                                                <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] ?? '' }}">
+                                                                <input type="hidden" name="month_year" value="{{  $branch['month_year']  ?? '' }}">
+                                                                <button type="submit" class="btn btn-warning btn-sm">
+                                                                Regenerate Pdf
                                                                 </button>
+                                                            </form>
+
+
                                                             @else
                                                                 {{-- If no PDF exists yet, show Generate PDF form --}}
                                                             <form action="{{ url('/save-pdf-data') }}" method="POST" enctype="multipart/form-data">
@@ -103,16 +122,17 @@
                                                                 <input type="hidden" name="state_id" value="{{ $branch['state_id'] ?? '' }}">
                                                                 <input type="hidden" name="controller" value="AllPdfGenrationForms">
                                                                <input type="hidden" name="formtype" value="suspension">
-                                                            <input type="hidden" name="fromDateCheck" value="{{ $branch['month_year'].'-00' }}">
+                                                               <input type="hidden" name="fromDateCheck" value="{{ $branch['month_year'].'-00' }}">
                                                                 <input type="hidden" name="method" value="Processdfgeneratesuspension ">
                                                                 <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] ?? '' }}">
                                                                 <input type="hidden" name="month_year" value="{{  $branch['month_year']  ?? '' }}">
                                                                 <button type="submit" class="btn btn-primary btn-sm">
-                                                                View Pdf
+                                                                Generate Pdf
                                                                 </button>
                                                             </form>
 
                                                             @endif
+                                                            </div>
                                                         </td>
 
                                                          <!-- <td>

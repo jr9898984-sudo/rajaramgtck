@@ -88,6 +88,7 @@
 
                                                     <td>
                                                     <div class="d-flex gap-2"> <!-- flex container with gap -->
+                                                            <div class="d-flex gap-2 align-items-center">
 
                                                         @if (!empty($branch['registered_url']))
                                                             <button type="button"
@@ -106,7 +107,7 @@
                                                                 <input type="hidden" name="start_date" value="{{ $branch['esc_start_date'] }}">
                                                                 <input type="hidden" name="end_date" value="{{ $branch['esc_end_date'] }}">
 
-                                                                <button type="submit" class="btn btn-secondary btn-sm">
+                                                                <button type="submit" class="btn btn-warning btn-sm">
                                                                     ReGenerate 
                                                                 </button>
                                                             </form>
@@ -126,7 +127,7 @@
                                                                     Generate PDF
                                                                 </button>
                                                             </form>
-
+                                                        </div>
                                                         @endif
                                                     </td>
                                                 </tr>

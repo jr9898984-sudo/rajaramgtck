@@ -111,7 +111,6 @@ class EaseCompliancePdfController extends Controller
                 });
 
             $data['page'] = "complianceRegister.ease_compliance_lwf_pdf_list";
-
             return view('admin-main-view', $data);
         }
 
@@ -475,7 +474,6 @@ class EaseCompliancePdfController extends Controller
 
         public function Processdfgenerateeasecompliance(Request $request)
     {
-        dd($request);
          $validator = Validator::make($request->all(), [
                     'start_date' => 'required|date',
                     'end_date'   => 'required|date|after_or_equal:start_date',

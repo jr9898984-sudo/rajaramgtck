@@ -4376,196 +4376,185 @@ class AllPdfGenrationForms extends Controller
         // Return the PDF as a stream
         return $pdf->stream('pdf-generation.pdf');
     }
+public function suspensionRegisterData(Request $request)
+{
+    $StatesData = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+    $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
 
+    $company = $request->query('company', null);
+    $entity = $request->query('entity', null);
+    $state = $request->input('state');
+    $monthYear = $request->input('month');
+    $branch = $request->query('branch', null);
 
-    public function suspensionRegisterData(Request $request)
-    {
-        $StatesData = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
-        $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
-
-        // Get request filters
-        $company = $request->query('company', null);
-        $entity = $request->query('entity', null);
-        $state = $request->input('state');
-        $monthYear = $request->input('month');
-        $branch = $request->query('branch', null);
-
-        // Parse current or selected month/year
-        $currentMonth = now()->month;
-        $currentYear = now()->year;
-        if ($monthYear) {
-            $parsedDate = Carbon::createFromFormat('Y-m', $monthYear);
-            $currentMonth = $parsedDate->month;
-            $currentYear = $parsedDate->year;
-        }
-
-        // Base suspension query
-        $query = SuspensionModel::join('company_branch', 'company_branch.branch_entity_id', '=', 'suspension.branch_entity_id')
-            ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
-            ->where('suspension.is_active', 1)
-            ->leftJoin('pdf_registrations as pg', function ($join) {
-                $join->on('pg.branch_id', '=', 'suspension.branch_entity_id')
-                    ->where('pg.formtype', 'suspension')
-                    ->where('pg.is_active', 1);
-            })
-            ->select(
-                'suspension.date_of_suspension',
-                'suspension.branch_entity_id',
-                'company_branch.branch_name',
-                'company_branch.company_entity_id',
-                'company_branch.branch_prefix',
-                'company_branch.registration_date',
-                'states.state_name',
-                'states.id as state_id',
-                'pg.registered_url',
-                'pg.update_record_date',
-                'pg.insert_record_date',
-                'pg.formdate'
-            )
-            ->selectRaw('MONTH(suspension.date_of_suspension) as month')
-            ->selectRaw('YEAR(suspension.date_of_suspension) as year')
-            ->selectRaw("DATE_FORMAT(suspension.date_of_suspension, '%Y-%m') as month_year")
-            ->groupBy('suspension.branch_entity_id', 'month', 'year');
-
-        // Apply filters
-        if ($entity)
-            $query->where('company_branch.company_entity_id', $entity);
-        if ($branch)
-            $query->where('suspension.branch_entity_id', $branch);
-        if ($state)
-            $query->where('states.id', $state);
-
-        $detailsData = $query->get();
-
-        // Get state-wise forms
-        $stateIds = $detailsData->pluck('state_id')->unique();
-        $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
-            ->where('form_prefix', 'LIKE', '%SF%')
-            ->select('state_id', 'form_prefix', 'form_name', 'function_url_name')
-            ->get()
-            ->groupBy('state_id');
-
-        // Handle Tamil Nadu branches
-        $tamilNaduState = DB::table('states')
-            ->whereRaw("LOWER(REPLACE(TRIM(state_name), ' ', '')) = 'tamilnadu'")
-            ->first();
-
-        if ($tamilNaduState) {
-            $tamilNaduBranches = DB::table('company_branch')
-                ->join('company', 'company.company_id', '=', 'company_branch.company_id')
-                ->where('branch_state_id', $tamilNaduState->id)
-                ->select(
-                    'company_branch.branch_entity_id',
-                    'company_branch.branch_name',
-                    'company_branch.branch_prefix',
-                    'company_branch.registration_date',
-                    'company.company_id',
-                    'company.company_name'
-                )
-                ->get();
-
-            // Preload all PDF registrations for Tamil Nadu branches
-            $tamilNaduPdfRecords = DB::table('pdf_registrations')
-                ->whereIn('branch_id', $tamilNaduBranches->pluck('branch_entity_id'))
-                ->where('formtype', 'suspension')
-                ->where('is_active', 1)
-                ->get()
-                ->groupBy('branch_id');
-
-            $firstForm = StateWiseAllForms::where('state_id', $tamilNaduState->id)
-                ->where('form_prefix', 'LIKE', '%SF%')
-                ->first();
-
-            foreach ($tamilNaduBranches as $branch) {
-                $period = Carbon::parse($branch->registration_date)->startOfMonth();
-                $endPeriod = now()->startOfMonth();
-
-                while ($period <= $endPeriod) {
-                    $monthYear = $period->format('Y-m');
-
-                    // Check if PDF exists for this branch and month-year (ignore day)
-                    $pdfExists = isset($tamilNaduPdfRecords[$branch->branch_entity_id])
-                        ? $tamilNaduPdfRecords[$branch->branch_entity_id]->first(function ($pdf) use ($monthYear) {
-                            return substr($pdf->formdate, 0, 7) === $monthYear; // Compare YYYY-MM only
-                        })
-                        : null;
-
-                    // Only push if not already exists in detailsData
-                    $exists = $detailsData->where('branch_entity_id', $branch->branch_entity_id)
-                        ->where('month_year', $monthYear)
-                        ->first();
-
-                    if (!$exists) {
-                        $detailsData->push((object) [
-                            'form_prefix' => $firstForm->form_prefix ?? null,
-                            'form_name' => $firstForm->form_name ?? null,
-                            'function_url_name' => $firstForm->function_url_name ?? null,
-                            'date_of_suspension' => null,
-                            'branch_entity_id' => $branch->branch_entity_id,
-                            'branch_name' => $branch->branch_name,
-                            'branch_prefix' => $branch->branch_prefix,
-                            'registration_date' => $branch->registration_date,
-                            'state_id' => $tamilNaduState->id,
-                            'state_name' => $tamilNaduState->state_name,
-                            'month_year' => $monthYear,
-                            'registered_url' => $pdfExists ? ltrim(parse_url($pdfExists->registered_url, PHP_URL_PATH), '/') : null,
-                            'insert_record_date' => $pdfExists->insert_record_date ?? null,
-                            'update_record_date' => $pdfExists->update_record_date ?? null,
-                        ]);
-                    }
-
-                    $period->addMonth();
-                }
-            }
-
-            if (!$stateWiseForms->has($tamilNaduState->id) && $firstForm) {
-                $stateWiseForms->put($tamilNaduState->id, collect([$firstForm]));
-            }
-        }
-
-        // Final formatting
-        $suspensionData = $detailsData->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
-            $stateForms = $stateWiseForms[$stateId] ?? collect();
-            $firstForm = $stateForms->first();
-
-            return [
-                'state_id' => $stateId,
-                'state_name' => $branches->first()->state_name,
-                'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm, $stateId) {
-                    return $branchData->map(function ($suspension) use ($firstForm, $stateId) {
-                        $allowRegisteredUrl = is_null($suspension->insert_record_date) && is_null($suspension->update_record_date);
-
-                        return [
-                            'form_prefix' => $firstForm->form_prefix ?? null,
-                            'function_url_name' => $firstForm->function_url_name ?? null,
-                            'form_name' => $firstForm->form_name ?? null,
-                            'branch_entity_id' => $suspension->branch_entity_id,
-                            'branch_name' => $suspension->branch_name,
-                            'branch_prefix' => $suspension->branch_prefix,
-                            'date_of_suspension' => $suspension->date_of_suspension,
-                            'registered_url' => $allowRegisteredUrl
-                                ? ltrim(parse_url($suspension->registered_url ?? '', PHP_URL_PATH), '/')
-                                : null,
-                            'state_id' => $stateId,
-                            'state_name' => $suspension->state_name,
-                            'month_year' => $suspension->month_year ?? null,
-                        ];
-                    });
-                }),
-            ];
-        });
-
-
-        $data = [
-            'SuspensionData' => $suspensionData,
-            'companies' => $companies,
-            'StatesData' => $StatesData,
-            'page' => "suspension.suspension_pdf_generation",
-        ];
-
-        return view('admin-main-view')->with($data);
+    // Parse selected month/year
+    $currentMonth = now()->month;
+    $currentYear = now()->year;
+    if ($monthYear) {
+        $parsedDate = Carbon::createFromFormat('Y-m', $monthYear);
+        $currentMonth = $parsedDate->month;
+        $currentYear = $parsedDate->year;
     }
 
+    // Base suspension query
+    $query = SuspensionModel::join('company_branch', 'company_branch.branch_entity_id', '=', 'suspension.branch_entity_id')
+        ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
+        ->where('suspension.is_active', 1)
+        ->leftJoin('pdf_registrations as pg', function ($join) {
+            $join->on('pg.branch_id', '=', 'suspension.branch_entity_id')
+                 ->where('pg.formtype', 'suspension')
+                 ->where('pg.is_active', 1);
+        })
+        ->select(
+            'suspension.date_of_suspension',
+            'suspension.branch_entity_id',
+            'company_branch.branch_name',
+            'company_branch.company_entity_id',
+            'company_branch.branch_prefix',
+            'company_branch.registration_date',
+            'states.state_name',
+            'states.id as state_id',
+            'pg.registered_url',
+            'pg.update_record_date',
+            'pg.insert_record_date',
+            'pg.formdate'
+        )
+        ->selectRaw('DATE_FORMAT(suspension.date_of_suspension, "%Y-%m") as month_year')
+        ->groupBy('suspension.branch_entity_id', 'month_year');
+
+    // Apply filters
+    if ($entity) $query->where('company_branch.company_entity_id', $entity);
+    if ($branch) $query->where('suspension.branch_entity_id', $branch);
+    if ($state) $query->where('states.id', $state);
+
+    $detailsData = $query->get();
+
+    // State-wise forms
+    $stateIds = $detailsData->pluck('state_id')->unique();
+    $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+        ->where('form_prefix', 'LIKE', '%SF%')
+        ->select('state_id', 'form_prefix', 'form_name', 'function_url_name')
+        ->get()
+        ->groupBy('state_id');
+
+    // Handle Tamil Nadu separately
+    $tamilNaduState = DB::table('states')
+        ->whereRaw("LOWER(REPLACE(TRIM(state_name), ' ', '')) = 'tamilnadu'")
+        ->first();
+
+    if ($tamilNaduState) {
+        $tamilNaduBranches = DB::table('company_branch')
+            ->where('branch_state_id', $tamilNaduState->id)
+            ->select('branch_entity_id', 'branch_name', 'branch_prefix', 'registration_date')
+            ->get();
+
+        // Preload PDF registrations
+        $tamilNaduPdfRecords = DB::table('pdf_registrations')
+            ->whereIn('branch_id', $tamilNaduBranches->pluck('branch_entity_id'))
+            ->where('formtype', 'suspension')
+            ->where('is_active', 1)
+            ->get()
+            ->groupBy('branch_id');
+
+        $firstForm = StateWiseAllForms::where('state_id', $tamilNaduState->id)
+            ->where('form_prefix', 'LIKE', '%SF%')
+            ->first();
+
+        foreach ($tamilNaduBranches as $branch) {
+            $period = Carbon::parse($branch->registration_date)->startOfMonth();
+            $endPeriod = now()->startOfMonth();
+
+            while ($period <= $endPeriod) {
+                $monthYear = $period->format('Y-m');
+
+                // Skip if already exists
+                $exists = $detailsData->firstWhere(function ($item) use ($branch, $monthYear) {
+                    return $item->branch_entity_id == $branch->branch_entity_id
+                        && $item->month_year == $monthYear;
+                });
+
+                if (!$exists) {
+                    $pdfList = $tamilNaduPdfRecords[$branch->branch_entity_id] ?? collect();
+
+                    // Properly get PDF for the month
+                    $pdfForMonth = $pdfList->first(fn($p) => substr($p->formdate ?? '', 0, 7) === $monthYear);
+
+                    $registeredUrl = null;
+                    $insertDate = null;
+                    $updateDate = null;
+
+                    if ($pdfForMonth) {
+                        $registeredUrl = !empty($pdfForMonth->registered_url) ? url($pdfForMonth->registered_url) : null;
+                        $insertDate = $pdfForMonth->insert_record_date ?? null;
+                        $updateDate = $pdfForMonth->update_record_date ?? null;
+                    }
+
+                    $detailsData->push((object) [
+                        'form_prefix' => $firstForm->form_prefix ?? null,
+                        'form_name' => $firstForm->form_name ?? null,
+                        'function_url_name' => $firstForm->function_url_name ?? null,
+                        'date_of_suspension' => null,
+                        'branch_entity_id' => $branch->branch_entity_id,
+                        'branch_name' => $branch->branch_name,
+                        'branch_prefix' => $branch->branch_prefix,
+                        'registration_date' => $branch->registration_date,
+                        'state_id' => $tamilNaduState->id,
+                        'state_name' => $tamilNaduState->state_name,
+                        'month_year' => $monthYear,
+                        'registered_url' => $registeredUrl,
+                        'insert_record_date' => $insertDate,
+                        'update_record_date' => $updateDate,
+                    ]);
+                }
+
+                $period->addMonth();
+            }
+        }
+
+        if (!$stateWiseForms->has($tamilNaduState->id) && $firstForm) {
+            $stateWiseForms->put($tamilNaduState->id, collect([$firstForm]));
+        }
+    }
+
+    // Final grouping
+    $suspensionData = $detailsData->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
+        $stateForms = $stateWiseForms[$stateId] ?? collect();
+        $firstForm = $stateForms->first();
+
+        return [
+            'state_id' => $stateId,
+            'state_name' => $branches->first()->state_name,
+            'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm, $stateId) {
+                return $branchData->map(function ($suspension) use ($firstForm, $stateId) {
+                    $allowRegisteredUrl = is_null($suspension->insert_record_date) && is_null($suspension->update_record_date);
+
+                    return [
+                        'form_prefix' => $firstForm->form_prefix ?? null,
+                        'function_url_name' => $firstForm->function_url_name ?? null,
+                        'form_name' => $firstForm->form_name ?? null,
+                        'branch_entity_id' => $suspension->branch_entity_id,
+                        'branch_name' => $suspension->branch_name,
+                        'branch_prefix' => $suspension->branch_prefix,
+                        'date_of_suspension' => $suspension->date_of_suspension,
+                        'registered_url' => $allowRegisteredUrl && !empty($suspension->registered_url)
+                            ? url($suspension->registered_url)
+                            : $suspension->registered_url, // fallback to existing
+                        'state_id' => $stateId,
+                        'state_name' => $suspension->state_name,
+                        'month_year' => $suspension->month_year ?? null,
+                    ];
+                });
+            }),
+        ];
+    });
+
+    return view('admin-main-view')->with([
+        'SuspensionData' => $suspensionData,
+        'companies' => $companies,
+        'StatesData' => $StatesData,
+        'page' => "suspension.suspension_pdf_generation",
+    ]);
+}
 
    public function advanceRegisterData(Request $request)
     {

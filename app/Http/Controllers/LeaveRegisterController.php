@@ -287,7 +287,7 @@ class LeaveRegisterController extends Controller
         $formsByState = $karnatakaData['forms']; // array: [state_id => [forms]]
 
         $branchIds = $grouped->keys();
-        $pdfQuery = \DB::table('pdf_registrations')
+        $pdfQuery = DB::table('pdf_registrations')
             ->whereIn('branch_id', $branchIds)
             ->whereIn('formtype', ['KALH', 'KALR', 'TNLR'])
             ->get()
@@ -297,7 +297,6 @@ class LeaveRegisterController extends Controller
             ->map(function ($branchGroup) {
                 return $branchGroup->groupBy('formtype');
             });
-
 
         // Build attendanceMap with form_type and month_year_dropdown
         $attendanceMap = collect($grouped)->mapWithKeys(function ($item) use ($formsByState, $pdfQuery) {
@@ -310,14 +309,12 @@ class LeaveRegisterController extends Controller
                 foreach ($formsByState[$stateId] as $form) {
                     $formType = [];
                     $type = $form['form_prefix'] ?? $form->form_prefix ?? null;
-
                     if ($type) {
                         $formType['type']['name'] = $type;
                         $formType['type']['month_year_dropdown'] = collect($item['attendance_month_year'])->map(function ($val) use ($pdfQuery, $branchId, $type) {
                             // Convert '01-2025' to '2025-01-00'
                             $parts = explode('-', $val);
                             $formdate = $parts[1] . '-' . $parts[0] . '-00';
-
                             $pdfs = $pdfQuery->get($branchId)?->get($type);
                             $pdf = null;
                             if ($pdfs) {
@@ -647,18 +644,18 @@ class LeaveRegisterController extends Controller
         $branchId = $request->input('branch_entity_id');
         $stateId = $request->input('state_id');
         $employeeId = $request->input('employee_id'); // Default to 0 if not provided
-        $date = $request->input('year');
+        $year = $request->input('year');
         $month = $request->input('month');
-        $formType = isset($month_name) && $month_name ? "lwfform_{$month_name}" : "lwfform";
+        // $formType = isset($month_name) && $month_name ? "lwfform_{$month_name}" : "lwfform";
 
         // Validate inputs
-        if (!$branchId || !$stateId || !$date || !$month) {
+        if (!$branchId || !$stateId || !$year || !$month) {
             return back()->withErrors(['error' => 'Invalid input data.']);
         }
 
 
         // Fetch Attendance/Leave Register Data
-               $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date, $month);
+               $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $year, $month);
                 if ((empty($detailsData))) {
                     // Fetch single object if no data
                     $detailsDataObj = $this->getCompanyData($stateId, $branchId)->first();
@@ -675,11 +672,13 @@ class LeaveRegisterController extends Controller
                 // 2. Prepare data for PDF view
                 $data = [
                     'details' => $detailsData,
-                    'year' => $date,
+                    'year' => $year,
                 ];
 
             // Get active form for Leave Register Form H
         $form = $this->getFirstActiveAttendanceForm($stateId, "LH");
+        $formType = $form->form_prefix;
+
         if (!$form) {
             return back()->withErrors(['error' => 'No active forms found for this state.']);
         }
@@ -687,7 +686,6 @@ class LeaveRegisterController extends Controller
         $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
 
         // Extract year from input date
-        $year = \Carbon\Carbon::parse($date)->year;
 
         // Generate PDF
         $pdfContent = \PDF::loadView($pdfViewName, $data)
@@ -706,11 +704,7 @@ class LeaveRegisterController extends Controller
                 'document_type' => $formType,
             ]
         ], $formType, $branchId);
-
-        
-            if ((int)$branch_wise_downoload === 1) {
-                    return $uploadedFiles;
-            }else{
+    
         if (empty($uploadedFiles[0]['url'])) {
             return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
         }
@@ -741,7 +735,6 @@ class LeaveRegisterController extends Controller
         ];
      return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'LH');
 
-    }
 }
 
 
@@ -754,19 +747,18 @@ class LeaveRegisterController extends Controller
         $branchId = $request->input('branch_entity_id');
         $stateId = $request->input('state_id');
         $employeeId = $request->input('employee_id'); // Default to 0 if not provided
-        $date = $request->input('year');
+        $year = $request->input('year');
         $month = $request->input('month');
         $month_name = $request->input('month_name');
-        $formType = isset($month_name) && $month_name ? "lwfform_{$month_name}" : "lwfform";
-
+        // $formType = isset($month) && $month ? "lwfform_{$month}" : "lwfform";
 
         // Validate inputs
-        if (!$branchId || !$stateId || !$date || !$month) {
+        if (!$branchId || !$stateId || !$year || !$month) {
             return back()->withErrors(['error' => 'Invalid input data.']);
         }
 
         // 1. Fetch Attendance/Leave Register Data
-               $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date, $month);
+               $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $year, $month);
                 if ((empty($detailsData))) {
                     // Fetch single object if no data
                     $detailsDataObj = $this->getCompanyData($stateId, $branchId)->first();
@@ -783,21 +775,20 @@ class LeaveRegisterController extends Controller
                 // 2. Prepare data for PDF view
                 $data = [
                     'details' => $detailsData,
-                    'year' => $date,
+                    'year' => $year,
                 ];
 
 
         // 3. Get the active attendance form for this state
         $form = $this->getFirstActiveAttendanceForm($stateId, "LR");
+        $formType = $form->form_prefix;
         if (!$form) {
             return back()->withErrors(['error' => 'No active forms found for this state.']);
         }
 
         $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
 
-        // 4. Extract year from the input date
-        $year = Carbon::parse($date)->year;
-
+   
         // 5. Generate PDF
         $pdfContent = \PDF::loadView($pdfViewName, $data)
             ->setPaper('a3', 'landscape')
@@ -816,9 +807,6 @@ class LeaveRegisterController extends Controller
             ]
         ], $formType, $branchId);
 
-         if ((int)$branch_wise_downoload === 1) {
-                    return $uploadedFiles;
-            }else{
         if (empty($uploadedFiles[0]['url'])) {
             return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
         }
@@ -849,9 +837,7 @@ class LeaveRegisterController extends Controller
             'update_record_date' => null,
             'insert_record_date' => null
         ];
-            return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'LR');
-
-    }
+         return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'LR');    
 }
 
 
@@ -1074,7 +1060,7 @@ class LeaveRegisterController extends Controller
                 $employeeId = $request->input('employee_id'); // Default to 0 if not provided
                 $year = $request->input('year');
                 $month = $request->input('month');
-                $formType = isset($month_name) && $month_name ? "lwfform_{$month_name}" : "lwfform";
+                // $formType = isset($month_name) && $month_name ? "lwfform_{$month_name}" : "lwfform";
 
                 // Validate inputs
                 if (!$branchId || !$stateId || !$year || !$month) {
@@ -1144,6 +1130,8 @@ class LeaveRegisterController extends Controller
 
                         // 5. Get active form for Leave Register Form X
                 $form = $this->getFirstActiveAttendanceForm($stateId, "LR"); // Adjust form type if needed
+                $formType = $form->form_prefix;
+
                 if (!$form) {
                     return back()->withErrors(['error' => 'No active forms found for this state.']);
                 }
@@ -1168,9 +1156,7 @@ class LeaveRegisterController extends Controller
                     ]
                 ], $formType, $branchId);
 
-                if ((int)$branch_wise_downoload === 1) {
-                            return $uploadedFiles;
-                    }else{
+               
                 if (empty($uploadedFiles[0]['url'])) {
                     return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
                 }
@@ -1203,7 +1189,7 @@ class LeaveRegisterController extends Controller
                 ];
 
                 return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'LR');
-             }
+             
         }
 
 
