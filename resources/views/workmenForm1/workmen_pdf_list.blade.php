@@ -86,14 +86,15 @@
 
 
                                                     <td>
+                                                <div class="d-flex gap-2 align-items-center">
 
                                                     @if (!empty($branch['registered_url']))
                                                         <button type="button" class="btn btn-outline-primary btn-sm"
                                                             onclick="getS3FileUrl('{{ $branch['registered_url']}}')">
                                                             View PDF
                                                         </button>
-                                                    @else
-                                                    <form action="{{ '/save-pdf-data' }}" method="post" enctype="multipart/form-data">
+
+                                                          <form action="{{ '/save-pdf-data' }}" method="post" enctype="multipart/form-data">
                                                                 <!-- CSRF Token -->
                                                                 @csrf
                                                                 <input type="hidden" name="state_id" value="{{ $detail['state_id'] }}">
@@ -103,10 +104,24 @@
                                                             <input type="hidden" name="fromDateCheck" value="{{ $branch['month']. '-00' }}">
                                                                 <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] }}">
                                                                 <input type="hidden" name="start_date" value="{{ $branch['month'] }}">
-                                                                <button type="submit" class="btn btn-primary btn-sm">View PDF</button>
+                                                                <button type="submit" class="btn btn-warning btn-sm">Regenrate PDF</button>
                                                             </form>
-                                                        @endif
-                                                    </td>
+                                                            @else
+                                                            <form action="{{ '/save-pdf-data' }}" method="post" enctype="multipart/form-data">
+                                                                        <!-- CSRF Token -->
+                                                                        @csrf
+                                                                        <input type="hidden" name="state_id" value="{{ $detail['state_id'] }}">
+                                                                        <input type="hidden" name="controller" value="WorkmenForm1Controller">
+                                                                        <input type="hidden" name="method" value="Processdfgenerateworkmen">
+                                                                        <input type="hidden" name="formtype" value="workmen">
+                                                                    <input type="hidden" name="fromDateCheck" value="{{ $branch['month']. '-00' }}">
+                                                                        <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] }}">
+                                                                        <input type="hidden" name="start_date" value="{{ $branch['month'] }}">
+                                                                        <button type="submit" class="btn btn-primary btn-sm">generate PDF</button>
+                                                                    </form>
+                                                                @endif
+                                                            </div>
+                                                            </td>
 
 
 <!--

@@ -139,7 +139,7 @@
                                                                     <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] ?? '' }}">
                                                                     <input type="hidden" name="year" value="{{ $branch['year'] ?? '' }}">
 
-                                                                    <button type="submit" class="btn btn-secondary btn-sm">
+                                                                    <button type="submit" class="btn btn-warning btn-sm">
                                                                         Regenerate PDF
                                                                     </button>
                                                                 </form>

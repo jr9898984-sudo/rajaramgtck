@@ -85,29 +85,47 @@
                                                     <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
                                                     <td>{{ isset($branch['monthly_start_date']) ? \Carbon\Carbon::parse($branch['monthly_start_date'])->format('M, Y') : 'N/A' }}</td>
 
-                                                  <td>
+                                                 <td>
+                                                    <div class="d-flex gap-2">
+                                                        @if (!empty($branch['registered_url']))
+                                                            <button type="button"
+                                                                class="btn btn-outline-primary btn-sm"
+                                                                onclick="getS3FileUrl('{{ $branch['registered_url'] }}')">
+                                                                View PDF
+                                                            </button>
 
-                                                    @if (!empty($branch['registered_url']))
-                                                        <button type="button" class="btn btn-outline-primary btn-sm"
-                                                            onclick="getS3FileUrl('{{ $branch['registered_url']}}')">
-                                                            View PDF
-                                                        </button>
-                                                    @else
-                                                    <form action="{{ '/save-pdf-data' }}" method="post" enctype="multipart/form-data">
-                                                                <!-- CSRF Token -->
+                                                            <form action="{{ url('/save-pdf-data') }}" method="POST">
                                                                 @csrf
                                                                 <input type="hidden" name="state_id" value="{{ $branch['state_id'] }}">
                                                                 <input type="hidden" name="controller" value="AllPdfGenrationForms">
                                                                 <input type="hidden" name="method" value="Processdfgenerateadvance">
-                                                                 <input type="hidden" name="formtype" value="advance">
-                                                            <input type="hidden" name="fromDateCheck" value="{{ $branch['monthly_start_date'] }}">
+                                                                <input type="hidden" name="formtype" value="advance">
+                                                                <input type="hidden" name="fromDateCheck" value="{{ $branch['monthly_start_date'] }}">
                                                                 <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] }}">
                                                                 <input type="hidden" name="start_date" value="{{ $branch['monthly_start_date'] }}">
-                                                                <button type="submit" class="btn btn-primary btn-sm">View PDF</button>
+
+                                                                <button type="submit" class="btn btn-warning btn-sm">
+                                                                    Regenerate PDF
+                                                                </button>
+                                                            </form>
+                                                        @else
+                                                            <form action="{{ url('/save-pdf-data') }}" method="POST">
+                                                                @csrf
+                                                                <input type="hidden" name="state_id" value="{{ $branch['state_id'] }}">
+                                                                <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                                <input type="hidden" name="method" value="Processdfgenerateadvance">
+                                                                <input type="hidden" name="formtype" value="advance">
+                                                                <input type="hidden" name="fromDateCheck" value="{{ $branch['monthly_start_date'] }}">
+                                                                <input type="hidden" name="branch_entity_id" value="{{ $branch['branch_entity_id'] }}">
+                                                                <input type="hidden" name="start_date" value="{{ $branch['monthly_start_date'] }}">
+
+                                                                <button type="submit" class="btn btn-primary btn-sm">
+                                                                    Generate PDF
+                                                                </button>
                                                             </form>
                                                         @endif
-                                                    </td>
-
+                                                    </div>
+                                                </td>
 
                                                     <!-- <td>
                                                     <a class="btn btn-primary btn-sm"

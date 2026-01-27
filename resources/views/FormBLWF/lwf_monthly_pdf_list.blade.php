@@ -80,17 +80,35 @@
                                                                 ];
                                                             @endphp
 
-                                                            {{-- Jan-Jun --}}
-                                                            @if($urls['jan-jun'])
-                                                                <button type="button" class="btn btn-outline-primary btn-sm mb-1"
-                                                                    onclick="getS3FileUrl('{{ $urls['jan-jun'] }}')">View PDF Jan-Jun</button>
-                                                            @else
-                                                            @php
+                                                              @php
                                                                 $now = now();
 
                                                                 $showDate = \Carbon\Carbon::create($year, 7, 1);
                                                                 $ishowJul=$now->greaterThanOrEqualTo($showDate) ? 1 : 0;
                                                             @endphp
+                                                            {{-- Jan-Jun --}}
+                                                            @if($urls['jan-jun'])
+                                                                <div class="d-flex align-items-center gap-2">
+
+                                                                <button type="button" class="btn btn-outline-primary btn-sm mb-1"
+                                                                    onclick="getS3FileUrl('{{ $urls['jan-jun'] }}')">View PDF Jan-Jun</button>
+
+                                                                     <form action="{{ url('/save-pdf-data') }}" method="post" class="d-inline me-2">
+                                                                    @csrf
+                                                                    <input type="hidden" name="state_id" value="{{ $state['state_id'] }}">
+                                                                    <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                                    <input type="hidden" name="method" value="Processdfgeneratelwfmonthlytn">
+                                                                    <input type="hidden" name="branch_entity_id" value="{{ $record['branch_entity_id'] }}">
+                                                                    <input type="hidden" name="start_date" value="{{ $year }}">
+                                                                    <input type="hidden" name="month_name" value="jan-jun">
+                                                                    <input type="hidden" name="formtype" value="lwfform_jan-jun">
+                                                                    <input type="hidden" name="fromDateCheck" value="{{ $year.'00-00' }}">
+                                                                    <button type="submit" class="btn btn-warning btn-sm mb-1" style="{{ $ishowJul ? '' : 'display:none;' }}">ReGenerate PDF Jan-Jun</button>
+                                                                </form>
+
+                                                            @else
+                                                            <div class="d-flex align-items-center gap-2">
+
                                                                 <form action="{{ url('/save-pdf-data') }}" method="post" class="d-inline me-2">
                                                                     @csrf
                                                                     <input type="hidden" name="state_id" value="{{ $state['state_id'] }}">
@@ -103,19 +121,38 @@
                                                                     <input type="hidden" name="fromDateCheck" value="{{ $year.'00-00' }}">
                                                                     <button type="submit" class="btn btn-warning btn-sm mb-1" style="{{ $ishowJul ? '' : 'display:none;' }}">Generate PDF Jan-Jun</button>
                                                                 </form>
+
                                                             @endif
+                                                        </div>
 
                                                             {{-- Jul-Dec --}}
-
-                                                            @if($urls['jul-dec'])
-                                                                <button type="button" class="btn btn-outline-primary btn-sm"
-                                                                    onclick="getS3FileUrl('{{ $urls['jul-dec'] }}')">View PDF Jul-Dec</button>
-                                                            @else
                                                             @php
                                                             $now = now();
                                                                 $showDate = \Carbon\Carbon::create($year + 1, 1, 1); // Jan 1st of next year
                                                                 $ishowDec=$now->greaterThanOrEqualTo($showDate) ? 1 : 0;
                                                             @endphp
+                                                            @if($urls['jul-dec'])
+                                                            <div class="d-flex align-items-center gap-2">
+
+                                                                <button type="button" class="btn btn-outline-primary btn-sm"
+                                                                    onclick="getS3FileUrl('{{ $urls['jul-dec'] }}')">View PDF Jul-Dec</button>
+
+
+                                                                     <form action="{{ url('/save-pdf-data') }}" method="post" class="d-inline me-2">
+                                                                    @csrf
+                                                                    <input type="hidden" name="state_id" value="{{ $state['state_id'] }}">
+                                                                    <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                                    <input type="hidden" name="method" value="Processdfgeneratelwfmonthlytn">
+                                                                    <input type="hidden" name="branch_entity_id" value="{{ $record['branch_entity_id'] }}">
+                                                                    <input type="hidden" name="start_date" value="{{ $year }}">
+                                                                    <input type="hidden" name="month_name" value="jul-dec">
+                                                                    <input type="hidden" name="formtype" value="lwfform_jul-dec">
+                                                                    <input type="hidden" name="fromDateCheck" value="{{ $year.'00-00' }}">
+                                                                    <button type="submit" class="btn btn-warning btn-sm" style="{{ $ishowDec ? '' : 'display:none;' }}">Re Generate PDF Jul-Dec</button>
+                                                                </form>
+                                                            @else
+                                                            
+                                                            <div class="d-flex align-items-center gap-2">
                                                                 <form action="{{ url('/save-pdf-data') }}" method="post" class="d-inline me-2">
                                                                     @csrf
                                                                     <input type="hidden" name="state_id" value="{{ $state['state_id'] }}">
@@ -129,6 +166,8 @@
                                                                     <button type="submit" class="btn btn-warning btn-sm" style="{{ $ishowDec ? '' : 'display:none;' }}">Generate PDF Jul-Dec</button>
                                                                 </form>
                                                             @endif
+                                                        <div>
+
                                                         </td>
                                                     </tr>
                                                 @endforeach
@@ -146,29 +185,50 @@
                                                         <td>{{ $record['branch_name'] ?? 'N/A' }}</td>
                                                         <td>{!! $record['form_name'] ?? 'N/A' !!}</td>
                                                         <td>{{ \Carbon\Carbon::parse($record['monthly_start_date'])->format('F Y') }}</td>
-                                                        <td>
+                                                       <td>
                                                             @php
                                                                 $url = $record['pdf_url'] ?? $record['registered_url'] ?? null;
                                                             @endphp
 
-                                                            @if($url)
-                                                                <button type="button" class="btn btn-outline-primary btn-sm"
-                                                                    onclick="getS3FileUrl('{{ $url }}')">View PDF</button>
-                                                                    
-                                                            @else
-                                                                <form action="{{ url('/save-pdf-data') }}" method="post" class="d-inline me-2">
-                                                                    @csrf
-                                                                    <input type="hidden" name="state_id" value="{{ $state['state_id'] }}">
-                                                                    <input type="hidden" name="controller" value="AllPdfGenrationForms">
-                                                                    <input type="hidden" name="method" value="Processdfgeneratelwfmonthly">
-                                                                    <input type="hidden" name="branch_entity_id" value="{{ $record['branch_entity_id'] }}">
-                                                                    <input type="hidden" name="start_date" value="{{ $record['monthly_start_date'] }}">
-                                                                     <input type="hidden" name="formtype" value="lwfform">
-                                                                    <input type="hidden" name="fromDateCheck" value="{{ $record['monthly_start_date'] }}">
-                                                                    <button type="submit" class="btn btn-primary btn-sm">Generate PDF</button>
-                                                                </form>
-                                                            @endif
+                                                            <div class="d-flex align-items-center gap-2">
+                                                                @if($url)
+                                                                    <button type="button"
+                                                                        class="btn btn-outline-primary btn-sm"
+                                                                        onclick="getS3FileUrl('{{ $url }}')">
+                                                                        View PDF
+                                                                    </button>
+
+                                                                    <form action="{{ url('/save-pdf-data') }}" method="post">
+                                                                        @csrf
+                                                                        <input type="hidden" name="state_id" value="{{ $state['state_id'] }}">
+                                                                        <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                                        <input type="hidden" name="method" value="Processdfgeneratelwfmonthly">
+                                                                        <input type="hidden" name="branch_entity_id" value="{{ $record['branch_entity_id'] }}">
+                                                                        <input type="hidden" name="start_date" value="{{ $record['monthly_start_date'] }}">
+                                                                        <input type="hidden" name="formtype" value="lwfform">
+                                                                        <input type="hidden" name="fromDateCheck" value="{{ $record['monthly_start_date'] }}">
+                                                                        <button type="submit" class="btn btn-warning btn-sm">
+                                                                            Regenerate PDF
+                                                                        </button>
+                                                                    </form>
+                                                                @else
+                                                                    <form action="{{ url('/save-pdf-data') }}" method="post">
+                                                                        @csrf
+                                                                        <input type="hidden" name="state_id" value="{{ $state['state_id'] }}">
+                                                                        <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                                        <input type="hidden" name="method" value="Processdfgeneratelwfmonthly">
+                                                                        <input type="hidden" name="branch_entity_id" value="{{ $record['branch_entity_id'] }}">
+                                                                        <input type="hidden" name="start_date" value="{{ $record['monthly_start_date'] }}">
+                                                                        <input type="hidden" name="formtype" value="lwfform">
+                                                                        <input type="hidden" name="fromDateCheck" value="{{ $record['monthly_start_date'] }}">
+                                                                        <button type="submit" class="btn btn-primary btn-sm">
+                                                                            Generate PDF
+                                                                        </button>
+                                                                    </form>
+                                                                @endif
+                                                            </div>
                                                         </td>
+
                                                     </tr>
                                                 @endforeach
                                             @endforeach

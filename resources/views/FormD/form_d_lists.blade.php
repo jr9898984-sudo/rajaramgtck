@@ -69,15 +69,20 @@
                                                     <td>{{ $register->formd_name }}</td>
 
                                                       <td>
-
-                                                            @if (!empty($register['registered_url']))
-                                                                <button type="button" class="btn btn-outline-primary btn-sm"
-                                                                    onclick="getS3FileUrl('{{ $register['registered_url']}}')">
+                                                        @if (!empty($register['registered_url']))
+                                                            <div class="d-flex gap-2 align-items-center">
+                                                                <!-- View PDF -->
+                                                                <button type="button"
+                                                                    class="btn btn-outline-primary btn-sm"
+                                                                    onclick="getS3FileUrl('{{ $register['registered_url'] }}')">
                                                                     View PDF
                                                                 </button>
-                                                            @else
-                                                        <form action="{{ '/save-pdf-data' }}" method="post" enctype="multipart/form-data">
-                                                                    <!-- CSRF Token -->
+
+                                                                <!-- ReGenerate PDF -->
+                                                                <form action="{{ '/save-pdf-data' }}"
+                                                                    method="post"
+                                                                    enctype="multipart/form-data"
+                                                                    class="m-0">
                                                                     @csrf
                                                                     <input type="hidden" name="state_id" value="{{ $register['state_id'] }}">
                                                                     <input type="hidden" name="controller" value="AllPdfGenrationForms">
@@ -85,12 +90,32 @@
                                                                     <input type="hidden" name="branch_entity_id" value="{{ $register['branch_entity_id'] }}">
                                                                     <input type="hidden" name="start_date" value="{{ $register['monthly_start_date'] }}">
                                                                     <input type="hidden" name="end_date" value="{{ $register['monthly_end_date'] }}">
-                                                            <input type="hidden" name="formtype" value="regformd">
-                                                            <input type="hidden" name="fromDateCheck" value="{{ $register['monthly_start_date'] }}">
-                                                                    <button type="submit" class="btn btn-primary btn-sm">Generate PDF</button>
+                                                                    <input type="hidden" name="formtype" value="regformd">
+                                                                    <input type="hidden" name="fromDateCheck" value="{{ $register['monthly_start_date'] }}">
+
+                                                                    <button type="submit" class="btn btn-warning btn-sm">
+                                                                        ReGenerate PDF
+                                                                    </button>
                                                                 </form>
-                                                            @endif
-                                                        </td>
+                                                            </div>
+                                                        @else
+                                                            <form action="{{ '/save-pdf-data' }}" method="post" enctype="multipart/form-data">
+                                                                @csrf
+                                                                <input type="hidden" name="state_id" value="{{ $register['state_id'] }}">
+                                                                <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                                <input type="hidden" name="method" value="Processdfgenerateformd">
+                                                                <input type="hidden" name="branch_entity_id" value="{{ $register['branch_entity_id'] }}">
+                                                                <input type="hidden" name="start_date" value="{{ $register['monthly_start_date'] }}">
+                                                                <input type="hidden" name="end_date" value="{{ $register['monthly_end_date'] }}">
+                                                                <input type="hidden" name="formtype" value="regformd">
+                                                                <input type="hidden" name="fromDateCheck" value="{{ $register['monthly_start_date'] }}">
+
+                                                                <button type="submit" class="btn btn-primary btn-sm">
+                                                                    Generate PDF
+                                                                </button>
+                                                            </form>
+                                                        @endif
+                                                    </td>
 
                                                     <!-- <td>
                                                         @php

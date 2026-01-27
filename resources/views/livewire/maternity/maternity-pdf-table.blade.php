@@ -95,7 +95,7 @@ echo $this->msg;
                                     <input type="hidden" name="monthName" value="{{ !empty($row['month']) ? \Carbon\Carbon::create(null, $row['month'], 1)->format('M') : '' }}">
                                     <input type="hidden" name="year" value="{{ !empty($row['year']) ? $row['year'] : '' }}">
 
-                                    <button type="submit" class="btn btn-dark btn-sm">Regenerate PDF</button>
+                                    <button type="submit" class="btn btn-warning btn-sm">Regenerate PDF</button>
                                 </form>
 
                             </div>

@@ -88,6 +88,7 @@
 
                                                                 <td>
                                                                     <div class="d-flex flex-column">
+                                                            <div class="d-flex gap-2 align-items-center">
 
                                                                         {{-- PDF VIEW --}}
                                                                         @foreach($pdfUrls as $idx => $url)
