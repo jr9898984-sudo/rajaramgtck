@@ -80,15 +80,16 @@
                                                 <td>{!! strip_tags($register->ot_form_name) ?? 'N/A' !!}</td>
 
                                                   <td>
-
                                                     @if (!empty($register['registered_url']))
-                                                        <button type="button" class="btn btn-outline-primary btn-sm"
-                                                            onclick="getS3FileUrl('{{ $register['registered_url']}}')">
-                                                            View PDF
-                                                        </button>
-                                                    @else
-                                                    <form action="{{ '/save-pdf-data' }}" method="post" enctype="multipart/form-data">
-                                                                <!-- CSRF Token -->
+                                                        <div class="d-flex gap-2">
+                                                            <!-- View PDF -->
+                                                            <button type="button" class="btn btn-outline-primary btn-sm"
+                                                                onclick="getS3FileUrl('{{ $register['registered_url'] }}')">
+                                                                View PDF
+                                                            </button>
+
+                                                            <!-- Regenerate PDF -->
+                                                            <form action="{{ '/save-pdf-data' }}" method="post" enctype="multipart/form-data">
                                                                 @csrf
                                                                 <input type="hidden" name="state_id" value="{{ $register['state_id'] }}">
                                                                 <input type="hidden" name="controller" value="AllPdfGenrationForms">
@@ -96,11 +97,30 @@
                                                                 <input type="hidden" name="branch_entity_id" value="{{ $register['branch_entity_id'] }}">
                                                                 <input type="hidden" name="start_date" value="{{ $register['monthly_start_date'] }}">
                                                                 <input type="hidden" name="formtype" value="OTform">
-                                                            <input type="hidden" name="fromDateCheck" value="{{ $register['monthly_start_date'] }}">
-                                                                <button type="submit" class="btn btn-primary btn-sm">View PDF</button>
+                                                                <input type="hidden" name="fromDateCheck" value="{{ $register['monthly_start_date'] }}">
+
+                                                                <button type="submit" class="btn btn-warning btn-sm">
+                                                                    Regenerate PDF
+                                                                </button>
                                                             </form>
-                                                        @endif
-                                                    </td>
+                                                        </div>
+                                                    @else
+                                                        <form action="{{ '/save-pdf-data' }}" method="post" enctype="multipart/form-data">
+                                                            @csrf
+                                                            <input type="hidden" name="state_id" value="{{ $register['state_id'] }}">
+                                                            <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                            <input type="hidden" name="method" value="Processdfgenerateotform">
+                                                            <input type="hidden" name="branch_entity_id" value="{{ $register['branch_entity_id'] }}">
+                                                            <input type="hidden" name="start_date" value="{{ $register['monthly_start_date'] }}">
+                                                            <input type="hidden" name="formtype" value="OTform">
+                                                            <input type="hidden" name="fromDateCheck" value="{{ $register['monthly_start_date'] }}">
+
+                                                            <button type="submit" class="btn btn-primary btn-sm">
+                                                                Generate PDF
+                                                            </button>
+                                                        </form>
+                                                    @endif
+                                                </td>
 
 
                                                 <!-- Show the "Download" button -->

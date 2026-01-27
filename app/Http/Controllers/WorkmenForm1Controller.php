@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\StateWiseAllForms;
 use App\Services\PdfRegistrationService;
+use Carbon\CarbonPeriod;
 
 class WorkmenForm1Controller extends Controller
 {
@@ -29,152 +30,175 @@ class WorkmenForm1Controller extends Controller
 
 
     }
+
+
     public function workmenRegisterData(Request $request)
-    {
-        // Fetch company hierarchy data
-        $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
-        $StatesData = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+{
+    $companies  = $this->CompanyHierarchyController->getCompanyHierarchy();
+    $StatesData = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
 
-        // Retrieve inputs from the request
-        $companySelect = $request->input('company');
-        $entitySelect = $request->input('entity');
-        $branchSelect = $request->input('branch');
-        $monthYear = $request->input('month');
+    $branchSelect = $request->input('branch');
+    $currentMonthYear = now()->format('Y-m');
 
-        // Initialize default current month and year
-        $currentMonth = now()->month;
-        $currentYear = now()->year;
-
-        if ($monthYear) {
-            // Parse monthYear into month and year
-            $parsedDate = Carbon::createFromFormat('Y-m', $monthYear);
-            $currentMonth = $parsedDate->month;
-            $currentYear = $parsedDate->year;
-        }
-
-        $currentMonthYear = now()->format('Y-m'); // Current Year-Month
-
-        // Main Query to get branch + month-wise records
-        $query = DB::table('company_branch as cb')
-            ->leftJoin('emp_company_table as ec', 'cb.branch_entity_id', '=', 'ec.company_branch_id')
-            ->leftJoin('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
-            ->leftJoin('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
-            ->leftJoin('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
-            ->join('company', 'company.company_id', '=', 'cb.company_id')
-            ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
-            ->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')
-            ->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')
-
-            ->whereRaw("DATE_FORMAT(cb.commencement_date, '%Y-%m') <= ?", [$currentMonthYear])
-            ->selectRaw("
+    /* =========================
+       BRANCH MASTER QUERY
+    ========================== */
+    $query = DB::table('company_branch as cb')
+        ->join('company', 'company.company_id', '=', 'cb.company_id')
+        ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
+        ->whereRaw("DATE_FORMAT(cb.commencement_date, '%Y-%m') <= ?", [$currentMonthYear])
+        ->selectRaw("
             sta.state_name,
             company.company_name,
             sta.id as state_id,
-            DATE_FORMAT(cb.commencement_date + INTERVAL (months_sequence.n) MONTH, '%Y-%m') as month,
-            cb.branch_entity_id,
+            cb.branch_entity_id as branch_id,
+            cb.branch_entity_id as branch_entity_id,
             cb.branch_name,
-            cb.branch_prefix
+            cb.branch_prefix,
+            cb.commencement_date
         ")
-            ->crossJoin(DB::raw("(SELECT 0 as n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3
-                            UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6
-                            UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9
-                            UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12
-                            UNION ALL SELECT 13 UNION ALL SELECT 14 UNION ALL SELECT 15
-                            UNION ALL SELECT 16 UNION ALL SELECT 17 UNION ALL SELECT 18
-                            UNION ALL SELECT 19 UNION ALL SELECT 20) as months_sequence"))
-            ->whereRaw("DATE_FORMAT(cb.commencement_date + INTERVAL (months_sequence.n) MONTH, '%Y-%m') <= ?", [$currentMonthYear])
-            ->groupBy('month', 'cb.branch_entity_id')
-            ->orderBy('month', 'Desc');
+        ->groupBy(
+            'sta.state_name',
+            'company.company_name',
+            'sta.id',
+            'cb.branch_entity_id',
+            'cb.branch_name',
+            'cb.branch_prefix',
+            'cb.commencement_date'
+        )
+        ->orderBy('cb.branch_entity_id', 'desc');
 
-        if ($branchSelect) {
-            $query->where('cb.branch_entity_id', $branchSelect);
-        }
+    if ($branchSelect) {
+        $query->where('cb.branch_entity_id', $branchSelect);
+    }
 
-        // **Get Results**
-        $employees = $query->get();
+    $branches = $query->get();
 
-        // Collect unique state + branch IDs
-        $stateIds = $employees->pluck('state_id')->unique();
-        $branchIds = $employees->pluck('branch_entity_id')->unique();
+    if ($branches->isEmpty()) {
+        return view('admin-main-view', [
+            'StatesData'   => $StatesData,
+            'detailsData' => collect(),
+            'companies'   => $companies,
+            'page'        => 'workmenForm1.workmen_pdf_list',
+        ]);
+    }
 
-        // Fetch state-wise forms efficiently
-        $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
-            ->where('form_prefix', 'LIKE', '%WM%')
-            ->select('state_id', 'form_prefix', 'form_name')
-            ->get()
-            ->groupBy('state_id');
+    $stateIds  = $branches->pluck('state_id')->unique();
+    $branchIds = $branches->pluck('branch_id')->unique();
 
-        // Fetch pdf_registrations for workmen forms (with fromdate as YYYY-MM-00)
-        $pdfRegistrations = DB::table('pdf_registrations')
-            ->whereIn('state_id', $stateIds)
-            ->whereIn('branch_id', $branchIds)
-            ->where('formtype', 'workmen')
-            ->where('is_active', 1)
-            ->get()
-            ->keyBy(function ($item) {
-                // Key format => branchId_stateId_YYYY-MM
-                return $item->branch_id . '_' . $item->state_id . '_' . substr($item->formdate, 0, 7);
-            });
+    /* =========================
+       STATE WISE FORMS
+    ========================== */
+    $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+        ->where('form_prefix', 'LIKE', '%WM%')
+        ->select('state_id', 'form_prefix', 'form_name')
+        ->get()
+        ->groupBy('state_id');
 
-        // Merge data and group by state and branch
-        $detailsData = $employees->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms, $pdfRegistrations) {
-            $stateForms = $stateWiseForms[$stateId] ?? collect();
-            $firstForm = $stateForms->first(); // Fetch first form for the state
-
-            return [
-                'state_id' => $stateId,
-                'state_name' => $branches->first()->state_name,
-                'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm, $pdfRegistrations) {
-                    return $branchData->map(function ($workmen) use ($firstForm, $pdfRegistrations) {
-                        $companyName = $workmen->company_name;
-                        $formName = optional($firstForm)->form_name;
-                        $updatedFormName = str_replace('Granary', $companyName, $formName);
-
-                        // Construct key for pdf_registrations
-                        // Construct key for pdf_registrations
-                        $pdfKey = $workmen->branch_entity_id . '_' . $workmen->state_id . '_' . $workmen->month;
-                        $pdfRow = $pdfRegistrations->get($pdfKey);
-
-                        $allowRegisteredUrl = $pdfRow && is_null($pdfRow->insert_record_date) && is_null($pdfRow->update_record_date);
-
-                        return [
-                            'form_prefix' => optional($firstForm)->form_prefix,
-                            'form_name' => $updatedFormName,
-                            'branch_entity_id' => $workmen->branch_entity_id,
-                            'company_name' => $workmen->company_name,
-                            'branch_name' => $workmen->branch_name,
-                            'branch_prefix' => $workmen->branch_prefix,
-                            'state_id' => $workmen->state_id,
-                            'state_name' => $workmen->state_name,
-                            'month' => $workmen->month,
-                            'fromdate' => $workmen->month . '-00',
-                            'registered_url' => ($allowRegisteredUrl && $pdfRow)
-                                ? ltrim(parse_url($pdfRow->registered_url, PHP_URL_PATH), '/')
-                                : null,
-                        ];
-
-                    })->filter(function ($data) {
-                        return !empty($data['form_prefix']);
-                    });
-                })->filter(function ($branch) {
-                    return $branch->isNotEmpty();
-                }),
-            ];
-        })->filter(function ($state) {
-            return $state['branches']->isNotEmpty();
+    /* =========================
+       PDF REGISTRATIONS
+    ========================== */
+    $pdfRegistrations = DB::table('pdf_registrations')
+        ->whereIn('state_id', $stateIds)
+        ->whereIn('branch_id', $branchIds)
+        ->where('formtype', 'workmen')
+        ->where('is_active', 1)
+        ->get()
+        ->keyBy(function ($row) {
+            return $row->branch_id . '_' .
+                   $row->state_id  . '_' .
+                   substr($row->formdate, 0, 7);
         });
 
-        // Prepare data to pass to the view
-        $data = [
-            'StatesData' => $StatesData,
-            'detailsData' => $detailsData,
-            'companies' => $companies,
-            'page' => "workmenForm1.workmen_pdf_list",
-        ];
+    /* =========================
+       FINAL MERGED DATA
+    ========================== */
+    $detailsData = $branches
+        ->groupBy('state_id')
+        ->map(function ($stateBranches, $stateId) use (
+            $stateWiseForms,
+            $pdfRegistrations
+        ) {
 
+            $stateForm = optional($stateWiseForms[$stateId] ?? collect())->first();
 
-        return view('admin-main-view')->with($data);
-    }
+            return [
+                'state_id'   => $stateId,
+                'state_name' => $stateBranches->first()->state_name,
+
+                'branches' => $stateBranches
+                    ->groupBy('branch_id')
+                    ->map(function ($branchRows) use (
+                        $stateForm,
+                        $pdfRegistrations
+                    ) {
+
+                        $firstRow = $branchRows->first();
+
+                        $startMonth = Carbon::parse($firstRow->commencement_date)->startOfMonth();
+                        $endMonth   = now()->startOfMonth();
+
+                        $months = CarbonPeriod::create($startMonth, '1 month', $endMonth);
+
+                        return collect($months)->map(function ($date) use (
+                            $firstRow,
+                            $stateForm,
+                            $pdfRegistrations
+                        ) {
+
+                            $month = $date->format('Y-m');
+
+                            $pdfKey = $firstRow->branch_id . '_' .
+                                      $firstRow->state_id  . '_' .
+                                      $month;
+
+                            $pdfRow = $pdfRegistrations->get($pdfKey);
+
+                            return [
+                                'form_prefix' => optional($stateForm)->form_prefix,
+                                'form_name'   => str_replace(
+                                    'Granary',
+                                    $firstRow->company_name,
+                                    optional($stateForm)->form_name
+                                ),
+
+                                /* ✅ BOTH KEYS AVAILABLE */
+                                'branch_id'        => $firstRow->branch_id,
+                                'branch_entity_id'=> $firstRow->branch_entity_id,
+
+                                'company_name'  => $firstRow->company_name,
+                                'branch_name'   => $firstRow->branch_name,
+                                'branch_prefix' => $firstRow->branch_prefix,
+
+                                'state_id'   => $firstRow->state_id,
+                                'state_name' => $firstRow->state_name,
+
+                                'month'    => $month,
+                                'fromdate' => $month . '-01',
+
+                                /* ✅ PDF URL WORKS */
+                                'registered_url' => ($pdfRow && !empty($pdfRow->registered_url))
+                                    ? ltrim(
+                                        parse_url($pdfRow->registered_url, PHP_URL_PATH)
+                                          ?? $pdfRow->registered_url,
+                                        '/'
+                                      )
+                                    : null,
+                            ];
+                        })->filter(fn ($v) => !empty($v['form_prefix']));
+                    })
+                    ->filter(fn ($b) => $b->isNotEmpty()),
+            ];
+        })
+        ->filter(fn ($s) => $s['branches']->isNotEmpty());
+
+    return view('admin-main-view', [
+        'StatesData'   => $StatesData,
+        'detailsData' => $detailsData,
+        'companies'   => $companies,
+        'page'        => 'workmenForm1.workmen_pdf_list',
+    ]);
+}
 
 
     public function workmenData($branchSelect, $monthYear, $stateid)
@@ -336,20 +360,17 @@ class WorkmenForm1Controller extends Controller
 
         $branchId = $request->branch_entity_id;
         $stateId = $request->state_id;
-        $startDate = $request->start_date ? $request->month_year : null;
-
+        $startDate = $request->input('start_date') ? ($request->month_year ?? $request->start_date) : null;
         // Validate input
         if (empty($branchId) || empty($stateId) ) {
             return back()->withErrors(['error' => 'Branch, State, and Start Date are required.']);
         }
-
         $dateObj = Carbon::parse($startDate);
         $year = $dateObj->year;
         $month = $dateObj->format('m');
 
         // Fetch data for Workmen form
         $detailsData = $this->workmenData($branchId, $startDate, $stateId);
-    
 
         // Get the first active Workmen form for this state
         $form = $this->getFirstActiveAttendanceForm($stateId, "WM");

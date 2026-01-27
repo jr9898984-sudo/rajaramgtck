@@ -114,7 +114,6 @@ class EaseCompliancePdfController extends Controller
                 });
 
             $data['page'] = "complianceRegister.ease_compliance_lwf_pdf_list";
-
             return view('admin-main-view', $data);
         }
 
