@@ -100,11 +100,18 @@ class FormUController extends Controller
     $stateIds = $formu->pluck('state_id')->unique();
 
     // Get state-wise Form U info
-    $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
-        ->where('form_prefix', 'LIKE', '%FU%')
-        ->select('state_id', 'form_prefix', 'form_name', 'function_url_name')
-        ->get()
-        ->groupBy('state_id');
+        $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+            ->where('form_prefix', 'LIKE', '%FU%')
+            ->whereNotNull('form_prefix')
+            ->select('state_id', 'form_prefix', 'form_name', 'function_url_name')
+            ->get()
+            ->groupBy('state_id');
+
+        /* ✅ Keep only states which have Form-U */
+        $formu = $formu->filter(function ($row) use ($stateWiseForms) {
+            return isset($stateWiseForms[$row->state_id]);
+        });
+
 
     // Format data
     $data['FormuData'] = $formu->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
