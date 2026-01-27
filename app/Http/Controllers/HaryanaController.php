@@ -41,13 +41,12 @@ class HaryanaController extends Controller
 {
     protected $GeographicEntityController;
     protected $CompanyHierarchyController;
-    protected $FormUController;
     protected $S3FileUploadController;
-
+    protected $PdfRegistrationService;
+    protected $AllPdfGenrationForms;
     public function __construct(
         GeographicEntityController $GeographicEntityController,
         CompanyHierarchyController $CompanyHierarchyController,
-        FormUController $FormUController,
         S3FileUploadController $S3FileUploadController,
         AllPdfGenrationForms $AllPdfGenrationForms,
         PdfRegistrationService $PdfRegistrationService

@@ -13,11 +13,12 @@ class WorkmenForm1Controller extends Controller
 {
     protected $CompanyHierarchyController;
     protected $GeographicEntityController;
-
+    protected $S3FileUploadController;
+    protected $PdfRegistrationService;
     public function __construct(
         GeographicEntityController $GeographicEntityController,
         CompanyHierarchyController $CompanyHierarchyController,
-        S3FileUploadController $S3FileUploadController,
+         S3FileUploadController $S3FileUploadController,
          PdfRegistrationService $PdfRegistrationService,
 
     ) {
