@@ -77,15 +77,20 @@
                                                     <td>{{ $LAH->month_name ?? 'N/A' }} {{ $LAH->year ?? 'N/A' }}</td>
 
                                                     <td>
-
-
-                                                                    @if (!empty($LAH->registered_url) && is_null($LAH->update_record_date) && is_null($LAH->insert_record_date))
-                                                                <button type="button" class="btn btn-outline-primary btn-sm"
+                                                        @if (!empty($LAH->registered_url))
+                                                            <div class="d-flex gap-2 align-items-center">
+                                                                <!-- View PDF -->
+                                                                <button type="button"
+                                                                    class="btn btn-outline-primary btn-sm"
                                                                     onclick="getS3FileUrl('{{ $LAH->registered_url }}')">
                                                                     View PDF
                                                                 </button>
-                                                            @else
-                                                                <form action="{{ url('/save-pdf-data') }}" method="post" enctype="multipart/form-data">
+
+                                                                <!-- ReGenerate PDF -->
+                                                                <form action="{{ url('/save-pdf-data') }}"
+                                                                    method="post"
+                                                                    enctype="multipart/form-data"
+                                                                    class="m-0">
                                                                     @csrf
                                                                     <input type="hidden" name="state_id" value="{{ $LAH->state_id }}">
                                                                     <input type="hidden" name="controller" value="AllPdfGenrationForms">
@@ -93,15 +98,33 @@
                                                                     <input type="hidden" name="branch_entity_id" value="{{ $LAH->branch_entity_id }}">
                                                                     <input type="hidden" name="year" value="{{ $LAH->year }}">
                                                                     <input type="hidden" name="month" value="{{ $LAH->month }}">
-                                                                  <input type="hidden" name="formtype" value="emppayregform">
-                                                            <input type="hidden" name="fromDateCheck" value="{{ $LAH->year }}-{{ $LAH->month }}-01">
-                                                                    <button type="submit" class="btn btn-primary btn-sm">Generate PDF</button>
+                                                                    <input type="hidden" name="formtype" value="emppayregform">
+                                                                    <input type="hidden" name="fromDateCheck"
+                                                                        value="{{ $LAH->year }}-{{ $LAH->month }}-01">
+
+                                                                    <button type="submit" class="btn btn-primary btn-sm">
+                                                                        ReGenerate PDF
+                                                                    </button>
                                                                 </form>
-                                                            @endif
+                                                            </div>
+                                                        @else
+                                                            <form action="{{ url('/save-pdf-data') }}" method="post" enctype="multipart/form-data">
+                                                                @csrf
+                                                                <input type="hidden" name="state_id" value="{{ $LAH->state_id }}">
+                                                                <input type="hidden" name="controller" value="AllPdfGenrationForms">
+                                                                <input type="hidden" name="method" value="Processdfgeneratemppayreg">
+                                                                <input type="hidden" name="branch_entity_id" value="{{ $LAH->branch_entity_id }}">
+                                                                <input type="hidden" name="year" value="{{ $LAH->year }}">
+                                                                <input type="hidden" name="month" value="{{ $LAH->month }}">
+                                                                <input type="hidden" name="formtype" value="emppayregform">
+                                                                <input type="hidden" name="fromDateCheck"
+                                                                    value="{{ $LAH->year }}-{{ $LAH->month }}-01">
 
-
-
-
+                                                                <button type="submit" class="btn btn-primary btn-sm">
+                                                                    Generate PDF
+                                                                </button>
+                                                            </form>
+                                                        @endif
                                                         <!-- <a href="{{ url('emp-pay-reg-list/' . $LAH->branch_entity_id . '/' . $LAH->year . '/' . $LAH->month . '/' . $LAH->form_prefix . '/' . $LAH->state_id) }}" class="btn btn-primary">
                                                             Download
                                                         </a> -->

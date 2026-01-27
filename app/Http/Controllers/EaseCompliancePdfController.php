@@ -23,6 +23,9 @@ use App\Http\Controllers\S3FileUploadController;
 class EaseCompliancePdfController extends Controller
 {
     protected $CompanyHierarchyController;
+    protected $PdfRegistrationService;
+    protected $S3FileUploadController;
+
 
     public function __construct(CompanyHierarchyController $CompanyHierarchyController, S3FileUploadController $S3FileUploadController,PdfRegistrationService $PdfRegistrationService)
     {
@@ -111,7 +114,6 @@ class EaseCompliancePdfController extends Controller
                 });
 
             $data['page'] = "complianceRegister.ease_compliance_lwf_pdf_list";
-
             return view('admin-main-view', $data);
         }
 

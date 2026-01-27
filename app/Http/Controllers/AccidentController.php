@@ -31,6 +31,8 @@ class AccidentController extends Controller
 {
     protected $CompanyHierarchyController;
     protected $PdfRegistrationService;
+    protected $S3FileUploadController;
+
 
     public function __construct(
         CompanyHierarchyController $CompanyHierarchyController,
@@ -330,7 +332,6 @@ class AccidentController extends Controller
                 'state_name' => $branches->first()->state_name,
                 'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm) {
                     return $branchData->map(function ($workmen) use ($firstForm) {
-                        $allowRegisteredUrl = is_null($workmen->insert_record_date) && is_null($workmen->update_record_date);
 
                         return [
                             'form_prefix' => optional($firstForm)->form_prefix,
@@ -342,9 +343,10 @@ class AccidentController extends Controller
                             'state_id' => $workmen->state_id,
                             'state_name' => $workmen->state_name,
                             'monthly_start_date' => $workmen->monthly_start_date,
-                            'registered_url' => $allowRegisteredUrl
-                                ? ltrim(parse_url($workmen->registered_url, PHP_URL_PATH), '/')
-                                : null,
+                          'registered_url' => !empty($workmen->registered_url)
+                                                ? ltrim(parse_url($workmen->registered_url, PHP_URL_PATH), '/')
+                                                : null,
+
                         ];
                     })->filter(fn($data) => !empty($data['form_prefix']));
                 })->filter(fn($branch) => $branch->isNotEmpty()),

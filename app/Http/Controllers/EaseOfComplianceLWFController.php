@@ -411,7 +411,6 @@ public function downloadSampleCompliance()
         ->where('monthly_end_date', $selectedEndDate)
         ->where('branch_entity_id', $branchId)
         ->exists();
-            
         if (!$exists) {
             return back()->with('error', 'Provided period dates do not exist in Pay Register.');
         }
@@ -426,13 +425,11 @@ public function downloadSampleCompliance()
             session()->flash('error', 'Content register not found or inactive.');
             return back();
         }
-
         $expectedHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
         if (array_diff($expectedHeaders, $headers) || array_diff($headers, $expectedHeaders)) {
             session()->flash('error', 'Excel headers do not match expected format.');
             return back();
         }
-
         // Format rows
         $formattedData = [];
         foreach (array_slice($data, 1) as $row) {
@@ -440,7 +437,6 @@ public function downloadSampleCompliance()
             $formattedData[] = array_combine($headers, $trimmedRow);
         }
         $filteredArray = array_filter($formattedData, fn($row) => collect($row)->filter()->isNotEmpty());
-
         // Employee mapping
         $employees = DB::table('emp_company_table as ec')
             ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
@@ -454,9 +450,7 @@ public function downloadSampleCompliance()
             ->get()
             ->keyBy('employee_id');
 
-                    
             $stateId = $employees->pluck('branch_state_id')->first();
-
             $newExists = DB::table('new_notification_skilled_wages')
                 ->where('state_id', $stateId)
                 ->whereYear('notification_date', Carbon::parse($selectedStartDate))
@@ -468,15 +462,15 @@ public function downloadSampleCompliance()
 
         // Category mapping
         $categoryMapping = [
-            'High Skilled' => 'highly_skilled',
-            'Skilled' => 'skilled',
-            'Semi Skilled' => 'semi_skilled',
-            'Unskilled' => 'unskilled',
-        ];
+        'High Skilled' => 'highly_skilled',
+        'Skilled'      => 'skilled',
+        'Semi Skilled' => 'semi_skilled',
+        'Unskilled'    => 'unskilled',
+    ];
+    
 
         $comparisonResults = [];
         $processedEmployeeIds = [];
-
         foreach ($filteredArray as $row) {
             $employeeId = $row['EMP_CODE'] ?? null;
             $category = $row['CATEGORY'] ?? null;
@@ -518,7 +512,6 @@ public function downloadSampleCompliance()
 
         $insertCount = 0;
         $updateCount = 0;
-
         foreach ($validRecords as $result) {
 
             $payRegister = DB::table('pay_register')
@@ -527,45 +520,34 @@ public function downloadSampleCompliance()
                 ->select('emp_company_table.employee_personal_id')
                 ->first();
 
-            if ($payRegister) {
+                if (!$payRegister) {
+                    continue;
+                }
 
-                // Check if record already exists
-                $existsCalculation = EaseComplianceLWFModel::where([
+                $where = [
                     'employee_id'      => $payRegister->employee_personal_id,
-                    'category'         => $result['CATEGORY'],
+                    'category'         => $category,
                     'branch_entity_id' => $branchId,
                     'esc_start_date'   => $selectedStartDate,
                     'esc_end_date'     => $selectedEndDate,
-                ])->exists();
+                ];
+
+                $existsCalculation = EaseComplianceLWFModel::where($where)->exists();
 
                 if ($existsCalculation) {
-                    // Update existing record
-                    EaseComplianceLWFModel::where([
-                        'employee_id'      => $payRegister->employee_personal_id,
-                        'category'         => $result['CATEGORY'],
-                        'branch_entity_id' => $branchId,
-                        'esc_start_date'   => $selectedStartDate,
-                        'esc_end_date'     => $selectedEndDate,
-                    ])->update([]);
+
+                    EaseComplianceLWFModel::where($where)->update([
+                        'updated_at' => now(),
+                    ]);
 
                     $updateCount++;
 
                 } else {
 
-                    // Create new record
-                    EaseComplianceLWFModel::create([
-                        'employee_id'      => $payRegister->employee_personal_id,
-                        'category'         => $result['CATEGORY'],
-                        'branch_entity_id' => $branchId,
-                        'esc_start_date'   => $selectedStartDate,
-                        'esc_end_date'     => $selectedEndDate,
-                    ]);
-
+                    EaseComplianceLWFModel::create($where);
                     $insertCount++;
                 }
             }
-
-        }
 
         // Notify invalid entries only
         $notification = new UploadNotificationController();
