@@ -134,6 +134,7 @@ use App\Http\Controllers\AssignBranchLeaveController;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 
+use App\Http\Controllers\WorkingDaysController;
 
 
 use Illuminate\Support\Facades\Storage;
@@ -1127,3 +1128,6 @@ Route::post('/forms', [StateWiseFormDownloadController::class, 'downloadSelected
             
     Route::get('festival-casual-sick-leave-list', [HaryanaController::class, 'FestivalCausalSickLeaveList'])
         ->name('festival-casual-sick-leave-list');
+
+
+    Route::resource('working-days', WorkingDaysController::class);

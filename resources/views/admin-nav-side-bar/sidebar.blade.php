@@ -173,6 +173,11 @@
                                                 Company Wise Form
                                             </a>
 
+                                             <a class="nav-link {{ Request::is('working-days*') ? 'active parent-open' : '' }}"
+                                                href="{{ route('working-days.index') }}">
+                                                <div class="sb-nav-link-icon"><i class="las la-file-alt"></i></div>
+                                                Working Days
+                                            </a>
 
 
 
