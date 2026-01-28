@@ -5705,13 +5705,9 @@ public function suspensionRegisterData(Request $request)
 
     public function Processdfgenerateformu(Request $request)
     {
-        $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
-
         $branchId = $request->branch_entity_id;
         $stateId = $request->state_id;
-       $yearstring = $request->start_date; // e.g., "2025-03-01"
-        $year = Carbon::parse($yearstring)->year; // returns integer 2025
-
+        $year = substr($request->start_date, 0, 4);
         // ✅ Validate input
         if (empty($branchId) || empty($stateId) || empty($year)) {
             return back()->withErrors(['error' => 'Missing required input parameters.']);
@@ -5886,10 +5882,7 @@ public function suspensionRegisterData(Request $request)
             ]
         ], 'formu', $branchId);
 
-               if ((int)$branch_wise_downoload === 1) {
-                    return $uploadedFiles;
-            }else{
-
+             
         if (empty($uploadedFiles[0]['url'])) {
             return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
         }
@@ -5915,7 +5908,7 @@ public function suspensionRegisterData(Request $request)
             ->whereDate('formdate', $fromDate)
             ->first();
         return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'FU');
-    }
+    
 }
 
 
@@ -5923,11 +5916,10 @@ public function suspensionRegisterData(Request $request)
 
     public function Processdfgenerateformutn(Request $request)
     {
-        $branch_wise_downoload = $request->input('branch_wise_downoload', 0); // default 0 if not passed
 
         $branchId = $request->branch_entity_id;
         $stateId = $request->state_id;
-        $year = $request->start_date ?? ($request->year ?? null);
+        $year = substr($request->start_date, 0, 4);
         // ✅ Validate input
         if (empty($branchId) || empty($stateId) || empty($year)) {
             return back()->withErrors(['error' => 'Missing required input parameters.']);
@@ -5989,9 +5981,7 @@ public function suspensionRegisterData(Request $request)
             ]
         ], 'formU', $branchId);
 
-            if ((int)$branch_wise_downoload === 1) {
-                return $uploadedFiles;
-        }else{
+           
         if (empty($uploadedFiles[0]['url'])) {
             return back()->withErrors(['error' => 'PDF upload to S3 failed.']);
         }
@@ -6017,7 +6007,7 @@ public function suspensionRegisterData(Request $request)
             ->whereDate('formdate', $fromDate)
             ->first();
         return $this->PdfRegistrationService->saveOrUpdatePdfRegistration($registrationData, $existingPdf,$registrationData['formtype'],'FU');
-    }
+    
 }
 
 

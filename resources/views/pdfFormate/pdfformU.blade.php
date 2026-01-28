@@ -873,55 +873,39 @@
 
                                                 @php
                                                     use Carbon\Carbon;
-
-                                                    function toRoman($num) {
-                                                        $map = [
-                                                            1000 => 'M', 900 => 'CM', 500 => 'D', 400 => 'CD',
-                                                            100 => 'C', 90 => 'XC', 50 => 'L', 40 => 'XL',
-                                                            10 => 'X', 9 => 'IX', 5 => 'V', 4 => 'IV', 1 => 'I'
-                                                        ];
-                                                        $returnValue = '';
-                                                        foreach ($map as $value => $roman) {
-                                                            while ($num >= $value) {
-                                                                $returnValue .= $roman;
-                                                                $num -= $value;
-                                                            }
-                                                        }
-                                                        return $returnValue;
-                                                    }
-
                                                     $romanIndex = 1;
                                                 @endphp
                                                 @if(isset($contractorLabourData))
                                                 @foreach ($contractorLabourData as $contractordetails)
+                                                        <tr>
+                                                                <td style="text-align: center; border: 1px solid black;" colspan="1">
+                                                                    {{ \App\Helpers\CommonHelper::toRoman($romanIndex) }})
+                                                                    </td>
+
+                                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                                {{ $contractordetails->contract_labour_name ?? 'NIL' }}
+                                                            </td>
+                                                            <td style="text-align: center; border: 1px solid black;" colspan="1">
+                                                                {{ !empty($contractordetails->contract_start_date) ? Carbon::parse($contractordetails->contract_start_date)->format('d-M-Y') : 'NIL' }} /  
+                                                                {{ !empty($contractordetails->contract_end_date) ? Carbon::parse($contractordetails->contract_end_date)->format('d-M-Y') : 'NIL' }}
+                                                            </td>
+                                                            <td style="text-align: center; border: 1px solid black;" colspan="1">
+                                                                {{ $contractordetails->nature_of_work ?? 'NIL' }}
+                                                            </td>
+                                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                                {{ $contractordetails->no_of_contract_workmen_employed ?? 'NIL' }}
+                                                            </td>
+                                                            <td style="text-align: center; border: 1px solid black;" colspan="1">
+                                                                {{ $contractordetails->no_of_days_worked ?? 'NIL' }}
+                                                            </td>
+                                                            <td style="text-align: center; border: 1px solid black;" colspan="1">
+                                                                {{ $contractordetails->no_of_mandays_worked ?? 'NIL' }}
+                                                            </td>
+                                                        </tr>
+                                                        @php $romanIndex++; @endphp
+                                                    @endforeach
+                                                    @else
                                                     <tr>
-                                                        <td style="text-align: center; border: 1px solid black;" colspan="1">
-                                                            {{ toRoman($romanIndex) }})
-                                                        </td>
-                                                        <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                            {{ $contractordetails->contract_labour_name ?? 'NIL' }}
-                                                        </td>
-                                                        <td style="text-align: center; border: 1px solid black;" colspan="1">
-                                                            {{ !empty($contractordetails->contract_start_date) ? Carbon::parse($contractordetails->contract_start_date)->format('d-M-Y') : 'NIL' }} /  
-                                                            {{ !empty($contractordetails->contract_end_date) ? Carbon::parse($contractordetails->contract_end_date)->format('d-M-Y') : 'NIL' }}
-                                                        </td>
-                                                        <td style="text-align: center; border: 1px solid black;" colspan="1">
-                                                            {{ $contractordetails->nature_of_work ?? 'NIL' }}
-                                                        </td>
-                                                        <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                            {{ $contractordetails->no_of_contract_workmen_employed ?? 'NIL' }}
-                                                        </td>
-                                                        <td style="text-align: center; border: 1px solid black;" colspan="1">
-                                                            {{ $contractordetails->no_of_days_worked ?? 'NIL' }}
-                                                        </td>
-                                                        <td style="text-align: center; border: 1px solid black;" colspan="1">
-                                                            {{ $contractordetails->no_of_mandays_worked ?? 'NIL' }}
-                                                        </td>
-                                                    </tr>
-                                                    @php $romanIndex++; @endphp
-                                                @endforeach
-                                                @else
-                                                <tr>
                                                         <!-- No. of employees discharged -->
                                                         <td style="text-align: center; border: 1px solid black;" colspan="1">Nill</td>
                                                         <td style="text-align: center; border: 1px solid black;" colspan="2">Nill</td>
