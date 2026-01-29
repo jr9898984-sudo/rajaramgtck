@@ -94,23 +94,36 @@
 
                                         <!-- Working Days -->
                                         <div class="form-floating col-md-4 mb-3">
-                                            <input type="number"
-                                                class="form-control @error('working_days') is-invalid @enderror"
-                                                id="working_days"
-                                                name="working_days"
-                                                placeholder="Enter Working Days"
-                                                value="{{ isset($workingDays) ? $workingDays->working_days : old('working_days') }}"
-                                                min="0"
-                                                max="31">
+
+                                            <select
+                                            class="form-select @error('working_days') is-invalid @enderror"
+                                            id="working_days"
+                                            name="working_days">
+
+                                            <option value="">-- Select Working Days --</option>
+
+                                            <option value="5"
+                                                {{ (old('working_days', $workingDays ?? '') == 5) ? 'selected' : '' }}>
+                                                5 Days
+                                            </option>
+
+                                            <option value="6"
+                                                {{ (old('working_days', $workingDays ?? '') == 6) ? 'selected' : '' }}>
+                                                6 Days
+                                            </option>
+
+                                            </select>
 
                                             <label for="working_days" class="ps-4">
-                                                Working Days <span class="requiredClass">*</span>
+                                            Working Days <span class="requiredClass">*</span>
                                             </label>
 
                                             @error('working_days')
-                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
-                                        </div>
+
+                                            </div>
+
 
                                         <!-- Buttons -->
                                         <div class="col-md-12">

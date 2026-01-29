@@ -533,7 +533,7 @@ Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}/{stateid}', [Al
 
 
 
-    Route::get('/formU-form-generate/{prefix}/{branchId}/{year}/{State}', [AllPdfGenrationForms::class, 'generateformUpdf']);
+    Route::get('/formU-form-generate/{prefix}/{branchId}/{year}/{State}', [AllPdfGenrationForms::class, 'Processdfgenerateformu']);
 
     Route::get('/formU-form-generate-TN/{prefix}/{branchId}/{year}/{State}', [AllPdfGenrationForms::class, 'generateforformTNFUDate']);
 

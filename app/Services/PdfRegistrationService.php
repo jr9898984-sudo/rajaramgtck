@@ -21,8 +21,6 @@ public function saveOrUpdatePdfRegistration(array $registrationData, $existingPd
         $pdfRegistrationId = $existingPdf->pdf_registration_id;
     } else {
         // Insert
-                dd(2);
-
         $registrationData['insert_record_date'] = Carbon::now()->format('Y-m-d');
         $registrationData['created_at'] = now();
 
