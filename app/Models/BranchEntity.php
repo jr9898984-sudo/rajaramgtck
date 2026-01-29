@@ -40,6 +40,7 @@ class BranchEntity extends Model
         'working_to_time',
         'interval_from_time',
         'interval_to_time',
+        'working_days',
         // 'no_of_on_roll_employees',
         // 'no_of_off_roll_employees',
         'is_active',
