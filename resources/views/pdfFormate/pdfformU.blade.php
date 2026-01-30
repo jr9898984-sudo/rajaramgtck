@@ -286,8 +286,8 @@
                                                     <th style="text-align: center; border: 1px solid black;">Female Gross</th>
                                                     <th style="text-align: center; border: 1px solid black;">Maternity</th>
                                                 </tr>
-                                                @php
-                                                // Initialize overall total counters
+                                              @php
+                                                // ================= OVERALL TOTALS =================
                                                 $totalMalecount = 0;
                                                 $totalFeMalecount = 0;
                                                 $totalMaleDays = 0;
@@ -295,117 +295,133 @@
                                                 $totalMaleGross = 0;
                                                 $totalFemaleGross = 0;
                                                 $totalMaternitySum = 0;
-                                            @endphp
+                                                @endphp
 
-                                            @for ($month = 1; $month <= 12; $month++)
+                                                @for ($month = 1; $month <= 12; $month++)
                                                 <tr>
-                                                    <!-- Month Column -->
-                                                    <th style="text-align: left; border: 1px solid black;">
+
+                                                    {{-- Month --}}
+                                                    <th style="text-align:left;border:1px solid black;">
                                                         {{ \Carbon\Carbon::createFromDate($year, $month, 1)->format('M-y') }}
                                                     </th>
 
-                                                    <!-- Days in Month Column -->
+                                                    {{-- Days in Month --}}
                                                     @php
                                                         $monthnumber = \Carbon\Carbon::createFromDate($year, $month, 1)->daysInMonth;
-                                                    @endphp
-                                                    <td style="text-align: center; border: 1px solid black;">{{ $monthnumber }}</td>
 
-                                                    <!-- Monthly Counters -->
-                                                    @php
-                                                        $monthlyMaternitySum = 0;
+                                                        // Monthly Totals
                                                         $monthlyMaleCount = 0;
                                                         $monthlyFemaleCount = 0;
-                                                        $monthlyMaleDays = 0;
-                                                        $monthlyFemaleDays = 0;
                                                         $monthlyMaleGross = 0;
                                                         $monthlyFemaleGross = 0;
+                                                        $monthlyMaternitySum = 0;
+
+                                                        $attPayDetails = $mergedData[
+                                                            $year . '-' . str_pad($month, 2, '0', STR_PAD_LEFT)
+                                                        ] ?? [];
                                                     @endphp
 
+                                                    <td style="text-align:center;border:1px solid black;">
+                                                        {{ $monthnumber }}
+                                                    </td>
+
+                                                    {{-- CALCULATIONS --}}
+                                                    @foreach ($attPayDetails as $details)
+                                                        @php
+                                                            $monthlyMaleCount   += $details['total_male_count'] ?? 0;
+                                                            $monthlyFemaleCount += $details['total_female_count'] ?? 0;
+
+                                                            $monthlyMaleGross   += $details['total_male_earned_wages'] ?? 0;
+                                                            $monthlyFemaleGross += $details['total_female_earned_wages'] ?? 0;
+
+                                                            $monthlyMaternitySum += $details['maternity_sum'] ?? 0;
+                                                        @endphp
+                                                    @endforeach
+
                                                     @php
-                                                        $attPayDetails = $mergedData["$year-" . str_pad($month, 2, '0', STR_PAD_LEFT)] ?? [];
-                                                    @endphp
+                                                        $monthlyMaleDays   = $monthlyMaleCount * $monthnumber;
+                                                        $monthlyFemaleDays = $monthlyFemaleCount * $monthnumber;
 
-                                                    @if(!empty($attPayDetails))
-                                                        @foreach ($attPayDetails as $details)
-                                                            <!-- Male Count -->
-                                                            @php
-                                                                $maleCount = isset($details['total_male_count']) ? $details['total_male_count'] : 0;
-                                                                $maleEarnedWages = isset($details['total_male_earned_wages']) ? $details['total_male_earned_wages'] : 0;
-
-                                                                $monthlyMaleCount += $maleCount;
-                                                                $monthlyMaleDays += $maleCount * $monthnumber;
-                                                                $monthlyMaleGross += $maleEarnedWages;
-                                                            @endphp
-                                                            <td style="text-align: center; border: 1px solid black;">
-                                                                {{ $maleCount > 0 ? $maleCount : 'NIL' }}
-                                                            </td>             
-                                                            <td style="text-align: center; border: 1px solid black;">{{ $monthlyMaleDays !== 0 ? $monthlyMaleDays : 'NIL' }}</td>
-
-                                                            <!-- Female Count -->
-                                                            @php
-                                                                $femaleCount = isset($details['total_female_count']) ? $details['total_female_count'] : 0;
-                                                                $femaleEarnedWages = isset($details['total_female_earned_wages']) ? $details['total_female_earned_wages'] : 0;
-                                                                $maternitySum = isset($details['maternity_sum']) ? $details['maternity_sum'] : 0;
-
-                                                                $monthlyFemaleCount += $femaleCount;
-                                                                $monthlyFemaleDays += $femaleCount * $monthnumber;
-                                                                $monthlyFemaleGross += $femaleEarnedWages;
-                                                                $monthlyMaternitySum += $maternitySum;
-                                                            @endphp
-                                                            <td style="text-align: center; border: 1px solid black;">{{ $femaleCount > 0 ? $femaleCount : 'NIL' }}</td>
-                                                            <td style="text-align: center; border: 1px solid black;">{{ $monthlyFemaleDays !== 0 ? $monthlyFemaleDays : 'NIL' }}</td>
-
-                                                            <!-- Male Gross Wages -->
-                                                            <td style="text-align: center; border: 1px solid black;">
-                                                                {{ $maleEarnedWages > 0 ? $maleEarnedWages : 'NIL' }}
-                                                            </td> 
-
-                                                            <!-- Female Gross Wages -->
-                                                            <td style="text-align: center; border: 1px solid black;">
-                                                                {{ $femaleEarnedWages > 0 ? $femaleEarnedWages : 'NIL' }}
-                                                            </td>
-
-                                                            <!-- Maternity -->
-                                                            <td style="text-align: center; border: 1px solid black;">
-                                                                {{ $maternitySum > 0 ? $maternitySum : 'NIL' }}
-                                                            </td>
-                                                        @endforeach
-                                                    @else
-                                                        <!-- No Data for the Month -->
-                                                        <td style="text-align: center; border: 1px solid black;">NIL</td>
-                                                        <td style="text-align: center; border: 1px solid black;">NIL</td>
-                                                        <td style="text-align: center; border: 1px solid black;">NIL</td>
-                                                        <td style="text-align: center; border: 1px solid black;">NIL</td>
-                                                        <td style="text-align: center; border: 1px solid black;">NIL</td>
-                                                        <td style="text-align: center; border: 1px solid black;">NIL</td>
-                                                        <td style="text-align: center; border: 1px solid black;">NIL</td>
-                                                    @endif
-
-                                                    <!-- Add Monthly Totals to Overall Totals -->
-                                                    @php
+                                                        // Add to Grand Totals
                                                         $totalMalecount += $monthlyMaleCount;
                                                         $totalFeMalecount += $monthlyFemaleCount;
                                                         $totalMaleDays += $monthlyMaleDays;
                                                         $totalFemaleDays += $monthlyFemaleDays;
                                                         $totalMaleGross += $monthlyMaleGross;
                                                         $totalFemaleGross += $monthlyFemaleGross;
-                                                        $totalMaternitySum  +=  $monthlyMaternitySum;
+                                                        $totalMaternitySum += $monthlyMaternitySum;
                                                     @endphp
+
+                                                    {{-- OUTPUT --}}
+                                                    <td style="text-align:center;border:1px solid black;">
+                                                        {{ $monthlyMaleCount > 0 ? $monthlyMaleCount : 'NIL' }}
+                                                    </td>
+
+                                                    <td style="text-align:center;border:1px solid black;">
+                                                        {{ $monthlyMaleDays > 0 ? $monthlyMaleDays : 'NIL' }}
+                                                    </td>
+
+                                                    <td style="text-align:center;border:1px solid black;">
+                                                        {{ $monthlyFemaleCount > 0 ? $monthlyFemaleCount : 'NIL' }}
+                                                    </td>
+
+                                                    <td style="text-align:center;border:1px solid black;">
+                                                        {{ $monthlyFemaleDays > 0 ? $monthlyFemaleDays : 'NIL' }}
+                                                    </td>
+
+                                                    <td style="text-align:center;border:1px solid black;">
+                                                        {{ $monthlyMaleGross > 0 ? number_format($monthlyMaleGross, 2) : 'NIL' }}
+                                                    </td>
+
+                                                    <td style="text-align:center;border:1px solid black;">
+                                                        {{ $monthlyFemaleGross > 0 ? number_format($monthlyFemaleGross, 2) : 'NIL' }}
+                                                    </td>
+
+                                                    <td style="text-align:center;border:1px solid black;">
+                                                        {{ $monthlyMaternitySum > 0 ? number_format($monthlyMaternitySum, 2) : 'NIL' }}
+                                                    </td>
+
                                                 </tr>
-                                            @endfor
+                                                @endfor
 
+                                                {{-- ================= TOTAL ROW ================= --}}
 
-                                            <tr>
-                                                <th style="text-align: left; border: 1px solid black;">Total</th>
-                                                <td style="text-align: center; border: 1px solid black;">{{ $totalDaysInYear }}</td>
-                                                <td style="text-align: center; border: 1px solid black;">{{ isset($totalMalecount) && $totalMalecount !== 0 ? $totalMalecount : 'NIL' }}</td>
-                                                <td style="text-align: center; border: 1px solid black;">{{ isset($totalMaleDays) && $totalMaleDays !== 0 ? $totalMaleDays : 'NIL' }}</td>
-                                                <td style="text-align: center; border: 1px solid black;">{{ isset($totalFeMalecount) && $totalFeMalecount !== 0 ? $totalFeMalecount : 'NIL' }}</td>
-                                                <td style="text-align: center; border: 1px solid black;">{{ isset($totalFemaleDays) && $totalFemaleDays !== 0 ? $totalFemaleDays : 'NIL' }}</td>
-                                                <td style="text-align: center; border: 1px solid black;">{{ isset($totalMaleGross) && $totalMaleGross !== 0 ? $totalMaleGross : 'NIL' }}</td>
-                                                <td style="text-align: center; border: 1px solid black;">{{ isset($totalFemaleGross) && $totalFemaleGross !== 0 ? $totalFemaleGross : 'NIL' }}</td>
-                                                <td style="text-align: center; border: 1px solid black;">{{ isset($totalMaternitySum) && $totalMaternitySum !== 0 ? $totalMaternitySum : 'NIL' }}</td>
-                                            </tr>
+                                                <tr>
+                                                    <th style="text-align:left;border:1px solid black;">Total</th>
+
+                                                    <td style="text-align:center;border:1px solid black;">
+                                                        {{ $totalDaysInYear }}
+                                                    </td>
+
+                                                    <td style="text-align:center;border:1px solid black;">
+                                                        {{ $totalMalecount > 0 ? $totalMalecount : 'NIL' }}
+                                                    </td>
+
+                                                    <td style="text-align:center;border:1px solid black;">
+                                                        {{ $totalMaleDays > 0 ? $totalMaleDays : 'NIL' }}
+                                                    </td>
+
+                                                    <td style="text-align:center;border:1px solid black;">
+                                                        {{ $totalFeMalecount > 0 ? $totalFeMalecount : 'NIL' }}
+                                                    </td>
+
+                                                    <td style="text-align:center;border:1px solid black;">
+                                                        {{ $totalFemaleDays > 0 ? $totalFemaleDays : 'NIL' }}
+                                                    </td>
+
+                                                    <td style="text-align:center;border:1px solid black;">
+                                                        {{ $totalMaleGross > 0 ? number_format($totalMaleGross, 2) : 'NIL' }}
+                                                    </td>
+
+                                                    <td style="text-align:center;border:1px solid black;">
+                                                        {{ $totalFemaleGross > 0 ? number_format($totalFemaleGross, 2) : 'NIL' }}
+                                                    </td>
+
+                                                    <td style="text-align:center;border:1px solid black;">
+                                                        {{ $totalMaternitySum > 0 ? number_format($totalMaternitySum, 2) : 'NIL' }}
+                                                    </td>
+                                                </tr>
+
 
 
                                                 <tr>
