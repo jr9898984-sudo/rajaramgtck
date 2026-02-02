@@ -5726,26 +5726,39 @@ public function suspensionRegisterData(Request $request)
         $totalHolidays = $holidayCount;
         $isLeapYear = Carbon::createFromDate($year, 1, 1)->isLeapYear();
         $totalDays = $isLeapYear ? 366 : 365;
+      $workingDays = (int) (optional($collectedData['Establishmentdetails']->first())->working_days ?? 0);
 
         // Weekend counters
         $totalSundays = 0;
         $totalSaturdays = 0;
         $sundays = [];
         $saturdays = [];
+
         for ($month = 1; $month <= 12; $month++) {
+
             $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
+
             for ($day = 1; $day <= $daysInMonth; $day++) {
+
                 $date = Carbon::createFromDate($year, $month, $day);
                 $dayName = $date->format('l');
+
                 if ($dayName == 'Sunday') {
+
                     $totalSundays++;
                     $sundays[] = $date->format('Y-m-d');
-                } elseif ($dayName == 'Saturday') {
+
+                }
+                // Saturday is holiday unless working_days = 6
+                elseif ($workingDays != 6 && $dayName == 'Saturday') {
+
                     $totalSaturdays++;
                     $saturdays[] = $date->format('Y-m-d');
+
                 }
             }
         }
+
 
         // Holiday dates
         $holidayDates = DB::table('company_holidays_list')
@@ -5855,7 +5868,6 @@ public function suspensionRegisterData(Request $request)
             'page' => 'pdfFormate.pdfformU',
             'is_pdf' => true,
         ];
-
         // Active form
         $form = $this->getFirstActiveAttendanceForm($stateId, "FU");
         if (!$form) {
@@ -6162,6 +6174,7 @@ public function suspensionRegisterData(Request $request)
                 'company_branch.location_code',
                 'company_branch.branch_name',
                 'company_branch.branch_address',
+                'company_branch.working_days',
                 'company_branch.reg_no',
                 'company.company_name',
                 'states.state_name',
@@ -6564,12 +6577,16 @@ public function suspensionRegisterData(Request $request)
                 'date' => $fullDate
             ];
         });
-        // **Group by Month and Date**
+                // **Group by Month and Date**
+            // 1️⃣ Group by Month and Date
         $groupedByMonthAndDate = $payrollDetails->groupBy(['month', 'date']);
 
-        // **Aggregate gender counts per date and month**
+        // **Aggregate gender counts and deductions per date and month**
         $finalGroupedDataPay = $groupedByMonthAndDate->map(function ($dates) {
             return $dates->map(function ($items) {
+
+                $hasPositiveAmount = fn($value) => floatval($value ?? 0) > 0;
+
                 return [
                     'total_male_count' => $items->sum('male_count'),
                     'total_female_count' => $items->sum('female_count'),
@@ -6577,80 +6594,58 @@ public function suspensionRegisterData(Request $request)
                     'total_female_earned_wages' => $items->sum('female_earned_wages_total'),
                     'total_records' => $items->count(),
 
-                    // Employees with non-null, non-zero, non-empty FINES
-                    'employees_with_fines' => $items->filter(function ($item) {
-                        $item = $item['emp_details'];
-                        return is_array($item) && !empty($item['FINES']) && $item['FINES'] != 0 && $item['FINES'] != 'Nil' && $item['FINES'] != 'NIL';
-                    })->count(),
+                    // Employees with FINES > 0
+                    'employees_with_fines' => $items->filter(fn($item) => 
+                        is_array($item['emp_details'] ?? []) && $hasPositiveAmount($item['emp_details']['FINES'] ?? 0)
+                    )->count(),
 
-                    // Employees with non-null, non-zero, non-empty DAMAGES_LOSS
-                    'employees_with_damages' => $items->filter(function ($item) {
-                        $item = $item['emp_details'];
+                    // Employees with DAMAGES_LOSS > 0
+                    'employees_with_damages' => $items->filter(fn($item) =>
+                        is_array($item['emp_details'] ?? []) && $hasPositiveAmount($item['emp_details']['DAMAGES_LOSS'] ?? 0)
+                    )->count(),
 
-                        return is_array($item) && !empty($item['DAMAGES_LOSS']) && $item['DAMAGES_LOSS'] != 0 && $item['DAMAGES_LOSS'] != 'Nil' && $item['DAMAGES_LOSS'] != 'NIL';
-                    })->count(),
+                    // Employees with OTHERS > 0
+                    'employees_with_other_deductions' => $items->filter(fn($item) =>
+                        is_array($item['emp_details'] ?? []) && $hasPositiveAmount($item['emp_details']['OTHERS'] ?? 0)
+                    )->count(),
 
-                    // Employees with non-null, non-zero, non-empty OTHERS
-                    'employees_with_other_deductions' => $items->filter(function ($item) {
-                        $item = $item['emp_details'];
-                        return is_array($item) && !empty($item['OTHERS']) && $item['OTHERS'] != 0 && $item['OTHERS'] != 'Nil' && $item['OTHERS'] != 'NIL';
-                    })->count(),
-
-                    'details' => $items // Include detailed records
+                    // Detailed records
+                    'details' => $items
                 ];
             });
         });
 
-        // **Group by Year for Fines, Damages, and Others (Ignoring Date)**
-        $groupedByYear = $payrollDetails->map(function ($item) {
-            $item['year'] = substr($item['month'], 0, 4); // Extract year from the month (assuming month format is YYYY-MM)
-            return $item;
-        })->groupBy('year'); // Only group by year
-        // **Aggregate Fines, Damages, and Other Deductions Year-wise (Unique Employee Count)**
+        // 2️⃣ Group by Year for total deductions
+        $groupedByYear = $payrollDetails->map(fn($item) => 
+            array_merge($item, ['year' => substr($item['month'], 0, 4)])
+        )->groupBy('year');
+
         $finalDeductions = $groupedByYear->map(function ($items) {
+            $hasPositiveAmount = fn($value) => floatval($value ?? 0) > 0;
+
             return [
                 // FINES
-                'employees_with_fines_count' => $items->filter(function ($item) {
-                    $empDetails = is_array($item['emp_details']) ? $item['emp_details'] : json_decode($item['emp_details'], true);
-                    $fine = $empDetails['FINES'] ?? null;
-                    return $fine !== null && $fine !== 0 && $fine !== '0' && strtolower($fine) !== 'nil';
-                })->pluck('employee_id')->unique()->count(),
+                'employees_with_fines_count' => $items->filter(fn($item) => 
+                    $hasPositiveAmount($item['emp_details']['FINES'] ?? 0)
+                )->pluck('employee_id')->unique()->count(),
 
-                'total_fines_amount' => $items->sum(function ($item) {
-                    $empDetails = is_array($item['emp_details']) ? $item['emp_details'] : json_decode($item['emp_details'], true);
-                    $fine = $empDetails['FINES'] ?? 0;
-                    return (is_numeric($fine)) ? (float) $fine : 0;
-                }),
+                'total_fines_amount' => $items->sum(fn($item) => floatval($item['emp_details']['FINES'] ?? 0)),
 
                 // DAMAGES_LOSS
-                'employees_with_damages_count' => $items->filter(function ($item) {
-                    $empDetails = is_array($item['emp_details']) ? $item['emp_details'] : json_decode($item['emp_details'], true);
-                    $damage = $empDetails['DAMAGES_LOSS'] ?? null;
-                    return $damage !== null && $damage !== 0 && $damage !== '0' && strtolower($damage) !== 'nil';
-                })->pluck('employee_id')->unique()->count(),
+                'employees_with_damages_count' => $items->filter(fn($item) =>
+                    $hasPositiveAmount($item['emp_details']['DAMAGES_LOSS'] ?? 0)
+                )->pluck('employee_id')->unique()->count(),
 
-                'total_damages_amount' => $items->sum(function ($item) {
-                    $empDetails = is_array($item['emp_details']) ? $item['emp_details'] : json_decode($item['emp_details'], true);
-                    $damage = $empDetails['DAMAGES_LOSS'] ?? 0;
-                    return (is_numeric($damage)) ? (float) $damage : 0;
-                }),
+                'total_damages_amount' => $items->sum(fn($item) => floatval($item['emp_details']['DAMAGES_LOSS'] ?? 0)),
 
                 // OTHERS
-                'employees_with_other_deductions_count' => $items->filter(function ($item) {
-                    $empDetails = is_array($item['emp_details']) ? $item['emp_details'] : json_decode($item['emp_details'], true);
-                    $other = $empDetails['OTHERS'] ?? null;
-                    return $other !== null && $other !== 0 && $other !== '0' && strtolower($other) !== 'nil';
-                })->pluck('employee_id')->unique()->count(),
+                'employees_with_other_deductions_count' => $items->filter(fn($item) =>
+                    $hasPositiveAmount($item['emp_details']['OTHERS'] ?? 0)
+                )->pluck('employee_id')->unique()->count(),
 
-                'total_others_amount' => $items->sum(function ($item) {
-                    $empDetails = is_array($item['emp_details']) ? $item['emp_details'] : json_decode($item['emp_details'], true);
-                    $other = $empDetails['OTHERS'] ?? 0;
-                    return (is_numeric($other)) ? (float) $other : 0;
-                }),
+                'total_others_amount' => $items->sum(fn($item) => floatval($item['emp_details']['OTHERS'] ?? 0)),
             ];
         });
-
-
 
         $attendanceDetails = $mergedData->map(function ($item) {
             // Normalize gender
