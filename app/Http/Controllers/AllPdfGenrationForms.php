@@ -858,12 +858,12 @@ class AllPdfGenrationForms extends Controller
         $startDateCycle = \Carbon\Carbon::parse($request->start_date);
         $endDateCycle = \Carbon\Carbon::parse($request->end_date);
         $state_id = $request->state_id;
-        $fromdate = $startDateCycle->copy()->startOfMonth()->toDateString();
-        $todate = $endDateCycle->copy()->endOfMonth()->toDateString();
+        $fromdate = $startDateCycle->copy()->toDateString();
+        $todate   = $endDateCycle->copy()->toDateString();
+
         $month = $fromdate ? date('m', strtotime($fromdate)) : $request->month;
         $year  = $fromdate ? date('Y', strtotime($fromdate)) : $request->year;
         $displayMonthYear = $startDateCycle ? Carbon::parse($startDateCycle)->format('F Y') : "NIL";
-
         $detailsData = collect($this->fetchPayData($branchId, $startDateCycle, $endDateCycle));
         $detailsData = $this->harayaPayReg($detailsData);
         $form = $this->getFirstActiveAttendanceForm($state_id, "PR");
@@ -5716,23 +5716,33 @@ public function suspensionRegisterData(Request $request)
         // Collect payroll + attendance + other data
         $collectedData = $this->formUData($stateId, $branchId, $year);
         // Count holidays
-        $holidayCount = DB::table('company_holidays_list')
+            $companyWorkingDays =
+            (int) (optional($collectedData['Establishmentdetails']->first())->working_days ?? 6);
+
+        // ==================================================
+        // 2) COUNT HOLIDAYS
+        // ==================================================
+
+        $totalHolidays = DB::table('company_holidays_list')
             ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
             ->where('company_holidays_list.branch_id', $branchId)
             ->where('company_holidays_list.is_active', 1)
             ->whereYear('master_holidays.date', $year)
             ->count();
 
-        $totalHolidays = $holidayCount;
+        // ==================================================
+        // 3) TOTAL DAYS IN YEAR
+        // ==================================================
+
         $isLeapYear = Carbon::createFromDate($year, 1, 1)->isLeapYear();
         $totalDays = $isLeapYear ? 366 : 365;
-      $workingDays = (int) (optional($collectedData['Establishmentdetails']->first())->working_days ?? 0);
 
-        // Weekend counters
+        // ==================================================
+        // 4) COUNT SUNDAYS & SATURDAYS
+        // ==================================================
+
         $totalSundays = 0;
         $totalSaturdays = 0;
-        $sundays = [];
-        $saturdays = [];
 
         for ($month = 1; $month <= 12; $month++) {
 
@@ -5741,45 +5751,23 @@ public function suspensionRegisterData(Request $request)
             for ($day = 1; $day <= $daysInMonth; $day++) {
 
                 $date = Carbon::createFromDate($year, $month, $day);
-                $dayName = $date->format('l');
 
-                if ($dayName == 'Sunday') {
-
+                if ($date->isSunday()) {
                     $totalSundays++;
-                    $sundays[] = $date->format('Y-m-d');
-
                 }
-                // Saturday is holiday unless working_days = 6
-                elseif ($workingDays != 6 && $dayName == 'Saturday') {
 
+                // Saturday OFF only if company works 5 days
+                if ($companyWorkingDays != 6 && $date->isSaturday()) {
                     $totalSaturdays++;
-                    $saturdays[] = $date->format('Y-m-d');
-
                 }
             }
         }
 
+        // ==================================================
+        // 5) FINAL CALCULATION
+        // ==================================================
 
-        // Holiday dates
-        $holidayDates = DB::table('company_holidays_list')
-            ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
-            ->where('company_holidays_list.branch_id', $branchId)
-            ->where('company_holidays_list.is_active', 1)
-            ->whereYear('master_holidays.date', $year)
-            ->pluck('master_holidays.date')
-            ->map(fn($date) => Carbon::parse($date)->toDateString())
-            ->toArray();
-
-        // Working days
-        $workingDays = [];
-        for ($dayNumber = 0; $dayNumber < $totalDays; $dayNumber++) {
-            $date = Carbon::createFromDate($year, 1, 1)->addDays($dayNumber);
-            if (!in_array($date->toDateString(), $holidayDates) && !$date->isWeekend()) {
-                $workingDays[] = $date->format('Y-m-d');
-            }
-        }
-
-        $totalWorkingDays = count($workingDays);
+        $totalWorkingDays = $totalDays - $totalSundays - $totalSaturdays - $totalHolidays;
         $totalNonWorkingDays = $totalDays - $totalWorkingDays;
 
         // Init absence counters
