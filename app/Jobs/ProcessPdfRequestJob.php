@@ -17,17 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\File;
 
-
-
-use App\Jobs\StateWiseBranchFormsDownloadJob;
-use App\Jobs\SendAllDownloadedFilesJob;
-use App\Jobs\ProcessPdfRequestJob;
-
-use App\Models\StateWiseAllForms;
-
 use App\Mail\SendBulkDownloadBranchReport;
-
-
 
 class ProcessPdfRequestJob implements ShouldQueue
 {
@@ -39,21 +29,22 @@ class ProcessPdfRequestJob implements ShouldQueue
 
     public function __construct($request, $statewise, $emailTo)
     {
-        $this->request = $request; // array
-        $this->statewise = $statewise;   // array of form => method
-        $this->emailTo = $emailTo;
+        $this->request = $request;       // Request data array
+        $this->statewise = $statewise;   // Array of form => method
+        $this->emailTo = $emailTo;       // Email recipient(s)
     }
+
     public function handle()
     {
-
         $request = $this->request;
-        $statewise = $this->statewise;  // array of form => method
+        $statewise = $this->statewise;
         $emailTo = $this->emailTo;
 
+        // Fetch attendance record for the branch/month
         $attendance = $this->getAttendance($request);
         $att = $attendance['attendance'] ?? null;
 
-        // 2️⃣ Safe merge start & end date
+        // Merge start & end dates safely into request
         if (isset($att->start_date)) {
             $request = array_merge($request, [
                 'start_date' => $att->start_date,
@@ -61,15 +52,13 @@ class ProcessPdfRequestJob implements ShouldQueue
             ]);
         }
 
-        // 3️⃣ Merge specific form types
+        // Merge form types for HRBR & HRRD
         $formPrefixes = [];
-        if (isset($statewise['HRBR']))
-            $formPrefixes[] = 'HRBR';
-        if (isset($statewise['HRRD']))
-            $formPrefixes[] = 'HRRD';
+        if (isset($statewise['HRBR'])) $formPrefixes[] = 'HRBR';
+        if (isset($statewise['HRRD'])) $formPrefixes[] = 'HRRD';
 
-        $form_prefix_HRFI = 'HRFI' ?? null;
-        $formPrefixes_HRF2 = 'HRF2' ?? null;
+        $form_prefix_HRFI = 'HRFI';
+        $formPrefixes_HRF2 = 'HRF2';
 
         if (!empty($formPrefixes)) {
             $request = array_merge($request, [
@@ -81,7 +70,8 @@ class ProcessPdfRequestJob implements ShouldQueue
         }
 
         $requestObj = Request::create('/', 'POST', $request);
-        // 4️⃣ Controllers
+
+        // List of controllers to execute for generating PDFs
         $controllers = [
             \App\Http\Controllers\AllPdfGenrationForms::class,
             \App\Http\Controllers\EaseCompliancePdfController::class,
@@ -91,162 +81,74 @@ class ProcessPdfRequestJob implements ShouldQueue
             \App\Http\Controllers\NilRegisterController::class,
             \App\Http\Controllers\HaryanaController::class,
             \App\Http\Controllers\DeductionRegisterController::class,
-            \App\Http\Controllers\WorkmenForm1Controller::class
         ];
+
         $allResponses = [];
-        // 5️⃣ Execute all methods
+
+        // Loop through each form and execute controller method
         foreach ($statewise as $formPrefix => $methodName) {
             $methodFound = false;
-
             foreach ($controllers as $controllerClass) {
                 $controller = app($controllerClass);
-
                 if (method_exists($controller, $methodName)) {
                     $allResponses[$formPrefix] = $controller->$methodName($requestObj);
                     $methodFound = true;
                     break;
                 }
             }
-
             if (!$methodFound) {
                 Log::warning("Method {$methodName} not found for {$formPrefix}");
             }
         }
 
-        $group1 = []; // multi-item arrays
-        $group2 = []; // single-item arrays
-        $group3 = []; // nulls
+        // Separate responses into groups: 3 items = group1, 2 items = group2, null = nullGroup
+        $group1 = [];
+        $group2 = [];
+        $nullGroup = [];
 
         foreach ($allResponses as $key => $value) {
             if (is_null($value)) {
-                $group3[$key] = $value;
+                $nullGroup[$key] = null;
             } elseif (is_array($value)) {
                 $count = count($value);
-                if ($count > 1) {
-                    $group1[$key] = $value;
-                } elseif ($count === 1) {
-                    $group2[$key] = $value;
-                }
+                if ($count == 3) $group1[$key] = $value;
+                elseif ($count == 2) $group2[$key] = $value;
             }
         }
 
-        $allResponsesGrouped = [
-            'group1' => $group1,
-            'group2' => $group2,
-            'group3' => $group3
-        ];
-
-        $fixedGroup1 = [];
-
-        foreach ($group1 as $groupPrefix => $items) {
-
-            // 🟢 Case 1: Simple prefix => URL array (HRFI / HRF2)
-            if (is_array($items) && array_key_exists($groupPrefix, $items)) {
-                $fixedGroup1[$groupPrefix] = [
-                    $groupPrefix => $items[$groupPrefix]
-                ];
-                continue;
-            }
-
-            // 🟢 Case 2: Nested structured array (HRBR / HRRD)
-            if (is_array($items)) {
-                foreach ($items as $innerPrefix => $data) {
-                    if ($innerPrefix === $groupPrefix) {
-                        $fixedGroup1[$groupPrefix][$innerPrefix] = $data;
+        // Flatten group2 arrays without overwriting keys
+        $group2_array2 = [];
+        foreach ($group2 as $subArray) {
+            foreach ($subArray as $inner) {
+                foreach ($inner as $key => $value) {
+                    if (!in_array($key, ['status','message'])) {
+                        $group2_array2[$key][] = $value;
                     }
                 }
             }
         }
 
-        // ✅ Replace group1
-        $group1 = $fixedGroup1;
-
-        // ✅ Now build final grouped response
-        $allResponsesGrouped = [
-            'group1' => $group1,
-            'group2' => $group2,
-            'group3' => $group3
-        ];
-
-        $group1_part1 = []; // HRBR, HRRD (nested)
-        $group1_part2 = []; // HRFI, HRF2 (simple)
-
-        foreach ($group1 as $groupPrefix => $items) {
-
-            // Safety check
-            if (!is_array($items) || !array_key_exists($groupPrefix, $items)) {
-                continue;
-            }
-
-            // 🔹 NESTED STRUCTURE → PART 1
-            if (is_array($items[$groupPrefix])) {
-                $group1_part1[$groupPrefix] = [
-                    $groupPrefix => $items[$groupPrefix]
-                ];
-            }
-            // 🔹 SIMPLE STRUCTURE → PART 2
-            else {
-                $group1_part2[$groupPrefix] = [
-                    $groupPrefix => $items[$groupPrefix]
-                ];
-            }
+        // Filter group1 to remove unnecessary keys
+        $result = [];
+        foreach ($group1 as $mainCode => $data) {
+            $filteredData = array_filter($data, fn($v,$k) => !in_array($k,['status','message']), ARRAY_FILTER_USE_BOTH);
+            if (!empty($filteredData)) $result[$mainCode] = $filteredData;
         }
 
-        $fixed_part1 = [];
+        // Merge all groups into final array
+        $final = array_merge($result, $group2_array2, $nullGroup);
 
-        foreach ($group1_part1 as $prefix => $data) {
-
-            // extract the real value safely
-            $value = $data[$prefix][$prefix] ?? null;
-
-            // keep ONE level only
-            $fixed_part1[$prefix] = [
-                $prefix => $value
-            ];
-        }
-
-        $group1_part1 = $fixed_part1;
-        $allResponsesGrouped = [
-            'group1_part1' => $group1_part1,
-            'group1_part2' => $group1_part2,
-            'group2' => $group2,
-            'group3' => $group3
-        ];
-        // Merge group1 into group2 and group3
-        foreach (['group1_part1', 'group1_part2'] as $grp) {
-            foreach ($$grp as $key => $items) {
-                foreach ($items as $subKey => $value) {
-                    if ($value !== null) {
-                        // Non-null → merge into group2 keeping structure
-                        if (!isset($group2[$subKey])) {
-                            $group2[$subKey] = [];
-                        }
-                        $group2[$subKey][$subKey] = $value;
-                    } else {
-                        // Null → merge into group3 as simple null
-                        $group3[$subKey] = null;
-                    }
-                }
-            }
-        }
-
-        $allResponsesGrouped = [
-            'group2' => $group2,
-            'group3' => $group3
-        ];
+        // NIL PDF generation
+        $nullArray = array_filter($final, fn($v) => is_null($v));
         $nilFunctions = [];
-
-        foreach ($group3 as $formPrefix => $response) {
+        foreach ($nullArray as $formPrefix => $response) {
             $isNil = is_null($response) || (is_array($response) && empty(array_filter($response)));
-
-            if ($isNil && isset($statewise[$formPrefix])) {
-                $nilFunctions[] = $statewise[$formPrefix];
-            }
+            if ($isNil && isset($statewise[$formPrefix])) $nilFunctions[] = $statewise[$formPrefix];
         }
 
-        // 7️⃣ Auto-generate NIL PDFs
+        $zipLocal = null;
         if (!empty($nilFunctions)) {
-            $nilFunctionPath = app(\App\Http\Controllers\NilRegisterController::class)
+            $zipLocal = app(\App\Http\Controllers\NilRegisterController::class)
                 ->AutoGenerateNil(
                     $requestObj->state_id,
                     $requestObj->branch_entity_id,
@@ -255,165 +157,100 @@ class ProcessPdfRequestJob implements ShouldQueue
                     $nilFunctions
                 );
         }
-        $s3 = $group2 ?? null;
-        $zipLocal = $nilFunctionPath ?? null;
-        // Assume these arrays are already populated
-        $allPdfs = [];
 
+        // Flatten final links and remove duplicates
+        $flattenFinal = [];
+        foreach ($final as $value) {
+            if (is_array($value)) {
+                foreach ($value as $v) if (!is_null($v)) $flattenFinal[] = $v;
+            } elseif (!is_null($value)) $flattenFinal[] = $value;
+        }
+        $finallink = array_values(array_unique($flattenFinal));
 
-        $pdfsFromS3 = $this->collectPdfsStrict($s3 ?? []);
+        // Collect PDFs from S3 or HTTP
+        $pdfsFromS3 = $this->collectPdfsStrict($finallink ?? []);
         $allPdfs = [];
         $tempFiles = [];
 
         foreach ($pdfsFromS3 as $filePath) {
-            // ✅ Extract last 2 segments of path (like /nfform/2021_02.pdf)
             $parts = explode('/', $filePath);
-            $lastSegments = implode('_', array_slice($parts, -2)); // nfform_2021_02.pdf
-
-            // ✅ Unique temp file with partial original path
+            $lastSegments = implode('_', array_slice($parts,-2));
             $tempFile = tempnam(sys_get_temp_dir(), 'pdf_') . '_' . $lastSegments;
 
-            if (str_starts_with($filePath, 'http')) {
-                $response = Http::timeout(30)
-                    ->withOptions(['stream' => true])
-                    ->get($filePath);
-
-                if (!$response->ok())
-                    continue;
-
-                $bodyStream = $response->toPsrResponse()->getBody();
-                $out = fopen($tempFile, 'w');
-                stream_copy_to_stream($bodyStream->detach(), $out);
-                fclose($out);
-
+            if (str_starts_with($filePath,'http')) {
+                $response = Http::timeout(30)->withOptions(['stream'=>true])->get($filePath);
+                if ($response->ok()) {
+                    $out = fopen($tempFile,'w');
+                    stream_copy_to_stream($response->toPsrResponse()->getBody()->detach(), $out);
+                    fclose($out);
+                }
             } else {
-                if (!Storage::disk('s3')->exists($filePath))
-                    continue;
-
-                $in = Storage::disk('s3')->readStream($filePath);
-                $out = fopen($tempFile, 'w');
-
-                stream_copy_to_stream($in, $out);
-
-                fclose($in);
-                fclose($out);
+                if (Storage::disk('s3')->exists($filePath)) {
+                    $in = Storage::disk('s3')->readStream($filePath);
+                    $out = fopen($tempFile,'w');
+                    stream_copy_to_stream($in,$out);
+                    fclose($in);
+                    fclose($out);
+                }
             }
 
-            // ✅ Track full path temp files
             $allPdfs[] = $tempFile;
             $tempFiles[] = $tempFile;
         }
 
-        // ✅ Create ZIP
-        $zipPath = storage_path('app/zips/all_pdfs.zip');
+        // Create intermediate ZIP of all PDFs
+        $zipPath = storage_path('app/zips/all_pdfs_' . uniqid() . '.zip');
         $zip = new ZipArchive();
-
-        if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
-            Log::warning(message: "working");
+        if ($zip->open($zipPath, ZipArchive::CREATE|ZipArchive::OVERWRITE) === true) {
             foreach ($allPdfs as $file) {
-                if (file_exists($file)) {
-                    $zip->addFile($file, basename($file));
-                }
+                if (file_exists($file)) $zip->addFile($file, basename($file));
             }
-
             $zip->close();
-        } else {
-            Log::warning("not working");
         }
 
-        // ✅ Cleanup temp files (IMPORTANT in prod)
-        foreach ($tempFiles as $file) {
-            @unlink($file);
-        }
+        // Cleanup temp files
+        foreach ($tempFiles as $file) @unlink($file);
 
-        $fmergeallPdfs = [$zipPath, $zipLocal]; // ✅ now it's an array
-
-
-
+        // Merge intermediate ZIP and NIL ZIP if exists
+        $fmergeallPdfs = array_filter([$zipPath, $zipLocal]);
         $zipDir = storage_path('app/zips');
+        if (!File::exists($zipDir)) File::makeDirectory($zipDir,0755,true);
 
-        // ✅ Create directory if not exists
-        if (!File::exists($zipDir)) {
-            File::makeDirectory($zipDir, 0755, true);
-        }
-
-        // ✅ Final ZIP path
         $finalZipPath = $zipDir . '/FINAL_ALL_PDFS_' . time() . '.zip';
-
         $finalZip = new ZipArchive();
-         Log::warning("cheking thi line 1 working");
-        if ($finalZip->open($finalZipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-            throw new \Exception('Unable to create final ZIP at ' . $finalZipPath);
-        }
-
-         Log::warning("cheking thi line 2 working");
-        //     // final zip path
-        //    $finalZipPath = public_path('FINAL_ALL_PDFS_' . time() . '.zip');
-
-        //     $finalZip = new ZipArchive();
-
-        //     if ($finalZip->open($finalZipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-        //         throw new \Exception('Unable to create final ZIP');
-        //     }
-
-        foreach ($fmergeallPdfs as $zipPath) {
-
-            if (!file_exists($zipPath)) {
-                continue;
-            }
-
-            $sourceZip = new ZipArchive();
-
-            if ($sourceZip->open($zipPath) === true) {
-
-                for ($i = 0; $i < $sourceZip->numFiles; $i++) {
-
-                    $fileInfo = $sourceZip->statIndex($i);
-                    $fileName = $fileInfo['name'];
-
-                    // ✅ Only PDF files
-                    if (strtolower(pathinfo($fileName, PATHINFO_EXTENSION)) !== 'pdf') {
-                        continue;
+        if ($finalZip->open($finalZipPath, ZipArchive::CREATE|ZipArchive::OVERWRITE) === true) {
+            foreach ($fmergeallPdfs as $zipFile) {
+                if (!file_exists($zipFile)) continue;
+                $sourceZip = new ZipArchive();
+                if ($sourceZip->open($zipFile) === true) {
+                    for ($i=0;$i<$sourceZip->numFiles;$i++) {
+                        $fileInfo = $sourceZip->statIndex($i);
+                        $fileName = $fileInfo['name'];
+                        if (strtolower(pathinfo($fileName,PATHINFO_EXTENSION))!=='pdf') continue;
+                        $uniqueName = time().'_'.uniqid().'_'.basename($fileName);
+                        $finalZip->addFromString($uniqueName, $sourceZip->getFromIndex($i));
                     }
-
-                    // ✅ Unique filename
-                    $uniqueName = time() . '_' . uniqid() . '_' . basename($fileName);
-
-                    $finalZip->addFromString(
-                        $uniqueName,
-                        $sourceZip->getFromIndex($i)
-                    );
+                    $sourceZip->close();
                 }
-
-                $sourceZip->close();
             }
+            $finalZip->close();
         }
 
-        $finalZip->close();
-        // Branch + State
+        // Branch info
         $branchWithState = DB::table('company_branch as cb')
-            ->join('states as s', 's.id', '=', 'cb.branch_state_id')
-            ->where('cb.branch_entity_id', $request['branch_entity_id'])
-            ->where('cb.branch_state_id', $request['state_id'])
+            ->join('states as s','s.id','=','cb.branch_state_id')
+            ->where('cb.branch_entity_id',$request['branch_entity_id'])
+            ->where('cb.branch_state_id',$request['state_id'])
             ->select('cb.branch_name')
             ->first();
 
-
-        // Month & year
         $year = $requestObj->year ?? date('Y');
-
-        $monthName = $requestObj->start_date
-            ? Carbon::parse($requestObj->start_date . '-01')->format('F')
-            : null;
-
-        // Branch & state
+        $monthName = $requestObj->start_date ? Carbon::parse($requestObj->start_date.'-01')->format('F') : null;
         $branchName = $branchWithState->branch_name ?? 'Default Branch';
         $stateName = $branchWithState->state_name ?? 'Default State';
-
-        // Report title
         $titlename = 'PDF Report';
 
-        // Send email (FIXED)
+        // Send email with final ZIP
         Mail::to($emailTo)->send(
             new SendBulkDownloadBranchReport(
                 $monthName,
@@ -424,47 +261,40 @@ class ProcessPdfRequestJob implements ShouldQueue
                 $finalZipPath
             )
         );
-        if (file_exists($finalZipPath)) {
-            unlink($finalZipPath);
-        }
 
+        // Cleanup final ZIP after sending
+        if (file_exists($finalZipPath)) unlink($finalZipPath);
     }
+
+    // Recursively collect all PDFs from nested arrays
     private function collectPdfsStrict(array $array): array
     {
         $pdfs = [];
-
         foreach ($array as $value) {
-            if (is_array($value)) {
-                $pdfs = array_merge($pdfs, $this->collectPdfsStrict($value));
-            } elseif (is_string($value) && !empty($value) && str_ends_with($value, '.pdf')) {
-                $pdfs[] = $value;
-            }
+            if (is_array($value)) $pdfs = array_merge($pdfs, $this->collectPdfsStrict($value));
+            elseif (is_string($value) && !empty($value) && str_ends_with($value,'.pdf')) $pdfs[] = $value;
         }
-
         return $pdfs;
     }
 
-
+    // Fetch attendance record for branch and month
     protected function getAttendance($request)
     {
         $attendance = DB::table('monthly_attendance_records')
-            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'monthly_attendance_records.branch_entity_id')
-            ->whereMonth('monthly_attendance_records.monthly_start_date', $request['month'])
-            ->whereYear('monthly_attendance_records.monthly_start_date', $request['year'])
+            ->join('company_branch','company_branch.branch_entity_id','=','monthly_attendance_records.branch_entity_id')
+            ->whereMonth('monthly_attendance_records.monthly_start_date',$request['month'])
+            ->whereYear('monthly_attendance_records.monthly_start_date',$request['year'])
             ->where([
-                ['monthly_attendance_records.branch_entity_id', $request['branch_entity_id']],
-                ['monthly_attendance_records.is_active', 1],
-                ['company_branch.is_active', 1],
+                ['monthly_attendance_records.branch_entity_id',$request['branch_entity_id']],
+                ['monthly_attendance_records.is_active',1],
+                ['company_branch.is_active',1]
             ])
             ->select(
                 'monthly_attendance_records.monthly_start_date as start_date',
-                'monthly_attendance_records.monthly_end_date as end_date',
+                'monthly_attendance_records.monthly_end_date as end_date'
             )
             ->first();
 
-        return [
-            'attendance' => $attendance
-        ];
+        return ['attendance'=>$attendance];
     }
 }
-
