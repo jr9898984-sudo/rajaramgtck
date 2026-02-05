@@ -241,14 +241,14 @@ class ProcessPdfRequestJob implements ShouldQueue
             ->join('states as s','s.id','=','cb.branch_state_id')
             ->where('cb.branch_entity_id',$request['branch_entity_id'])
             ->where('cb.branch_state_id',$request['state_id'])
-            ->select('cb.branch_name')
+            ->select('cb.branch_name','s.state_name')
             ->first();
 
         $year = $requestObj->year ?? date('Y');
         $monthName = $requestObj->start_date ? Carbon::parse($requestObj->start_date.'-01')->format('F') : null;
         $branchName = $branchWithState->branch_name ?? 'Default Branch';
         $stateName = $branchWithState->state_name ?? 'Default State';
-        $titlename = 'PDF Report';
+        $titlename = 'Bulk -';
 
         // Send email with final ZIP
         Mail::to($emailTo)->send(

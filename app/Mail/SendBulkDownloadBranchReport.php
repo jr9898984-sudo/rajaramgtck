@@ -49,7 +49,7 @@ class SendBulkDownloadBranchReport extends Mailable
         );
 
         return $this->subject(
-                "Branch Report - {$this->titlename} {$this->formattedMonthYear} ({$this->branchName} - {$this->stateName})"
+                "Branch Report {$this->titlename} {$this->formattedMonthYear} ({$this->branchName} - {$this->stateName})"
             )
             ->view('emails.send_bulk_report')
             ->attach($this->finalZipPath, [
