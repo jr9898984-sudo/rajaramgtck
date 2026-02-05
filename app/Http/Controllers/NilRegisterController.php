@@ -654,145 +654,149 @@ public function CommonGenerateNil($stateId, $branchId, $month, $year, $functionn
 }
 
 
-public function Processdfgeneratenil($stateId, $branchId, $month, $year, $functionname)
-{
-    
-    $pdfFunctions = is_array($functionname) ? $functionname : [];
+    public function Processdfgeneratenil($stateId, $branchId, $month, $year, $functionname)
+    {
+        
+        $pdfFunctions = is_array($functionname) ? $functionname : [];
 
-    // 1️⃣ Get functions to generate PDFs from DB
-    $pdfFunctionsFromDB = DB::table('state_wise_forms as swf')
-        ->join('states as s', 's.id', '=', 'swf.state_id')
-        ->where('swf.state_id', $stateId)
-        ->where('swf.is_active', 1)
-        ->when(!empty($pdfFunctions), function ($query) use ($pdfFunctions) {
-            $query->whereIn('swf.function_url_name', $pdfFunctions);
-        })
-        ->pluck('swf.bulkss3pdfsave_functions')
-        ->toArray();
-    if (empty($pdfFunctionsFromDB)) {
-        return back()->withErrors(['error' => 'No PDF functions found for this state.']);
-    }
-
-    $savedFiles = []; // store S3 URLs
-
-    // 2️⃣ Generate PDFs and upload to S3
-    foreach ($pdfFunctionsFromDB as $func) {
-        try {
-            $pdfContent = $this->$func($stateId, $branchId, $month, $year);
-            if (!is_string($pdfContent) || empty($pdfContent)) continue;
-
-            $fileType = strtolower($func);
-            $filename = "{$year}_{$month}_{$fileType}.pdf";
-            $folderPath = "state/{$stateId}/{$branchId}/nillgeneration/";
-
-            $uploaded = $this->S3FileUploadController->uploadRawFile([
-                [
-                    'content' => $pdfContent,
-                    'foldername' => $folderPath,
-                    'fileName' => $filename,
-                    'document_type' => 'nill_generation',
-                ]
-            ], 'lwfform', $branchId);
-
-            if (!empty($uploaded[0]['url'])) {
-                $registeredUrl = ltrim(parse_url($uploaded[0]['url'], PHP_URL_PATH), '/');
-
-                // Save DB record
-                DB::table('pdf_registrations')->insert([
-                    'branch_id' => $branchId,
-                    'formtype' => 'nill_generation',
-                    'registered_url' => $registeredUrl,
-                    'state_id' => $stateId,
-                    'formdate' => "{$year}-{$month}-00",
-                    'is_active' => 1,
-                    'updated_at' => now(),
-                    'insert_record_date' => now(),
-                ]);
-
-                $savedFiles[] = $registeredUrl;
-            }
-
-        } catch (\Throwable $e) {
-            continue; // skip errors
+        // 1️⃣ Get functions to generate PDFs from DB
+        $pdfFunctionsFromDB = DB::table('state_wise_forms as swf')
+            ->join('states as s', 's.id', '=', 'swf.state_id')
+            ->where('swf.state_id', $stateId)
+            ->where('swf.is_active', 1)
+            ->when(!empty($pdfFunctions), function ($query) use ($pdfFunctions) {
+                $query->whereIn('swf.function_url_name', $pdfFunctions);
+            })
+            ->pluck('swf.bulkss3pdfsave_functions')
+            ->toArray();
+        if (empty($pdfFunctionsFromDB)) {
+            return back()->withErrors(['error' => 'No PDF functions found for this state.']);
         }
+
+        $savedFiles = []; // store S3 URLs
+
+        // 2️⃣ Generate PDFs and upload to S3
+        foreach ($pdfFunctionsFromDB as $func) {
+            try {
+                $pdfContent = $this->$func($stateId, $branchId, $month, $year);
+                if (!is_string($pdfContent) || empty($pdfContent)) continue;
+
+                $fileType = strtolower($func);
+                $filename = "{$year}_{$month}_{$fileType}.pdf";
+                $folderPath = "state/{$stateId}/{$branchId}/nillgeneration/";
+
+                $uploaded = $this->S3FileUploadController->uploadRawFile([
+                    [
+                        'content' => $pdfContent,
+                        'foldername' => $folderPath,
+                        'fileName' => $filename,
+                        'document_type' => 'nill_generation',
+                    ]
+                ], 'lwfform', $branchId);
+
+                if (!empty($uploaded[0]['url'])) {
+                    $registeredUrl = ltrim(parse_url($uploaded[0]['url'], PHP_URL_PATH), '/');
+
+                    // Save DB record
+                    DB::table('pdf_registrations')->insert([
+                        'branch_id' => $branchId,
+                        'formtype' => 'nill_generation',
+                        'registered_url' => $registeredUrl,
+                        'state_id' => $stateId,
+                        'formdate' => "{$year}-{$month}-00",
+                        'is_active' => 1,
+                        'updated_at' => now(),
+                        'insert_record_date' => now(),
+                    ]);
+
+                    $savedFiles[] = $registeredUrl;
+                }
+
+            } catch (\Throwable $e) {
+                continue; // skip errors
+            }
+        }
+
+        if (empty($savedFiles)) {
+            return back()->withErrors(['error' => 'No PDFs were generated.']);
+        }
+
+        // 3️⃣ Helper to collect only valid PDF paths
+
+        $pdfsFromS3 = $this->collectPdfsStrict($savedFiles);
+
+        $allPdfs = []; // Temporary local files
+
+        // 4️⃣ Download PDFs from S3 or remote URLs
+        foreach ($pdfsFromS3 as $filePath) {
+            $tempFile = sys_get_temp_dir() . '/' . basename($filePath);
+
+            if (str_starts_with($filePath, 'http')) {
+                $response = Http::get($filePath);
+                if ($response->ok()) {
+                    file_put_contents($tempFile, $response->body());
+                    $allPdfs[] = $tempFile;
+                }
+            } else {
+                if (Storage::disk('s3')->exists($filePath)) {
+                    $stream = Storage::disk('s3')->readStream($filePath);
+                    file_put_contents($tempFile, $stream);
+                    $allPdfs[] = $tempFile;
+                }
+            }
+        }
+
+        if (empty($allPdfs)) {
+            return back()->withErrors(['error' => 'No PDFs found to create ZIP.']);
+        }
+
+        // 5️⃣ Create ZIP directly in storage/app
+        $zipFileName = "nill_generation_{$stateId}_{$branchId}_{$month}_{$year}.zip";
+        $zipPath = storage_path('app/' . $zipFileName);
+
+        $zip = new ZipArchive;
+        if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== TRUE) {
+            return back()->withErrors(['error' => 'Could not create ZIP file.']);
+        }
+
+        foreach ($allPdfs as $file) {
+            if (file_exists($file)) {
+                $zip->addFile($file, basename($file));
+            }
+        }
+
+        $zip->close();
+
+        // 6️⃣ Clean up temporary files
+        foreach ($allPdfs as $file) {
+            if (file_exists($file)) {
+                unlink($file);
+            }
+        }
+
+        if (!empty($functionname)) {
+            return $zipPath;  // <-- here we return the PDFs
+        }
+        // 7️⃣ Download the ZIP immediately and delete after sending
+        return response()->download($zipPath)->deleteFileAfterSend(true);
     }
 
-    if (empty($savedFiles)) {
-        return back()->withErrors(['error' => 'No PDFs were generated.']);
-    }
 
-    // 3️⃣ Helper to collect only valid PDF paths
-    function collectPdfsStrict($array) {
+    private function collectPdfsStrict($array)
+    {
         $pdfs = [];
+
         foreach ($array as $value) {
             if (is_array($value)) {
-                $pdfs = array_merge($pdfs, collectPdfsStrict($value));
+                $pdfs = array_merge($pdfs, $this->collectPdfsStrict($value));
             } elseif (is_string($value) && !empty($value) && str_ends_with($value, '.pdf')) {
                 $pdfs[] = $value;
             }
         }
+
         return $pdfs;
     }
-
-    $pdfsFromS3 = collectPdfsStrict($savedFiles);
-
-    $allPdfs = []; // Temporary local files
-
-    // 4️⃣ Download PDFs from S3 or remote URLs
-    foreach ($pdfsFromS3 as $filePath) {
-        $tempFile = sys_get_temp_dir() . '/' . basename($filePath);
-
-        if (str_starts_with($filePath, 'http')) {
-            $response = Http::get($filePath);
-            if ($response->ok()) {
-                file_put_contents($tempFile, $response->body());
-                $allPdfs[] = $tempFile;
-            }
-        } else {
-            if (Storage::disk('s3')->exists($filePath)) {
-                $stream = Storage::disk('s3')->readStream($filePath);
-                file_put_contents($tempFile, $stream);
-                $allPdfs[] = $tempFile;
-            }
-        }
-    }
-
-    if (empty($allPdfs)) {
-        return back()->withErrors(['error' => 'No PDFs found to create ZIP.']);
-    }
-
-    // 5️⃣ Create ZIP directly in storage/app
-    $zipFileName = "nill_generation_{$stateId}_{$branchId}_{$month}_{$year}.zip";
-    $zipPath = storage_path('app/' . $zipFileName);
-
-    $zip = new ZipArchive;
-    if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== TRUE) {
-        return back()->withErrors(['error' => 'Could not create ZIP file.']);
-    }
-
-    foreach ($allPdfs as $file) {
-        if (file_exists($file)) {
-            $zip->addFile($file, basename($file));
-        }
-    }
-
-    $zip->close();
-
-    // 6️⃣ Clean up temporary files
-    foreach ($allPdfs as $file) {
-        if (file_exists($file)) {
-            unlink($file);
-        }
-    }
-
-     if (!empty($functionname)) {
-        return $zipPath;  // <-- here we return the PDFs
-    }
-    // 7️⃣ Download the ZIP immediately and delete after sending
-    return response()->download($zipPath)->deleteFileAfterSend(true);
-}
-
-
+        
 
     public function AutoGenerateNil($stateId, $branchId, $month, $year , array  $functionname = [] )
     {
