@@ -117,12 +117,25 @@ class ProcessPdfRequestJob implements ShouldQueue
         }
 
         // Flatten group2 arrays without overwriting keys
-        $group2_array2 = [];
-        foreach ($group2 as $subArray) {
-            foreach ($subArray as $inner) {
-                foreach ($inner as $key => $value) {
-                    if (!in_array($key, ['status','message'])) {
-                        $group2_array2[$key][] = $value;
+      $group2_array2 = [];
+
+        if (is_array($group2)) {
+            foreach ($group2 as $subArray) {
+
+                if (!is_array($subArray)) {
+                    continue;
+                }
+
+                foreach ($subArray as $inner) {
+
+                    if (!is_array($inner)) {
+                        continue;
+                    }
+
+                    foreach ($inner as $key => $value) {
+                        if (!in_array($key, ['status', 'message'], true)) {
+                            $group2_array2[$key][] = $value;
+                        }
                     }
                 }
             }

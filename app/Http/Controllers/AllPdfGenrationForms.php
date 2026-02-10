@@ -1003,8 +1003,16 @@ class AllPdfGenrationForms extends Controller
         $fromdate = $startDateCycle->copy()->startOfMonth()->toDateString();
         $todate   = $endDateCycle->copy()->endOfMonth()->toDateString();
         $displayMonth = $startDateCycle->format('F Y');
+       $detailsData = collect(
+                        $this->fetchPayData($branchId, $startDateCycle, $endDateCycle)
+                        )->filter();   // removes null rows
 
-        $detailsData = collect($this->fetchPayData($branchId, $startDateCycle, $endDateCycle));
+                        if ($detailsData->isEmpty()) {
+                            $detailsData = collect(
+                                $this->getCompanyDetails($stateId, $branchId)
+                            )->filter(); 
+                        }
+
         foreach ($formPrefixes as $key => $form_prefix) {
             $formType = $formTypeMap[$form_prefix] ?? null;
             if (!$formType) continue;
@@ -1018,7 +1026,7 @@ class AllPdfGenrationForms extends Controller
 
             $data = [
                 'details'      => $detailsData,
-                'displayMonth' => $displayMonth,
+                'displayMonthYear' => $displayMonth,
                 'page'         => $pdfViewName,
                 'is_pdf'       => true,
             ];
@@ -5129,14 +5137,19 @@ public function suspensionRegisterData(Request $request)
 
         // Fetch LWF form data
         $detailsData = $this->lwfFormData($branchId, $year, $month, $state_id);
-        // If no data found, fallback to basic branch/company info
-            if (empty($detailsData)) {          $detailsData = collect($this->getCompanyDetails($state_id, $branchId))
+                if (
+                    is_null($detailsData) ||
+                    (is_array($detailsData) && empty($detailsData)) ||
+                    ($detailsData instanceof \Illuminate\Support\Collection && $detailsData->isEmpty())
+                ) {
+                      $detailsData = collect($this->getCompanyDetails($state_id, $branchId))
             ->map(fn($item) => array_merge((array) $item, [
                 'year' => $year
             ]))
-            ->toArray();  // convert to array if you want plain array
+            ->toArray();  
 
         }
+
         // Get active template
         $form = $this->getFirstActiveAttendanceForm($state_id, "LW");
         if (!$form) {
