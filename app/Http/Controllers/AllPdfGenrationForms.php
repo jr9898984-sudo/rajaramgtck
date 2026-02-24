@@ -580,6 +580,7 @@ class AllPdfGenrationForms extends Controller
             $pdfViewName = "{$form->directory_name}.{$form->html_form_name}";
 
 
+            
             if (!empty($pdfViewName)) {
                 $pdfContent = PDF::loadView($pdfViewName, $data)
                     ->setPaper('a1', 'landscape')
@@ -1221,367 +1222,250 @@ class AllPdfGenrationForms extends Controller
 
             return $item;
         });
-    }
-
-
-
-    public function fetchAttendanceData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle, )
-    {
-        $month = date('m', strtotime($startDateCycle));
-        $year = date('Y', strtotime($startDateCycle));
-
-
-        $attendanceData = DB::table('monthly_attendance_records as ar')
-            ->join('daily_attendance_register as dar', 'dar.employee_id', '=', 'ar.employee_id') // ✅ Correct alias for daily
-            ->join('emp_company_table as ect', 'ect.employee_personal_id', '=', 'ar.employee_id')
-            ->join('employee_personal_details as epd', 'epd.emp_per_id', '=', 'ect.employee_personal_id')
-            ->join('company as c', 'c.company_id', '=', 'ect.company_id')
-            ->join('company_entity as ce', 'ce.company_id', '=', 'c.company_id')
-            ->join('company_branch as cb', 'cb.branch_entity_id', '=', 'ect.company_branch_id')
-            ->join('emp_jobs_dept_detail as ej', 'ej.employee_personal_id', '=', 'ect.employee_personal_id')
-            ->leftJoin('designation as d', 'd.designation_id', '=', 'ej.designation')
-            ->leftJoin('states as s', 'cb.branch_state_id', '=', 's.id')
-            ->leftJoin('master_holidays as mh', function ($join) use ($month, $year) {
-                $join->on(function ($query) {
-                    $query->on('mh.state_id', '=', DB::raw('s.id'))
-                        ->orWhere('mh.state_id', '=', 0);
-                })
-                    ->whereMonth('mh.date', $month)
-                    ->whereYear('mh.date', $year);
-            })
-            ->leftJoin('company_holidays_list as chl1', function ($join) use ($branchSelect) {
-                $join->on('chl1.holiday_id', '=', 'mh.holiday_id')
-                    ->where('chl1.branch_id', '=', $branchSelect);
-            })
-            ->where('ar.branch_entity_id', $branchSelect)
-            ->where('ar.is_active', 1)
-            ->whereBetween('dar.attendance_date', [$startDateCycle, $endDateCycle])
-            // ->where('ar.monthly_start_date', $startDateCycle)
-            // ->where('ar.monthly_end_date', $endDateCycle)
-            // ->where('cb.branch_prefix', $branchCode)
-            ->select([
-                DB::raw("CONCAT(IFNULL(epd.first_name, ''), ' ', IFNULL(epd.middle_name, ''), ' ', IFNULL(epd.last_name, '')) AS fullname"),
-                'ect.employee_id',
-                'ect.employee_personal_id',
-                'ar.id as attendance_reg_id',
-                'dar.attendance_date as monthly_start_date',
-                'ar.remarks',
-                // 'ar.monthly_end_date',
-                'c.company_name',
-                'cb.branch_name',
-                'cb.branch_address',
-                'cb.emp_name',
-                'cb.location_code',
-                'cb.reg_no',
-                'cb.working_from_time',
-                'cb.working_to_time',
-                'cb.interval_from_time',
-                'cb.interval_to_time',
-                's.state_name',
-                's.id as state_id',
-                'epd.father_name',
-                'epd.spouse_name',
-                'epd.gender',
-                'epd.date_of_birth',
-                'ej.group_date_of_joining',
-                'd.designation_name',
-                'ce.nature_of_work',
-                'cb.branch_prefix',
-                'cb.registration_date',
-                'cb.branch_manager',
-                'ej.shift_start_time',
-                'ej.shift_end_time',
-                'ej.total_break_hours',
-                'ej.esi_no',
-                'ej.pf_no',
-                DB::raw("GROUP_CONCAT(DISTINCT
-                        IF(chl1.holiday_id IS NOT NULL,
-                            CONCAT(DATE_FORMAT(mh.date, '%d-%m-%Y'), ' - ', mh.holiday_name, ' - ', mh.holiday_type),
-                            NULL
-                        )
-                        ORDER BY mh.date ASC SEPARATOR ', '
-                    ) as holiday_details")
-            ])
-            ->orderBy('ej.group_date_of_joining', 'ASC')
-            ->groupBy('ect.employee_id')
-            ->get();
-
-
-        $calculateTotalOvertime = $this->calculateTotalOvertime($attendanceData);
-
-
-        $employeeIds = $attendanceData->pluck('employee_personal_id');
-       $dailyAttendance = DB::table('daily_attendance_register')
-                        ->whereIn('employee_id', $employeeIds)
-                        ->whereBetween('attendance_date', [$startDateCycle, $endDateCycle])
-                        ->orderBy('employee_id')
-                        ->orderBy('attendance_date')
-                        ->get()
-                        ->groupBy('employee_id');
-
-
-        $attendanceData = $attendanceData->map(function ($record) use ($dailyAttendance) {
-            $employeeId = $record->employee_personal_id;  // Assuming employee_personal_id is the unique ID for the employee
-
-            // Get the comp-off count for this employee
-            $compOffCount = $dailyAttendance[$employeeId]->where('attendance_status', 'comp-off')->count();
-
-            // Get the comp-off dates for this employee
-            $compOffDates = $dailyAttendance[$employeeId]->where('attendance_status', 'comp-off')->pluck('attendance_date');
-
-            // Format the comp-off dates for this employee
-            $formattedCompOffDates = $compOffDates->map(function ($date) {
-                return Carbon::parse($date)->format('d-m-Y');
-            })->unique()->values(); // Optional: remove duplicates if needed
-
-            // Add comp-off count and dates to the record
-            $record->comp_off_count = $compOffCount;
-            $record->comp_off_dates = $formattedCompOffDates->toArray();
-
-            return $record;
-        });
-
-        // Step 1: Fetch comp_off_remuneration details grouped by employee_id
-        $payRegisterDetails = PayRegister::whereIn('pay_register.employee_id', $employeeIds)
-            ->join('sub_pay_reg', 'pay_register.employee_id', '=', 'sub_pay_reg.employee_id')
-            ->whereMonth('pay_register.monthly_start_date', $month)
-            ->whereYear('pay_register.monthly_start_date', $year)
-            ->orderBy('pay_register.employee_id')
-            ->orderBy('pay_register.monthly_start_date')
-            ->select(
-                'pay_register.employee_id',
-                'sub_pay_reg.comp_off_remuneration'
-            )
-            ->get()
-            ->groupBy('employee_id'); // Result: Collection with employee_id as key
-
-        // Step 2: Merge comp_off_remuneration into attendanceData
-        $attendanceData = $attendanceData->map(function ($record) use ($payRegisterDetails) {
-            $employeeId = $record->employee_personal_id;
-
-            $record->comp_off_remuneration = 0; // Default value
-
-            if (isset($payRegisterDetails[$employeeId])) {
-                // Use sum if there are multiple comp_off_remuneration records for this employee
-                $record->comp_off_remuneration = $payRegisterDetails[$employeeId]->sum('comp_off_remuneration');
-                // Or use first() if you're expecting only one
-                // $record->comp_off_remuneration = $payRegisterDetails[$employeeId]->first()->comp_off_remuneration;
             }
 
-            return $record;
-        });
-
-
-        $dailyPCounts = collect();
-        $current = Carbon::parse($startDateCycle);
-        $end = Carbon::parse($endDateCycle);
-
-        while ($current <= $end) {
-            $dateKey = $current->format('d-m-Y');
-            $dailyPCounts->put($dateKey, 0);
-            $current->addDay();
-        }
-
-        $totalLeaveCount = $dailyAttendance->reduce(function ($carry, $attendances) {
-            return $carry + $attendances->where('attendance_status', 'L')->count();
-        }, 0);
-
-
-
-        $partialStatuses = ['P/A', 'A/P', 'H/P', 'P/H', 'P:A', 'A:P'];
-        foreach ($dailyAttendance as $employeeId => $attendances) {
-            foreach ($attendances as $attendance) {
-
-
-
-                $dateKey = Carbon::parse($attendance->attendance_date)->format('d-m-Y');
-                $currentCount = $dailyPCounts->get($dateKey, 0);
-
-                if ($attendance->attendance_status === 'P') {
-                    $dailyPCounts->put($dateKey, $currentCount + 1);
-                } elseif (in_array($attendance->attendance_status, $partialStatuses)) {
-                    $dailyPCounts->put($dateKey, $currentCount + 0.5);
-                }
-
-
-
-            }
-        }
-
-        $payableDaysPerEmployee = [];
-        $workingHoursPerDay = 8;
-        $nonPayable = ['A', 'L', '0', 'E', '-'];
-        $halfDayStatuses = ['P/A', 'A/P', 'H/P', 'P/H', 'P:A', 'A:P'];
-        foreach ($dailyAttendance as $employeeId => $attendances) {
-            $payable = 0;
-
-            foreach ($attendances as $attendance) {
-                $status = $attendance->attendance_status;
-
-                if (in_array($status, $nonPayable)) {
-                    continue;
-                } elseif (in_array($status, $halfDayStatuses)) {
-                    $payable += 0.5;
-                } else {
-                    $payable += 1;
-                }
-            }
-
-            $payableDaysPerEmployee[$employeeId] = $payable;
-        }
-
-        foreach ($attendanceData as $data) {
-            $empId = $data->employee_personal_id;
-            $data->noOfPayableDays = $payableDaysPerEmployee[$empId] ?? 0;
-        }
-
-        $salaryData = DB::table('sub_pay_reg')
-            ->join('pay_register', 'sub_pay_reg.pay_reg_id', '=', 'pay_register.pay_reg_id')
-            ->where('pay_register.branch_entity_id', $branchSelect)
-            ->whereMonth('pay_register.monthly_start_date', $month)
-            ->whereYear('pay_register.monthly_start_date', $year)
-            ->select(
-                'sub_pay_reg.employee_id',
-                DB::raw('YEAR(pay_register.monthly_start_date) as year'),
-                DB::raw('MONTH(pay_register.monthly_start_date) as month'),
-                DB::raw('SUM(
-                    COALESCE(sub_pay_reg.BASIC, 0) +
-                    COALESCE(sub_pay_reg.DA_VDA, 0) +
-                    COALESCE(sub_pay_reg.H_R_A, 0) +
-                    COALESCE(sub_pay_reg.SPL_ALL, 0) +
-                    COALESCE(sub_pay_reg.OTHERS, 0)
-                ) as total_salary'),
-                DB::raw('SUM(COALESCE(sub_pay_reg.OT, 0)) as total_ot_amount')
-            )
-            ->groupBy('sub_pay_reg.employee_id', 'year', 'month')
-            ->orderBy('sub_pay_reg.employee_id')
-            ->orderBy('year')
-            ->orderBy('month')
-            ->get();
-        $salaryMap = $salaryData->keyBy('employee_id');
-
-        foreach ($attendanceData as $data) {
-            $empId = $data->employee_personal_id;
-
-            $salary = $salaryMap[$empId] ?? null;
-
-            if ($salary) {
-                $noOfPayableDays = $data->noOfPayableDays ?? 0;
-                $totalSalary = $salary->total_salary ?? 0;
-                $perDaySalary = ($noOfPayableDays > 0) ? $totalSalary / $noOfPayableDays : 0;
-                $perHourSalary = ($workingHoursPerDay > 0) ? $perDaySalary / $workingHoursPerDay : 0;
-
-                $otAmount = $salary->total_ot_amount ?? 0;
-                $otHours = ($perHourSalary > 0) ? round($otAmount / $perHourSalary, 2) : 0;
-
-                $data->ot_hours = round($otHours, 2);
-            } else {
-                $data->ot_hours = 0;
-            }
-        }
-        $absentDaysPerEmployee = [];
-
-        foreach ($dailyAttendance as $employeeId => $attendances) {
-            $absent = 0;
-
-            foreach ($attendances as $attendance) {
-                if ($attendance->attendance_status === 'A') {
-                    $absent++;
-                }
-            }
-
-            $absentDaysPerEmployee[$employeeId] = $absent;
-        }
-        foreach ($attendanceData as $data) {
-            $empId = $data->employee_personal_id;
-            $data->noOfAbsentDays = $absentDaysPerEmployee[$empId] ?? 0;
-        }
-
-
-
-
-        $salaryMap = $salaryData->keyBy('employee_id');
-        foreach ($attendanceData as $data) {
-            $empId = $data->employee_personal_id;
-            $year = date('Y', strtotime($startDateCycle));
+        public function fetchAttendanceData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle)
+        {
             $month = date('m', strtotime($startDateCycle));
-            $totalDaysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
+            $year = date('Y', strtotime($startDateCycle));
 
-            // Retrieve the salary entry from the salaryMap
-            $salaryEntry = $salaryMap->get($empId);
-            $employeeSalary = $salaryEntry ? $salaryEntry->total_salary : 0;
-            $perDayWage = $totalDaysInMonth > 0 ? $employeeSalary / $totalDaysInMonth : 0;
+            // ----------------------------
+            // 1️⃣ Fetch Employee Info
+            // ----------------------------
+            $attendanceData = DB::table('monthly_attendance_records as ar')
+                ->join('emp_company_table as ect', 'ect.employee_personal_id', '=', 'ar.employee_id')
+                ->join('employee_personal_details as epd', 'epd.emp_per_id', '=', 'ect.employee_personal_id')
+                ->join('company as c', 'c.company_id', '=', 'ect.company_id')
+                ->join('company_entity as ce', 'ce.company_id', '=', 'c.company_id')
+                ->join('company_branch as cb', 'cb.branch_entity_id', '=', 'ect.company_branch_id')
+                ->join('emp_jobs_dept_detail as ej', 'ej.employee_personal_id', '=', 'ect.employee_personal_id')
+                ->leftJoin('designation as d', 'd.designation_id', '=', 'ej.designation')
+                ->leftJoin('states as s', 'cb.branch_state_id', '=', 's.id')
+                ->where('ar.branch_entity_id', $branchSelect)
+                ->where('ar.is_active', 1)
+                ->select([
+                    'ect.employee_id',
+                    'ect.employee_personal_id',
+                    DB::raw("CONCAT_WS(' ', epd.first_name, epd.middle_name, epd.last_name) AS fullname"),
+                    'epd.father_name',
+                    'epd.spouse_name',
+                    'epd.gender',
+                    'epd.date_of_birth',
+                    'ej.group_date_of_joining',
+                    'd.designation_name',
+                    'cb.branch_name',
+                    'cb.branch_prefix',
+                    'cb.location_code',
+                    'cb.working_from_time',
+                    'cb.working_to_time',
+                    'cb.interval_from_time',
+                    'cb.interval_to_time',
+                    'cb.emp_name',
+                    'cb.reg_no',
+                    'cb.registration_date',
+                    'cb.branch_manager',
+                    'ej.shift_start_time',
+                    'ej.shift_end_time',
+                    'ej.total_break_hours',
+                    'ej.esi_no',
+                    'ej.pf_no',
+                    'c.company_name',
+                    'ce.nature_of_work',
+                ])
+                ->orderBy('ej.group_date_of_joining', 'ASC')
+                ->get()
+                ->keyBy('employee_personal_id');
 
-            $totalWagesForNationalHolidays = 0;
-            $totalWagesForRegionalHolidays = 0;
-            $totalWagesForOptionalHolidays = 0;
+            if ($attendanceData->isEmpty()) {
+                return [
+                    'totalLeaveCount' => 0,
+                    'attendanceData' => collect(),
+                    'dailyPCounts' => collect(),
+                    'totalPayableDays' => 0,
+                    'salaryData' => collect(),
+                    'totalOtHours' => 0,
+                    'calculateTotalOvertime' => 0,
+                ];
+            }
 
-            // Extract holiday details
-            $holidayDetails = explode(', ', $data->holiday_details);
-            foreach ($holidayDetails as $holidayDetail) {
-                $holidayParts = explode(' - ', $holidayDetail);
-                if (count($holidayParts) !== 3) {
-                    error_log("Skipping invalid holiday detail: " . $holidayDetail);
-                    continue;
-                }
+            $employeeIds = $attendanceData->keys()->toArray();
+            $employeeIds = array_filter($employeeIds, fn($id) => !empty($id)); // Remove NIL IDs
+            $attendanceData = $attendanceData->only($employeeIds);
 
-                list($holidayDate, $holidayName, $holidayType) = $holidayParts;
-                $holiday = \DateTime::createFromFormat('d-m-Y', $holidayDate);
-                if (!$holiday) {
-                    error_log("Invalid date format for holiday: " . $holidayDate);
-                    continue;
-                }
+            if (empty($employeeIds)) {
+                return [
+                    'totalLeaveCount' => 0,
+                    'attendanceData' => collect(),
+                    'dailyPCounts' => collect(),
+                    'totalPayableDays' => 0,
+                    'salaryData' => collect(),
+                    'totalOtHours' => 0,
+                    'calculateTotalOvertime' => 0,
+                ];
+            }
 
-                $startDate = new \DateTime($startDateCycle);
-                $endDate = new \DateTime($endDateCycle);
-                if ($holiday >= $startDate && $holiday <= $endDate) {
-                    $formattedHoliday = $holiday->format('Y-m-d');
-                    // Get the daily attendance record for this employee on the holiday date.
-                    $attendanceForEmp = $dailyAttendance[$empId] ?? collect();
-                    $attendanceOnHoliday = $attendanceForEmp->firstWhere('attendance_date', $formattedHoliday);
-                    if ($attendanceOnHoliday) {
-                        $status = $attendanceOnHoliday->attendance_status;
-                        $isPresent = $status === 'P' || in_array($status, $partialStatuses);
-                        if ($isPresent) {
-                            switch (strtolower(trim($holidayType))) {
-                                case 'national':
-                                    $totalWagesForNationalHolidays += ($perDayWage * 2);
-                                    break;
-                                case 'regional':
-                                    $totalWagesForRegionalHolidays += ($perDayWage * 2);
-                                    break;
-                                case 'optional':
-                                    $totalWagesForOptionalHolidays += ($perDayWage * 2);
-                                    break;
-                                default:
-                                    \Log::warning("Unknown holiday type for employee $empId: $holidayType");
-                            }
+            // ----------------------------
+            // 2️⃣ Fetch Daily Attendance
+            // ----------------------------
+            $dailyAttendanceRaw = DB::table('daily_attendance_register')
+                ->whereIn('employee_id', $employeeIds)
+                ->whereBetween('attendance_date', [$startDateCycle, $endDateCycle])
+                ->select('employee_id', 'attendance_date', 'attendance_status')
+                ->get();
 
-                        }
+            $dailyAttendance = [];
+            foreach ($dailyAttendanceRaw as $record) {
+                $empId = $record->employee_id;
+                $dailyAttendance[$empId][$record->attendance_date] = $record->attendance_status;
+            }
+
+            // Remove employees with no attendance records
+            $attendanceData = $attendanceData->filter(fn($emp) => isset($dailyAttendance[$emp->employee_personal_id]));
+
+            // ----------------------------
+            // 3️⃣ Fetch Salary Data
+            // ----------------------------
+            $salaryData = DB::table('sub_pay_reg as spr')
+                ->join('pay_register as pr', 'spr.pay_reg_id', '=', 'pr.pay_reg_id')
+                ->where('pr.branch_entity_id', $branchSelect)
+                ->whereMonth('pr.monthly_start_date', $month)
+                ->whereYear('pr.monthly_start_date', $year)
+                ->select(
+                    'spr.employee_id',
+                    DB::raw('SUM(COALESCE(spr.BASIC,0)+COALESCE(spr.DA_VDA,0)+COALESCE(spr.H_R_A,0)+COALESCE(spr.SPL_ALL,0)+COALESCE(spr.OTHERS,0)) as total_salary'),
+                    DB::raw('SUM(COALESCE(spr.OT,0)) as total_ot_amount'),
+                    DB::raw('SUM(COALESCE(spr.comp_off_remuneration,0)) as comp_off_remuneration')
+                )
+                ->groupBy('spr.employee_id')
+                ->get()
+                ->keyBy('employee_id');
+
+            // ----------------------------
+            // 4️⃣ Fetch Holidays
+            // ----------------------------
+            $holidaysRaw = DB::table('master_holidays as mh')
+                ->leftJoin('company_holidays_list as chl', function ($join) use ($branchSelect) {
+                    $join->on('chl.holiday_id', '=', 'mh.holiday_id')
+                        ->where('chl.branch_id', $branchSelect);
+                })
+                ->whereYear('mh.date', $year)
+                ->whereMonth('mh.date', $month)
+                ->select('mh.date', 'mh.holiday_type', 'mh.holiday_name')
+                ->get();
+
+            $holidays = [];
+            foreach ($holidaysRaw as $h) {
+                $holidays[$h->date] = [
+                    'name' => $h->holiday_name,
+                    'type' => strtolower($h->holiday_type),
+                ];
+            }
+
+            // ----------------------------
+            // 5️⃣ Process each employee
+            // ----------------------------
+            $partialStatuses = ['P/A', 'A/P', 'H/P', 'P/H', 'P:A', 'A:P'];
+            $nonPayable = ['A', 'L', '0', 'E', '-'];
+            $workingHoursPerDay = 8;
+
+            foreach ($attendanceData as $empId => $emp) {
+                $attendances = $dailyAttendance[$empId] ?? [];
+
+                $payableDays = 0;
+                $absentDays = 0;
+                $totalLeaveCount = 0;
+                $compOffCount = 0;
+                $compOffDates = [];
+
+                foreach ($attendances as $date => $status) {
+                    if (in_array($status, $nonPayable)) continue;
+                    elseif (in_array($status, $partialStatuses)) $payableDays += 0.5;
+                    else $payableDays += 1;
+
+                    if ($status === 'A') $absentDays++;
+                    if ($status === 'L') $totalLeaveCount++;
+                    if ($status === 'comp-off') {
+                        $compOffCount++;
+                        $compOffDates[] = date('d-m-Y', strtotime($date));
                     }
                 }
+
+                $emp->noOfPayableDays = $payableDays;
+                $emp->noOfAbsentDays = $absentDays;
+                $emp->totalLeaveCount = $totalLeaveCount;
+                $emp->comp_off_count = $compOffCount;
+                $emp->comp_off_dates = array_unique($compOffDates);
+
+                $salary = $salaryData[$emp->employee_id] ?? null;
+                if ($salary) {
+                    $perDaySalary = $payableDays > 0 ? $salary->total_salary / $payableDays : 0;
+                    $perHourSalary = $workingHoursPerDay > 0 ? $perDaySalary / $workingHoursPerDay : 0;
+                    $emp->ot_hours = $perHourSalary > 0 ? round($salary->total_ot_amount / $perHourSalary, 2) : 0;
+                    $emp->comp_off_remuneration = $salary->comp_off_remuneration;
+                } else {
+                    $emp->ot_hours = 0;
+                    $emp->comp_off_remuneration = 0;
+                }
+
+                // Holiday wages
+                $totalWagesForNationalHolidays = 0;
+                $totalWagesForRegionalAndOptionalHolidays = 0;
+                $totalDaysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
+                $perDayWage = $totalDaysInMonth > 0 && $salary ? $salary->total_salary / $totalDaysInMonth : 0;
+
+                foreach ($holidays as $hDate => $h) {
+                    $status = $attendances[$hDate] ?? null;
+                    $isPresent = $status === 'P' || in_array($status, $partialStatuses);
+                    if ($isPresent) {
+                        if ($h['type'] === 'national') $totalWagesForNationalHolidays += $perDayWage * 2;
+                        else $totalWagesForRegionalAndOptionalHolidays += $perDayWage * 2;
+                    }
+                }
+
+                $emp->totalWagesForNationalHolidays = $totalWagesForNationalHolidays;
+                $emp->totalWagesForRegionalAndOptionalHolidays = $totalWagesForRegionalAndOptionalHolidays;
+
+                $emp->holiday_details = implode(', ', array_map(
+                    fn($date, $h) => date('d-m-Y', strtotime($date)) . ' - ' . $h['name'] . ' - ' . $h['type'],
+                    array_keys($holidays),
+                    $holidays
+                ));
             }
-            $totalWagesForRegionalAndOptionalHolidays = $totalWagesForRegionalHolidays + $totalWagesForOptionalHolidays;
 
-            // Attach the calculated holiday wages to the attendance record.
-            $data->totalWagesForNationalHolidays = $totalWagesForNationalHolidays;
-            $data->totalWagesForRegionalAndOptionalHolidays = $totalWagesForRegionalAndOptionalHolidays;
+            // ----------------------------
+            // 6️⃣ Daily P Counts
+            // ----------------------------
+            $dailyPCounts = [];
+            $current = strtotime($startDateCycle);
+            $end = strtotime($endDateCycle);
+
+            while ($current <= $end) {
+                $dateKey = date('Y-m-d', $current);
+                $count = 0;
+                foreach ($dailyAttendance as $empAtts) {
+                    $status = $empAtts[$dateKey] ?? null;
+                    if ($status === 'P') $count++;
+                    elseif (in_array($status, $partialStatuses)) $count += 0.5;
+                }
+                $dailyPCounts[date('d-m-Y', $current)] = $count;
+                $current = strtotime('+1 day', $current);
+            }
+
+            $totalPayableDays = $attendanceData->sum('noOfPayableDays');
+            $totalOtHours = $attendanceData->sum('ot_hours');
+            $calculateTotalOvertime = $totalOtHours;
+
+            return [
+                'totalLeaveCount' => $attendanceData->sum('totalLeaveCount'),
+                'attendanceData' => $attendanceData,
+                'dailyPCounts' => collect($dailyPCounts),
+                'totalPayableDays' => $totalPayableDays,
+                'salaryData' => $salaryData,
+                'totalOtHours' => $totalOtHours,
+                'calculateTotalOvertime' => $calculateTotalOvertime,
+            ];
         }
-        $totalPayableDays = collect($attendanceData)->sum('noOfPayableDays');
-        $totalOtHours = collect($attendanceData)->sum('ot_hours');
 
-
-        return [
-            'totalLeaveCount' => $totalLeaveCount,
-            'attendanceData' => $attendanceData,
-            'dailyPCounts' => collect($dailyPCounts),
-            'totalPayableDays' => $totalPayableDays,
-            'salaryData' => $salaryData,
-            'totalOtHours' => $totalOtHours,
-            'calculateTotalOvertime' => $calculateTotalOvertime,
-
-        ];
-    }
 
 
 
@@ -2904,6 +2788,7 @@ class AllPdfGenrationForms extends Controller
             })
             ->where('ar.branch_entity_id', $branchSelect)
             ->whereRaw("DATE_FORMAT(ar.monthly_start_date, '%Y-%m') = ?", [$advanceDate])
+            ->groupBy('ect.employee_id')   
             ->select($selectFields)
             ->get()
             ->map(function ($item) {
@@ -3010,25 +2895,35 @@ class AllPdfGenrationForms extends Controller
 
             if (!empty($pdfViewName)) {
                 $detailsData = collect($detailsData);
+                $detailsCollection = collect($detailsData);
+                $chunkSize = 200;
+                $fileIndex = 1;
+                $uploadedFiles = [];
 
-                $data = ['details' => $detailsData];
+                foreach ($detailsCollection->chunk($chunkSize) as $chunk) {
 
+                    $data = ['details' => $chunk];
 
-                $pdfContent = PDF::loadView($pdfViewName, $data)
-                    ->setPaper('a4', 'landscape')
-                    ->output();
+                    $pdfContent = PDF::loadView($pdfViewName, $data)
+                        ->setPaper('a4', 'landscape')
+                        ->output();
 
-                $filename = "{$year}_{$month}.pdf";
-                $folderPath = "state/{$state_id}/{$branchId}/advance/";
-                // Upload to S3
-                $uploadedFiles = $this->S3FileUploadController->uploadRawFile([
-                    [
-                        'content' => $pdfContent,
-                        'foldername' => $folderPath,
-                        'fileName' => $filename,
-                        'document_type' => 'advance',
-                    ]
-                ], 'AdvanceForm', $branchId);
+                    $filename = "{$year}_{$month}_part{$fileIndex}.pdf";
+                    $folderPath = "state/{$state_id}/{$branchId}/advance/";
+
+                    $upload = $this->S3FileUploadController->uploadRawFile([
+                        [
+                            'content' => $pdfContent,
+                            'foldername' => $folderPath,
+                            'fileName' => $filename,
+                            'document_type' => 'advance',
+                        ]
+                    ], 'AdvanceForm', $branchId);
+
+                    $uploadedFiles[] = $upload[0] ?? null;
+
+                    $fileIndex++;
+                }
 
             if ((int)$branch_wise_downoload === 1) {
                     return $uploadedFiles;
