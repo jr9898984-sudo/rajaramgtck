@@ -32,37 +32,43 @@
                                             in lieu of <br>[part I]
                                         </th>
                                     </tr>
-
+                                    @php
+                                        $firstDetail = collect($details ?? [])->first();
+                                    @endphp
                                   <!-- Establishment & Employer Info -->
-                                    <tr style="text-align: left;">
-                                        <td colspan="5">Name and Address of the Establishment</td>
-                                        <td colspan="{{ ($colspan - 10)/2 }}">
-                                            @if(!empty($details))
-                                                {{ $details[0]->branch_name ?? 'NIL' }},<br>
-                                                {{ $details[0]->branch_address ?? 'NIL' }} - {{ $details[0]->location_code ?? 'NIL' }},
-                                                {{ $details[0]->state_name ?? 'NIL' }}
-                                            @endif
-                                        </td>
-                                        <td colspan="5">Name and Address of the Employer</td>
-                                        <td colspan="{{ ($colspan - 9)/2 }}">
-                                            @if(!empty($details))
-                                                {{ $details[0]->emp_name ?? 'NIL' }},
-                                                {{ $details[0]->branch_address ?? 'NIL' }} - {{ $details[0]->location_code ?? 'NIL' }},
-                                                {{ $details[0]->state_name ?? 'NIL' }}
-                                            @endif
-                                        </td>
-                                    </tr>
+                                  <tr style="text-align: left;">
+                                    <td colspan="5">Name and Address of the Establishment</td>
+                                    <td colspan="{{ ($colspan - 10)/2 }}">
+                                        @if($firstDetail)
+                                            {{ $firstDetail->branch_name ?? 'NIL' }},<br>
+                                            {{ $firstDetail->branch_address ?? 'NIL' }} - {{ $firstDetail->location_code ?? 'NIL' }},
+                                            {{ $firstDetail->state_name ?? 'NIL' }}
+                                        @else
+                                            NIL
+                                        @endif
+                                    </td>
 
-                                    <!-- Month-Year Info -->
-                                    <tr style="text-align: left;">
-                                        <td colspan="5">Month and Year</td>
-                                        <td colspan="{{ $colspan - 5 }}">
-                                            @if(!empty($details))
-                                                {{ \Carbon\Carbon::parse($details[0]->monthly_start_date ?? now())->format('F-Y') }}
-                                            @endif
-                                        </td>
-                                    </tr>
+                                    <td colspan="5">Name and Address of the Employer</td>
+                                    <td colspan="{{ ($colspan - 9)/2 }}">
+                                        @if($firstDetail)
+                                            {{ $firstDetail->emp_name ?? 'NIL' }},
+                                            {{ $firstDetail->branch_address ?? 'NIL' }} - {{ $firstDetail->location_code ?? 'NIL' }},
+                                            {{ $firstDetail->state_name ?? 'NIL' }}
+                                        @else
+                                            NIL
+                                        @endif
+                                    </td>
+                                </tr>
 
+                                <!-- Month-Year Info -->
+                                <tr style="text-align: left;">
+                                    <td colspan="5">Month and Year</td>
+                                    <td colspan="{{ $colspan - 5 }}">
+                                        @if($firstDetail)
+                                            {{ \Carbon\Carbon::parse($firstDetail->monthly_start_date ?? now())->format('F-Y') }}
+                                        @endif
+                                    </td>
+                                </tr>
                                     <!-- References -->
                                     <tr><td>1</td><td colspan="{{ $colspan - 1 }}" style="text-align:left;">Forms I & II of Rule 22(4); Form IV of Rule 28(2); Forms V & VII of Rule 29(1) and (5) of the Karnataka Minimum Wages Rules, 1958</td></tr>
                                     <tr><td>2</td><td colspan="{{ $colspan - 1 }}" style="text-align:left;">Form I of Rule 3(1) of the Karnataka Payment of Wages Rules, 1963</td></tr>
